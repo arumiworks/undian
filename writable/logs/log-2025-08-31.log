@@ -1,0 +1,396 @@
+CRITICAL - 2025-08-31 11:40:58 --> CodeIgniter\Exceptions\BadMethodCallException: Call to undefined method App\Models\AuditLogModel::getWithAdmin
+[Method: GET, Route: dashboard]
+in SYSTEMPATH\Model.php on line 927.
+ 1 APPPATH\Controllers\Dashboard.php(39): CodeIgniter\Model->__call('getWithAdmin', [...])
+ 2 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Dashboard->index()
+ 3 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Dashboard))
+ 4 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 11:41:05 --> CodeIgniter\Exceptions\BadMethodCallException: Call to undefined method App\Models\AuditLogModel::getWithAdmin
+[Method: GET, Route: dashboard]
+in SYSTEMPATH\Model.php on line 927.
+ 1 APPPATH\Controllers\Dashboard.php(39): CodeIgniter\Model->__call('getWithAdmin', [...])
+ 2 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Dashboard->index()
+ 3 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Dashboard))
+ 4 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 11:42:45 --> Error: Cannot access protected property App\Services\UndianService::$currentPreset
+[Method: GET, Route: undian/fullscreen/8/2]
+in APPPATH\Controllers\Undian.php on line 131.
+ 1 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Undian->fullscreen('8', '2')
+ 2 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Undian))
+ 3 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 4 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 5 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 6 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 11:55:28 --> CodeIgniter\Exceptions\BadMethodCallException: Call to undefined method App\Models\PraPemenangModel::getWithDetails
+[Method: GET, Route: pra-pemenang]
+in SYSTEMPATH\Model.php on line 927.
+ 1 APPPATH\Controllers\PraPemenang.php(38): CodeIgniter\Model->__call('getWithDetails', [])
+ 2 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\PraPemenang->index()
+ 3 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\PraPemenang))
+ 4 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 11:55:43 --> CodeIgniter\Exceptions\BadMethodCallException: Call to undefined method App\Models\PraPemenangModel::getWithDetails
+[Method: GET, Route: pra-pemenang]
+in SYSTEMPATH\Model.php on line 927.
+ 1 APPPATH\Controllers\PraPemenang.php(38): CodeIgniter\Model->__call('getWithDetails', [])
+ 2 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\PraPemenang->index()
+ 3 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\PraPemenang))
+ 4 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 12:23:01 --> CodeIgniter\Exceptions\BadMethodCallException: Call to undefined method App\Models\PraPemenangModel::getWithDetails
+[Method: GET, Route: pra-pemenang]
+in SYSTEMPATH\Model.php on line 927.
+ 1 APPPATH\Controllers\PraPemenang.php(38): CodeIgniter\Model->__call('getWithDetails', [])
+ 2 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\PraPemenang->index()
+ 3 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\PraPemenang))
+ 4 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 12:46:37 --> CodeIgniter\Exceptions\BadMethodCallException: Call to undefined method App\Models\PraPemenangModel::getWithDetails
+[Method: GET, Route: pra-pemenang]
+in SYSTEMPATH\Model.php on line 927.
+ 1 APPPATH\Controllers\PraPemenang.php(38): CodeIgniter\Model->__call('getWithDetails', [])
+ 2 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\PraPemenang->index()
+ 3 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\PraPemenang))
+ 4 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 12:48:08 --> CodeIgniter\Exceptions\BadMethodCallException: Call to undefined method App\Models\PraPemenangModel::getWithDetails
+[Method: GET, Route: pra-pemenang]
+in SYSTEMPATH\Model.php on line 927.
+ 1 APPPATH\Controllers\PraPemenang.php(38): CodeIgniter\Model->__call('getWithDetails', [])
+ 2 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\PraPemenang->index()
+ 3 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\PraPemenang))
+ 4 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 13:04:20 --> Error: Call to undefined function App\Controllers\csrf_verify()
+[Method: POST, Route: pra-pemenang/batch-add]
+in APPPATH\Controllers\PraPemenang.php on line 232.
+ 1 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\PraPemenang->batchAdd()
+ 2 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\PraPemenang))
+ 3 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 4 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 5 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 6 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 13:04:23 --> Error: Call to undefined function App\Controllers\csrf_verify()
+[Method: POST, Route: pra-pemenang/batch-add]
+in APPPATH\Controllers\PraPemenang.php on line 232.
+ 1 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\PraPemenang->batchAdd()
+ 2 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\PraPemenang))
+ 3 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 4 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 5 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 6 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 13:08:04 --> Error: Call to undefined function App\Controllers\csrf_verify()
+[Method: POST, Route: pra-pemenang/batch-add]
+in APPPATH\Controllers\PraPemenang.php on line 232.
+ 1 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\PraPemenang->batchAdd()
+ 2 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\PraPemenang))
+ 3 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 4 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 5 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 6 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+ERROR - 2025-08-31 13:47:01 --> mysqli_sql_exception: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL) in C:\xampp\htdocs\undian\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\undian\system\Database\MySQLi\Connection.php(327): mysqli->query('UPDATE `hadiah`...', 0)
+#1 C:\xampp\htdocs\undian\system\Database\BaseConnection.php(729): CodeIgniter\Database\MySQLi\Connection->execute('UPDATE `hadiah`...')
+#2 C:\xampp\htdocs\undian\system\Database\BaseConnection.php(646): CodeIgniter\Database\BaseConnection->simpleQuery('UPDATE `hadiah`...')
+#3 C:\xampp\htdocs\undian\system\Database\BaseBuilder.php(2521): CodeIgniter\Database\BaseConnection->query('UPDATE `hadiah`...', Array, false)
+#4 C:\xampp\htdocs\undian\system\Model.php(461): CodeIgniter\Database\BaseBuilder->update()
+#5 C:\xampp\htdocs\undian\system\BaseModel.php(1025): CodeIgniter\Model->doUpdate(Array, Array)
+#6 C:\xampp\htdocs\undian\system\Model.php(860): CodeIgniter\BaseModel->update(Array, Array)
+#7 C:\xampp\htdocs\undian\app\Controllers\Hadiah.php(229): CodeIgniter\Model->update('9', Array)
+#8 C:\xampp\htdocs\undian\system\CodeIgniter.php(933): App\Controllers\Hadiah->update('9')
+#9 C:\xampp\htdocs\undian\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+#10 C:\xampp\htdocs\undian\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#11 C:\xampp\htdocs\undian\system\Boot.php(363): CodeIgniter\CodeIgniter->run()
+#12 C:\xampp\htdocs\undian\system\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#13 C:\xampp\htdocs\undian\public\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#14 {main}
+CRITICAL - 2025-08-31 13:47:01 --> CodeIgniter\Database\Exceptions\DatabaseException: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL)
+[Method: POST, Route: hadiah/update/9]
+in SYSTEMPATH\Database\BaseConnection.php on line 684.
+ 1 SYSTEMPATH\Database\BaseBuilder.php(2521): CodeIgniter\Database\BaseConnection->query('UPDATE `hadiah` SET `nama` = :nama:, `deskripsi` = :deskripsi:, `jumlah_default` = :jumlah_default:, `bolehMenangLebihDariSatu` = :bolehMenangLebihDariSatu:, `bolehMenangLagiSamaPrize` = :bolehMenangLagiSamaPrize:, `urutan_display` = :urutan_display:, `template_id` = :template_id:, `preset_id` = :preset_id:, `updated_at` = :updated_at:
+WHERE `hadiah`.`id` IN :hadiah.id:', [...], false)
+ 2 SYSTEMPATH\Model.php(461): CodeIgniter\Database\BaseBuilder->update()
+ 3 SYSTEMPATH\BaseModel.php(1025): CodeIgniter\Model->doUpdate([...], [...])
+ 4 SYSTEMPATH\Model.php(860): CodeIgniter\BaseModel->update([...], [...])
+ 5 APPPATH\Controllers\Hadiah.php(229): CodeIgniter\Model->update('9', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Hadiah->update('9')
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 13:47:01 --> [Caused by] CodeIgniter\Database\Exceptions\DatabaseException: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL)
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 332.
+ 1 SYSTEMPATH\Database\BaseConnection.php(729): CodeIgniter\Database\MySQLi\Connection->execute('UPDATE `hadiah` SET `nama` = \'TV 32\', `deskripsi` = \'\', `jumlah_default` = \'1\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 13:47:01\'
+WHERE `hadiah`.`id` IN (\'9\')')
+ 2 SYSTEMPATH\Database\BaseConnection.php(646): CodeIgniter\Database\BaseConnection->simpleQuery('UPDATE `hadiah` SET `nama` = \'TV 32\', `deskripsi` = \'\', `jumlah_default` = \'1\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 13:47:01\'
+WHERE `hadiah`.`id` IN (\'9\')')
+ 3 SYSTEMPATH\Database\BaseBuilder.php(2521): CodeIgniter\Database\BaseConnection->query('UPDATE `hadiah` SET `nama` = :nama:, `deskripsi` = :deskripsi:, `jumlah_default` = :jumlah_default:, `bolehMenangLebihDariSatu` = :bolehMenangLebihDariSatu:, `bolehMenangLagiSamaPrize` = :bolehMenangLagiSamaPrize:, `urutan_display` = :urutan_display:, `template_id` = :template_id:, `preset_id` = :preset_id:, `updated_at` = :updated_at:
+WHERE `hadiah`.`id` IN :hadiah.id:', [...], false)
+ 4 SYSTEMPATH\Model.php(461): CodeIgniter\Database\BaseBuilder->update()
+ 5 SYSTEMPATH\BaseModel.php(1025): CodeIgniter\Model->doUpdate([...], [...])
+ 6 SYSTEMPATH\Model.php(860): CodeIgniter\BaseModel->update([...], [...])
+ 7 APPPATH\Controllers\Hadiah.php(229): CodeIgniter\Model->update('9', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Hadiah->update('9')
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 13:47:01 --> [Caused by] mysqli_sql_exception: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL)
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 327.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(327): mysqli->query('UPDATE `hadiah` SET `nama` = \'TV 32\', `deskripsi` = \'\', `jumlah_default` = \'1\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 13:47:01\'
+WHERE `hadiah`.`id` IN (\'9\')', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(729): CodeIgniter\Database\MySQLi\Connection->execute('UPDATE `hadiah` SET `nama` = \'TV 32\', `deskripsi` = \'\', `jumlah_default` = \'1\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 13:47:01\'
+WHERE `hadiah`.`id` IN (\'9\')')
+ 3 SYSTEMPATH\Database\BaseConnection.php(646): CodeIgniter\Database\BaseConnection->simpleQuery('UPDATE `hadiah` SET `nama` = \'TV 32\', `deskripsi` = \'\', `jumlah_default` = \'1\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 13:47:01\'
+WHERE `hadiah`.`id` IN (\'9\')')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(2521): CodeIgniter\Database\BaseConnection->query('UPDATE `hadiah` SET `nama` = :nama:, `deskripsi` = :deskripsi:, `jumlah_default` = :jumlah_default:, `bolehMenangLebihDariSatu` = :bolehMenangLebihDariSatu:, `bolehMenangLagiSamaPrize` = :bolehMenangLagiSamaPrize:, `urutan_display` = :urutan_display:, `template_id` = :template_id:, `preset_id` = :preset_id:, `updated_at` = :updated_at:
+WHERE `hadiah`.`id` IN :hadiah.id:', [...], false)
+ 5 SYSTEMPATH\Model.php(461): CodeIgniter\Database\BaseBuilder->update()
+ 6 SYSTEMPATH\BaseModel.php(1025): CodeIgniter\Model->doUpdate([...], [...])
+ 7 SYSTEMPATH\Model.php(860): CodeIgniter\BaseModel->update([...], [...])
+ 8 APPPATH\Controllers\Hadiah.php(229): CodeIgniter\Model->update('9', [...])
+ 9 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Hadiah->update('9')
+10 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+11 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+12 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+13 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+14 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+ERROR - 2025-08-31 13:56:13 --> mysqli_sql_exception: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL) in C:\xampp\htdocs\undian\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\undian\system\Database\MySQLi\Connection.php(327): mysqli->query('UPDATE `hadiah`...', 0)
+#1 C:\xampp\htdocs\undian\system\Database\BaseConnection.php(729): CodeIgniter\Database\MySQLi\Connection->execute('UPDATE `hadiah`...')
+#2 C:\xampp\htdocs\undian\system\Database\BaseConnection.php(646): CodeIgniter\Database\BaseConnection->simpleQuery('UPDATE `hadiah`...')
+#3 C:\xampp\htdocs\undian\system\Database\BaseBuilder.php(2521): CodeIgniter\Database\BaseConnection->query('UPDATE `hadiah`...', Array, false)
+#4 C:\xampp\htdocs\undian\system\Model.php(461): CodeIgniter\Database\BaseBuilder->update()
+#5 C:\xampp\htdocs\undian\system\BaseModel.php(1025): CodeIgniter\Model->doUpdate(Array, Array)
+#6 C:\xampp\htdocs\undian\system\Model.php(860): CodeIgniter\BaseModel->update(Array, Array)
+#7 C:\xampp\htdocs\undian\app\Controllers\Hadiah.php(229): CodeIgniter\Model->update('8', Array)
+#8 C:\xampp\htdocs\undian\system\CodeIgniter.php(933): App\Controllers\Hadiah->update('8')
+#9 C:\xampp\htdocs\undian\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+#10 C:\xampp\htdocs\undian\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#11 C:\xampp\htdocs\undian\system\Boot.php(363): CodeIgniter\CodeIgniter->run()
+#12 C:\xampp\htdocs\undian\system\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#13 C:\xampp\htdocs\undian\public\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#14 {main}
+CRITICAL - 2025-08-31 13:56:13 --> CodeIgniter\Database\Exceptions\DatabaseException: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL)
+[Method: POST, Route: hadiah/update/8]
+in SYSTEMPATH\Database\BaseConnection.php on line 684.
+ 1 SYSTEMPATH\Database\BaseBuilder.php(2521): CodeIgniter\Database\BaseConnection->query('UPDATE `hadiah` SET `nama` = :nama:, `deskripsi` = :deskripsi:, `jumlah_default` = :jumlah_default:, `bolehMenangLebihDariSatu` = :bolehMenangLebihDariSatu:, `bolehMenangLagiSamaPrize` = :bolehMenangLagiSamaPrize:, `urutan_display` = :urutan_display:, `template_id` = :template_id:, `preset_id` = :preset_id:, `updated_at` = :updated_at:
+WHERE `hadiah`.`id` IN :hadiah.id:', [...], false)
+ 2 SYSTEMPATH\Model.php(461): CodeIgniter\Database\BaseBuilder->update()
+ 3 SYSTEMPATH\BaseModel.php(1025): CodeIgniter\Model->doUpdate([...], [...])
+ 4 SYSTEMPATH\Model.php(860): CodeIgniter\BaseModel->update([...], [...])
+ 5 APPPATH\Controllers\Hadiah.php(229): CodeIgniter\Model->update('8', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Hadiah->update('8')
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 13:56:13 --> [Caused by] CodeIgniter\Database\Exceptions\DatabaseException: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL)
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 332.
+ 1 SYSTEMPATH\Database\BaseConnection.php(729): CodeIgniter\Database\MySQLi\Connection->execute('UPDATE `hadiah` SET `nama` = \'Iphone 15 Pro Max\', `deskripsi` = \'\', `jumlah_default` = \'5\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 13:56:13\'
+WHERE `hadiah`.`id` IN (\'8\')')
+ 2 SYSTEMPATH\Database\BaseConnection.php(646): CodeIgniter\Database\BaseConnection->simpleQuery('UPDATE `hadiah` SET `nama` = \'Iphone 15 Pro Max\', `deskripsi` = \'\', `jumlah_default` = \'5\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 13:56:13\'
+WHERE `hadiah`.`id` IN (\'8\')')
+ 3 SYSTEMPATH\Database\BaseBuilder.php(2521): CodeIgniter\Database\BaseConnection->query('UPDATE `hadiah` SET `nama` = :nama:, `deskripsi` = :deskripsi:, `jumlah_default` = :jumlah_default:, `bolehMenangLebihDariSatu` = :bolehMenangLebihDariSatu:, `bolehMenangLagiSamaPrize` = :bolehMenangLagiSamaPrize:, `urutan_display` = :urutan_display:, `template_id` = :template_id:, `preset_id` = :preset_id:, `updated_at` = :updated_at:
+WHERE `hadiah`.`id` IN :hadiah.id:', [...], false)
+ 4 SYSTEMPATH\Model.php(461): CodeIgniter\Database\BaseBuilder->update()
+ 5 SYSTEMPATH\BaseModel.php(1025): CodeIgniter\Model->doUpdate([...], [...])
+ 6 SYSTEMPATH\Model.php(860): CodeIgniter\BaseModel->update([...], [...])
+ 7 APPPATH\Controllers\Hadiah.php(229): CodeIgniter\Model->update('8', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Hadiah->update('8')
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 13:56:13 --> [Caused by] mysqli_sql_exception: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL)
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 327.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(327): mysqli->query('UPDATE `hadiah` SET `nama` = \'Iphone 15 Pro Max\', `deskripsi` = \'\', `jumlah_default` = \'5\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 13:56:13\'
+WHERE `hadiah`.`id` IN (\'8\')', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(729): CodeIgniter\Database\MySQLi\Connection->execute('UPDATE `hadiah` SET `nama` = \'Iphone 15 Pro Max\', `deskripsi` = \'\', `jumlah_default` = \'5\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 13:56:13\'
+WHERE `hadiah`.`id` IN (\'8\')')
+ 3 SYSTEMPATH\Database\BaseConnection.php(646): CodeIgniter\Database\BaseConnection->simpleQuery('UPDATE `hadiah` SET `nama` = \'Iphone 15 Pro Max\', `deskripsi` = \'\', `jumlah_default` = \'5\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 13:56:13\'
+WHERE `hadiah`.`id` IN (\'8\')')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(2521): CodeIgniter\Database\BaseConnection->query('UPDATE `hadiah` SET `nama` = :nama:, `deskripsi` = :deskripsi:, `jumlah_default` = :jumlah_default:, `bolehMenangLebihDariSatu` = :bolehMenangLebihDariSatu:, `bolehMenangLagiSamaPrize` = :bolehMenangLagiSamaPrize:, `urutan_display` = :urutan_display:, `template_id` = :template_id:, `preset_id` = :preset_id:, `updated_at` = :updated_at:
+WHERE `hadiah`.`id` IN :hadiah.id:', [...], false)
+ 5 SYSTEMPATH\Model.php(461): CodeIgniter\Database\BaseBuilder->update()
+ 6 SYSTEMPATH\BaseModel.php(1025): CodeIgniter\Model->doUpdate([...], [...])
+ 7 SYSTEMPATH\Model.php(860): CodeIgniter\BaseModel->update([...], [...])
+ 8 APPPATH\Controllers\Hadiah.php(229): CodeIgniter\Model->update('8', [...])
+ 9 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Hadiah->update('8')
+10 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+11 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+12 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+13 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+14 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+ERROR - 2025-08-31 14:13:54 --> mysqli_sql_exception: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL) in C:\xampp\htdocs\undian\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\undian\system\Database\MySQLi\Connection.php(327): mysqli->query('UPDATE `hadiah`...', 0)
+#1 C:\xampp\htdocs\undian\system\Database\BaseConnection.php(729): CodeIgniter\Database\MySQLi\Connection->execute('UPDATE `hadiah`...')
+#2 C:\xampp\htdocs\undian\system\Database\BaseConnection.php(646): CodeIgniter\Database\BaseConnection->simpleQuery('UPDATE `hadiah`...')
+#3 C:\xampp\htdocs\undian\system\Database\BaseBuilder.php(2521): CodeIgniter\Database\BaseConnection->query('UPDATE `hadiah`...', Array, false)
+#4 C:\xampp\htdocs\undian\system\Model.php(461): CodeIgniter\Database\BaseBuilder->update()
+#5 C:\xampp\htdocs\undian\system\BaseModel.php(1025): CodeIgniter\Model->doUpdate(Array, Array)
+#6 C:\xampp\htdocs\undian\system\Model.php(860): CodeIgniter\BaseModel->update(Array, Array)
+#7 C:\xampp\htdocs\undian\app\Controllers\Hadiah.php(229): CodeIgniter\Model->update('8', Array)
+#8 C:\xampp\htdocs\undian\system\CodeIgniter.php(933): App\Controllers\Hadiah->update('8')
+#9 C:\xampp\htdocs\undian\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+#10 C:\xampp\htdocs\undian\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#11 C:\xampp\htdocs\undian\system\Boot.php(363): CodeIgniter\CodeIgniter->run()
+#12 C:\xampp\htdocs\undian\system\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#13 C:\xampp\htdocs\undian\public\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#14 {main}
+CRITICAL - 2025-08-31 14:13:54 --> CodeIgniter\Database\Exceptions\DatabaseException: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL)
+[Method: POST, Route: hadiah/update/8]
+in SYSTEMPATH\Database\BaseConnection.php on line 684.
+ 1 SYSTEMPATH\Database\BaseBuilder.php(2521): CodeIgniter\Database\BaseConnection->query('UPDATE `hadiah` SET `nama` = :nama:, `deskripsi` = :deskripsi:, `jumlah_default` = :jumlah_default:, `bolehMenangLebihDariSatu` = :bolehMenangLebihDariSatu:, `bolehMenangLagiSamaPrize` = :bolehMenangLagiSamaPrize:, `urutan_display` = :urutan_display:, `template_id` = :template_id:, `preset_id` = :preset_id:, `updated_at` = :updated_at:
+WHERE `hadiah`.`id` IN :hadiah.id:', [...], false)
+ 2 SYSTEMPATH\Model.php(461): CodeIgniter\Database\BaseBuilder->update()
+ 3 SYSTEMPATH\BaseModel.php(1025): CodeIgniter\Model->doUpdate([...], [...])
+ 4 SYSTEMPATH\Model.php(860): CodeIgniter\BaseModel->update([...], [...])
+ 5 APPPATH\Controllers\Hadiah.php(229): CodeIgniter\Model->update('8', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Hadiah->update('8')
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 14:13:54 --> [Caused by] CodeIgniter\Database\Exceptions\DatabaseException: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL)
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 332.
+ 1 SYSTEMPATH\Database\BaseConnection.php(729): CodeIgniter\Database\MySQLi\Connection->execute('UPDATE `hadiah` SET `nama` = \'Iphone 15 Pro Max\', `deskripsi` = \'\', `jumlah_default` = \'1\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 14:13:54\'
+WHERE `hadiah`.`id` IN (\'8\')')
+ 2 SYSTEMPATH\Database\BaseConnection.php(646): CodeIgniter\Database\BaseConnection->simpleQuery('UPDATE `hadiah` SET `nama` = \'Iphone 15 Pro Max\', `deskripsi` = \'\', `jumlah_default` = \'1\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 14:13:54\'
+WHERE `hadiah`.`id` IN (\'8\')')
+ 3 SYSTEMPATH\Database\BaseBuilder.php(2521): CodeIgniter\Database\BaseConnection->query('UPDATE `hadiah` SET `nama` = :nama:, `deskripsi` = :deskripsi:, `jumlah_default` = :jumlah_default:, `bolehMenangLebihDariSatu` = :bolehMenangLebihDariSatu:, `bolehMenangLagiSamaPrize` = :bolehMenangLagiSamaPrize:, `urutan_display` = :urutan_display:, `template_id` = :template_id:, `preset_id` = :preset_id:, `updated_at` = :updated_at:
+WHERE `hadiah`.`id` IN :hadiah.id:', [...], false)
+ 4 SYSTEMPATH\Model.php(461): CodeIgniter\Database\BaseBuilder->update()
+ 5 SYSTEMPATH\BaseModel.php(1025): CodeIgniter\Model->doUpdate([...], [...])
+ 6 SYSTEMPATH\Model.php(860): CodeIgniter\BaseModel->update([...], [...])
+ 7 APPPATH\Controllers\Hadiah.php(229): CodeIgniter\Model->update('8', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Hadiah->update('8')
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 14:13:54 --> [Caused by] mysqli_sql_exception: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL)
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 327.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(327): mysqli->query('UPDATE `hadiah` SET `nama` = \'Iphone 15 Pro Max\', `deskripsi` = \'\', `jumlah_default` = \'1\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 14:13:54\'
+WHERE `hadiah`.`id` IN (\'8\')', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(729): CodeIgniter\Database\MySQLi\Connection->execute('UPDATE `hadiah` SET `nama` = \'Iphone 15 Pro Max\', `deskripsi` = \'\', `jumlah_default` = \'1\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 14:13:54\'
+WHERE `hadiah`.`id` IN (\'8\')')
+ 3 SYSTEMPATH\Database\BaseConnection.php(646): CodeIgniter\Database\BaseConnection->simpleQuery('UPDATE `hadiah` SET `nama` = \'Iphone 15 Pro Max\', `deskripsi` = \'\', `jumlah_default` = \'1\', `bolehMenangLebihDariSatu` = 0, `bolehMenangLagiSamaPrize` = 0, `urutan_display` = \'1\', `template_id` = \'\', `preset_id` = NULL, `updated_at` = \'2025-08-31 14:13:54\'
+WHERE `hadiah`.`id` IN (\'8\')')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(2521): CodeIgniter\Database\BaseConnection->query('UPDATE `hadiah` SET `nama` = :nama:, `deskripsi` = :deskripsi:, `jumlah_default` = :jumlah_default:, `bolehMenangLebihDariSatu` = :bolehMenangLebihDariSatu:, `bolehMenangLagiSamaPrize` = :bolehMenangLagiSamaPrize:, `urutan_display` = :urutan_display:, `template_id` = :template_id:, `preset_id` = :preset_id:, `updated_at` = :updated_at:
+WHERE `hadiah`.`id` IN :hadiah.id:', [...], false)
+ 5 SYSTEMPATH\Model.php(461): CodeIgniter\Database\BaseBuilder->update()
+ 6 SYSTEMPATH\BaseModel.php(1025): CodeIgniter\Model->doUpdate([...], [...])
+ 7 SYSTEMPATH\Model.php(860): CodeIgniter\BaseModel->update([...], [...])
+ 8 APPPATH\Controllers\Hadiah.php(229): CodeIgniter\Model->update('8', [...])
+ 9 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Hadiah->update('8')
+10 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+11 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+12 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+13 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+14 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+ERROR - 2025-08-31 17:36:56 --> mysqli_sql_exception: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL) in C:\xampp\htdocs\undian\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\undian\system\Database\MySQLi\Connection.php(327): mysqli->query('INSERT INTO `ha...', 0)
+#1 C:\xampp\htdocs\undian\system\Database\BaseConnection.php(729): CodeIgniter\Database\MySQLi\Connection->execute('INSERT INTO `ha...')
+#2 C:\xampp\htdocs\undian\system\Database\BaseConnection.php(646): CodeIgniter\Database\BaseConnection->simpleQuery('INSERT INTO `ha...')
+#3 C:\xampp\htdocs\undian\system\Database\BaseBuilder.php(2345): CodeIgniter\Database\BaseConnection->query('INSERT INTO `ha...', Array, false)
+#4 C:\xampp\htdocs\undian\system\Model.php(394): CodeIgniter\Database\BaseBuilder->insert()
+#5 C:\xampp\htdocs\undian\system\BaseModel.php(838): CodeIgniter\Model->doInsert(Array)
+#6 C:\xampp\htdocs\undian\system\Model.php(797): CodeIgniter\BaseModel->insert(Array, true)
+#7 C:\xampp\htdocs\undian\app\Controllers\Hadiah.php(157): CodeIgniter\Model->insert(Array)
+#8 C:\xampp\htdocs\undian\system\CodeIgniter.php(933): App\Controllers\Hadiah->simpan()
+#9 C:\xampp\htdocs\undian\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+#10 C:\xampp\htdocs\undian\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#11 C:\xampp\htdocs\undian\system\Boot.php(363): CodeIgniter\CodeIgniter->run()
+#12 C:\xampp\htdocs\undian\system\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#13 C:\xampp\htdocs\undian\public\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#14 {main}
+CRITICAL - 2025-08-31 17:36:56 --> CodeIgniter\Database\Exceptions\DatabaseException: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL)
+[Method: POST, Route: hadiah/simpan]
+in SYSTEMPATH\Database\BaseConnection.php on line 684.
+ 1 SYSTEMPATH\Database\BaseBuilder.php(2345): CodeIgniter\Database\BaseConnection->query('INSERT INTO `hadiah` (`nama`, `deskripsi`, `gambar_url`, `bg_image_url`, `jumlah_default`, `bolehMenangLebihDariSatu`, `bolehMenangLagiSamaPrize`, `urutan_display`, `template_id`, `preset_id`) VALUES (:nama:, :deskripsi:, :gambar_url:, :bg_image_url:, :jumlah_default:, :bolehMenangLebihDariSatu:, :bolehMenangLagiSamaPrize:, :urutan_display:, :template_id:, :preset_id:)', [...], false)
+ 2 SYSTEMPATH\Model.php(394): CodeIgniter\Database\BaseBuilder->insert()
+ 3 SYSTEMPATH\BaseModel.php(838): CodeIgniter\Model->doInsert([...])
+ 4 SYSTEMPATH\Model.php(797): CodeIgniter\BaseModel->insert([...], true)
+ 5 APPPATH\Controllers\Hadiah.php(157): CodeIgniter\Model->insert([...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Hadiah->simpan()
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 17:36:56 --> [Caused by] CodeIgniter\Database\Exceptions\DatabaseException: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL)
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 332.
+ 1 SYSTEMPATH\Database\BaseConnection.php(729): CodeIgniter\Database\MySQLi\Connection->execute('INSERT INTO `hadiah` (`nama`, `deskripsi`, `gambar_url`, `bg_image_url`, `jumlah_default`, `bolehMenangLebihDariSatu`, `bolehMenangLagiSamaPrize`, `urutan_display`, `template_id`, `preset_id`) VALUES (\'SMARTPHONE\', \'\', \'http://localhost/undian/public/uploads/hadiah/1756661812_bd17c1dd3d959f7241bd.png\', \'http://localhost/undian/public/uploads/hadiah_bg/1756661815_5dd31b2c1a119e8769c7.png\', \'9\', 0, 0, \'1\', \'\', NULL)')
+ 2 SYSTEMPATH\Database\BaseConnection.php(646): CodeIgniter\Database\BaseConnection->simpleQuery('INSERT INTO `hadiah` (`nama`, `deskripsi`, `gambar_url`, `bg_image_url`, `jumlah_default`, `bolehMenangLebihDariSatu`, `bolehMenangLagiSamaPrize`, `urutan_display`, `template_id`, `preset_id`) VALUES (\'SMARTPHONE\', \'\', \'http://localhost/undian/public/uploads/hadiah/1756661812_bd17c1dd3d959f7241bd.png\', \'http://localhost/undian/public/uploads/hadiah_bg/1756661815_5dd31b2c1a119e8769c7.png\', \'9\', 0, 0, \'1\', \'\', NULL)')
+ 3 SYSTEMPATH\Database\BaseBuilder.php(2345): CodeIgniter\Database\BaseConnection->query('INSERT INTO `hadiah` (`nama`, `deskripsi`, `gambar_url`, `bg_image_url`, `jumlah_default`, `bolehMenangLebihDariSatu`, `bolehMenangLagiSamaPrize`, `urutan_display`, `template_id`, `preset_id`) VALUES (:nama:, :deskripsi:, :gambar_url:, :bg_image_url:, :jumlah_default:, :bolehMenangLebihDariSatu:, :bolehMenangLagiSamaPrize:, :urutan_display:, :template_id:, :preset_id:)', [...], false)
+ 4 SYSTEMPATH\Model.php(394): CodeIgniter\Database\BaseBuilder->insert()
+ 5 SYSTEMPATH\BaseModel.php(838): CodeIgniter\Model->doInsert([...])
+ 6 SYSTEMPATH\Model.php(797): CodeIgniter\BaseModel->insert([...], true)
+ 7 APPPATH\Controllers\Hadiah.php(157): CodeIgniter\Model->insert([...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Hadiah->simpan()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 17:36:56 --> [Caused by] mysqli_sql_exception: Cannot add or update a child row: a foreign key constraint fails (`rucika_undian`.`hadiah`, CONSTRAINT `fk_hadiah_template` FOREIGN KEY (`template_id`) REFERENCES `hadiah_templates` (`id`) ON DELETE SET NULL)
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 327.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(327): mysqli->query('INSERT INTO `hadiah` (`nama`, `deskripsi`, `gambar_url`, `bg_image_url`, `jumlah_default`, `bolehMenangLebihDariSatu`, `bolehMenangLagiSamaPrize`, `urutan_display`, `template_id`, `preset_id`) VALUES (\'SMARTPHONE\', \'\', \'http://localhost/undian/public/uploads/hadiah/1756661812_bd17c1dd3d959f7241bd.png\', \'http://localhost/undian/public/uploads/hadiah_bg/1756661815_5dd31b2c1a119e8769c7.png\', \'9\', 0, 0, \'1\', \'\', NULL)', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(729): CodeIgniter\Database\MySQLi\Connection->execute('INSERT INTO `hadiah` (`nama`, `deskripsi`, `gambar_url`, `bg_image_url`, `jumlah_default`, `bolehMenangLebihDariSatu`, `bolehMenangLagiSamaPrize`, `urutan_display`, `template_id`, `preset_id`) VALUES (\'SMARTPHONE\', \'\', \'http://localhost/undian/public/uploads/hadiah/1756661812_bd17c1dd3d959f7241bd.png\', \'http://localhost/undian/public/uploads/hadiah_bg/1756661815_5dd31b2c1a119e8769c7.png\', \'9\', 0, 0, \'1\', \'\', NULL)')
+ 3 SYSTEMPATH\Database\BaseConnection.php(646): CodeIgniter\Database\BaseConnection->simpleQuery('INSERT INTO `hadiah` (`nama`, `deskripsi`, `gambar_url`, `bg_image_url`, `jumlah_default`, `bolehMenangLebihDariSatu`, `bolehMenangLagiSamaPrize`, `urutan_display`, `template_id`, `preset_id`) VALUES (\'SMARTPHONE\', \'\', \'http://localhost/undian/public/uploads/hadiah/1756661812_bd17c1dd3d959f7241bd.png\', \'http://localhost/undian/public/uploads/hadiah_bg/1756661815_5dd31b2c1a119e8769c7.png\', \'9\', 0, 0, \'1\', \'\', NULL)')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(2345): CodeIgniter\Database\BaseConnection->query('INSERT INTO `hadiah` (`nama`, `deskripsi`, `gambar_url`, `bg_image_url`, `jumlah_default`, `bolehMenangLebihDariSatu`, `bolehMenangLagiSamaPrize`, `urutan_display`, `template_id`, `preset_id`) VALUES (:nama:, :deskripsi:, :gambar_url:, :bg_image_url:, :jumlah_default:, :bolehMenangLebihDariSatu:, :bolehMenangLagiSamaPrize:, :urutan_display:, :template_id:, :preset_id:)', [...], false)
+ 5 SYSTEMPATH\Model.php(394): CodeIgniter\Database\BaseBuilder->insert()
+ 6 SYSTEMPATH\BaseModel.php(838): CodeIgniter\Model->doInsert([...])
+ 7 SYSTEMPATH\Model.php(797): CodeIgniter\BaseModel->insert([...], true)
+ 8 APPPATH\Controllers\Hadiah.php(157): CodeIgniter\Model->insert([...])
+ 9 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Hadiah->simpan()
+10 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Hadiah))
+11 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+12 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+13 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+14 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 17:53:18 --> Error: Cannot access protected property App\Services\UndianService::$currentPreset
+[Method: GET, Route: undian/fullscreen/8/2]
+in APPPATH\Controllers\Undian.php on line 131.
+ 1 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Undian->fullscreen('8', '2')
+ 2 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Undian))
+ 3 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 4 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 5 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 6 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-08-31 17:53:37 --> Error: Cannot access protected property App\Services\UndianService::$currentPreset
+[Method: GET, Route: undian/fullscreen/8/2]
+in APPPATH\Controllers\Undian.php on line 131.
+ 1 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Undian->fullscreen('8', '2')
+ 2 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Undian))
+ 3 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 4 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 5 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 6 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
