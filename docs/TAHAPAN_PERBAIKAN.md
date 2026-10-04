@@ -134,7 +134,7 @@ Tingkat keparahan: 🔴 Kritis · 🟠 Tinggi · 🟡 Sedang · ⚪ Rendah
 
 | ID | Sev | Masalah |
 |---|---|---|
-| D-01 | 🟠 | Server asal **MariaDB 10.4**; Laragon bawaan memakai **MySQL 8.x**. Perlu uji import: `CHECK (json_valid(...))`, `current_timestamp()`, trigger `before_pemenang_insert`, dan view `v_winner_statistics` ber-`DEFINER=root@localhost`. Alternatif: pasang MariaDB di Laragon. |
+| D-01 | 🟠 | Server asal **MariaDB 10.4**, target Laragon **MySQL 8.4.3**. Perlu uji import: `CHECK (json_valid(...))`, trigger `before_pemenang_insert`, view `v_winner_statistics` ber-`DEFINER=root@localhost`. MySQL 8 juga mengaktifkan `ONLY_FULL_GROUP_BY` secara default → query `GROUP BY` dengan kolom non-agregat (mis. `PemenangModel::getStatistics` per ronde via `LEFT JOIN`) harus diuji. |
 | D-02 | 🟡 | Tabel/view tidak dipakai kode sama sekali: `animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, `v_winner_statistics`. |
 | D-03 | 🟠 | `pemenang` tidak punya kolom alasan & waktu pembatalan (`alasan_batal`, `dibatalkan_at`, `dibatalkan_by`) → dibutuhkan untuk alur **undi ulang pemenang tidak hadir** (K-10). Kode mengirim `updated_at` yang kolomnya tidak ada (diabaikan diam-diam). |
 | D-04 | 🟡 | `pemenang.verified_by` bertipe `varchar(50)` padahal diisi `admin_id` (int); tidak ada FK `pemenang.ronde_id → ronde`. |
@@ -175,7 +175,7 @@ Kriteria selesai: `git status` bersih, tidak ada file sesi/log di repo, `docs/sc
 
 ### Tahap 1 — Environment Laragon + Nginx
 
-**Tujuan:** aplikasi berjalan di Laragon (Nginx + PHP-FPM/CGI + MySQL) dengan domain `http://undian.test`.
+**Tujuan:** aplikasi berjalan di Laragon (Nginx + PHP 8.3.28 CGI + MySQL 8.4.3) dengan domain `http://undian.test`.
 
 Langkah:
 1. **Laragon**: PHP yang dipakai **8.3.28 NTS x64** (memenuhi syarat CI 4.7) dengan ekstensi `intl`, `mbstring`, `gd`, `mysqli`, `fileinfo`, `zip`, `curl`. Menu: *Laragon → PHP → Extensions*. (Log lama menunjukkan error `Class "Locale" not found` = `intl` belum aktif.)
@@ -275,7 +275,8 @@ Langkah:
    Tabel tak terpakai (`animation_presets`, `background_presets`, `sound_effects`, `undian_presets`) dibiarkan dulu, dihapus setelah konfirmasi (K-12).
 4. Tambah index gabungan (D-08 / O-05).
 5. Seeder: `AdminSeeder` (admin awal, password dari input/ENV), `DrawLockSeeder` (baris id=1), `DemoSeeder` (faker, hanya development).
-6. Uji: DB kosong → `migrate --all` + `db:seed` → aplikasi jalan; DB lama → migrasi baru tidak merusak data.
+6. **Data contoh & gambar mockup**: gambar di `public/uploads/` tetap di-commit sebagai referensi. `DemoSeeder` (development saja) mengisi peserta, hadiah, ronde, brand, template hadiah, dan preset contoh; hadiah/template yang belum punya gambar diberi **gambar mockup** tambahan (PNG sederhana bertema hadiah: TV, smartphone, kulkas, voucher, dll.) di `public/uploads/contoh/`, sehingga aplikasi langsung "berisi" setelah instalasi.
+7. Uji di **MySQL 8.4.3**: DB kosong → `migrate --all` + `db:seed` → aplikasi jalan; DB lama (hasil import dump MariaDB) → migrasi baru tidak merusak data.
 
 Kriteria selesai: instalasi bersih berjalan tanpa import SQL manual; `php spark migrate:status` semua hijau.
 
@@ -289,7 +290,7 @@ Langkah (urut prioritas):
 1. **B-01** Samakan endpoint JS fullscreen dengan route (`get-candidates`, `stop-one`, `stop-all`, `release-lock`). Pilih satu JS controller (`modules/lottery-controller.js`) dan tandai `undian.js` sebagai legacy/hapus (K-07).
 2. **B-02** Reindex kandidat (`array_values`) dan ganti algoritma pengacakan dengan partial Fisher–Yates berbasis `random_int` (O(k), tanpa `array_splice`).
 3. **B-03** Hitung `sisaKuota = jumlah_default − pemenang aktif (dibatalkan = 0)`; bila kuota penuh, undian ditolak dengan pesan jelas.
-4. **Undi ulang pemenang tidak hadir (K-10)**: tombol "Tidak hadir / Undi ulang" di daftar pemenang → pemenang dibatalkan dengan `alasan_batal = 'tidak hadir'` (tercatat di audit log) → slot kembali ke sisa kuota → undian dijalankan lagi hanya untuk slot tersebut. Peserta yang dibatalkan karena tidak hadir tidak ikut diundi ulang untuk hadiah yang sama (K-11).
+4. **Undi ulang pemenang tidak hadir (K-10)**: tombol "Tidak hadir / Undi ulang" di daftar pemenang → pemenang dibatalkan dengan `alasan_batal = 'tidak hadir'` (tercatat di audit log) → slot kembali ke sisa kuota → undian dijalankan lagi hanya untuk slot tersebut. Peserta yang dibatalkan karena tidak hadir **tetap boleh ikut** undi ulang untuk hadiah yang sama (K-11).
 5. **B-04** Pra-pemenang disaring dengan aturan hadiah yang sama seperti peserta acak (K-02): bila `bolehMenangLebihDariSatu = 0` dan peserta sudah menang hadiah lain → dilewati; bila `bolehMenangLagiSamaPrize = 0` dan sudah menang hadiah ini → dilewati. Pra-pemenang yang sudah keluar tidak terpilih lagi untuk hadiah/ronde yang sama.
 6. **B-05** `start()` memuat preset (pakai `initializeWithPreset`), simpan `preset_id` di sesi undian, `executeDraw` memuat ulang preset dari sesi.
 7. **B-06** Lock atomik: `UPDATE draw_lock SET is_locked=1, locked_by=?, locked_at=NOW() WHERE id=1 AND (is_locked=0 OR locked_at < NOW() - INTERVAL 5 MINUTE)` lalu cek `affectedRows()`; `releaseLock` hanya oleh pemilik. Seluruh draw dalam satu transaksi dengan `SELECT ... FOR UPDATE` pada data hadiah.
@@ -391,20 +392,20 @@ Kriteria selesai: semua test hijau, UAT disetujui.
 | K-06 | Kolom `category`/`is_active` template hadiah **sudah ada di DB** → dipertahankan, cukup dibuatkan migrasi. |
 | K-09 | Nama database `rucika_undian` (sesuai dump). |
 | K-10 | **Undi ulang boleh** walau kuota sudah penuh, **bila pemenang tidak hadir**: pemenang dibatalkan (alasan tercatat) lalu slot yang kosong diundi ulang. |
+| K-03b | Semua gambar di `public/uploads/` **boleh di-commit** sebagai referensi/contoh. Ditambah gambar mockup agar data contoh lengkap (Tahap 3). |
+| K-09b | Domain lokal: **`undian.test`**. |
+| K-11 | Peserta yang dibatalkan karena tidak hadir **boleh ikut** undi ulang hadiah yang sama. |
+| K-13 | Database di Laragon: **MySQL 8.4.3**. |
 
 ### 5.2 Masih perlu dikonfirmasi
 
 | ID | Pertanyaan | Usulan default |
 |---|---|---|
-| K-03b | `public/uploads/` (17 MB gambar hadiah) tetap di-commit atau dikeluarkan dari git? | Tetap di-commit sampai ada mekanisme backup terpisah |
 | K-04 | Aturan per ronde: apakah peserta yang sudah menang di ronde lain boleh ikut ronde berikutnya? | Mengikuti flag hadiah saja (perilaku sekarang) |
 | K-05 | Upgrade `intervention/image` ke v4 sekarang atau nanti? | Nanti (tetap v3, update minor) |
 | K-07 | `public/assets/js/undian.js` masih dipakai halaman lain? | Tidak — dihapus setelah verifikasi |
 | K-08 | Modul yang route-nya ada tapi belum dibuat (Preset UI, Reports, Settings, Audit, PublicDisplay, API): dibuat atau dihapus routenya? | Hapus route dulu; fitur dibuat sebagai pekerjaan terpisah |
-| K-09b | Nama domain lokal di Laragon? | `undian.test` |
-| K-11 | Peserta yang dibatalkan karena tidak hadir: boleh ikut undi ulang hadiah yang sama? | Tidak boleh untuk hadiah yang sama; tetap boleh untuk hadiah lain sesuai flag |
 | K-12 | Tabel tak terpakai (`animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view `v_winner_statistics`) dihapus? | Dihapus setelah backup |
-| K-13 | Database di Laragon: MySQL 8 (bawaan) atau MariaDB (sama dengan XAMPP)? | MySQL 8, dengan uji import dulu (D-01) |
 | K-14 | Isi `app/Views/undian/add/*` (file catatan CSS/TXT) masih diperlukan? | Pindahkan ke `docs/catatan-desain/` |
 
 ---
