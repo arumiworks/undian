@@ -1,6 +1,6 @@
 # Rencana Tahapan Perbaikan — Sistem Undian (arumiforge/undian)
 
-> Status: **Rencana disetujui sebagian — Tahap 0 sedang berjalan.** Keputusan pengguna dicatat di bagian 5.
+> Status: **Rencana disetujui. Tahap 0 selesai (PR arumiforge/undian#1), Tahap 1 sedang direview.** Semua keputusan dicatat di bagian 5.
 > Dokumen ini dibuat sebelum perubahan kode apa pun. Setiap tahap baru dikerjakan setelah tahap sebelumnya selesai dan disetujui.
 > Tanggal analisis: 2026-10-04 · Basis commit: `d156228` (initial commit) · PR: arumiforge/undian#1
 
@@ -177,6 +177,10 @@ Kriteria selesai: `git status` bersih, tidak ada file sesi/log di repo, `docs/sc
 
 **Tujuan:** aplikasi berjalan di Laragon (Nginx + PHP 8.3.28 CGI + MySQL 8.4.3) dengan domain `http://undian.test`.
 
+> **Hasil implementasi:** `docs/laragon/undian.test.conf`, template `env` dirapikan, default `app/Config/App.php` & `Database.php`, command `php spark undian:fix-urls`, dan panduan `docs/SETUP_LARAGON.md`.
+> Diuji di lingkungan CI (Linux, PHP 8.3, MySQL 8.0 dengan `ONLY_FULL_GROUP_BY`): import `docs/schema-baseline.sql` berhasil (termasuk trigger & view), login berhasil, dan menu dashboard, peserta, hadiah, ronde, pemenang, pra-pemenang, undian, brand, template hadiah merespons 200. Uji akhir di Laragon Windows tetap perlu dilakukan pengguna.
+> Catatan: di Linux halaman `/login` error 500 karena B-28 (folder `Views/Auth` vs `view('auth/login')`). Tidak berdampak di Windows; diperbaiki di Tahap 5.
+
 Langkah:
 1. **Laragon**: PHP yang dipakai **8.3.28 NTS x64** (memenuhi syarat CI 4.7) dengan ekstensi `intl`, `mbstring`, `gd`, `mysqli`, `fileinfo`, `zip`, `curl`. Menu: *Laragon → PHP → Extensions*. (Log lama menunjukkan error `Class "Locale" not found` = `intl` belum aktif.)
 2. **Virtual host Nginx** — file `C:\laragon\etc\nginx\sites-enabled\undian.test.conf` (contoh akan disertakan sebagai `docs/laragon/undian.test.conf`):
@@ -222,18 +226,18 @@ Langkah:
    database.default.username = root
    database.default.password =
    database.default.DBDriver = MySQLi
-   database.default.DBDebug = true
    database.default.charset = utf8mb4
-   database.default.DBCollat = utf8mb4_unicode_ci
-   encryption.key =                 # isi via: php spark key:generate
-   logger.threshold = 4
+   database.default.DBCollat = utf8mb4_general_ci
+   # encryption.key → isi via: php spark key:generate
    ```
    - Jangan isi `session.savePath` (nilai lama `writable/session` relatif terhadap `public/`, salah) → biarkan default `WRITEPATH . 'session'`.
-   - Hapus key yang tidak dikenal CI4 (`app.CSRFRegenerate`, `upload.*`, `draw.*`, `admin.*`) atau pindahkan ke class Config custom `app/Config/Undian.php` agar benar-benar terbaca.
-4. Ubah default di `app/Config/App.php`: `indexPage = ''`, `appTimezone = 'Asia/Jakarta'`, `defaultLocale = 'id'` (fallback bila `.env` hilang).
-5. **Migrasi URL gambar di DB** (berkaitan B-24): script/command `php spark undian:fix-urls` untuk mengganti prefix `http://localhost/undian/public/` → path relatif `uploads/...` pada kolom `hadiah.gambar_url`, `hadiah.bg_image_url`, `hadiah_templates.image_url`, `hadiah_templates.bg_image_url`, `peserta.avatar_url`. (Kode tampilan diubah ke `base_url($path)` di Tahap 5.)
+   - Key yang tidak dikenal CI4 (`app.CSRFRegenerate`, `upload.*`, `draw.*`, `admin.*`) dihapus dari template; nilainya akan dipindah ke class Config `app/Config/Undian.php` saat dipakai (Tahap 5, B-27).
+   - Pengaturan `security.*` (nama token CSRF) sengaja **tidak** diubah sekarang karena `Pemenang.php` dan `lottery-controller.js` memakai nama default `csrf_test_name`; diseragamkan di Tahap 6.
+4. Ubah default di `app/Config/App.php`: `baseURL = 'http://undian.test/'`, `indexPage = ''`, `appTimezone = 'Asia/Jakarta'`, `defaultLocale = 'id'`, `supportedLocales = ['id', 'en']`; `Database.php`: host `127.0.0.1`, `DBDebug` mati di production (fallback bila `.env` hilang).
+   - ⚠️ Sebelumnya aplikasi berjalan dengan zona waktu **UTC** (setting `Asia/Jakarta` tidak pernah terbaca), jadi waktu data lama yang ditulis aplikasi selisih 7 jam dari data baru.
+5. **Migrasi URL gambar di DB** (berkaitan B-24): command `php spark undian:fix-urls [--from ...] [--to ...] [--dry-run]` mengganti prefix `http://localhost/undian/public/` → baseURL baru (`http://undian.test/`) pada kolom `hadiah.gambar_url`, `hadiah.bg_image_url`, `hadiah_templates.image_url`, `hadiah_templates.bg_image_url`, `peserta.avatar_url`, `preset_assets.url`, dalam satu transaksi. URL tetap absolut agar view yang ada langsung berfungsi; konversi ke path relatif + `base_url()` di view dilakukan di Tahap 5.
 6. Pastikan folder `writable/` dapat ditulis oleh proses PHP.
-7. Tambah `docs/SETUP_LARAGON.md` berisi langkah instalasi lengkap (clone, `composer install`, `.env`, import DB, vhost, `php spark migrate`).
+7. Tambah `docs/SETUP_LARAGON.md` berisi langkah instalasi lengkap (clone, `composer install`, `.env`, import DB, vhost, fix URL, troubleshooting).
 
 Kriteria selesai: `http://undian.test/login` tampil, login berhasil, CSS/JS/gambar termuat, tidak ada error di `writable/logs`.
 
@@ -396,24 +400,23 @@ Kriteria selesai: semua test hijau, UAT disetujui.
 | K-09b | Domain lokal: **`undian.test`**. |
 | K-11 | Peserta yang dibatalkan karena tidak hadir **boleh ikut** undi ulang hadiah yang sama. |
 | K-13 | Database di Laragon: **MySQL 8.4.3**. |
+| K-04 | Aturan per ronde: apakah peserta yang sudah menang di ronde lain boleh ikut ronde berikutnya? → **Mengikuti flag hadiah saja (perilaku sekarang)** (default) |
+| K-05 | Upgrade `intervention/image` ke v4 sekarang atau nanti? → **Nanti (tetap v3, update minor)** (default) |
+| K-07 | `public/assets/js/undian.js` masih dipakai halaman lain? → **Tidak — dihapus setelah verifikasi** (default) |
+| K-08 | Modul yang route-nya ada tapi belum dibuat (Preset UI, Reports, Settings, Audit, PublicDisplay, API): dibuat atau dihapus routenya? → **Hapus route dulu; fitur dibuat sebagai pekerjaan terpisah** (default) |
+| K-12 | Tabel tak terpakai (`animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view `v_winner_statistics`) dihapus? → **Dihapus setelah backup** (default) |
+| K-14 | Isi `app/Views/undian/add/*` (file catatan CSS/TXT) masih diperlukan? → **Pindahkan ke `docs/catatan-desain/`** (default) |
 
 ### 5.2 Masih perlu dikonfirmasi
 
-| ID | Pertanyaan | Usulan default |
-|---|---|---|
-| K-04 | Aturan per ronde: apakah peserta yang sudah menang di ronde lain boleh ikut ronde berikutnya? | Mengikuti flag hadiah saja (perilaku sekarang) |
-| K-05 | Upgrade `intervention/image` ke v4 sekarang atau nanti? | Nanti (tetap v3, update minor) |
-| K-07 | `public/assets/js/undian.js` masih dipakai halaman lain? | Tidak — dihapus setelah verifikasi |
-| K-08 | Modul yang route-nya ada tapi belum dibuat (Preset UI, Reports, Settings, Audit, PublicDisplay, API): dibuat atau dihapus routenya? | Hapus route dulu; fitur dibuat sebagai pekerjaan terpisah |
-| K-12 | Tabel tak terpakai (`animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view `v_winner_statistics`) dihapus? | Dihapus setelah backup |
-| K-14 | Isi `app/Views/undian/add/*` (file catatan CSS/TXT) masih diperlukan? | Pindahkan ke `docs/catatan-desain/` |
+Tidak ada — semua keputusan mengikuti jawaban pengguna atau usulan default.
 
 ---
 
 ## 6. Checklist Progres
 
-- [ ] Tahap 0 — Persiapan & Baseline *(sebagian: dump skema, `.gitignore`, `vendor/`/sesi/log keluar dari git)*
-- [ ] Tahap 1 — Environment Laragon + Nginx
+- [x] Tahap 0 — Persiapan & Baseline *(dump skema, `.gitignore`, `vendor/`/sesi/log keluar dari git; poin 4 & 6 digabung ke tahap berikutnya)*
+- [ ] Tahap 1 — Environment Laragon + Nginx *(implementasi selesai, menunggu uji di Laragon)*
 - [ ] Tahap 2 — Update CodeIgniter & Dependency Composer
 - [ ] Tahap 3 — Skema Database & Migrasi
 - [ ] Tahap 4 — Perbaikan Bug Kritis Alur Undian
