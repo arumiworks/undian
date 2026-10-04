@@ -1,6 +1,6 @@
 # Rencana Tahapan Perbaikan — Sistem Undian (arumiforge/undian)
 
-> Status: **Rencana disetujui. Tahap 0 selesai (PR arumiforge/undian#1), Tahap 1 sedang direview.** Semua keputusan dicatat di bagian 5.
+> Status: **Rencana disetujui. Tahap 0 selesai (PR arumiforge/undian#1), Tahap 1 sedang direview, Tahap 2 selesai diimplementasikan (branch `claude/tahap-2-ci47-composer`).** Semua keputusan dicatat di bagian 5.
 > Dokumen ini dibuat sebelum perubahan kode apa pun. Setiap tahap baru dikerjakan setelah tahap sebelumnya selesai dan disetujui.
 > Tanggal analisis: 2026-10-04 · Basis commit: `d156228` (initial commit) · PR: arumiforge/undian#1
 
@@ -30,7 +30,7 @@
 
 | Aspek | Kondisi |
 |---|---|
-| Framework | CodeIgniter **4.6.3**, disalin manual di folder `system/` (bukan lewat Composer) |
+| Framework | CodeIgniter **4.6.3**, disalin manual di folder `system/` (bukan lewat Composer) → **Tahap 2: 4.7.4 via Composer** |
 | Versi CI terbaru | **4.7.4** (Juli 2026, butuh PHP ^8.2). Jalur 4.6.x terakhir: 4.6.5 |
 | PHP | `composer.json` minta `^8.1` (PHP 8.1 sudah EOL sejak 31 Des 2025) |
 | Server sebelumnya | XAMPP/Apache (`C:\xampp\htdocs\undian`, baseURL `http://localhost/undian/public/`) |
@@ -247,6 +247,18 @@ Kriteria selesai: `http://undian.test/login` tampil, login berhasil, CSS/JS/gamb
 
 **Tujuan:** framework dikelola Composer, versi terbaru dan didukung, dependency tidak terpakai dibuang.
 
+> **Hasil implementasi (branch `claude/tahap-2-ci47-composer`):**
+> - **CodeIgniter 4.7.4** dari paket `codeigniter4/framework ^4.7`. Folder `system/` dihapus (sebelum dihapus dicek: isinya identik dengan rilis resmi 4.6.3, tidak ada modifikasi lokal). `Paths::$systemDirectory` → `vendor/codeigniter4/framework/system`. PHP minimal `^8.2` (juga di `public/index.php` & `spark`).
+> - **Dihapus:** `monolog/monolog`, `ramsey/uuid`, `vlucas/phpdotenv` (grep: tidak dipakai di `app/`, `tests/`, `public/`), `predis/predis` (dev; `PredisHandler` di `Config/Cache.php` hanya referensi class bawaan CI).
+> - **Dipindah:** `fakerphp/faker` → `require-dev`.
+> - **Versi akhir:** phpspreadsheet 5.10.0, laminas-escaper 2.18.0, intervention/image 3.11.9 (tetap v3, K-05), psr/log 3.0.2; dev: PHPUnit 11.5.56, coding-standard 1.9.2, php-cs-fixer 3.95.27, kint 6.1.0, cs-config 3.29.0, php_codesniffer 3.13.6, vfsstream 1.6.12.
+> - **Ditambah:** `ext-gd`, `ext-fileinfo`, `ext-zip` di `require`; `autoload-dev` `Tests\Support\`.
+> - **Script composer:** `post-create-project-cmd` tidak lagi memanggil seeder `InitialSeeder` (B-26; seeder dibuat di Tahap 3). `composer test` = `phpunit --no-coverage` (config bawaan CI gagal bila tidak ada Xdebug/PCOV), laporan coverage lewat `composer test-coverage`.
+> - **File proyek** disinkronkan dengan appstarter 4.7.4 memakai 3-way merge (proyek ↔ 4.6.3 ↔ 4.7.4), kustomisasi `App`, `Database`, `Filters` (alias `auth`), `Logger`, `Routes` tetap utuh. Config baru `Hostnames.php`, `WorkerMode.php`; kunci `synchronous` grup DB `tests` (4.6.4); `Migrations::$lock`, `Routing::$useControllerAttributes`, `Encryption::$previousKeys`, dll. mengikuti default 4.7.4. `phpunit.xml.dist` → `phpunit.dist.xml` (bootstrap dari `vendor/`).
+> - **Breaking change 4.7** (regex_match `{{ }}`, validasi primary key di Model, Entity, method deprecated yang dihapus, `random_string` basic/md5/sha1, `Session::stop()`) dicek dengan grep di `app/`: **tidak ada kode yang terdampak**, jadi tidak ada perubahan kode aplikasi di tahap ini.
+> - **Hasil uji** (Linux, PHP 8.3, MySQL 8.0, dump `docs/schema-baseline.sql`): `composer validate` OK, `composer audit` tanpa advisory, `php spark --version` = 4.7.4, `php spark list` memuat `undian:fix-urls`, `php spark routes` jalan, `composer test` 5/5 lulus. Login + dashboard, peserta, hadiah, ronde, pemenang, pra-pemenang, undian, brand, template hadiah = 200 (sama dengan baseline), juga halaman edit, export Excel peserta, `undian/get-candidates`, dan simpan peserta (POST). Semua route GET tanpa parameter diuji: error yang tersisa hanya bug lama yang sudah tercatat (B-15, B-16, B-19, B-28) — tidak ada error baru di `writable/logs`.
+> - `README.md` (README bawaan CI, masih menyebut PHP 8.1) dibiarkan; diganti di Tahap 8.
+
 Langkah:
 1. Ubah struktur ke model **appstarter**: tambahkan `"codeigniter4/framework": "^4.7"` ke `require`, hapus folder `system/` dari repo, ubah autoload (hapus `"CodeIgniter\\": "system/"`), sesuaikan `app/Config/Paths.php` → `$systemDirectory = __DIR__ . '/../../vendor/codeigniter4/framework/system'`.
 2. Naikkan `"php": "^8.2"` (syarat CI 4.7).
@@ -417,7 +429,7 @@ Tidak ada — semua keputusan mengikuti jawaban pengguna atau usulan default.
 
 - [x] Tahap 0 — Persiapan & Baseline *(dump skema, `.gitignore`, `vendor/`/sesi/log keluar dari git; poin 4 & 6 digabung ke tahap berikutnya)*
 - [ ] Tahap 1 — Environment Laragon + Nginx *(implementasi selesai, menunggu uji di Laragon)*
-- [ ] Tahap 2 — Update CodeIgniter & Dependency Composer
+- [x] Tahap 2 — Update CodeIgniter & Dependency Composer *(CI 4.7.4 via Composer, dependency dirapikan; menunggu `composer install` & uji di Laragon)*
 - [ ] Tahap 3 — Skema Database & Migrasi
 - [ ] Tahap 4 — Perbaikan Bug Kritis Alur Undian
 - [ ] Tahap 5 — Perbaikan Bug Modul CRUD & Routing

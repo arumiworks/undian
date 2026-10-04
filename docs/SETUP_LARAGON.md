@@ -40,6 +40,8 @@ composer install
 
 > Folder `vendor/` tidak disimpan di git, jadi `composer install` **wajib** dijalankan setiap kali clone baru atau setelah `composer.json` berubah.
 
+> Sejak Tahap 2, framework CodeIgniter (4.7.x) juga dipasang lewat Composer di `vendor/codeigniter4/framework` — folder `system/` sudah tidak ada di repo. Untuk checkout lama: `git pull` lalu `composer install` (bila masih ada folder `system/` sisa, boleh dihapus).
+
 ---
 
 ## 3. File `.env`
@@ -153,6 +155,9 @@ Contoh dengan prefix lain: `php spark undian:fix-urls --from "http://localhost:8
 | Halaman `/login` atau menu lain `404 Not Found` dari Nginx | `root` tidak mengarah ke `public/`, atau `try_files` tidak ada. Cek file vhost. |
 | Muncul daftar file / source code | `root` mengarah ke root proyek. Arahkan ke `.../undian/public`. |
 | `Class "Locale" not found` | Ekstensi `intl` belum aktif. |
+| `Failed opening required '.../vendor/codeigniter4/framework/system/Boot.php'` atau `vendor/autoload.php` tidak ada | Dependency belum terpasang. Jalankan `composer install`. |
+| `composer install` gagal: `requires ext-gd / ext-zip / ext-fileinfo` | Aktifkan ekstensi tersebut di *Laragon → PHP → Extensions*, lalu ulangi. |
+| `Your PHP version must be 8.2 or higher` | Laragon masih memakai PHP lama. Pilih PHP 8.3.28 di *Menu → PHP → Version*. |
 | `Unable to connect to the database` | MySQL belum jalan, atau nama DB/user di `.env` salah. |
 | Gambar hadiah tidak tampil | Jalankan `php spark undian:fix-urls` (langkah 6). |
 | Error tulis file sesi/log | Pastikan folder `writable/` dapat ditulis. |
