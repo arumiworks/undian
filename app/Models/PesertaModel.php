@@ -2,13 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Traits\AcaraScoped;
 use CodeIgniter\Model;
 
 class PesertaModel extends Model
 {
+    use AcaraScoped;
+
     protected $table            = 'peserta';
     protected $primaryKey       = 'id';
     protected $allowedFields    = [
+        'acara_id',
         'nama',
         'kontak',
         'external_code',
@@ -23,7 +27,9 @@ class PesertaModel extends Model
     protected $updatedField     = 'updated_at';
     protected $returnType       = 'array';
 
-    protected $beforeInsert     = ['generateCodes'];
+    protected $beforeInsert     = ['isiAcaraId', 'generateCodes'];
+    protected $beforeInsertBatch = ['isiAcaraId'];
+    protected $beforeFind       = ['scopeAcara'];
     protected $beforeUpdate     = ['setUpdatedAt'];
 
     /** 
@@ -164,7 +170,7 @@ class PesertaModel extends Model
     public function getPesertaBelumMenang()
     {
         $db = \Config\Database::connect();
-        return $db->table('peserta p')
+        return filter_acara($db->table('peserta p'), 'p.acara_id')
             ->select('p.*')
             ->join('pemenang pm', 'p.id = pm.peserta_id AND pm.dibatalkan = 0', 'left')
             ->where('pm.id IS NULL')

@@ -1,5 +1,7 @@
 # Rencana Tahapan Perbaikan — Sistem Undian (arumiforge/undian)
 
+> **Update 2026-10-08 — Perombakan multi-acara & layar 3D:** Tahap 3 (migrasi) dan Tahap 4 (alur undian) selesai, ditambah fitur acara/tempat + spesifikasi layar, layar undian Babylon.js berbasis rasio, perintah `php spark` (install, admin:password, undian:reset, undian:backup) dan skrip deploy Laragon. Lihat [`docs/perombakan/`](perombakan/01-ANALISIS.md) (Analisis · Desain · Deploy). Keputusan baru K-15 s.d. K-18 dicatat di Dokumen 1 §5.
+>
 > Status: **Rencana disetujui. Tahap 0 selesai (PR arumiforge/undian#1), Tahap 1 sedang direview, Tahap 2 selesai diimplementasikan (branch `claude/tahap-2-ci47-composer`).** Semua keputusan dicatat di bagian 5.
 > Dokumen ini dibuat sebelum perubahan kode apa pun. Setiap tahap baru dikerjakan setelah tahap sebelumnya selesai dan disetujui.
 > Tanggal analisis: 2026-10-04 · Basis commit: `d156228` (initial commit) · PR: arumiforge/undian#1
@@ -430,9 +432,9 @@ Tidak ada — semua keputusan mengikuti jawaban pengguna atau usulan default.
 - [x] Tahap 0 — Persiapan & Baseline *(dump skema, `.gitignore`, `vendor/`/sesi/log keluar dari git; poin 4 & 6 digabung ke tahap berikutnya)*
 - [ ] Tahap 1 — Environment Laragon + Nginx *(implementasi selesai, menunggu uji di Laragon)*
 - [x] Tahap 2 — Update CodeIgniter & Dependency Composer *(CI 4.7.4 via Composer, dependency dirapikan; menunggu `composer install` & uji di Laragon)*
-- [ ] Tahap 3 — Skema Database & Migrasi
-- [ ] Tahap 4 — Perbaikan Bug Kritis Alur Undian
-- [ ] Tahap 5 — Perbaikan Bug Modul CRUD & Routing
+- [x] Tahap 3 — Skema Database & Migrasi *(3 migrasi idempoten + tabel `acara`, `undian:install`, `DemoSeeder` — lihat `docs/perombakan/02-DESAIN-PEROMBAKAN.md` §2)*
+- [x] Tahap 4 — Perbaikan Bug Kritis Alur Undian *(B-01–B-11, lock per acara, undi ulang — Dokumen 2 §3 & §7)*
+- [ ] Tahap 5 — Perbaikan Bug Modul CRUD & Routing *(sebagian: B-13, B-14, B-15, B-16, B-18, B-19, B-20, B-28 selesai)*
 - [ ] Tahap 6 — Pengamanan
 - [ ] Tahap 7 — Optimasi Kode & Performa
 - [ ] Tahap 8 — Testing, QA & Dokumentasi

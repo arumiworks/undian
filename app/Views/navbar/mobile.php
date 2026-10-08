@@ -199,6 +199,7 @@ footer a:hover { transform: translateY(-2px); }
 <?php
 $mobile = $mobile ?? [
     'dashboard' => ['label' => 'Home', 'icon' => 'fas fa-tachometer-alt', 'url' => base_url('dashboard')],
+    'acara' => ['label' => 'Acara', 'icon' => 'fas fa-map-marker-alt', 'url' => base_url('acara')],
     'peserta' => ['label' => 'Peserta', 'icon' => 'fas fa-users', 'url' => base_url('peserta')],
     'hadiah' => ['label' => 'Hadiah', 'icon' => 'fas fa-gift', 'url' => base_url('hadiah')],
     'undian' => ['label' => 'Undian', 'icon' => 'fas fa-play', 'url' => base_url('undian'), 'gradient' => true],

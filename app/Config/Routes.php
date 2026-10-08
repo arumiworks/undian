@@ -15,7 +15,19 @@ $routes->get('/logout', 'Auth::logout');
 $routes->group('', ['filter' => 'auth'], function ($routes) {
     // Dashboard
     $routes->get('/dashboard', 'Dashboard::index');
-    $routes->get('/dashboard/ringkasan', 'Dashboard::lihatRingkasan');
+
+    // Acara (tempat + spesifikasi layar)
+    $routes->group('acara', static function ($routes) {
+        $routes->get('/', 'Acara::index');
+        $routes->get('tambah', 'Acara::tambah');
+        $routes->post('simpan', 'Acara::simpan');
+        $routes->get('edit/(:num)', 'Acara::edit/$1');
+        $routes->post('update/(:num)', 'Acara::update/$1');
+        $routes->post('pilih/(:num)', 'Acara::pilih/$1');
+        $routes->post('reset/(:num)', 'Acara::reset/$1');
+        $routes->post('hapus/(:num)', 'Acara::hapus/$1');
+        $routes->get('uji-layar/(:num)', 'Acara::ujiLayar/$1');
+    });
 
     // Peserta Management
     $routes->group('peserta', function ($routes) {
@@ -46,12 +58,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->delete('hapus/(:num)', 'Hadiah::hapus/$1');
         $routes->post('upload-gambar/(:num)', 'Hadiah::uploadGambar/$1');
         $routes->post('upload-bg/(:num)', 'Hadiah::uploadBackground/$1');
-        $routes->post('hadiah/bulk-delete', 'Hadiah::bulkDelete');
-
-        ///new
-        $routes->post('upload-image', 'Hadiah::uploadImage');
-        $routes->post('apply-template', 'Hadiah::applyTemplate');
-        $routes->get('by-ronde/(:num)', 'Hadiah::byRonde/$1');
+        $routes->post('bulk-delete', 'Hadiah::bulkDelete');
     });
 
     // Ronde Management
@@ -80,40 +87,25 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     });
 
     // Undian
-    $routes->group('undian', function ($routes) {
+    $routes->group('undian', static function ($routes) {
         $routes->get('/', 'Undian::index');
-        $routes->post('initialize', 'Undian::initialize');
-        $routes->get('fullscreen/(:num)/(:num)', 'Undian::fullscreen/$1/$2');
+        $routes->get('info', 'Undian::info');
+        $routes->get('layar/(:num)/(:num)', 'Undian::layar/$1/$2');
         $routes->post('start', 'Undian::start');
-        $routes->get('get-candidates', 'Undian::getCandidates');
+        $routes->post('stop', 'Undian::stop');
         $routes->post('stop-one', 'Undian::stopOne');
         $routes->post('stop-all', 'Undian::stopAll');
         $routes->post('release-lock', 'Undian::releaseLock');
         $routes->get('status', 'Undian::status');
-        $routes->post('preview', 'Undian::preview');
         $routes->post('save-preset', 'Undian::savePreset');
-        $routes->post('clone-preset/(:num)', 'Undian::clonePreset/$1');
 
-        // Legacy routes for backward compatibility
-        $routes->get('mulai/(:num)/(:num)', 'Undian::fullscreen/$1/$2');
-        $routes->post('ambil-kandidat', 'Undian::getCandidates');
+        // URL lama tetap diarahkan ke layar baru
+        $routes->get('fullscreen/(:num)/(:num)', 'Undian::layar/$1/$2');
+        $routes->get('mulai/(:num)/(:num)', 'Undian::layar/$1/$2');
     });
 
-    // Preset Management
-    $routes->group('preset', function ($routes) {
-        $routes->get('/', 'Preset::index');
-        $routes->get('create', 'Preset::create');
-        $routes->post('store', 'Preset::store');
-        $routes->get('edit/(:num)', 'Preset::edit/$1');
-        $routes->post('update/(:num)', 'Preset::update/$1');
-        $routes->delete('delete/(:num)', 'Preset::delete/$1');
-        $routes->post('clone/(:num)', 'Preset::clone/$1');
-        $routes->get('preview/(:num)', 'Preset::preview/$1');
-        $routes->get('export/(:num)', 'Preset::export/$1');
-        $routes->post('import', 'Preset::import');
-        $routes->post('set-default/(:num)', 'Preset::setDefault/$1');
-    });
-
+    // Modul Preset belum punya view (B-16) — preset dibuat/dipilih dari
+    // halaman Persiapan Undian (undian/save-preset).
 
     // Pemenang
     $routes->group('pemenang', function ($routes) {
@@ -148,77 +140,10 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->post('update/(:num)', 'Brand::update/$1');
         $routes->delete('hapus/(:num)', 'Brand::hapus/$1');
     });
-    // Templates Management
-    $routes->group('templates', function ($routes) {
-        $routes->get('/', 'Templates::index');
-        $routes->get('create', 'Templates::create');
-        $routes->post('store', 'Templates::store');
-        $routes->get('edit/(:num)', 'Templates::edit/$1');
-        $routes->post('update/(:num)', 'Templates::update/$1');
-        $routes->delete('delete/(:num)', 'Templates::delete/$1');
-        $routes->get('preview/(:num)', 'Templates::preview/$1');
-        $routes->get('by-category/(:any)', 'Templates::byCategory/$1');
-    });
 
-    // Reports
-    $routes->group('reports', function ($routes) {
-        $routes->get('/', 'Reports::index');
-        $routes->get('undian', 'Reports::undian');
-        $routes->get('pemenang', 'Reports::pemenang');
-        $routes->get('statistik', 'Reports::statistik');
-        $routes->get('export/(:any)', 'Reports::export/$1');
-    });
-
-    // Settings
-    $routes->group('settings', function ($routes) {
-        $routes->get('/', 'Settings::index');
-        $routes->post('update', 'Settings::update');
-        $routes->get('profile', 'Settings::profile');
-        $routes->post('update-profile', 'Settings::updateProfile');
-        $routes->post('change-password', 'Settings::changePassword');
-        $routes->get('system', 'Settings::system');
-        $routes->post('update-system', 'Settings::updateSystem');
-        $routes->get('backup', 'Settings::backup');
-        $routes->post('create-backup', 'Settings::createBackup');
-        $routes->post('restore-backup', 'Settings::restoreBackup');
-    });
-
-    // Audit Log
-    $routes->get('audit', 'Audit::index');
-    $routes->get('audit/detail/(:num)', 'Audit::detail/$1');
+    // Statistik ringkas (AJAX dashboard)
+    $routes->get('api/stats', 'Api\\Stats::index');
 });
 
-
-
-// API Routes untuk AJAX
-$routes->group('api', ['filter' => 'auth'], function ($routes) {
-    $routes->get('peserta/search', 'Api\PesertaApi::search');
-    $routes->get('hadiah/list', 'Api\HadiahApi::list');
-    $routes->get('ronde/active', 'Api\RondeApi::active');
-    $routes->post('undian/check-lock', 'Api\UndianApi::checkLock');
-    $routes->get('hadiah/(:num)', 'Api::getHadiah/$1');
-    $routes->get('ronde/(:num)', 'Api::getRonde/$1');
-    $routes->get('preset/(:num)', 'Api::getPreset/$1');
-    $routes->post('validate-kupon', 'Api::validateKupon');
-    $routes->get('statistics', 'Api::getStatistics');
-    $routes->get('check-eligibility', 'Api::checkEligibility');
-});
-// Public Routes (No Authentication Required)
-$routes->group('public', function ($routes) {
-    $routes->get('display', 'PublicDisplay::index');
-    $routes->get('winners', 'PublicDisplay::winners');
-    $routes->get('live-draw/(:num)/(:num)', 'PublicDisplay::liveDraw/$1/$2');
-});
-
-
-$routes->get('api/stats', 'Api\Stats::index');
-
-// Development Routes (Only in development environment)
-if (ENVIRONMENT === 'development') {
-    $routes->group('dev', function ($routes) {
-        $routes->get('test-preset', 'Dev::testPreset');
-        $routes->get('test-animation', 'Dev::testAnimation');
-        $routes->get('seed-data', 'Dev::seedData');
-        $routes->get('clear-cache', 'Dev::clearCache');
-    });
-}
+// Route ke controller yang belum dibuat (templates, reports, settings, audit,
+// api/*, public/*, dev/*) dihapus — lihat docs/perombakan/01-ANALISIS.md (B-15).

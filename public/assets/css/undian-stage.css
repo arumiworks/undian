@@ -1,0 +1,6 @@
+/* Dasar panggung rasio tetap — dipakai layar undian & uji layar. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body.undian-body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden; }
+body.undian-body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+.stage-viewport { position: fixed; inset: 0; overflow: hidden; background: #000; }
+.stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; overflow: hidden; contain: layout paint; }

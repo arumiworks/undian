@@ -350,7 +350,7 @@ class PraPemenang extends BaseController
         );
 
         $db = \Config\Database::connect();
-        $builder = $db->table('pra_pemenang pp')
+        $builder = filter_acara($db->table('pra_pemenang pp'), 'pp.acara_id')
             ->select('pp.*, peserta.nama as peserta_nama, peserta.kontak, peserta.external_code,
                  hadiah.nama as hadiah_nama, hadiah.deskripsi as hadiah_deskripsi, hadiah.jumlah_default,
                  ronde.nama as ronde_nama, ronde.status as ronde_status')
@@ -738,7 +738,7 @@ class PraPemenang extends BaseController
         ];
 
         // Group by hadiah
-        $byHadiah = $db->table('pra_pemenang pp')
+        $byHadiah = filter_acara($db->table('pra_pemenang pp'), 'pp.acara_id')
             ->select('hadiah.nama, COUNT(pp.id) as total')
             ->join('hadiah', 'hadiah.id = pp.hadiah_id')
             ->groupBy('pp.hadiah_id')
@@ -750,7 +750,7 @@ class PraPemenang extends BaseController
         }
 
         // Group by ronde
-        $byRonde = $db->table('pra_pemenang pp')
+        $byRonde = filter_acara($db->table('pra_pemenang pp'), 'pp.acara_id')
             ->select('ronde.nama, COUNT(pp.id) as total')
             ->join('ronde', 'ronde.id = pp.ronde_id', 'left')
             ->groupBy('pp.ronde_id')

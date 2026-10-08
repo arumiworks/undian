@@ -35,7 +35,7 @@ class Dashboard extends BaseController
             'statistik' => $this->getStatistik(),
             'hadiah_list' => $this->hadiahModel->getWithPemenangCount(),
             'ronde_aktif' => $this->rondeModel->getActiveRonde(),
-            'pemenang_terbaru' => $this->pemenangModel->getAllWithDetails(10),
+            'pemenang_terbaru' => $this->pemenangModel->getLatest(10),
             'audit_terbaru' => $this->auditModel->getWithAdmin(5)
         ];
         
@@ -63,7 +63,7 @@ class Dashboard extends BaseController
         $db = \Config\Database::connect();
         
         // Hitung total kuota hadiah
-        $totalKuota = $db->table('hadiah')
+        $totalKuota = filter_acara($db->table('hadiah'))
             ->selectSum('jumlah_default', 'total')
             ->get()
             ->getRow()
@@ -75,7 +75,7 @@ class Dashboard extends BaseController
             ->countAllResults();
         
         // Hitung preselected aktif
-        $preselectedAktif = $db->table('pra_pemenang pp')
+        $preselectedAktif = filter_acara($db->table('pra_pemenang pp'), 'pp.acara_id')
             ->join('ronde r', 'r.id = pp.ronde_id')
             ->where('r.status', 'open')
             ->countAllResults();

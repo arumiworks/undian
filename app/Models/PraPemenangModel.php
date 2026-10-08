@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Traits\AcaraScoped;
 use CodeIgniter\Model;
 
 class PraPemenangModel extends Model
 {
+    use AcaraScoped;
+
     protected $table = 'pra_pemenang';
     protected $primaryKey = 'id';
     protected $useAutoIncrement = true;
@@ -14,12 +17,17 @@ class PraPemenangModel extends Model
     protected $protectFields = true;
 
     protected $allowedFields = [
+        'acara_id',
         'peserta_id',
         'hadiah_id',
         'ronde_id',
         'catatan',
         'created_at'
     ];
+
+    protected $beforeInsert = ['isiAcaraId'];
+    protected $beforeInsertBatch = ['isiAcaraId'];
+    protected $beforeFind   = ['scopeAcara'];
 
     protected $useTimestamps = false;
     protected $dateFormat = 'datetime';
@@ -48,7 +56,7 @@ class PraPemenangModel extends Model
     public function getByHadiah($hadiahId)
     {
         $db = \Config\Database::connect();
-        return $db->table($this->table . ' pp')
+        return filter_acara($db->table($this->table . ' pp'), 'pp.acara_id')
             ->select('pp.*, peserta.nama as peserta_nama, peserta.kupon_undian')
             ->join('peserta', 'peserta.id = pp.peserta_id')
             ->where('pp.hadiah_id', $hadiahId)
@@ -63,7 +71,7 @@ class PraPemenangModel extends Model
     public function getByRonde($rondeId)
     {
         $db = \Config\Database::connect();
-        return $db->table($this->table . ' pp')
+        return filter_acara($db->table($this->table . ' pp'), 'pp.acara_id')
             ->select('pp.*, peserta.nama as peserta_nama, hadiah.nama as hadiah_nama')
             ->join('peserta', 'peserta.id = pp.peserta_id')
             ->join('hadiah', 'hadiah.id = pp.hadiah_id')
@@ -110,7 +118,7 @@ class PraPemenangModel extends Model
         ];
 
         // Per hadiah
-        $perHadiah = $db->table($this->table . ' pp')
+        $perHadiah = filter_acara($db->table($this->table . ' pp'), 'pp.acara_id')
             ->select('hadiah.nama, COUNT(pp.id) as total')
             ->join('hadiah', 'hadiah.id = pp.hadiah_id')
             ->groupBy('pp.hadiah_id')
@@ -120,7 +128,7 @@ class PraPemenangModel extends Model
         $stats['per_hadiah'] = $perHadiah;
 
         // Per ronde
-        $perRonde = $db->table($this->table . ' pp')
+        $perRonde = filter_acara($db->table($this->table . ' pp'), 'pp.acara_id')
             ->select('ronde.nama, COUNT(pp.id) as total')
             ->join('ronde', 'ronde.id = pp.ronde_id', 'left')
             ->groupBy('pp.ronde_id')
@@ -136,7 +144,7 @@ class PraPemenangModel extends Model
     public function getWithDetails()
     {
         $db = \Config\Database::connect();
-        return $db->table($this->table . ' pp')
+        return filter_acara($db->table($this->table . ' pp'), 'pp.acara_id')
             ->select('pp.*, peserta.nama as peserta_nama, hadiah.nama as hadiah_nama, ronde.nama as ronde_nama')
             ->join('peserta', 'peserta.id = pp.peserta_id')
             ->join('hadiah', 'hadiah.id = pp.hadiah_id')
@@ -149,7 +157,7 @@ class PraPemenangModel extends Model
     public function getFiltered($hadiah = null, $ronde = null, $search = null)
     {
         $db = \Config\Database::connect();
-        $builder = $db->table($this->table . ' pp')
+        $builder = filter_acara($db->table($this->table . ' pp'), 'pp.acara_id')
             ->select('pp.*, peserta.nama as peserta_nama, hadiah.nama as hadiah_nama, ronde.nama as ronde_nama')
             ->join('peserta', 'peserta.id = pp.peserta_id')
             ->join('hadiah', 'hadiah.id = pp.hadiah_id')

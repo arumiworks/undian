@@ -116,6 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <?php
                 $links = [
                     'dashboard' => ['label' => 'Home', 'icon' => 'fas fa-tachometer-alt', 'url' => base_url('dashboard')],
+                    'acara' => ['label' => 'Acara', 'icon' => 'fas fa-map-marker-alt', 'url' => base_url('acara')],
                     'peserta' => ['label' => 'Peserta', 'icon' => 'fas fa-users', 'url' => base_url('peserta')],
                     'hadiah' => ['label' => 'Hadiah', 'icon' => 'fas fa-gift', 'url' => base_url('hadiah')],
                     'ronde' => ['label' => 'Ronde', 'icon' => 'fas fa-clock', 'url' => base_url('ronde')],
@@ -141,9 +142,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 <?php endforeach; ?>
             </div>
 
+            <!-- Acara aktif -->
+            <?= view('navbar/acara_switcher') ?>
+
             <!-- User info -->
             <div class="flex items-center space-x-4">
-                <span class="text-gray-600 text-sm hidden sm:inline-flex">
+                <span class="text-gray-600 text-sm hidden 2xl:inline-flex">
                     <i class="fas fa-user-circle mr-1"></i>
                     <?= session()->get('nama') ?>
                 </span>

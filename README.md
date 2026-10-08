@@ -1,60 +1,52 @@
-# CodeIgniter 4 Framework
+# Sistem Undian
 
-## What is CodeIgniter?
+Aplikasi undian (lucky draw) untuk acara: kelola peserta, hadiah, ronde, pra-pemenang, lalu tampilkan undian 3D di monitor, proyektor, atau videotron.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+- **Multi-acara** — setiap acara (mis. *Gathering Semarang*, *Expo Surabaya*) punya tempat, spesifikasi layar, dan data sendiri; beberapa acara bisa mengundi bersamaan.
+- **Layar mengikuti rasio** — 16:9, 32:9, 8:3, 9:16, atau custom dari resolusi/ukuran videotron; tampilan identik di layar berapa pun ukurannya.
+- **Layar undian 3D (Babylon.js)** — kartu reel bergaya mesin slot, flip 3D, sinar panggung, confetti 3D, kembang api; 6 tema; berjalan **tanpa internet**.
+- **Undian adil & aman** — pemenang ditentukan server (CSPRNG, Fisher–Yates), kuota terjaga, pra-pemenang mengikuti aturan hadiah, undi ulang untuk pemenang tidak hadir, audit log.
 
-This repository holds the distributable version of the framework.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+Stack: CodeIgniter 4.7 · PHP 8.2+ · MySQL 8.4 · Babylon.js 9.27 · GSAP · Howler.
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+## Instalasi (Laragon, Windows)
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+```bat
+cd C:\laragon\www
+git clone https://github.com/arumiforge/undian.git
+cd undian
+deploy\laragon\install.bat --demo
+```
 
-## Important Change with index.php
+Laragon → Menu → Nginx → Reload → buka `http://undian.test/login`.
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+## Perintah penting
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+| Perintah | Fungsi |
+|---|---|
+| `php spark undian:install` | buat database, migrasi semua tabel, admin pertama |
+| `php spark migrate --all` | migrasi baru setelah update |
+| `php spark admin:password admin` | atur / reset password admin |
+| `php spark undian:reset --scope hasil\|data\|semua [--acara ID]` | reset data (backup otomatis) |
+| `php spark undian:backup` | backup database |
+| `deploy\laragon\menu.bat` | menu operator |
 
-**Please** read the user guide for a better explanation of how CI4 works!
+## Dokumentasi
 
-## Repository Management
+1. [Analisis kode & temuan](docs/perombakan/01-ANALISIS.md)
+2. [Desain perombakan](docs/perombakan/02-DESAIN-PEROMBAKAN.md) — model data multi-acara, rasio layar, layar 3D, alur undian
+3. [Deploy Laragon & operasional acara](docs/perombakan/03-DEPLOY-LARAGON.md)
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+Rencana tahapan perbaikan: [docs/TAHAPAN_PERBAIKAN.md](docs/TAHAPAN_PERBAIKAN.md).
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+## Test
 
-## Contributing
+```bash
+vendor/bin/phpunit
+```
 
-We welcome contributions from the community.
+Test integrasi undian butuh MySQL — lihat Dokumen 2 §9.
 
-Please read the [*Contributing to CodeIgniter*](https://github.com/codeigniter4/CodeIgniter4/blob/develop/CONTRIBUTING.md) section in the development repository.
+## Lisensi pihak ketiga
 
-## Server Requirements
-
-PHP version 8.1 or higher is required, with the following extensions installed:
-
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
-
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - If you are still using PHP 7.4 or 8.0, you should upgrade immediately.
-> - The end of life date for PHP 8.1 will be December 31, 2025.
-
-Additionally, make sure that the following extensions are enabled in your PHP:
-
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+Babylon.js (Apache-2.0) di `public/assets/vendor/babylon/`, font Bebas Neue / Montserrat / Inter / Orbitron (SIL OFL 1.1) di `public/assets/fonts/`.

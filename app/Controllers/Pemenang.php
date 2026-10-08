@@ -39,7 +39,7 @@ class Pemenang extends BaseController
         
         // Build query manually since buildFilterQuery doesn't exist
         $db = \Config\Database::connect();
-        $builder = $db->table('pemenang p')
+        $builder = filter_acara($db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, 
                      hadiah.nama as hadiah_nama, ronde.nama as ronde_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
@@ -109,7 +109,7 @@ class Pemenang extends BaseController
         }
         
         $db = \Config\Database::connect();
-        $pemenang = $db->table('pemenang p')
+        $pemenang = filter_acara($db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, ronde.nama as ronde_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
             ->join('ronde', 'ronde.id = p.ronde_id', 'left')
@@ -139,7 +139,7 @@ class Pemenang extends BaseController
         }
         
         $db = \Config\Database::connect();
-        $pemenang = $db->table('pemenang p')
+        $pemenang = filter_acara($db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, hadiah.nama as hadiah_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
             ->join('hadiah', 'hadiah.id = p.hadiah_id')
@@ -186,7 +186,7 @@ class Pemenang extends BaseController
         }
         
         $db = \Config\Database::connect();
-        $detail = $db->table('pemenang p')
+        $detail = filter_acara($db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, hadiah.nama as hadiah_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
             ->join('hadiah', 'hadiah.id = p.hadiah_id')
@@ -196,8 +196,11 @@ class Pemenang extends BaseController
         
         // Soft delete - mark as cancelled
         $this->pemenangModel->update($id, [
-            'dibatalkan' => 1,
-            'updated_at' => date('Y-m-d H:i:s')
+            'dibatalkan'    => 1,
+            'alasan_batal'  => mb_substr((string) ($this->request->getPost('alasan') ?: 'Tidak ada alasan'), 0, 255),
+            'dibatalkan_at' => date('Y-m-d H:i:s'),
+            'dibatalkan_by' => session()->get('admin_id'),
+            'updated_at'    => date('Y-m-d H:i:s')
         ]);
         
         // Log audit
@@ -232,7 +235,7 @@ class Pemenang extends BaseController
         $db = \Config\Database::connect();
         
         // Get full details
-        $detail = $db->table('pemenang p')
+        $detail = filter_acara($db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.aktif, 
                      hadiah.nama as hadiah_nama, hadiah.jumlah_default,
                      ronde.nama as ronde_nama, ronde.status as ronde_status')
@@ -311,7 +314,7 @@ class Pemenang extends BaseController
                 }
                 
                 // Get detail for audit
-                $detail = $db->table('pemenang p')
+                $detail = filter_acara($db->table('pemenang p'), 'p.acara_id')
                     ->select('peserta.nama as peserta_nama, hadiah.nama as hadiah_nama')
                     ->join('peserta', 'peserta.id = p.peserta_id')
                     ->join('hadiah', 'hadiah.id = p.hadiah_id')
@@ -490,7 +493,7 @@ class Pemenang extends BaseController
     private function getFilteredPemenang($filter)
     {
         $db = \Config\Database::connect();
-        $builder = $db->table('pemenang p')
+        $builder = filter_acara($db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, peserta.external_code,
                      hadiah.nama as hadiah_nama, hadiah.deskripsi as hadiah_deskripsi,
                      ronde.nama as ronde_nama')

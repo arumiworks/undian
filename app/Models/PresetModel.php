@@ -36,7 +36,15 @@ class PresetModel extends Model
                 'boxHeight' => 140,
                 'alignment' => 'center',
                 'autoFillDummy' => true,
-                'aspectRatio' => '16:9'
+                'autoGrid' => true,      // kolom dihitung otomatis dari rasio layar acara
+                'boxAspect' => 3.2       // rasio lebar:tinggi kotak pemenang
+            ],
+            'scene' => [
+                'theme' => 'galaxy',     // galaxy|gold|festive|ocean|corporate|neon (lihat assets/js/undian/tema.js)
+                'rays' => true,
+                'stars' => true,
+                'intensity' => 1,
+                'showPrizeImage' => true
             ],
             'styling' => [
                 'theme' => 'modern',
@@ -59,8 +67,9 @@ class PresetModel extends Model
                 'revealDuration' => 600,
                 'revealEasing' => 'back.out(1.7)',
                 'staggerDelay' => 100,
-                'particleEffect' => 'confetti',
-                'particleIntensity' => 'medium'
+                'particleEffect' => 'both', // confetti|fireworks|both|none
+                'particleIntensity' => 'medium',
+                'countdownEnabled' => true
             ],
             'typography' => [
                 'titleFont' => 'Bebas Neue',
@@ -68,7 +77,8 @@ class PresetModel extends Model
                 'titleWeight' => 700,
                 'titleGradient' => true,
                 'titleGradientColors' => ['#3b82f6', '#8b5cf6'],
-                'slotFont' => 'Orbitron',
+                'slotFont' => 'Montserrat',
+                'displayFormat' => 'nama',  // nama|kupon|both|external|id
                 'slotSize' => 28,
                 'slotWeight' => 600,
                 'placeholderColor' => '#94a3b8',

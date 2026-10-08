@@ -3,13 +3,17 @@
 // app/Models/HadiahModel.php
 namespace App\Models;
 
+use App\Models\Traits\AcaraScoped;
 use CodeIgniter\Model;
 
 class HadiahModel extends Model
 {
+    use AcaraScoped;
+
     protected $table = 'hadiah';
     protected $primaryKey = 'id';
     protected $allowedFields = [
+        'acara_id',
         'nama',
         'deskripsi',
         'gambar_url',
@@ -22,6 +26,10 @@ class HadiahModel extends Model
         'urutan_display',
         'updated_at'
     ];
+
+    protected $beforeInsert = ['isiAcaraId'];
+    protected $beforeInsertBatch = ['isiAcaraId'];
+    protected $beforeFind   = ['scopeAcara'];
     protected $useTimestamps = false;
     protected $returnType = 'array';
 
