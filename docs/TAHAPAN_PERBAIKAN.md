@@ -439,5 +439,5 @@ Tidak ada — semua keputusan mengikuti jawaban pengguna atau usulan default.
 - [x] Tahap 4 — Perbaikan Bug Kritis Alur Undian *(B-01–B-11, lock per acara, undi ulang — Dokumen 2 §3 & §7)*
 - [x] Tahap 5 — Perbaikan Bug Modul CRUD & Routing *(B-12–B-29 selesai; status rinci di `PROGRESS.md`)*
 - [x] Tahap 6 — Pengamanan *(selesai PR #9; status rinci di `PROGRESS.md`)*
-- [ ] Tahap 7 — Optimasi Kode & Performa *(sebagian: O-04, O-05, O-07, O-08, O-09)*
+- [x] Tahap 7 — Optimasi Kode & Performa *(selesai PR #11; status rinci di `PROGRESS.md`)*
 - [ ] Tahap 8 — Testing, QA & Dokumentasi *(sebagian: unit test, test `UndianService`, dokumen 01–04)*

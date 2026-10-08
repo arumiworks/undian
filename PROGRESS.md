@@ -5,7 +5,7 @@ Satu tempat untuk melihat **apa yang sudah selesai dan apa berikutnya**. Rincian
 §2; rincian desain di [`docs/perombakan/`](docs/perombakan/01-ANALISIS.md).
 
 Legenda: `[x]` selesai & terverifikasi di kode · `[ ]` belum · *(catatan)* = sebagian / perlu uji.
-Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #10).
+Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #11).
 
 > **Aturan:** setiap PR yang menyelesaikan butir di bawah ikut mencentang butirnya di file ini
 > dan menambah satu baris di [Riwayat](#riwayat). Jangan mencentang tanpa memeriksa kode.
@@ -27,8 +27,8 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #10).
 | C — Pembersihan repo & koreksi dokumen | ✅ selesai (PR #7) |
 | 5 — Bug modul CRUD & routing | ✅ selesai (PR #10) |
 | 6 — Pengamanan | ✅ selesai (PR #9) *(uji di Laragon ikut Tahap 1)* |
-| 7 — Optimasi kode & performa | 🟡 sebagian (sisa 6 butir) — **tahap berikutnya yang disarankan** |
-| 8 — Testing, QA & dokumentasi | 🟡 sebagian (sisa 5 butir) |
+| 7 — Optimasi kode & performa | ✅ selesai (PR #11) |
+| 8 — Testing, QA & dokumentasi | 🟡 sebagian (sisa 5 butir) — **tahap berikutnya yang disarankan** |
 
 ---
 
@@ -162,19 +162,40 @@ Kriteria selesai: semua form & AJAX tetap jalan dengan CSRF aktif; POST tanpa to
 (`tests/feature/KeamananTest.php`). Pesan CSRF berbahasa Indonesia (`app/Language/id/Security.php`);
 di production form tanpa token diarahkan balik dengan flash `error`.
 
-## Tahap 7 — Optimasi kode & performa 🟡
+## Tahap 7 — Optimasi kode & performa ✅ (PR #11)
 
 Sudah: O-04 (query eligibility `NOT EXISTS`), O-05 (index), O-06 (UploadService), O-07 (JS layar dipecah), O-08 (aset lokal), O-09.
 
-- [ ] **O-01** Model di `initController()` / `model()`; `UndianService` di `Config\Services`
-- [ ] **O-02** Sisa N+1: `Pemenang::bulkAction` (N+1 di Dashboard hilang bersama `lihatRingkasan`)
-- [ ] **O-03** Import peserta `insertBatch` per 500 baris dalam transaksi (`ImportPesertaService` masih `insert()` per baris; cek kupon kembar sudah tanpa query per baris); generator kupon tanpa query per percobaan
+- [x] **O-01** Semua controller: `initController()` + `model()` (instance bersama), `$this->db` di
+      `BaseController` (tak ada lagi `Database::connect()` per method). `Config\Services`: `undian`,
+      `upload`, `importPeserta`, `resetData` (bukan `reset` — bentrok `BaseService::reset()`),
+      `loginThrottle`. Karena model kini dibagikan, `semuaAcara()` hanya berlaku untuk **satu query**.
+- [x] **O-02** `Pemenang::bulkAction`: 3 query berapa pun jumlah id (SELECT `whereIn` + nama untuk audit,
+      UPDATE `whereIn`, audit `insertBatch`). **Ikut diperbaiki:** batal massal kini mengisi
+      `alasan_batal`/`dibatalkan_at`/`dibatalkan_by` (dulu hanya `dibatalkan`), aksi tak dikenal ditolak.
+- [x] **O-03** `ImportPesertaService`: `insertBatch` per 500 baris dalam satu transaksi (galat DB
+      membatalkan seluruh import, bukan menyisakan sebagian); kupon & kode eksternal dibuat di memori.
+      Insert tunggal: 10 kandidat kupon dicek dengan satu query `whereIn`. 5.000 baris = 10 INSERT, ±1 detik.
 - [x] **O-06** `UploadService` tunggal untuk Hadiah/HadiahTemplate/Peserta (PR #9) + path relatif (B-24, PR #10)
-- [ ] `php spark optimize` + OPcache untuk produksi; rapikan gaya kode (`composer cs-fix`)
-- [ ] *(UI)* Ganti `alert()`/`confirm()` bawaan browser dengan `showToast()` / SweetAlert2
-- [ ] Babylon.js 9.27.0, GSAP 3.13.0, Howler 2.2.4 masuk `package.json` + `copy-vendor.mjs` (sekarang disalin manual, versi hanya tercatat di `CLAUDE.md`)
+- [x] Produksi: cache config & FileLocator CodeIgniter aktif otomatis untuk request web saat
+      `CI_ENVIRONMENT = production` (`app/Config/Optimize.php` — setara `spark optimize` tanpa mengubah
+      berkas ter-commit; CLI sengaja tanpa cache agar `migrate` tidak memakai daftar berkas basi);
+      `install.bat`/`update.bat` → `composer install --no-dev --optimize-autoloader`; panduan OPcache
+      di Dokumen 3 §5.5. `composer cs` / `cs-fix` kini php-cs-fixer + CodeIgniter4 coding standard
+      (dulu memanggil `phpcs`/`phpcbf` tanpa konfigurasi), aturan risky dimatikan; kode dirapikan.
+- [x] *(UI)* `alert()`/`confirm()`/`prompt()` → `showToast()` + helper global `konfirmasi()` /
+      `mintaTeks()` (SweetAlert2, `admin.js`) di 10 view + `persiapan.js`. Fungsi mati di
+      `peserta/index` dihapus; bulk delete hadiah tidak lagi menghilangkan kartu hadiah berpemenang
+      yang dilewati server (`deleted_ids`).
+- [x] Babylon.js 9.27.0, GSAP 3.13.0, Howler 2.2.4 di `package.json` + `copy-vendor.mjs` → `vendor/babylon/`,
+      `vendor/gsap/`, `vendor/howler/`. Babylon & GSAP identik byte dengan sebelumnya; howler lama ternyata
+      `src/howler.core.js` tanpa minify → kini `dist/howler.core.min.js` (API sama, tanpa plugin spatial).
 
-Kriteria selesai: query dashboard/undian berkurang (Debug Toolbar), import 5.000 baris < 10 detik.
+Kriteria selesai: query bulk pemenang tetap (tidak naik per id), import 5.000 baris < 10 detik —
+`tests/database/PemenangBulkTest.php`, `PesertaCrudTest::testImport5000BarisDenganInsertBatch`.
+Diuji 2026-10-08 (MariaDB 10.11, `php spark serve`, development & production): 14 halaman admin 200
+di 1440 & 390 px tanpa error JS/request eksternal/dialog bawaan browser; dialog SweetAlert2 hapus/batal
+(alasan wajib & opsional), batal massal, layar undian start → stop (3 pemenang tersimpan). 60/60 test lulus.
 
 ## Tahap 8 — Testing, QA & dokumentasi 🟡
 
@@ -215,6 +236,7 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-08 | [#11](https://github.com/arumiforge/undian/pull/11) | Tahap 7: import `insertBatch` (O-03), `bulkAction` tanpa N+1 (O-02), `initController`/`model()`/`Config\Services` (O-01), dialog SweetAlert2 menggantikan `alert/confirm/prompt`, vendor layar lewat `package.json`, cache config production + OPcache, `composer cs-fix` |
 | 2026-10-08 | [#10](https://github.com/arumiforge/undian/pull/10) | Tahap 5: import peserta XLS/CSV + validasi baris (B-21), bulk delete peserta & hadiah aman (B-22), export lewat Response (B-23), path upload relatif + `upload_url()` + migrasi (B-24), timeout sesi dari config (B-27), query view → controller |
 | 2026-10-08 | [#9](https://github.com/arumiforge/undian/pull/9) | Tahap 6 pengamanan: CSRF global + `csrf.js`, regenerate sesi & throttle login, `UploadService` (validasi upload yang selama ini terlewati), logout POST, `secureheaders`, audit dependensi |
 | 2026-10-08 | [#8](https://github.com/arumiforge/undian/pull/8) | Lisensi proprietary + `THIRD_PARTY_NOTICES.md`; keputusan `public/uploads/` lama |
