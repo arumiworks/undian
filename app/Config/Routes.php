@@ -8,7 +8,7 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('/', 'Auth::login');
 $routes->get('/login', 'Auth::login');
 $routes->post('/login', 'Auth::prosesLogin');
-$routes->get('/logout', 'Auth::logout');
+$routes->post('/logout', 'Auth::logout'); // S-09: hanya POST + CSRF
 
 
 // Protected Routes (dengan filter auth)

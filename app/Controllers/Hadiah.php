@@ -5,8 +5,7 @@ namespace App\Controllers;
 
 use App\Models\HadiahModel;
 use App\Models\AuditLogModel;
-use Intervention\Image\ImageManager;
-use Intervention\Image\Drivers\Gd\Driver;
+use App\Services\UploadService;
 
 class Hadiah extends BaseController
 {
@@ -48,98 +47,26 @@ class Hadiah extends BaseController
 
     public function simpan()
     {
-
-        $uploadPath = ROOTPATH . 'public/uploads/';
-        if (!is_dir($uploadPath)) {
-            mkdir($uploadPath, 0755, true);
-        }
         $validation = \Config\Services::validation();
+        $upload     = new UploadService();
 
         $rules = [
             'nama' => 'required|min_length[3]|max_length[191]',
             'deskripsi' => 'permit_empty|max_length[500]',
             'jumlah_default' => 'required|integer|greater_than[0]',
             'urutan_display' => 'required|integer',
-            'gambar' => [
-                'rules' => 'permit_empty|uploaded[background]|max_size[background,51200]|is_image[background]|mime_in[background,image/jpg,image/jpeg,image/png]',
-                'errors' => [
-                    'max_size' => 'Ukuran gambar maksimal 20MB',
-                    'is_image' => 'File harus berupa gambar',
-                    'mime_in' => 'Format gambar harus JPG, JPEG, atau PNG'
-                ]
-            ],
-            'background' => [
-                'rules' => 'if_exist|uploaded[gambar]|max_size[gambar,20480]|is_image[gambar]|mime_in[gambar,image/jpg,image/jpeg,image/png]',
-                'errors' => [
-                    'max_size' => 'Ukuran background maksimal 50MB',
-                    'is_image' => 'File harus berupa gambar',
-                    'mime_in' => 'Format gambar harus JPG, JPEG, atau PNG'
-                ]
-            ]
         ];
+        $rules += $upload->aturanOpsional($this->request, 'gambar', 'hadiah');
+        $rules += $upload->aturanOpsional($this->request, 'background', 'hadiah_bg');
 
         if (!$this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $validation->getErrors());
         }
 
-        // Process main image
-        $gambarUrl = null;
-        $gambar = $this->request->getFile('gambar');
-
-        if ($gambar && $gambar->isValid() && !$gambar->hasMoved()) {
-            $newName = $gambar->getRandomName();
-            $path = ROOTPATH . 'public/uploads/hadiah/';
-
-            // Create directory if not exists
-            if (!is_dir($path)) {
-                mkdir($path, 0755, true);
-            }
-
-            // Move and resize image
-            $gambar->move($path, $newName);
-
-            // Resize image using Intervention
-            try {
-                $manager = new ImageManager(new Driver());
-                $image = $manager->read($path . $newName);
-                $image->scaleDown(width: 800);
-                $image->save($path . $newName);
-            } catch (\Exception $e) {
-                // Log error but continue
-                log_message('error', 'Failed to resize image: ' . $e->getMessage());
-            }
-
-            $gambarUrl = base_url('uploads/hadiah/' . $newName);
-        }
-
-        // Process background image
-        $bgUrl = null;
+        $gambar     = $this->request->getFile('gambar');
         $background = $this->request->getFile('background');
-
-        if ($background && $background->isValid() && !$background->hasMoved()) {
-            $bgName = $background->getRandomName();
-            $bgPath = ROOTPATH . 'public/uploads/hadiah_bg/';
-
-            // Create directory if not exists
-            if (!is_dir($bgPath)) {
-                mkdir($bgPath, 0755, true);
-            }
-
-            // Move and optimize background
-            $background->move($bgPath, $bgName);
-
-            // Optimize for display
-            try {
-                $manager = new ImageManager(new Driver());
-                $image = $manager->read($bgPath . $bgName);
-                $image->scaleDown(width: 1920); // Full HD max
-                $image->save($bgPath . $bgName, quality: 85);
-            } catch (\Exception $e) {
-                log_message('error', 'Failed to optimize background: ' . $e->getMessage());
-            }
-
-            $bgUrl = base_url('uploads/hadiah_bg/' . $bgName);
-        }
+        $gambarUrl  = UploadService::adaBerkas($gambar) ? $upload->simpan($gambar, 'hadiah') : null;
+        $bgUrl      = UploadService::adaBerkas($background) ? $upload->simpan($background, 'hadiah_bg') : null;
 
         $data = [
             'nama' => $this->request->getPost('nama'),
@@ -263,20 +190,9 @@ class Hadiah extends BaseController
             ]);
         }
 
-        // Delete images if exist
-        if ($hadiah['gambar_url']) {
-            $imagePath = str_replace(base_url(), ROOTPATH . 'public/', $hadiah['gambar_url']);
-            if (file_exists($imagePath)) {
-                unlink($imagePath);
-            }
-        }
-
-        if ($hadiah['bg_image_url']) {
-            $bgPath = str_replace(base_url(), ROOTPATH . 'public/', $hadiah['bg_image_url']);
-            if (file_exists($bgPath)) {
-                unlink($bgPath);
-            }
-        }
+        $upload = new UploadService();
+        $upload->hapus($hadiah['gambar_url']);
+        $upload->hapus($hadiah['bg_image_url']);
 
         $this->hadiahModel->delete($id);
 
@@ -301,52 +217,17 @@ class Hadiah extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Hadiah tidak ditemukan']);
         }
 
-        $validation = \Config\Services::validation();
+        $upload = new UploadService();
 
-        $rules = [
-            'gambar' => [
-                'rules' => 'uploaded[gambar]|max_size[gambar,20480]|is_image[gambar]|mime_in[gambar,image/jpg,image/jpeg,image/png]',
-                'errors' => [
-                    'uploaded' => 'Pilih file gambar',
-                    'max_size' => 'Ukuran gambar maksimal 20MB',
-                    'is_image' => 'File harus berupa gambar',
-                    'mime_in' => 'Format gambar harus JPG, JPEG, atau PNG'
-                ]
-            ]
-        ];
-
-        if (!$this->validate($rules)) {
+        if (!$this->validate($upload->aturan('gambar', 'hadiah'))) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => implode(', ', $validation->getErrors())
+                'message' => implode(', ', $this->validator->getErrors())
             ]);
         }
 
-        $gambar = $this->request->getFile('gambar');
-        $newName = $gambar->getRandomName();
-        $path = ROOTPATH . 'public/uploads/hadiah/';
-
-        // Delete old image if exists
-        if ($hadiah['gambar_url']) {
-            $oldPath = str_replace(base_url(), ROOTPATH . 'public/', $hadiah['gambar_url']);
-            if (file_exists($oldPath)) {
-                unlink($oldPath);
-            }
-        }
-
-        // Move and resize
-        $gambar->move($path, $newName);
-
-        try {
-            $manager = new ImageManager(new Driver());
-            $image = $manager->read($path . $newName);
-            $image->scaleDown(width: 800);
-            $image->save($path . $newName);
-        } catch (\Exception $e) {
-            log_message('error', 'Failed to resize image: ' . $e->getMessage());
-        }
-
-        $gambarUrl = base_url('uploads/hadiah/' . $newName);
+        $gambarUrl = $upload->simpan($this->request->getFile('gambar'), 'hadiah');
+        $upload->hapus($hadiah['gambar_url']);
 
         $this->hadiahModel->update($id, ['gambar_url' => $gambarUrl]);
 
@@ -365,52 +246,17 @@ class Hadiah extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Hadiah tidak ditemukan']);
         }
 
-        $validation = \Config\Services::validation();
+        $upload = new UploadService();
 
-        $rules = [
-            'background' => [
-                'rules' => 'uploaded[background]|max_size[background,51200]|is_image[background]|mime_in[background,image/jpg,image/jpeg,image/png]',
-                'errors' => [
-                    'uploaded' => 'Pilih file background',
-                    'max_size' => 'Ukuran background maksimal 50MB',
-                    'is_image' => 'File harus berupa gambar',
-                    'mime_in' => 'Format gambar harus JPG, JPEG, atau PNG'
-                ]
-            ]
-        ];
-
-        if (!$this->validate($rules)) {
+        if (!$this->validate($upload->aturan('background', 'hadiah_bg'))) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => implode(', ', $validation->getErrors())
+                'message' => implode(', ', $this->validator->getErrors())
             ]);
         }
 
-        $background = $this->request->getFile('background');
-        $bgName = $background->getRandomName();
-        $bgPath = ROOTPATH . 'public/uploads/hadiah_bg/';
-
-        // Delete old background if exists
-        if ($hadiah['bg_image_url']) {
-            $oldPath = str_replace(base_url(), ROOTPATH . 'public/', $hadiah['bg_image_url']);
-            if (file_exists($oldPath)) {
-                unlink($oldPath);
-            }
-        }
-
-        // Move and optimize
-        $background->move($bgPath, $bgName);
-
-        try {
-            $manager = new ImageManager(new Driver());
-            $image = $manager->read($bgPath . $bgName);
-            $image->scaleDown(width: 1920);
-            $image->save($bgPath . $bgName, quality: 85);
-        } catch (\Exception $e) {
-            log_message('error', 'Failed to optimize background: ' . $e->getMessage());
-        }
-
-        $bgUrl = base_url('uploads/hadiah_bg/' . $bgName);
+        $bgUrl = $upload->simpan($this->request->getFile('background'), 'hadiah_bg');
+        $upload->hapus($hadiah['bg_image_url']);
 
         $this->hadiahModel->update($id, ['bg_image_url' => $bgUrl]);
 

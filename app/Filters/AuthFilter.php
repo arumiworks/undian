@@ -14,8 +14,9 @@ class AuthFilter implements FilterInterface
         
         // Cek apakah user sudah login
         if (!$session->get('isLoggedIn')) {
-            // Simpan URL yang ingin diakses untuk redirect setelah login
-            if ($request->getUri()->getPath() !== '/login') {
+            // Simpan URL yang ingin diakses untuk redirect setelah login —
+            // hanya halaman biasa (GET non-AJAX); URL POST/AJAX tidak bisa dibuka ulang.
+            if ($request->is('get') && ! $request->isAJAX()) {
                 $session->set('redirect_url', current_url());
             }
             

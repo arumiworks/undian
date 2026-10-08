@@ -4,9 +4,13 @@ namespace App\Controllers;
 
 use App\Models\AdminModel;
 use App\Models\AuditLogModel;
+use App\Services\LoginThrottle;
 
 class Auth extends BaseController
 {
+    /** Hash bcrypt acak (bukan password siapa pun) untuk menyamakan waktu respons. */
+    private const HASH_PALSU = '$2y$10$ULXy7/2pLvFY61KCyBRcnu7WyTKrQBidUN9AkmWdccBbTL7CZqAIm';
+
     protected $adminModel;
     protected $auditModel;
     
@@ -28,6 +32,13 @@ class Auth extends BaseController
     
     public function prosesLogin()
     {
+        $throttle = new LoginThrottle();
+        $ip       = $this->request->getIPAddress();
+
+        if (($sisa = $throttle->sisaKunci($ip)) > 0) {
+            return redirect()->back()->withInput()->with('error', 'Terlalu banyak percobaan login gagal. Coba lagi dalam ' . (int) ceil($sisa / 60) . ' menit.');
+        }
+
         $validation = \Config\Services::validation();
         
         $rules = [
@@ -46,6 +57,11 @@ class Auth extends BaseController
         $admin = $this->adminModel->where('username', $username)->first();
         
         if (!$admin) {
+            // Samakan waktu respons dengan cabang "password salah" agar
+            // keberadaan username tidak bisa ditebak dari lamanya proses.
+            password_verify($password, self::HASH_PALSU);
+            $throttle->catatGagal($ip);
+
             // Log failed attempt
             $this->auditModel->insert([
                 'admin_id' => null,
@@ -63,6 +79,8 @@ class Auth extends BaseController
         
         // Verify password
         if (!password_verify($password, $admin['password_hash'])) {
+            $throttle->catatGagal($ip);
+
             // Log failed attempt
             $this->auditModel->insert([
                 'admin_id' => $admin['id'],
@@ -78,6 +96,13 @@ class Auth extends BaseController
             return redirect()->back()->with('error', 'Username atau password salah');
         }
         
+        $throttle->reset($ip);
+
+        // ID sesi baru setelah login (cegah session fixation, S-04);
+        // redirect_url ikut terbawa karena data sesi tidak dihapus.
+        session()->regenerate(true);
+        service('security')->generateHash();
+
         // Set session
         $sessionData = [
             'admin_id' => $admin['id'],
@@ -112,6 +137,10 @@ class Auth extends BaseController
         return redirect()->to($redirectUrl)->with('success', 'Selamat datang, ' . $admin['nama']);
     }
     
+    /**
+     * Logout hanya lewat POST + token CSRF (S-09) agar tidak bisa dipicu
+     * dari tautan/gambar di halaman lain.
+     */
     public function logout()
     {
         // Log logout

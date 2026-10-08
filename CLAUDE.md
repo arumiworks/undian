@@ -23,6 +23,8 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `app/Controllers/` | `Auth`, `Dashboard`, `Acara`, `Peserta`, `Hadiah`, `Ronde`, `PraPemenang`, `Pemenang`, `Undian`, `Brand`, `HadiahTemplate`, `Api/Stats` |
 | `app/Services/UndianService.php` | inti undian: lock per acara, `draw()` dalam satu transaksi, CSPRNG + Fisher–Yates |
 | `app/Services/ResetService.php` | reset data (scope `hasil`/`data`/`semua`, per acara) |
+| `app/Services/UploadService.php` | **semua** unggahan gambar: aturan validasi (`aturan()`/`aturanOpsional()`), `simpan()`, `hapus()` |
+| `app/Services/LoginThrottle.php` | batas login gagal (5×/10 menit per IP, cache) — buka kunci: `php spark cache:clear` |
 | `app/Models/Traits/AcaraScoped.php` | filter otomatis `acara_id` = acara aktif (find/update/delete/insert); `->semuaAcara()` untuk melewati |
 | `app/Helpers/acara_helper.php` | `acara_aktif()`, `acara_aktif_id()`, `set_acara_aktif()`, `pastikan_acara_aktif()`, `filter_acara($builder)` |
 | `app/Commands/` | `undian:install`, `admin:password`, `undian:reset`, `undian:backup`, `undian:fix-urls` |
@@ -33,7 +35,8 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `deploy/laragon/` | `install.bat`, `update.bat`, `menu.bat` |
 | `public/assets/sounds/*.mp3` | suara layar; nama file dirangkai di `layar.js` (`CFG.sounds + n + '.mp3'`) — grep nama file tidak akan menemukannya |
 | `public/uploads/` | unggahan runtime (hadiah, template, avatar); isi lama dari server asal **sengaja tetap di-commit** — jangan dihapus (keputusan pengguna, K-03b) |
-| `tests/unit`, `tests/database` | PHPUnit (DB test butuh MySQL, lihat *Perintah*) |
+| `public/assets/js/csrf.js` | menambah header `X-CSRF-TOKEN` ke setiap `fetch()` non-GET (dimuat `layout/head_assets`) |
+| `tests/unit`, `tests/feature`, `tests/database` | PHPUnit (DB test butuh MySQL, lihat *Perintah*) |
 
 ## Aturan domain (jangan dilanggar)
 
@@ -50,6 +53,13 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
    `scripts/copy-vendor.mjs` → `public/assets/vendor/`. Pengecualian saat ini: `babylon/`,
    `gsap.min.js`, `howler.min.js` disalin manual (versi di baris *Stack*) — belum lewat skrip.
 5. Tata letak layar memakai unit panggung (rasio acara), bukan piksel layar.
+6. **CSRF aktif global** (mode sesi, token tetap per sesi). Form POST wajib `csrf_field()`;
+   `fetch()` di halaman ber-layout dapat header token otomatis dari `csrf.js`. `XMLHttpRequest`/
+   `sendBeacon` & halaman di luar layout (layar undian) → kirim `csrf_token()`/`csrf_hash()` sendiri.
+   Jangan cek `csrf_test_name` di controller — filter membuang token dari POST setelah verifikasi.
+   Route yang mengubah data **tidak boleh** `GET`.
+7. **Upload gambar hanya lewat `UploadService`.** Jangan pakai `permit_empty`/`if_exist` untuk
+   field berkas — keduanya membaca POST, bukan `$_FILES`, sehingga seluruh aturan berkas terlewati.
 
 ## Aturan UI panel admin
 
@@ -85,7 +95,8 @@ flash, footer, toast). Kerangka halaman baru:
   `slate-*` (bukan `gray-*`). Hindari gradien ungu/indigo lama.
 - Notifikasi JS: `showToast(pesan, 'success'|'error'|'warning'|'info')` (global dari `admin.js`).
 - Jangan pakai `document.querySelector('form')` — navbar berisi form pemilih acara; beri `id` pada form.
-- Taruh `<?= csrf_field() ?>` di akhir form yang memakai `space-y-*`.
+- Taruh `<?= csrf_field() ?>` di akhir form yang memakai `space-y-*`. AJAX: cukup `fetch()` biasa
+  (token otomatis); untuk `FormData`/XHR manual pakai `csrf.name`/`csrf.hash` (global dari `csrf.js`).
 - Form berbagi markup tambah/edit → partial `_form.php` (contoh: `brand/_form.php`).
 - **Setelah menambah/mengubah kelas Tailwind di view atau JS: `cd resources/midone && npm run build:css`**
   lalu commit `public/assets/css/admin.css`. Tanpa build, kelas baru tidak berlaku.
@@ -116,7 +127,7 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Cara kerja (alur PR)
 
-1. Ambil butir dari [`PROGRESS.md`](PROGRESS.md) — urutan disarankan: Tahap 6 → 5 → 7 → 8.
+1. Ambil butir dari [`PROGRESS.md`](PROGRESS.md) — urutan disarankan: Tahap 5 → 7 → 8 (Tahap 6 selesai).
 2. Periksa kodenya dulu; status di dokumen bisa tertinggal dari kode.
 3. Kerjakan di branch fitur, PR ke `main`. Pesan commit berbahasa Indonesia (`feat:`, `fix:`,
    `docs:`, `chore:`).
@@ -127,6 +138,13 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-08 — Tahap 6 Pengamanan** (PR #9): filter `csrf` (mode `session`, tanpa regenerate per
+  request) & `secureheaders` aktif global; `csrf.js` + meta token di layout; cek palsu
+  `csrf_test_name` di `Pemenang` dihapus. Login: `session()->regenerate(true)`, token CSRF baru,
+  `LoginThrottle`. Logout hanya `POST`. `UploadService` menggantikan kode upload di Hadiah,
+  HadiahTemplate, Peserta — validasi berkas opsional yang selama ini terlewati (`permit_empty`) kini
+  berlaku. Pesan CSRF bahasa Indonesia di `app/Language/id/Security.php`. `admin.css` di-build ulang
+  (kelas dari berkas yang dihapus PR #7 ikut hilang).
 - **2026-10-08 — Lisensi** (PR #8): `LICENSE` diganti proprietary (sebelumnya MIT bawaan appstarter),
   `composer.json` `"license": "proprietary"`, `THIRD_PARTY_NOTICES.md` (catatan: GSAP memakai
   *GSAP Standard License*, bukan MIT). Berkas lama `public/uploads/` diputuskan tetap disimpan.
@@ -157,16 +175,13 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 Daftar lengkap & status per butir: [`PROGRESS.md`](PROGRESS.md). Yang paling penting:
 
-- **Keamanan (Tahap 6, berikutnya):** filter `csrf` global masih dikomentari
-  (`app/Config/Filters.php`), begitu juga `secureheaders`; login tanpa `session()->regenerate()` &
-  throttle; logout masih `GET /logout`. Layar undian & persiapan sudah mengirim token CSRF,
-  tetapi AJAX halaman lama belum semuanya — uji semua `fetch()` saat mengaktifkan filter.
-- **Bug CRUD (Tahap 5):** import `.xls` dibaca reader Xlsx (B-21); `Peserta::bulkDelete` tanpa
+- **Bug CRUD (Tahap 5, berikutnya):** import `.xls` dibaca reader Xlsx (B-21); `Peserta::bulkDelete` tanpa
   cek pemenang/avatar (B-22); export memakai `header()` + `exit` (B-23); URL upload disimpan
   absolut (B-24); timeout sesi hardcode `1800` di `AuthFilter` (B-27).
 - Query DB langsung di view `hadiah/edit` & `hadiahtemplate/edit` → pindah ke controller.
 - `alert()`/`confirm()` bawaan browser masih ada di beberapa aksi → `showToast()`/SweetAlert2.
 - DB hasil upgrade dari server lama masih menyimpan tabel tak terpakai (D-02/K-12).
-- Belum ada CI GitHub Actions, feature test, `CHANGELOG.md`; uji nyata di Laragon & UAT belum.
+- Belum ada CI GitHub Actions & `CHANGELOG.md`; feature test baru `KeamananTest`; uji nyata di Laragon & UAT belum.
+- AJAX setelah sesi habis menerima redirect 302 ke `/login` (bukan 401 JSON) → pesan galat generik di halaman.
 - Dev deps Tailwind 3 punya advisory `braces`/`postcss-selector-parser` (build-time saja);
   solusi penuh = migrasi Tailwind 4.

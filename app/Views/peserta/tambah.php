@@ -26,7 +26,7 @@
             <div class="text-center sm:text-left">
                 <label class="btn btn-outline-primary">
                     <i class="fas fa-upload"></i>Pilih Foto
-                    <input type="file" name="avatar" id="avatar" class="hidden" accept="image/*" onchange="previewImage(this)">
+                    <input type="file" name="avatar" id="avatar" class="hidden" accept="image/jpeg,image/png" onchange="previewImage(this)">
                 </label>
                 <p class="form-help">Format: JPG, JPEG, PNG (maks. 2 MB)</p>
             </div>
