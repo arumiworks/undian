@@ -5,7 +5,7 @@ Satu tempat untuk melihat **apa yang sudah selesai dan apa berikutnya**. Rincian
 §2; rincian desain di [`docs/perombakan/`](docs/perombakan/01-ANALISIS.md).
 
 Legenda: `[x]` selesai & terverifikasi di kode · `[ ]` belum · *(catatan)* = sebagian / perlu uji.
-Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #5).
+Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #9).
 
 > **Aturan:** setiap PR yang menyelesaikan butir di bawah ikut mencentang butirnya di file ini
 > dan menambah satu baris di [Riwayat](#riwayat). Jangan mencentang tanpa memeriksa kode.
@@ -25,8 +25,8 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #5).
 | UI-1 — Panel admin Midone, tanpa CDN | ✅ selesai (PR #4) |
 | UI-2 — Penyeragaman semua halaman | ✅ selesai (PR #5) |
 | C — Pembersihan repo & koreksi dokumen | ✅ selesai (PR #7) |
-| 5 — Bug modul CRUD & routing | 🟡 sebagian (sisa 6 butir) |
-| 6 — Pengamanan | 🟡 sebagian (sisa 6 butir) — **tahap berikutnya yang disarankan** |
+| 5 — Bug modul CRUD & routing | 🟡 sebagian (sisa 6 butir) — **tahap berikutnya yang disarankan** |
+| 6 — Pengamanan | ✅ selesai (PR #9) *(uji di Laragon ikut Tahap 1)* |
 | 7 — Optimasi kode & performa | 🟡 sebagian (sisa 7 butir) |
 | 8 — Testing, QA & dokumentasi | 🟡 sebagian (sisa 5 butir) |
 
@@ -108,7 +108,7 @@ Sudah: B-12…B-20 *(B-16: modul Preset lama dihapus, UI baru di backlog)*, B-25
 - [ ] **B-21** Import peserta: `.xls` dibaca reader Xlsx → pakai `IOFactory::createReaderForFile`; validasi baris sama dengan form (`Peserta::import`)
 - [ ] **B-22** `Peserta::bulkDelete`: tolak peserta yang sudah menang, hapus avatar, catat audit (sekarang langsung `delete()`)
 - [ ] **B-23** Export memakai `header()` + `exit` (5 tempat: `Pemenang` ×2, `Peserta` ×2, `PraPemenang` ×1) → `$this->response->download()`
-- [ ] **B-24** URL upload disimpan absolut → simpan path relatif + `UploadService` (ikut O-06)
+- [ ] **B-24** URL upload disimpan absolut → simpan path relatif (`UploadService::simpan()` sudah jadi satu-satunya tempat; `hapus()` sudah mengenali URL dari base URL mana pun)
 - [ ] **B-27** Timeout sesi di-hardcode `1800` di `AuthFilter` → ambil dari config
 - [x] **B-29** `app/Helpers/tokenHelper.php` dihapus (PR #7)
 - [ ] *(UI)* Pindahkan query DB dari view `hadiah/edit` & `hadiahtemplate/edit` ke controller
@@ -116,21 +116,36 @@ Sudah: B-12…B-20 *(B-16: modul Preset lama dihapus, UI baru di backlog)*, B-25
 
 Kriteria selesai: semua tombol aksi di navbar & halaman lolos smoke test, log bebas `CRITICAL`.
 
-## Tahap 6 — Pengamanan 🟡 ← berikutnya
+## Tahap 6 — Pengamanan ✅ (PR #9)
 
-Sudah: S-02 (sesi/log keluar dari git), S-03 (`api/stats` di dalam filter `auth`),
+Sudah sebelumnya: S-02 (sesi/log keluar dari git), S-03 (`api/stats` di dalam filter `auth`),
 S-05 (`env` tanpa kunci contoh; `install.bat` menjalankan `key:generate`), S-06 (`json_encode`
 di view memakai `JSON_HEX_*`; tidak ada echo mentah di dalam `<script>`), S-08 (`DBDebug` mati
 di production).
 
-- [ ] **S-01** Aktifkan filter `csrf` global; satu helper JS untuk header `X-CSRF-TOKEN` di semua `fetch()`; uji semua AJAX (ronde, peserta, hadiah, pemenang, pra-pemenang)
-- [ ] **S-04** `session()->regenerate(true)` setelah login + throttle percobaan login
-- [ ] **S-07** Validasi upload seragam (`is_image`, `mime_in`, `max_size`, `max_dims`) lewat `UploadService`
-- [ ] **S-09** Logout lewat `POST` (sekarang `GET /logout`)
-- [ ] Aktifkan filter `secureheaders`; cookie `httponly` + `samesite=Lax`
-- [ ] `composer audit` + `npm audit --omit=dev` di `resources/midone` sebelum rilis
+- [x] **S-01** Filter `csrf` global aktif (`Config\Filters`), mode `session`, `regenerate = false`
+      (token tetap per sesi agar AJAX berulang di satu halaman tidak gagal; diganti saat login).
+      Token di `<meta name="csrf-hash">` (`layout/head_assets`) + `public/assets/js/csrf.js` yang
+      menambah header `X-CSRF-TOKEN` ke setiap `fetch()` non-GET. Cek palsu
+      `validate(['csrf_test_name' => 'required'])` di `Pemenang` dihapus (token dibuang filter
+      setelah diverifikasi → cek itu justru selalu gagal). Diuji E2E: peserta, ronde, hadiah,
+      template, pra-pemenang, pemenang, brand, acara, import, layar undian start/stop.
+- [x] **S-04** `session()->regenerate(true)` + token CSRF baru setelah login; `LoginThrottle`
+      (5 gagal / 10 menit per IP, cache) + waktu respons username-tak-ada disamakan
+- [x] **S-07** `App\Services\UploadService`: aturan seragam `uploaded|max_size|is_image|mime_in|ext_in|max_dims`,
+      nama acak + ekstensi dari MIME hasil deteksi, hapus berkas lama hanya di dalam `public/uploads`.
+      **Bug ditemukan:** aturan lama `permit_empty|uploaded[...]` / `if_exist` membuat validasi
+      berkas di form tambah hadiah/template/peserta **terlewati seluruhnya** (berkas `.php`
+      berkedok `.png` bisa masuk) — kini ditolak.
+- [x] **S-09** Logout lewat `POST /logout` + CSRF (form di navbar & menu mobile); `GET /logout` → 404
+- [x] Filter `secureheaders` aktif (X-Frame-Options SAMEORIGIN, nosniff, Referrer-Policy …);
+      cookie sesi sudah `httponly` + `SameSite=Lax` (`Config\Cookie`, dicek di browser)
+- [x] `composer audit`: bersih · `npm audit --omit=dev`: 0 · dev deps: 8 advisory
+      `braces`/`postcss-selector-parser` (build-time, tunggu migrasi Tailwind 4) — 2026-10-08
 
-Kriteria selesai: semua form & AJAX tetap jalan dengan CSRF aktif; POST tanpa token → 403.
+Kriteria selesai: semua form & AJAX tetap jalan dengan CSRF aktif; POST tanpa token → 403
+(`tests/feature/KeamananTest.php`). Pesan CSRF berbahasa Indonesia (`app/Language/id/Security.php`);
+di production form tanpa token diarahkan balik dengan flash `error`.
 
 ## Tahap 7 — Optimasi kode & performa 🟡
 
@@ -139,7 +154,7 @@ Sudah: O-04 (query eligibility `NOT EXISTS`), O-05 (index), O-07 (JS layar dipec
 - [ ] **O-01** Model di `initController()` / `model()`; `UndianService` di `Config\Services`
 - [ ] **O-02** Sisa N+1: `Pemenang::bulkAction` (N+1 di Dashboard hilang bersama `lihatRingkasan`)
 - [ ] **O-03** Import peserta `insertBatch` per 500 baris dalam transaksi; generator kupon tanpa query per percobaan
-- [ ] **O-06** `UploadService` tunggal untuk Hadiah/HadiahTemplate/Peserta
+- [ ] **O-06** `UploadService` tunggal untuk Hadiah/HadiahTemplate/Peserta *(dibuat di PR #9 untuk S-07; sisa: path relatif B-24)*
 - [ ] `php spark optimize` + OPcache untuk produksi; rapikan gaya kode (`composer cs-fix`)
 - [ ] *(UI)* Ganti `alert()`/`confirm()` bawaan browser dengan `showToast()` / SweetAlert2
 - [ ] Babylon.js 9.27.0, GSAP 3.13.0, Howler 2.2.4 masuk `package.json` + `copy-vendor.mjs` (sekarang disalin manual, versi hanya tercatat di `CLAUDE.md`)
@@ -151,7 +166,7 @@ Kriteria selesai: query dashboard/undian berkurang (Debug Toolbar), import 5.000
 Sudah: unit test pengacakan & rasio, test integrasi `UndianService` (MySQL), README aplikasi,
 dokumen 01–04, `CLAUDE.md`, file ini.
 
-- [ ] Feature test (`FeatureTestTrait`): login, CRUD peserta/hadiah/ronde, alur undian
+- [ ] Feature test (`FeatureTestTrait`): login, CRUD peserta/hadiah/ronde, alur undian *(awal: `tests/feature/KeamananTest.php` — CSRF, logout POST, throttle, header; tanpa DB)*
 - [ ] Test DB (`tests/database`) di-skip tanpa pesan jelas bila env `database.tests.*` tidak diisi (blok di `phpunit.dist.xml` dikomentari) → wajibkan di CI. Per 2026-10-08: 23/23 lulus dengan MariaDB 10.11
 - [ ] CI GitHub Actions: `php -l`, PHPUnit, build CSS (cek `admin.css` sudah ter-build)
 - [ ] `CHANGELOG.md`
@@ -185,6 +200,7 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-08 | [#9](https://github.com/arumiforge/undian/pull/9) | Tahap 6 pengamanan: CSRF global + `csrf.js`, regenerate sesi & throttle login, `UploadService` (validasi upload yang selama ini terlewati), logout POST, `secureheaders`, audit dependensi |
 | 2026-10-08 | [#8](https://github.com/arumiforge/undian/pull/8) | Lisensi proprietary + `THIRD_PARTY_NOTICES.md`; keputusan `public/uploads/` lama |
 | 2026-10-08 | [#7](https://github.com/arumiforge/undian/pull/7) | Pembersihan repo, koreksi `CLAUDE.md`/`PROGRESS.md` |
 | 2026-10-08 | [#6](https://github.com/arumiforge/undian/pull/6) | `PROGRESS.md` (checklist tahap), `CLAUDE.md` diperbarui |

@@ -163,7 +163,7 @@ $usedCount = \Config\Database::connect()->table('hadiah')
             </div>
             <div class="modal-body">
                 <input type="hidden" id="template_id_image" name="template_id">
-                <input type="file" name="image" accept="image/*" required class="block w-full text-sm text-slate-500 file:mr-4 file:rounded-md file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/20">
+                <input type="file" name="image" accept="image/jpeg,image/png" required class="block w-full text-sm text-slate-500 file:mr-4 file:rounded-md file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/20">
                 <p class="form-help">Maks. 20 MB. Format: JPG, PNG</p>
             </div>
             <div class="modal-footer">
@@ -185,7 +185,7 @@ $usedCount = \Config\Database::connect()->table('hadiah')
             </div>
             <div class="modal-body">
                 <input type="hidden" id="template_id_bg" name="template_id">
-                <input type="file" name="background" accept="image/*" required class="block w-full text-sm text-slate-500 file:mr-4 file:rounded-md file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/20">
+                <input type="file" name="background" accept="image/jpeg,image/png" required class="block w-full text-sm text-slate-500 file:mr-4 file:rounded-md file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/20">
                 <p class="form-help">Maks. 50 MB. Resolusi rekomendasi: 1920×1080</p>
             </div>
             <div class="modal-footer">

@@ -206,10 +206,10 @@
     }
 
     /* ----------------------
-       minimal headers builder (NO CSRF)
+       header dasar; token CSRF ditambahkan otomatis oleh csrf.js
        - Keep X-Requested-With so isAJAX() passes
        ---------------------- */
-    function buildHeadersNoCsrf() {
+    function buildHeaders() {
         return {
             'Content-Type': 'application/json',
             'X-Requested-With': 'XMLHttpRequest'
@@ -217,7 +217,7 @@
     }
 
     /* ----------------------
-       AJAX functions (no CSRF token sent)
+       AJAX functions
        ---------------------- */
     async function batchUbahStatus(ids, status) {
         if (!Array.isArray(ids) || ids.length === 0) {
@@ -235,7 +235,7 @@
             const res = await fetch('<?= base_url('ronde/batch') ?>', {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: buildHeadersNoCsrf(),
+                headers: buildHeaders(),
                 body: JSON.stringify(payload)
             });
 
@@ -287,7 +287,7 @@
             const res = await fetch('<?= base_url('ronde/ubah-status') ?>/' + encodeURIComponent(rondeId), {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: buildHeadersNoCsrf(),
+                headers: buildHeaders(),
                 body: JSON.stringify(payload)
             });
 
@@ -336,7 +336,7 @@
             const res = await fetch('<?= base_url('ronde/hapus') ?>/' + encodeURIComponent(rondeId), {
                 method: 'DELETE',
                 credentials: 'same-origin',
-                headers: buildHeadersNoCsrf(),
+                headers: buildHeaders(),
                 body: JSON.stringify({})
             });
 

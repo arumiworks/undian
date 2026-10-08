@@ -161,14 +161,7 @@ class Pemenang extends BaseController
     
     public function batalkan($id)
     {
-        // Validate CSRF token for security
-        if (!$this->validate(['csrf_test_name' => 'required'])) {
-            return $this->response->setJSON([
-                'success' => false, 
-                'message' => 'Invalid CSRF token'
-            ]);
-        }
-        
+        // Token CSRF diverifikasi filter global `csrf` (S-01).
         $pemenang = $this->pemenangModel->find($id);
         
         if (!$pemenang) {
@@ -275,14 +268,7 @@ class Pemenang extends BaseController
     
     public function bulkAction()
     {
-        // Validate CSRF
-        if (!$this->validate(['csrf_test_name' => 'required'])) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Invalid CSRF token'
-            ]);
-        }
-        
+        // Token CSRF diverifikasi filter global `csrf` (S-01).
         $ids = $this->request->getPost('ids');
         $action = $this->request->getPost('action');
         

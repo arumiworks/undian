@@ -1,8 +1,9 @@
 <?php
 /**
  * Aset bersama panel admin (semuanya lokal — tanpa CDN):
- * font Inter, Font Awesome, CSS Tailwind hasil build (tema Midone Enigma)
- * dan admin.js (menu mobile & dropdown).
+ * font Inter, Font Awesome, CSS Tailwind hasil build (tema Midone Enigma),
+ * token CSRF + csrf.js (header X-CSRF-TOKEN otomatis di fetch()) dan
+ * admin.js (menu mobile & dropdown).
  *
  * Pakai tepat sebelum </head> agar urutan cascade sama seperti saat
  * memakai Tailwind CDN (utilitas Tailwind dimuat setelah <style> halaman).
@@ -17,6 +18,10 @@ $asset = static function (string $path): string {
 };
 $libs ??= [];
 ?>
+    <meta name="csrf-name" content="<?= esc(csrf_token(), 'attr') ?>">
+    <meta name="csrf-hash" content="<?= esc(csrf_hash(), 'attr') ?>">
+    <meta name="csrf-header" content="<?= esc(csrf_header(), 'attr') ?>">
+    <script src="<?= $asset('assets/js/csrf.js') ?>"></script>
     <link rel="stylesheet" href="<?= $asset('assets/fonts/fonts.css') ?>">
     <link rel="stylesheet" href="<?= $asset('assets/vendor/fontawesome/css/all.min.css') ?>">
 <?php if (in_array('select2', $libs, true)): ?>

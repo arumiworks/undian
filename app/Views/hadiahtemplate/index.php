@@ -5,11 +5,6 @@
     ['label' => 'Template Hadiah', 'url' => null],
 ]) ?>
 
-<?= $this->section('styles') ?>
-<meta name="csrf-name" content="<?= csrf_token() ?>">
-<meta name="csrf-hash" content="<?= csrf_hash() ?>">
-<?= $this->endSection() ?>
-
 <?= $this->section('content') ?>
 <div class="page-header">
     <div>

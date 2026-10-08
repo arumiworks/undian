@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\PesertaModel;
 use App\Models\AuditLogModel;
+use App\Services\UploadService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Reader\Csv;
@@ -66,20 +67,14 @@ class Peserta extends BaseController
     public function simpan()
     {
         $validation = \Config\Services::validation();
+        $upload     = new UploadService();
 
         $rules = [
             'nama' => 'required|min_length[3]|max_length[191]',
             'kontak' => 'permit_empty|max_length[150]',
             'kupon_undian' => 'permit_empty|max_length[11]|alpha_numeric',
-            'avatar' => [
-                'rules' => 'permit_empty|uploaded[avatar]|max_size[avatar,2048]|is_image[avatar]|mime_in[avatar,image/jpg,image/jpeg,image/png]',
-                'errors' => [
-                    'max_size' => 'Ukuran gambar maksimal 2MB',
-                    'is_image' => 'File harus berupa gambar',
-                    'mime_in' => 'Format gambar harus JPG, JPEG, atau PNG'
-                ]
-            ]
         ];
+        $rules += $upload->aturanOpsional($this->request, 'avatar', 'avatar');
 
         if (!$this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $validation->getErrors());
@@ -99,13 +94,8 @@ class Peserta extends BaseController
         }
 
         // Upload avatar
-        $avatarUrl = null;
-        $avatar = $this->request->getFile('avatar');
-        if ($avatar && $avatar->isValid() && !$avatar->hasMoved()) {
-            $newName = $avatar->getRandomName();
-            $avatar->move(ROOTPATH . 'public/uploads/avatars', $newName);
-            $avatarUrl = base_url('uploads/avatars/' . $newName);
-        }
+        $avatar    = $this->request->getFile('avatar');
+        $avatarUrl = UploadService::adaBerkas($avatar) ? $upload->simpan($avatar, 'avatar') : null;
 
         $data = [
             'nama' => $this->request->getPost('nama'),
@@ -199,19 +189,13 @@ class Peserta extends BaseController
         }
 
         $validation = \Config\Services::validation();
+        $upload     = new UploadService();
 
         $rules = [
             'nama' => 'required|min_length[3]|max_length[191]',
             'kontak' => 'permit_empty|max_length[150]',
-            'avatar' => [
-                'rules' => 'permit_empty|uploaded[avatar]|max_size[avatar,2048]|is_image[avatar]|mime_in[avatar,image/jpg,image/jpeg,image/png]',
-                'errors' => [
-                    'max_size' => 'Ukuran gambar maksimal 2MB',
-                    'is_image' => 'File harus berupa gambar',
-                    'mime_in' => 'Format gambar harus JPG, JPEG, atau PNG'
-                ]
-            ]
         ];
+        $rules += $upload->aturanOpsional($this->request, 'avatar', 'avatar');
 
         if (!$this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $validation->getErrors());
@@ -223,18 +207,9 @@ class Peserta extends BaseController
         ];
 
         $avatar = $this->request->getFile('avatar');
-        if ($avatar && $avatar->isValid() && !$avatar->hasMoved()) {
-            // Delete old avatar if exists
-            if ($peserta['avatar_url']) {
-                $oldPath = str_replace(base_url(), ROOTPATH . 'public/', $peserta['avatar_url']);
-                if (file_exists($oldPath)) {
-                    unlink($oldPath);
-                }
-            }
-
-            $newName = $avatar->getRandomName();
-            $avatar->move(ROOTPATH . 'public/uploads/avatars', $newName);
-            $data['avatar_url'] = base_url('uploads/avatars/' . $newName);
+        if (UploadService::adaBerkas($avatar)) {
+            $data['avatar_url'] = $upload->simpan($avatar, 'avatar');
+            $upload->hapus($peserta['avatar_url']);
         }
 
         $this->pesertaModel->update($id, $data);
@@ -274,13 +249,7 @@ class Peserta extends BaseController
             ]);
         }
 
-        // Delete avatar if exists
-        if ($peserta['avatar_url']) {
-            $avatarPath = str_replace(base_url(), ROOTPATH . 'public/', $peserta['avatar_url']);
-            if (file_exists($avatarPath)) {
-                unlink($avatarPath);
-            }
-        }
+        (new UploadService())->hapus($peserta['avatar_url']);
 
         $this->pesertaModel->delete($id);
 

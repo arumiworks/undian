@@ -215,7 +215,7 @@ $hasWinners = $winnerCount > 0;
                 <button type="button" onclick="hideUploadModal()" class="text-slate-400 hover:text-slate-600" aria-label="Tutup"><i class="fas fa-xmark"></i></button>
             </div>
             <div class="modal-body">
-                <input type="file" id="fileInput" class="hidden" accept="image/*">
+                <input type="file" id="fileInput" class="hidden" accept="image/jpeg,image/png">
                 <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
                     <i class="fas fa-cloud-upload-alt mb-2 text-3xl text-slate-400"></i>
                     <p class="text-sm text-slate-600">Klik atau seret berkas ke sini</p>

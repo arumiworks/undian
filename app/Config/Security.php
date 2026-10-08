@@ -14,8 +14,11 @@ class Security extends BaseConfig
      * Protection Method for Cross Site Request Forgery protection.
      *
      * @var string 'cookie' or 'session'
+     *
+     * 'session': token disimpan di sesi server (tidak perlu cookie tambahan)
+     * dan ikut terbawa saat ID sesi di-regenerate setelah login.
      */
-    public string $csrfProtection = 'cookie';
+    public string $csrfProtection = 'session';
 
     /**
      * --------------------------------------------------------------------------
@@ -70,8 +73,12 @@ class Security extends BaseConfig
      * --------------------------------------------------------------------------
      *
      * Regenerate CSRF Token on every submission.
+     *
+     * Dimatikan: halaman admin & layar undian mengirim beberapa AJAX dengan
+     * token yang sama (dari <meta name="csrf-hash">) tanpa memuat ulang
+     * halaman. Token tetap unik per sesi dan diganti saat login (Auth).
      */
-    public bool $regenerate = true;
+    public bool $regenerate = false;
 
     /**
      * --------------------------------------------------------------------------

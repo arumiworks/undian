@@ -5,8 +5,7 @@ namespace App\Controllers;
 use App\Models\HadiahTemplateModel;
 use App\Models\BrandModel;
 use App\Models\AuditLogModel;
-use Intervention\Image\ImageManager;
-use Intervention\Image\Drivers\Gd\Driver;
+use App\Services\UploadService;
 
 class HadiahTemplate extends BaseController
 {
@@ -44,91 +43,27 @@ class HadiahTemplate extends BaseController
     
     public function simpan()
     {
-         $uploadPath = ROOTPATH . 'public/uploads/';
-        if (!is_dir($uploadPath)) {
-            mkdir($uploadPath, 0755, true);
-        }
         $validation = \Config\Services::validation();
-        
+        $upload     = new UploadService();
+
         $rules = [
             'name' => 'required|min_length[3]|max_length[191]',
             'description' => 'permit_empty|max_length[500]',
             'jumlah_default' => 'required|integer|greater_than[0]',
             'brand_id' => 'permit_empty|integer',
-            'image' => [
-                'rules' => 'permit_empty|uploaded[image]|max_size[image,20480]|is_image[image]|mime_in[image,image/jpg,image/jpeg,image/png]',
-                'errors' => [
-                    'max_size' => 'Ukuran gambar maksimal 20MB',
-                    'is_image' => 'File harus berupa gambar',
-                    'mime_in' => 'Format gambar harus JPG, JPEG, atau PNG'
-                ]
-            ],
-            'background' => [
-                'rules' => 'permit_empty|uploaded[background]|max_size[background,51200]|is_image[background]|mime_in[background,image/jpg,image/jpeg,image/png]',
-                'errors' => [
-                    'max_size' => 'Ukuran background maksimal 50MB',
-                    'is_image' => 'File harus berupa gambar',
-                    'mime_in' => 'Format gambar harus JPG, JPEG, atau PNG'
-                ]
-            ]
         ];
-        
+        $rules += $upload->aturanOpsional($this->request, 'image', 'template');
+        $rules += $upload->aturanOpsional($this->request, 'background', 'template_bg');
+
         if (!$this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $validation->getErrors());
         }
-        
-        // Process main image
-        $gambarUrl = null;
-        $gambar = $this->request->getFile('image');
-        
-        if ($gambar && $gambar->isValid() && !$gambar->hasMoved()) {
-            $newName = $gambar->getRandomName();
-            $path = ROOTPATH . 'public/uploads/template_hadiah/';
-            
-            if (!is_dir($path)) {
-                mkdir($path, 0755, true);
-            }
-            
-            $gambar->move($path, $newName);
-            
-            try {
-                $manager = new ImageManager(new Driver());
-                $image = $manager->read($path . $newName);
-                $image->scaleDown(width: 800);
-                $image->save($path . $newName);
-            } catch (\Exception $e) {
-                log_message('error', 'Failed to resize image: ' . $e->getMessage());
-            }
-            
-            $gambarUrl = base_url('uploads/template_hadiah/' . $newName);
-        }
-        
-        // Process background image
-        $bgUrl = null;
+
+        $gambar     = $this->request->getFile('image');
         $background = $this->request->getFile('background');
-        
-        if ($background && $background->isValid() && !$background->hasMoved()) {
-            $bgName = $background->getRandomName();
-            $bgPath = ROOTPATH . 'public/uploads/template_hadiah_bg/';
-            
-            if (!is_dir($bgPath)) {
-                mkdir($bgPath, 0755, true);
-            }
-            
-            $background->move($bgPath, $bgName);
-            
-            try {
-                $manager = new ImageManager(new Driver());
-                $image = $manager->read($bgPath . $bgName);
-                $image->scaleDown(width: 1920);
-                $image->save($bgPath . $bgName, quality: 85);
-            } catch (\Exception $e) {
-                log_message('error', 'Failed to optimize background: ' . $e->getMessage());
-            }
-            
-            $bgUrl = base_url('uploads/template_hadiah_bg/' . $bgName);
-        }
-        
+        $gambarUrl  = UploadService::adaBerkas($gambar) ? $upload->simpan($gambar, 'template') : null;
+        $bgUrl      = UploadService::adaBerkas($background) ? $upload->simpan($background, 'template_bg') : null;
+
         $slug = url_title($this->request->getPost('name'), '-', true);
         
         $data = [
@@ -248,21 +183,10 @@ class HadiahTemplate extends BaseController
             ]);
         }
         
-        // Delete images if exist
-        if ($template['image_url']) {
-            $imagePath = str_replace(base_url(), ROOTPATH . 'public/', $template['image_url']);
-            if (file_exists($imagePath)) {
-                unlink($imagePath);
-            }
-        }
-        
-        if ($template['bg_image_url']) {
-            $bgPath = str_replace(base_url(), ROOTPATH . 'public/', $template['bg_image_url']);
-            if (file_exists($bgPath)) {
-                unlink($bgPath);
-            }
-        }
-        
+        $upload = new UploadService();
+        $upload->hapus($template['image_url']);
+        $upload->hapus($template['bg_image_url']);
+
         $this->templateModel->delete($id);
         
         // Log audit
@@ -286,52 +210,17 @@ class HadiahTemplate extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Template hadiah tidak ditemukan']);
         }
         
-        $validation = \Config\Services::validation();
-        
-        $rules = [
-            'image' => [
-                'rules' => 'uploaded[image]|max_size[image,20480]|is_image[image]|mime_in[image,image/jpg,image/jpeg,image/png]',
-                'errors' => [
-                    'uploaded' => 'Pilih file gambar',
-                    'max_size' => 'Ukuran gambar maksimal 20MB',
-                    'is_image' => 'File harus berupa gambar',
-                    'mime_in' => 'Format gambar harus JPG, JPEG, atau PNG'
-                ]
-            ]
-        ];
-        
-        if (!$this->validate($rules)) {
+        $upload = new UploadService();
+
+        if (!$this->validate($upload->aturan('image', 'template'))) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => implode(', ', $validation->getErrors())
+                'message' => implode(', ', $this->validator->getErrors())
             ]);
         }
         
-        $gambar = $this->request->getFile('image');
-        $newName = $gambar->getRandomName();
-        $path = ROOTPATH . 'public/uploads/template_hadiah/';
-        
-        // Delete old image if exists
-        if ($template['image_url']) {
-            $oldPath = str_replace(base_url(), ROOTPATH . 'public/', $template['image_url']);
-            if (file_exists($oldPath)) {
-                unlink($oldPath);
-            }
-        }
-        
-        // Move and resize
-        $gambar->move($path, $newName);
-        
-        try {
-            $manager = new ImageManager(new Driver());
-            $image = $manager->read($path . $newName);
-            $image->scaleDown(width: 800);
-            $image->save($path . $newName);
-        } catch (\Exception $e) {
-            log_message('error', 'Failed to resize image: ' . $e->getMessage());
-        }
-        
-        $gambarUrl = base_url('uploads/template_hadiah/' . $newName);
+        $gambarUrl = $upload->simpan($this->request->getFile('image'), 'template');
+        $upload->hapus($template['image_url']);
         
         $this->templateModel->update($id, ['image_url' => $gambarUrl]);
         
@@ -350,52 +239,17 @@ class HadiahTemplate extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Template hadiah tidak ditemukan']);
         }
         
-        $validation = \Config\Services::validation();
-        
-        $rules = [
-            'background' => [
-                'rules' => 'uploaded[background]|max_size[background,51200]|is_image[background]|mime_in[background,image/jpg,image/jpeg,image/png]',
-                'errors' => [
-                    'uploaded' => 'Pilih file background',
-                    'max_size' => 'Ukuran background maksimal 50MB',
-                    'is_image' => 'File harus berupa gambar',
-                    'mime_in' => 'Format gambar harus JPG, JPEG, atau PNG'
-                ]
-            ]
-        ];
-        
-        if (!$this->validate($rules)) {
+        $upload = new UploadService();
+
+        if (!$this->validate($upload->aturan('background', 'template_bg'))) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => implode(', ', $validation->getErrors())
+                'message' => implode(', ', $this->validator->getErrors())
             ]);
         }
         
-        $background = $this->request->getFile('background');
-        $bgName = $background->getRandomName();
-        $bgPath = ROOTPATH . 'public/uploads/template_hadiah_bg/';
-        
-        // Delete old background if exists
-        if ($template['bg_image_url']) {
-            $oldPath = str_replace(base_url(), ROOTPATH . 'public/', $template['bg_image_url']);
-            if (file_exists($oldPath)) {
-                unlink($oldPath);
-            }
-        }
-        
-        // Move and optimize
-        $background->move($bgPath, $bgName);
-        
-        try {
-            $manager = new ImageManager(new Driver());
-            $image = $manager->read($bgPath . $bgName);
-            $image->scaleDown(width: 1920);
-            $image->save($bgPath . $bgName, quality: 85);
-        } catch (\Exception $e) {
-            log_message('error', 'Failed to optimize background: ' . $e->getMessage());
-        }
-        
-        $bgUrl = base_url('uploads/template_hadiah_bg/' . $bgName);
+        $bgUrl = $upload->simpan($this->request->getFile('background'), 'template_bg');
+        $upload->hapus($template['bg_image_url']);
         
         $this->templateModel->update($id, ['bg_image_url' => $bgUrl]);
         

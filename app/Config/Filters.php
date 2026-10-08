@@ -37,13 +37,13 @@ class Filters extends BaseConfig
     public array $globals = [
         'before' => [
             // 'honeypot',
-            //'csrf' => ['except' => ['api/*']],
+            'csrf', // S-01: semua POST/PUT/PATCH/DELETE wajib token (form: csrf_field(), AJAX: assets/js/csrf.js)
             // 'invalidchars',
         ],
         'after' => [
             'toolbar',
             // 'honeypot',
-            // 'secureheaders',
+            'secureheaders',
         ],
     ];
 

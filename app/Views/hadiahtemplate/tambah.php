@@ -64,7 +64,7 @@
                 <div class="box-body grid grid-cols-1 gap-5 md:grid-cols-2">
                     <div>
                         <span class="form-label">Gambar Template</span>
-                        <input type="file" name="image" id="image" accept="image/*" onchange="previewImage(this, 'imagePreview')" class="hidden">
+                        <input type="file" name="image" id="image" accept="image/jpeg,image/png" onchange="previewImage(this, 'imagePreview')" class="hidden">
                         <label for="image" class="upload-zone">
                             <span id="imagePreviewContainer" class="mb-3 hidden"><img id="imagePreview" class="mx-auto max-h-40 rounded-md shadow" alt="Pratinjau gambar"></span>
                             <i class="fas fa-cloud-upload-alt mb-2 text-3xl text-slate-400"></i>
@@ -74,7 +74,7 @@
                     </div>
                     <div>
                         <span class="form-label">Background Layar</span>
-                        <input type="file" name="background" id="background" accept="image/*" onchange="previewImage(this, 'bgPreview')" class="hidden">
+                        <input type="file" name="background" id="background" accept="image/jpeg,image/png" onchange="previewImage(this, 'bgPreview')" class="hidden">
                         <label for="background" class="upload-zone">
                             <span id="bgPreviewContainer" class="mb-3 hidden"><img id="bgPreview" class="mx-auto max-h-40 rounded-md shadow" alt="Pratinjau background"></span>
                             <i class="fas fa-panorama mb-2 text-3xl text-slate-400"></i>

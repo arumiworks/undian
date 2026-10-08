@@ -69,9 +69,12 @@ $inisial  = mb_strtoupper(mb_substr(trim($nama) !== '' ? trim($nama) : 'A', 0, 1
         </ul>
         <div class="mt-2 border-t border-white/10 px-5 py-4 text-sm text-white/80">
             <p class="font-medium text-white"><?= esc($nama) ?></p>
-            <a href="<?= base_url('logout') ?>" class="mt-2 inline-flex items-center gap-2 text-red-200 hover:text-white">
-                <i class="fas fa-right-from-bracket"></i>Logout
-            </a>
+            <form id="formLogoutMobile" method="post" action="<?= base_url('logout') ?>">
+                <?= csrf_field() ?>
+                <button type="submit" class="mt-2 inline-flex items-center gap-2 text-red-200 hover:text-white">
+                    <i class="fas fa-right-from-bracket"></i>Logout
+                </button>
+            </form>
         </div>
     </nav>
 </div>
@@ -112,9 +115,12 @@ $inisial  = mb_strtoupper(mb_substr(trim($nama) !== '' ? trim($nama) : 'A', 0, 1
                     </a>
                 <?php endforeach; ?>
                 <div class="my-1 border-t border-slate-100"></div>
-                <a href="<?= base_url('logout') ?>" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50">
-                    <i class="fas fa-right-from-bracket w-4"></i>Logout
-                </a>
+                <form id="formLogout" method="post" action="<?= base_url('logout') ?>">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">
+                        <i class="fas fa-right-from-bracket w-4"></i>Logout
+                    </button>
+                </form>
             </div>
         </details>
     </div>

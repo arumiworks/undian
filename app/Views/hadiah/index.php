@@ -6,8 +6,6 @@
 ]) ?>
 
 <?= $this->section('styles') ?>
-<meta name="csrf-name" content="<?= csrf_token() ?>">
-<meta name="csrf-hash" content="<?= csrf_hash() ?>">
 <style>
     .bulk-delete-bar { display: none; }
     .bulk-delete-bar.active { display: flex; }
@@ -172,9 +170,9 @@
             </div>
             <div class="modal-body">
                 <input type="hidden" id="hadiah_id_gambar" name="hadiah_id">
-                <input type="file" name="gambar" accept="image/*" required
+                <input type="file" name="gambar" accept="image/jpeg,image/png" required
                     class="block w-full text-sm text-slate-500 file:mr-4 file:rounded-md file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/20">
-                <p class="form-help">Maks. 2 MB. Format: JPG, PNG</p>
+                <p class="form-help">Maks. 20 MB. Format: JPG, PNG</p>
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="closeUploadModal('uploadGambarModal')" class="btn btn-outline-secondary">Batal</button>
@@ -195,9 +193,9 @@
             </div>
             <div class="modal-body">
                 <input type="hidden" id="hadiah_id_bg" name="hadiah_id">
-                <input type="file" name="background" accept="image/*" required
+                <input type="file" name="background" accept="image/jpeg,image/png" required
                     class="block w-full text-sm text-slate-500 file:mr-4 file:rounded-md file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/20">
-                <p class="form-help">Maks. 5 MB. Resolusi rekomendasi: 1920×1080</p>
+                <p class="form-help">Maks. 50 MB, JPG/PNG. Resolusi rekomendasi: 1920×1080</p>
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="closeUploadModal('uploadBgModal')" class="btn btn-outline-secondary">Batal</button>
