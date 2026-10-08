@@ -48,29 +48,15 @@ tidak akan berpengaruh. Kelas yang dirangkai di JavaScript (mis.
 
 ## Memakai di view
 
-```php
-<head>
-    ...
-    <style>/* style khusus halaman */</style>
-    <?= view('layout/head_assets', ['libs' => ['sweetalert2']]) ?>
-</head>
-<body class="bg-gray-50">
-<?= view('navbar/navbar', ['activePage' => 'peserta']) ?>
-...
-<?= view('navbar/mobile') ?>   <!-- footer -->
-</body>
-```
+Halaman admin meng-`extend` layout `app/Views/layout/admin.php`; contoh lengkap dan daftar
+komponen ada di [`CLAUDE.md`](../../CLAUDE.md#aturan-ui-panel-admin). Layout memanggil
+`layout/head_assets` (CSS, font, ikon, library opsional lewat `$this->setVar('libs', [...])`).
 
-`libs` opsional: `jquery`, `select2`, `sweetalert2`, `flatpickr`, `alpine`, `gsap`.
-Panggil `head_assets` tepat sebelum `</head>` supaya utilitas Tailwind dimuat
-setelah `<style>` halaman (urutan cascade sama seperti saat memakai Tailwind CDN).
-
-Kelas komponen Midone yang tersedia: `.box`, `.image-fit`, `.zoom-in`,
-`.scrollbar-hidden`, `.top-bar`, `.top-nav`, `.top-menu`, `.top-menu--active`,
-`.top-menu--cta`, `.top-dropdown`, `.mobile-menu__*`, warna `bg-primary`,
-`text-theme-1`, `from-theme-1 to-theme-2`, dll. Plugin `@tailwindcss/forms`
-memakai strategi kelas: tambahkan `form-input`, `form-select`,
-`form-checkbox` bila ingin gaya form bawaan.
+Komponen ada di `src/css/components/ui.css` (tombol, form, tabel, badge, alert, kartu
+statistik, modal, empty state, pager CodeIgniter, tema SweetAlert2) dan
+`src/css/themes/enigma/top-nav.css` (navbar). Kelas komponen ikut di-purge bila tidak dipakai di
+view — kecuali yang sengaja ditulis di luar `@layer` (pager & SweetAlert2, karena markup-nya
+berasal dari vendor).
 
 Ganti warna tema: ubah nilai `:root` di `tailwind.config.js` (lihat juga tema
 `theme-1` s.d. `theme-4` di template asli), lalu `npm run build:css`.

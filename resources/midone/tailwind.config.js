@@ -21,10 +21,8 @@ module.exports = {
         "../../public/assets/js/**/*.js",
         "./src/js/**/*.js",
     ],
-    // Kelas yang dirangkai di JavaScript (hadiah/edit.php → updateBadge()).
-    safelist: [
-        { pattern: /^(bg|text)-(blue|purple)-(100|700)$/ },
-    ],
+    // Kelas yang dirangkai di JavaScript (`bg-${x}-100`) tambahkan di sini.
+    safelist: [],
     darkMode: "class",
     theme: {
         extend: {
