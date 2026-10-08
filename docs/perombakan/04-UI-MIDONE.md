@@ -1,6 +1,6 @@
 # Dokumen 4 — UI Panel Admin dari Template Midone
 
-> [1. Analisis](01-ANALISIS.md) · [2. Desain Perombakan](02-DESAIN-PEROMBAKAN.md) · [3. Deploy Laragon](03-DEPLOY-LARAGON.md) · **4. UI Midone**
+> [1. Analisis](01-ANALISIS.md) · [2. Desain Perombakan](02-DESAIN-PEROMBAKAN.md) · [3. Deploy Laragon](03-DEPLOY-LARAGON.md) · **4. UI Midone** · [5. Rencana Perubahan Layar](05-RENCANA-PERUBAHAN-LAYAR.md)
 
 Dokumen ini mencatat (1) audit keamanan template **Midone – jQuery Tailwind HTML Admin
 Template** (LEFT4CODE) yang diunggah sebagai `Midone_Tailwind.zip`, (2) bagian yang

@@ -1,7 +1,7 @@
 # Dokumen 1 — Analisis Kode & Temuan
 
 > Bagian dari dokumen perombakan Sistem Undian (`arumiforge/undian`):
-> **1. Analisis** · [2. Desain Perombakan](02-DESAIN-PEROMBAKAN.md) · [3. Deploy Laragon](03-DEPLOY-LARAGON.md) · [4. UI Midone](04-UI-MIDONE.md)
+> **1. Analisis** · [2. Desain Perombakan](02-DESAIN-PEROMBAKAN.md) · [3. Deploy Laragon](03-DEPLOY-LARAGON.md) · [4. UI Midone](04-UI-MIDONE.md) · [5. Rencana Perubahan Layar](05-RENCANA-PERUBAHAN-LAYAR.md)
 >
 > Tanggal: 2026-10-08 · Basis: `efdb699` (setelah Tahap 2, CodeIgniter 4.7.4) · Rencana induk: [`docs/TAHAPAN_PERBAIKAN.md`](../TAHAPAN_PERBAIKAN.md)
 

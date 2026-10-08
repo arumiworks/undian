@@ -142,12 +142,13 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 [02 Desain](docs/perombakan/02-DESAIN-PEROMBAKAN.md) ·
 [03 Deploy Laragon](docs/perombakan/03-DEPLOY-LARAGON.md) ·
 [04 UI Midone + audit template](docs/perombakan/04-UI-MIDONE.md) ·
+[05 Rencana perubahan layar (Batch R)](docs/perombakan/05-RENCANA-PERUBAHAN-LAYAR.md) ·
 [Tahapan perbaikan](docs/TAHAPAN_PERBAIKAN.md) (daftar temuan `B-/S-/O-/D-` & keputusan `K-`).
 
 ## Cara kerja (alur PR)
 
 1. Ambil butir dari [`PROGRESS.md`](PROGRESS.md) — Tahap 0–7 selesai, bagian otomatis Tahap 8 selesai;
-   sisa: UAT & uji nyata di Laragon (butuh pengguna), lalu backlog.
+   sisa: UAT & uji nyata di Laragon (butuh pengguna), **Batch R** (perubahan layar, Dokumen 5), lalu backlog.
 2. Periksa kodenya dulu; status di dokumen bisa tertinggal dari kode.
 3. Kerjakan di branch fitur, PR ke `main`. Pesan commit berbahasa Indonesia (`feat:`, `fix:`,
    `docs:`, `chore:`).
