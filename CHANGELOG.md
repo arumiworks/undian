@@ -10,6 +10,19 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 ## [Belum dirilis]
 
 ### Ditambahkan
+- **Export PDF pemenang** kini berfungsi (dompdf 3, LGPL): dikelompokkan per hadiah, kop nama/tempat/tanggal
+  acara + logo, nomor halaman, kolom tanda tangan; kontak disamarkan (menu Export → "PDF + kontak lengkap"
+  untuk arsip panitia). Filter sama dengan export Excel/CSV; audit `EXPORT_PEMENANG_PDF`.
+- **Rekaman hasil**: kartu PNG per hadiah (16:9 atau 1:1) berisi acara, hadiah, ronde, dan pemenang aktif —
+  kotak "Rekaman Hasil per Hadiah" di halaman Pemenang dan tombol di halaman per hadiah; dibuat di browser
+  tanpa internet, banyak pemenang otomatis dibagi beberapa gambar. Tanpa kontak.
+- Dependensi baru: `dompdf/dompdf` ^3 beserta php-font-lib, php-svg-lib, masterminds/html5,
+  sabberworm/php-css-parser (lihat `THIRD_PARTY_NOTICES.md`).
+- Kolom `admin.role` (`superadmin`|`admin`); admin yang sudah ada menjadi `superadmin`, peran disimpan di sesi
+  saat login; `php spark admin:password --role`, akun pertama otomatis `superadmin`, `--list` menampilkan
+  peran (D-06).
+- Unique `pra_pemenang(peserta_id, hadiah_id, ronde_id)` (D-05) dan FK `pemenang.ronde_id → ronde`,
+  `pemenang.verified_by → admin` (ON DELETE SET NULL, D-04).
 - **Modul Preset Tampilan** (`/preset`, menu akun → Data master): daftar preset dengan warna tema &
   jumlah pemakaian (hadiah, acara, kali mengundi), tambah/edit dengan pratinjau layar 3D langsung
   (hadiah contoh, rasio layar acara aktif), duplikat, jadikan/lepas default (selalu hanya satu),
@@ -29,13 +42,23 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 - `CHANGELOG.md` ini.
 
 ### Diubah
+- `pemenang.verified_by` kini INT berisi `admin.id` (dulu VARCHAR); nilai lama tidak valid menjadi NULL (D-04).
+- Tambah pra-pemenang massal melewati peserta tidak aktif / dari acara lain dan id ganda, dengan laporan jumlahnya.
 - Kontrol tampilan Persiapan Undian & form Preset memakai komponen bersama
   (`undian/_opsi_tampilan.php` + `assets/js/undian/opsi-tampilan.js`); kelas `.pick`, `.swatch`,
   `.preview-frame` pindah ke `ui.css`.
 - Config preset yang disimpan (form Preset & "Simpan sebagai preset") disaring di server lewat
   `PresetModel::rapikanConfig()` — hanya opsi UI yang sah (`PresetModel::OPSI_UI`); nama preset unik.
 
+### Dihapus
+- Tabel `animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view
+  `v_winner_statistics`, dan trigger `before_pemenang_insert` di database hasil upgrade (D-02/K-12); isi tabel
+  yang tidak kosong dibackup ke `writable/backups/d02-tabel-lama-*.json`.
+
 ### Diperbaiki
+- Migrasi D-05 gagal ("Duplicate entry") di MySQL 8.4 bila ada pra-pemenang kembar: self-join `<=>` untuk
+  mencari baris kembar melewatkan sebagian baris di MySQL 8.4 — kini dicari di PHP dari data terurut.
+- Pra-pemenang kembar (termasuk dua permintaan bersamaan) ditolak dengan pesan rapi, bukan error database 1062.
 - Menyimpan form edit hadiah selalu mengosongkan `hadiah.preset_id` (controller membaca isian yang
   tidak ada di form) — preset per hadiah tidak pernah bisa bertahan.
 - "Simpan sebagai preset" di Persiapan kini memakai preset dasar yang dipilih dari server, bukan

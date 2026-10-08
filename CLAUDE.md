@@ -33,7 +33,9 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `app/Helpers/acara_helper.php` | `acara_aktif()`, `acara_aktif_id()`, `set_acara_aktif()`, `pastikan_acara_aktif()`, `filter_acara($builder)` |
 | `app/Helpers/upload_helper.php` | `upload_url($path)` — URL lengkap berkas unggahan dari nilai DB (autoload bersama `acara`) |
 | `app/Commands/` | `undian:install`, `admin:password`, `undian:reset`, `undian:backup`, `undian:fix-urls` |
-| `app/Database/Migrations/` | 4 migrasi idempoten (base tables, acara, pembatalan pemenang + index, URL upload relatif) |
+| `app/Database/Migrations/` | 8 migrasi idempoten (base tables, acara, pembatalan pemenang + index, URL upload relatif, hapus tabel lama D-02, `verified_by`/FK ronde, unique pra-pemenang, `admin.role`); migrasi baru memakai trait `App\Database\InfoSkema` |
+| `app/Services/RekapHasilService.php` | `service('rekapHasil')`: export PDF pemenang (dompdf — remote mati, protokol `data://`/`file://`, chroot `public/`, font DejaVu, gambar via `gambarPdf()` data URI, cache `writable/cache/dompdf`), `kelompokkanPerHadiah()`, `samarkanKontak()`; template `app/Views/pemenang/pdf.php` |
+| `public/assets/js/kartu-hasil.js` | kartu hasil PNG per hadiah digambar di `<canvas>` dari `GET pemenang/hasil/<id>` (tombol `data-kartu-hasil="<url>"`); API `KartuHasil.unduh(url, rasio)` |
 | `app/Views/` | halaman admin `extend('layout/admin')`; partial bersama di `layout/` (`admin`, `head_assets`, `flash`) & `navbar/` |
 | `public/assets/js/undian/` | layar undian 3D: `scene3d.js`, `layar.js`, `stage.js`, `tema.js`, `persiapan.js`, `opsi-tampilan.js` (kontrol tampilan bersama Persiapan & Preset, markup `undian/_opsi_tampilan.php`) |
 | `app/Models/PresetModel.php` | preset tampilan (global): `getDefaultConfig()`, `rapikanConfig()` — **semua** config preset yang disimpan lewat sini (hanya kunci `OPSI_UI`), `jadikanDefault()` (satu default), urutan pakai di `UndianService::resolvePreset()` |
@@ -69,8 +71,12 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
    field berkas — keduanya membaca POST, bukan `$_FILES`, sehingga seluruh aturan berkas terlewati.
    DB menyimpan **path relatif** (`uploads/hadiah/x.jpg`); tampilkan selalu lewat `upload_url()`
    (view, JSON, layar) — jangan `base_url()` saat menyimpan, jangan echo kolom `*_url` mentah.
-8. **Unduhan (export Excel/CSV) lewat Response**: `return $this->unduhSpreadsheet($ss, $nama[, 'Csv'])`
-   (`BaseController`). Jangan `header()` + `exit`.
+8. **Unduhan (export Excel/CSV/PDF) lewat Response**: `return $this->unduhSpreadsheet($ss, $nama[, 'Csv'])` /
+   `return $this->unduhPdf(service('rekapHasil')->pdf($html), $nama)` (`BaseController`). Jangan `header()` + `exit`.
+   Gambar di HTML PDF = data URI dari `gambarPdf()` (bukan URL). Dokumen cetak/tempel menyamarkan kontak (`samarkanKontak()`).
+9. **Pra-pemenang lewat `PraPemenangModel::tambah()`** (null = sudah ada; unique `peserta+hadiah+ronde`).
+   `verified_by`/`dibatalkan_by` = `admin.id` (int). Peran admin: `admin.role` ∈ `AdminModel::ROLES`, di sesi `session('role')`.
+   SQL migrasi harus jalan di MySQL 8.4 **dan** MariaDB — hindari self-join `<=>` untuk mencari baris kembar (MySQL 8.4 melewatkan baris).
 
 ## Aturan UI panel admin
 
@@ -160,6 +166,13 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-08 — Export PDF & kartu hasil PNG** (PR #16, backlog): `Pemenang::exportPdf()` (dompdf 3, per hadiah,
+  kontak disamarkan, `?kontak=1`), `Pemenang::hasilHadiah()` JSON + `kartu-hasil.js`, `BaseController::unduhPdf()`.
+  `acara_aktif()` punya cache statis per proses yang bisa basi di test → kop dokumen membaca acara dari DB.
+  Perbaikan migrasi D-05 di MySQL 8.4 (PR #15 sudah merge tanpa perbaikan ini).
+- **2026-10-08 — Skema D-02/D-04/D-05/D-06** (PR #15): migrasi 000005–000008; FK ronde & `verified_by`
+  ON DELETE SET NULL (hapus acara men-CASCADE ronde+pemenang tanpa urutan pasti).
+  Worktree: jangan symlink `vendor/` — classmap Composer memakai realpath sehingga kelas `App\…` dimuat dari checkout asal.
 - **2026-10-08 — Modul Preset** (PR #13, backlog): halaman `/preset` (CRUD, pratinjau layar dengan hadiah
   contoh lewat `undian/layar` + `preview => true`, duplikat, default tunggal); preset per hadiah di form
   hadiah; kontrol tampilan bersama Persiapan/Preset; config preset disaring `PresetModel::rapikanConfig()`.

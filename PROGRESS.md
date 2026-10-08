@@ -5,7 +5,7 @@ Satu tempat untuk melihat **apa yang sudah selesai dan apa berikutnya**. Rincian
 §2; rincian desain di [`docs/perombakan/`](docs/perombakan/01-ANALISIS.md).
 
 Legenda: `[x]` selesai & terverifikasi di kode · `[ ]` belum · *(catatan)* = sebagian / perlu uji.
-Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #13).
+Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #15).
 
 > **Aturan:** setiap PR yang menyelesaikan butir di bawah ikut mencentang butirnya di file ini
 > dan menambah satu baris di [Riwayat](#riwayat). Jangan mencentang tanpa memeriksa kode.
@@ -274,10 +274,21 @@ Keputusan K-19…K-27 (Dokumen 5 §8) perlu dikonfirmasi pengguna sebelum/selama
       (`preset/pratinjau`, hadiah contoh), duplikat, default tunggal, hapus; preset per hadiah di form hadiah
       (dulu `preset_id` hilang setiap edit); kontrol tampilan bersama dengan Persiapan; config disaring
       `PresetModel::rapikanConfig()`. Test: `tests/database/PresetTest.php`, `tests/unit/PresetConfigTest.php`
-- [ ] D-02 DB hasil upgrade masih menyimpan `animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view `v_winner_statistics` (instal baru tidak membuatnya) → hapus setelah backup (K-12)
-- [ ] D-04 `pemenang.verified_by` int + FK ronde · D-05 unique `pra_pemenang(peserta_id, hadiah_id, ronde_id)` · D-06 kolom `admin.role`
+- [x] D-02 Tabel/view lama `animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view
+      `v_winner_statistics` (+ trigger `before_pemenang_insert`, D-01) dihapus di DB hasil upgrade — migrasi
+      `000005_HapusTabelLama` (PR #15); `update.bat` backup (mysqldump) sebelum `migrate`, isi tabel lama yang
+      tidak kosong juga disimpan ke `writable/backups/d02-tabel-lama-*.json` (K-12)
+- [x] D-04 `pemenang.verified_by` INT + FK `admin` ON DELETE SET NULL, FK `pemenang.ronde_id → ronde` ON DELETE
+      SET NULL (000006) · D-05 unique `pra_pemenang(peserta_id, hadiah_id, ronde_id)`, kembar lama dibuang,
+      simpan/batch-add menolak kembar dengan pesan rapi (000007) · D-06 kolom `admin.role` (`superadmin`|`admin`),
+      role di sesi, `admin:password --role` (000008) — PR #15. **Bug ikut ditemukan (PR #16):** penghapusan kembar
+      lewat self-join `<=>` di MySQL 8.4 melewatkan sebagian baris → migrasi 000007 gagal di DB berisi kembar;
+      kini dicari di PHP. Test: `tests/database/SkemaD02D06Test.php`
 - [ ] Layar publik read-only untuk layar kedua (polling/SSE)
-- [ ] Rekaman hasil (PNG per hadiah) & export PDF pemenang per acara
+- [x] Rekaman hasil (PNG per hadiah) & export PDF pemenang per acara (PR #16): PDF dompdf 3 (`pemenang/export-pdf`,
+      filter sama dengan Excel, per hadiah, kop acara, nomor halaman, kontak disamarkan, `?kontak=1` arsip panitia)
+      + kartu PNG 16:9/1:1 digambar di browser (`pemenang/hasil/<id>`, `assets/js/kartu-hasil.js`).
+      Test: `tests/database/PemenangRekapTest.php`, `tests/unit/RekapHasilTest.php`
 - [ ] Migrasi Tailwind 4 (menutup advisory dev `braces`/`postcss-selector-parser`)
 
 ---
@@ -295,6 +306,8 @@ Keputusan K-19…K-27 (Dokumen 5 §8) perlu dikonfirmasi pengguna sebelum/selama
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-08 | [#16](https://github.com/arumiforge/undian/pull/16) | Backlog: export PDF pemenang (dompdf 3) & kartu hasil PNG per hadiah; perbaikan migrasi D-05 di MySQL 8.4; dokumen untuk PR #15 |
+| 2026-10-08 | [#15](https://github.com/arumiforge/undian/pull/15) | Backlog skema: hapus tabel/view/trigger lama (D-02/K-12), `verified_by` INT + FK admin & FK ronde (D-04), unique pra-pemenang (D-05), `admin.role` (D-06) — migrasi 000005–000008 |
 | 2026-10-08 | [#14](https://github.com/arumiforge/undian/pull/14) | Rencana Batch R: Dokumen 5 `05-RENCANA-PERUBAHAN-LAYAR.md` (R-01…R-24, keputusan K-19…K-27), checklist Batch R |
 | 2026-10-08 | [#13](https://github.com/arumiforge/undian/pull/13) | Backlog: modul Preset Tampilan (CRUD, pratinjau, duplikat, default), preset per hadiah, kontrol tampilan bersama, config preset disaring di server; perbaikan test bergantung urutan (`security`) |
 | 2026-10-08 | [#12](https://github.com/arumiforge/undian/pull/12) | Tahap 8 (bagian otomatis): feature test HTTP login/CRUD/alur undian (`AlurAdminTest`), test DB wajib di CI (`ButuhMysql`, `UNDIAN_TEST_DB_WAJIB`), CI GitHub Actions, `CHANGELOG.md`; sisa UAT |
