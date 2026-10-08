@@ -19,7 +19,7 @@ $config   = [
     'hadiah'   => [
         'id'         => (int) $hadiah['id'],
         'nama'       => $hadiah['nama'],
-        'gambar'     => $hadiah['gambar_url'] ?: null,
+        'gambar'     => upload_url($hadiah['gambar_url']) ?: null,
         'jumlah'     => (int) $hadiah['jumlah_default'],
         'sisa'       => (int) $hadiah['sisa_kuota'],
     ],
@@ -51,7 +51,7 @@ $config   = [
 
         <header class="stage-header" id="stageHeader">
             <?php if ($hadiah['gambar_url']): ?>
-                <div class="prize-image"><img src="<?= esc($hadiah['gambar_url']) ?>" alt=""></div>
+                <div class="prize-image"><img src="<?= esc(upload_url($hadiah['gambar_url'])) ?>" alt=""></div>
             <?php endif; ?>
             <div class="prize-text">
                 <div class="prize-eyebrow" id="eyebrow"><?= esc($ronde['nama']) ?> · <?= esc($acara['nama']) ?><?= $acara['kota'] ? ' · ' . esc($acara['kota']) : '' ?></div>

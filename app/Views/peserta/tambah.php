@@ -44,8 +44,8 @@
 
         <div>
             <label for="kupon_undian" class="form-label">Kupon Undian</label>
-            <input type="text" id="kupon_undian" name="kupon_undian" value="<?= old('kupon_undian') ?>" class="form-control" placeholder="Kosongkan untuk generate otomatis">
-            <p class="form-help">Format: RCK-XXXXX (5 karakter alfanumerik)</p>
+            <input type="text" id="kupon_undian" name="kupon_undian" value="<?= old('kupon_undian') ?>" class="form-control" maxlength="20" placeholder="Kosongkan untuk generate otomatis">
+            <p class="form-help">Kosongkan untuk dibuat otomatis (RCK-XXXXX). Isi manual: huruf, angka, tanda - atau _, maks. 20 karakter.</p>
         </div>
 
         <div class="form-actions">

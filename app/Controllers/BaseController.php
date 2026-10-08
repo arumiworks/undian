@@ -3,9 +3,13 @@
 namespace App\Controllers;
 
 use CodeIgniter\Controller;
+use CodeIgniter\HTTP\DownloadResponse;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * BaseController provides a convenient place for loading components
@@ -41,5 +45,33 @@ abstract class BaseController extends Controller
 
         // Preload any models, libraries, etc, here.
         // $this->session = service('session');
+    }
+
+    /**
+     * Kirim spreadsheet sebagai unduhan lewat Response CodeIgniter (B-23).
+     *
+     * Jangan `header()` + `$writer->save('php://output')` + `exit`: cara itu
+     * melewati filter `after` (secureheaders, toolbar) dan penutupan sesi.
+     *
+     * @param string $format Nama writer PhpSpreadsheet: 'Xlsx' atau 'Csv'
+     */
+    protected function unduhSpreadsheet(Spreadsheet $spreadsheet, string $filename, string $format = 'Xlsx'): DownloadResponse
+    {
+        $writer = IOFactory::createWriter($spreadsheet, $format);
+
+        ob_start();
+
+        try {
+            $writer->save('php://output');
+            $isi = (string) ob_get_clean();
+        } catch (Throwable $e) {
+            ob_end_clean();
+
+            throw $e;
+        } finally {
+            $spreadsheet->disconnectWorksheets();
+        }
+
+        return $this->response->download($filename, $isi, true)->noCache();
     }
 }

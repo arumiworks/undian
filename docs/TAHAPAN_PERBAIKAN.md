@@ -94,13 +94,13 @@ Tingkat keparahan: 🔴 Kritis · 🟠 Tinggi · 🟡 Sedang · ⚪ Rendah
 | B-18 | 🟡 | `Dashboard.php:38` | `getAllWithDetails(10)` mengirim int sebagai array filter → warning + mengambil **semua** pemenang (tanpa limit). |
 | B-19 | 🟡 | `Dashboard::lihatRingkasan:58` | View `dashboard/ringkasan` tidak ada. |
 | B-20 | 🟡 | `app/Controllers/Api/Stats.php` | `countAll()` mengabaikan `where`; kolom `ronde.aktif` tidak ada (ronde memakai `status`). |
-| B-21 | 🟡 | `Peserta::import:357` | File `.xls` dibaca dengan reader Xlsx → gagal. Kupon impor tidak divalidasi seperti form. |
-| B-22 | 🟡 | `Peserta::bulkDelete` | Tidak mengecek peserta yang sudah menang (berbeda dgn `hapus()`), avatar tidak dihapus, tanpa audit log. |
-| B-23 | 🟡 | `Peserta`, `Pemenang`, `PraPemenang` (5 tempat) | Export memakai `header()` + `exit` → melewati Response/filter CI, sesi tidak tertutup rapi. |
-| B-24 | 🟡 | Upload di `Hadiah`, `HadiahTemplate`, `Peserta` | URL **absolut** (`base_url(...)`) disimpan di DB, penghapusan file memakai `str_replace(base_url(), ...)`. Pindah ke `http://undian.test` → gambar lama **rusak** & file lama tidak terhapus. |
+| B-21 | ✅ | `Peserta::import:357` | File `.xls` dibaca dengan reader Xlsx → gagal. Kupon impor tidak divalidasi seperti form. |
+| B-22 | ✅ | `Peserta::bulkDelete` | Tidak mengecek peserta yang sudah menang (berbeda dgn `hapus()`), avatar tidak dihapus, tanpa audit log. |
+| B-23 | ✅ | `Peserta`, `Pemenang`, `PraPemenang` (5 tempat) | Export memakai `header()` + `exit` → melewati Response/filter CI, sesi tidak tertutup rapi. |
+| B-24 | ✅ | Upload di `Hadiah`, `HadiahTemplate`, `Peserta` | URL **absolut** (`base_url(...)`) disimpan di DB, penghapusan file memakai `str_replace(base_url(), ...)`. Pindah ke `http://undian.test` → gambar lama **rusak** & file lama tidak terhapus. |
 | B-25 | 🟡 | `app/Database/Migrations/2025-08-30-183450_CreateUsersTable.php` | Nama file `CreateUsersTable` tapi class `CreatePresetsTemplates` → `php spark migrate` gagal. Kolom yang ada di DB nyata (`presets.is_default`, `animation_config`, `sound_config`, `ui_config`, `keyboard_shortcuts`, `hadiah_templates.category/tags/is_active`) tidak ada di migrasi. |
 | B-26 | ⚪ | `composer.json` `post-create-project-cmd` | Memanggil seeder `InitialSeeder` yang tidak ada. |
-| B-27 | ⚪ | `AuthFilter.php:27` | Timeout sesi di-hardcode 1800 detik, mengabaikan setting `admin.sessionTimeout`. |
+| B-27 | ✅ | `AuthFilter.php:27` | Timeout sesi di-hardcode 1800 detik, mengabaikan setting `admin.sessionTimeout`. |
 | B-28 | ⚪ | `app/Views/Auth/login.php` vs `view('auth/login')` | Beda huruf besar/kecil folder — aman di Windows, rusak di Linux. |
 | B-29 | ⚪ | `app/Helpers/tokenHelper.php` | Tidak pernah dimuat (nama tidak sesuai konvensi `*_helper.php`), duplikat logika `UndianService` → dead code. |
 
@@ -437,7 +437,7 @@ Tidak ada — semua keputusan mengikuti jawaban pengguna atau usulan default.
 - [x] Tahap 2 — Update CodeIgniter & Dependency Composer *(CI 4.7.4 via Composer, dependency dirapikan; menunggu `composer install` & uji di Laragon)*
 - [x] Tahap 3 — Skema Database & Migrasi *(3 migrasi idempoten + tabel `acara`, `undian:install`, `DemoSeeder` — lihat `docs/perombakan/02-DESAIN-PEROMBAKAN.md` §2)*
 - [x] Tahap 4 — Perbaikan Bug Kritis Alur Undian *(B-01–B-11, lock per acara, undi ulang — Dokumen 2 §3 & §7)*
-- [ ] Tahap 5 — Perbaikan Bug Modul CRUD & Routing *(sebagian: B-13–B-20, B-25, B-26, B-28 selesai; sisa B-21–B-24, B-27, B-29)*
-- [ ] Tahap 6 — Pengamanan *(sebagian: S-02, S-03, S-06 layar baru, S-08)*
+- [x] Tahap 5 — Perbaikan Bug Modul CRUD & Routing *(B-12–B-29 selesai; status rinci di `PROGRESS.md`)*
+- [x] Tahap 6 — Pengamanan *(selesai PR #9; status rinci di `PROGRESS.md`)*
 - [ ] Tahap 7 — Optimasi Kode & Performa *(sebagian: O-04, O-05, O-07, O-08, O-09)*
 - [ ] Tahap 8 — Testing, QA & Dokumentasi *(sebagian: unit test, test `UndianService`, dokumen 01–04)*

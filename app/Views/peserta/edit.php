@@ -21,7 +21,7 @@
     <form action="<?= base_url('peserta/update/' . $peserta['id']) ?>" method="post" enctype="multipart/form-data" class="space-y-5">
         <div class="flex flex-col items-center gap-3 sm:flex-row sm:gap-5">
             <div class="image-fit h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-slate-100 shadow">
-                <img id="avatar-preview" src="<?= esc($peserta['avatar_url'] ?: base_url('assets/img/default-avatar.png'), 'attr') ?>" alt="Foto <?= esc($peserta['nama']) ?>">
+                <img id="avatar-preview" src="<?= esc(upload_url($peserta['avatar_url']) ?: base_url('assets/img/default-avatar.png'), 'attr') ?>" alt="Foto <?= esc($peserta['nama']) ?>">
             </div>
             <div class="text-center sm:text-left">
                 <label class="btn btn-outline-primary">

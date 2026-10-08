@@ -4,14 +4,17 @@ namespace App\Controllers;
 
 use App\Models\PesertaModel;
 use App\Models\AuditLogModel;
+use App\Services\ImportPesertaService;
 use App\Services\UploadService;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpSpreadsheet\Reader\Csv;
-use PhpOffice\PhpSpreadsheet\Reader\Xlsx as ReaderXlsx;
+use Throwable;
 
 class Peserta extends BaseController
 {
+    /** Maksimal pesan galat import yang disimpan ke flash (sisanya diringkas). */
+    private const MAKS_GALAT_IMPORT = 50;
+
     protected $pesertaModel;
     protected $auditModel;
 
@@ -69,11 +72,7 @@ class Peserta extends BaseController
         $validation = \Config\Services::validation();
         $upload     = new UploadService();
 
-        $rules = [
-            'nama' => 'required|min_length[3]|max_length[191]',
-            'kontak' => 'permit_empty|max_length[150]',
-            'kupon_undian' => 'permit_empty|max_length[11]|alpha_numeric',
-        ];
+        $rules  = PesertaModel::aturanForm();
         $rules += $upload->aturanOpsional($this->request, 'avatar', 'avatar');
 
         if (!$this->validate($rules)) {
@@ -81,7 +80,7 @@ class Peserta extends BaseController
         }
 
         // Cek duplikat kupon manual
-        $kuponManual = $this->request->getPost('kupon_undian');
+        $kuponManual = trim((string) $this->request->getPost('kupon_undian')) ?: null;
         if ($kuponManual) {
             $exists = $this->pesertaModel->where('kupon_undian', $kuponManual)->first();
             if ($exists) {
@@ -134,13 +133,57 @@ class Peserta extends BaseController
 
 
     // Bulk Actions
+    /**
+     * Hapus banyak peserta (B-22): aturan sama dengan hapus() satuan —
+     * peserta yang sudah menang dilewati, avatar ikut dihapus, dicatat di audit.
+     */
     public function bulkDelete()
     {
         $data = $this->request->getJSON(true);
-        $ids = $data['ids'] ?? [];
-        if (empty($ids)) return $this->response->setJSON(['success' => false, 'message' => 'Tidak ada peserta yang dipilih']);
-        $deleted = $this->pesertaModel->whereIn('id', $ids)->delete();
-        return $this->response->setJSON(['success' => true, 'message' => "Berhasil menghapus $deleted peserta"]);
+        $ids  = array_values(array_unique(array_filter(
+            array_map('intval', (array) ($data['ids'] ?? [])),
+            static fn (int $id): bool => $id > 0,
+        )));
+        if ($ids === []) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Tidak ada peserta yang dipilih']);
+        }
+
+        // Hanya peserta di acara aktif (AcaraScoped)
+        $peserta = $this->pesertaModel->whereIn('id', $ids)->findAll();
+        $menang  = $this->idPesertaMenang(array_column($peserta, 'id'));
+        $hapus   = array_values(array_filter($peserta, static fn (array $p): bool => ! isset($menang[(int) $p['id']])));
+
+        if ($hapus === []) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => $menang !== []
+                    ? 'Peserta terpilih tidak dapat dihapus karena sudah memenangkan hadiah'
+                    : 'Peserta tidak ditemukan',
+            ]);
+        }
+
+        $this->pesertaModel->whereIn('id', array_column($hapus, 'id'))->delete();
+
+        $upload = new UploadService();
+        foreach ($hapus as $p) {
+            $upload->hapus($p['avatar_url']);
+        }
+
+        $this->auditModel->insert([
+            'admin_id' => session()->get('admin_id'),
+            'aksi'     => 'HAPUS_PESERTA_MASSAL',
+            'detail'   => json_encode([
+                'peserta'  => array_map(static fn (array $p): array => ['id' => (int) $p['id'], 'nama' => $p['nama']], $hapus),
+                'dilewati' => array_keys($menang),
+            ]),
+        ]);
+
+        $pesan = 'Berhasil menghapus ' . count($hapus) . ' peserta';
+        if ($menang !== []) {
+            $pesan .= '; ' . count($menang) . ' dilewati karena sudah memenangkan hadiah';
+        }
+
+        return $this->response->setJSON(['success' => true, 'message' => $pesan]);
     }
 
     public function bulkToggleStatus()
@@ -235,14 +278,7 @@ class Peserta extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Peserta tidak ditemukan']);
         }
 
-        // Check if participant has won any prize
-        $db = \Config\Database::connect();
-        $hasPrize = $db->table('pemenang')
-            ->where('peserta_id', $id)
-            ->where('dibatalkan', 0)
-            ->countAllResults() > 0;
-
-        if ($hasPrize) {
+        if ($this->idPesertaMenang([(int) $peserta['id']]) !== []) {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Peserta tidak dapat dihapus karena sudah memenangkan hadiah'
@@ -294,6 +330,9 @@ class Peserta extends BaseController
         ]);
     }
 
+    /**
+     * Import peserta dari CSV / XLSX / XLS (B-21) — lihat ImportPesertaService.
+     */
     public function import()
     {
         $validation = \Config\Services::validation();
@@ -314,86 +353,40 @@ class Peserta extends BaseController
         }
 
         $file = $this->request->getFile('import_file');
-        $extension = $file->getClientExtension();
 
         try {
-            if ($extension === 'csv') {
-                $reader = new \PhpOffice\PhpSpreadsheet\Reader\Csv();
-                $reader->setInputEncoding('UTF-8');
-                $reader->setDelimiter(',');
-                $reader->setEnclosure('"');
-            } else {
-                $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xlsx();
-            }
+            $hasil = (new ImportPesertaService())->import($file->getTempName(), (int) session()->get('admin_id'));
+        } catch (Throwable $e) {
+            log_message('error', 'Import peserta gagal dibaca: {msg}', ['msg' => $e->getMessage()]);
 
-            $spreadsheet = $reader->load($file->getTempName());
-            $worksheet = $spreadsheet->getActiveSheet();
-            $rows = $worksheet->toArray();
-
-            // Skip header row
-            $header = array_shift($rows);
-
-            $imported = 0;
-            $failed = 0;
-            $errors = [];
-
-            foreach ($rows as $index => $row) {
-                // Expected columns: nama, kontak, kupon_undian (opsional)
-                if (count($row) < 1 || empty(trim($row[0]))) {
-                    $failed++;
-                    $errors[] = "Baris " . ($index + 2) . ": Nama tidak boleh kosong";
-                    continue;
-                }
-
-                $data = [
-                    'nama' => trim($row[0]),
-                    'kontak' => isset($row[1]) ? trim($row[1]) : null,
-                    'kupon_undian' => isset($row[2]) && !empty(trim($row[2])) ? trim($row[2]) : null,
-                    'meta' => json_encode([
-                        'imported' => true,
-                        'imported_by' => session()->get('admin_id'),
-                        'imported_at' => date('Y-m-d H:i:s')
-                    ]),
-                    'aktif' => 1
-                ];
-
-                try {
-                    // Check if kupon_undian already exists
-                    if ($data['kupon_undian'] && $this->pesertaModel->where('kupon_undian', $data['kupon_undian'])->countAllResults() > 0) {
-                        $failed++;
-                        $errors[] = "Baris " . ($index + 2) . ": Kupon undian '{$data['kupon_undian']}' sudah digunakan";
-                        continue;
-                    }
-
-                    $this->pesertaModel->insert($data);
-                    $imported++;
-                } catch (\Exception $e) {
-                    $failed++;
-                    $errors[] = "Baris " . ($index + 2) . ": " . $e->getMessage();
-                }
-            }
-
-            // Log audit
-            $this->auditModel->insert([
-                'admin_id' => session()->get('admin_id'),
-                'aksi' => 'IMPORT_PESERTA',
-                'detail' => json_encode([
-                    'imported' => $imported,
-                    'failed' => $failed,
-                    'errors' => $errors
-                ])
-            ]);
-
-            $message = "Import selesai: $imported berhasil";
-            if ($failed > 0) {
-                $message .= ", $failed gagal";
-                session()->setFlashdata('import_errors', $errors);
-            }
-
-            return redirect()->to('/peserta')->with('success', $message);
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Gagal membaca file: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal membaca file: pastikan formatnya CSV, XLSX, atau XLS yang valid.');
         }
+
+        ['imported' => $imported, 'failed' => $failed, 'errors' => $errors] = $hasil;
+
+        $this->auditModel->insert([
+            'admin_id' => session()->get('admin_id'),
+            'aksi' => 'IMPORT_PESERTA',
+            'detail' => json_encode([
+                'file'     => $file->getClientName(),
+                'imported' => $imported,
+                'failed'   => $failed,
+                'errors'   => array_slice($errors, 0, self::MAKS_GALAT_IMPORT),
+            ])
+        ]);
+
+        $message = "Import selesai: $imported berhasil";
+        if ($failed > 0) {
+            $message .= ", $failed gagal";
+            if (count($errors) > self::MAKS_GALAT_IMPORT) {
+                $sisa   = count($errors) - self::MAKS_GALAT_IMPORT;
+                $errors = array_slice($errors, 0, self::MAKS_GALAT_IMPORT);
+                $errors[] = "… dan {$sisa} baris lain";
+            }
+            session()->setFlashdata('import_errors', $errors);
+        }
+
+        return redirect()->to('/peserta')->with($imported > 0 ? 'success' : 'warning', $message);
     }
 
     public function export()
@@ -436,16 +429,7 @@ class Peserta extends BaseController
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
 
-        // Create writer and output
-        $writer = new Xlsx($spreadsheet);
-        $filename = 'data_peserta_' . date('YmdHis') . '.xlsx';
-
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="' . $filename . '"');
-        header('Cache-Control: max-age=0');
-
-        $writer->save('php://output');
-        exit;
+        return $this->unduhSpreadsheet($spreadsheet, 'data_peserta_' . date('YmdHis') . '.xlsx');
     }
 
     public function exportTemplate()
@@ -458,18 +442,32 @@ class Peserta extends BaseController
         $sheet->setCellValue('B1', 'Kontak (Opsional)');
         $sheet->setCellValue('C1', 'Kupon Undian (Opsional)');
 
-        // Add sample data
+        // Contoh data. Kolom kontak & kupon bertipe teks agar angka 0 di depan tidak hilang.
+        $sheet->setTitle('Peserta');
+        $sheet->getStyle('B:C')->getNumberFormat()->setFormatCode('@');
         $sheet->setCellValue('A2', 'John Doe');
-        $sheet->setCellValue('B2', '081234567890');
+        $sheet->setCellValueExplicit('B2', '081234567890', DataType::TYPE_STRING);
         $sheet->setCellValue('C2', 'RCK-12345');
         $sheet->setCellValue('A3', 'Jane Smith');
         $sheet->setCellValue('B3', 'jane@email.com');
         $sheet->setCellValue('C3', 'RCK-67890');
 
-        // Add note
-        $sheet->setCellValue('A5', '*Wajib diisi');
-        $sheet->setCellValue('A6', 'Format file: CSV atau Excel');
-        $sheet->setCellValue('A7', 'Kolom Kupon Undian akan digenerate otomatis jika dikosongkan');
+        // Petunjuk di sheet terpisah — import hanya membaca sheet pertama,
+        // jadi catatan ini tidak ikut terbaca sebagai peserta.
+        $petunjuk = $spreadsheet->createSheet();
+        $petunjuk->setTitle('Petunjuk');
+        $petunjuk->fromArray([
+            ['Petunjuk import peserta'],
+            ['Isi data mulai baris 2 di sheet "Peserta"; baris 1 adalah judul kolom.'],
+            ['Nama* wajib diisi, 3–191 karakter.'],
+            ['Kontak opsional, maksimal 150 karakter.'],
+            ['Kupon Undian opsional: huruf, angka, tanda - atau _, maksimal 20 karakter, unik per acara.'],
+            ['Kupon dikosongkan → dibuat otomatis (format RCK-XXXXX).'],
+            ['Format file: XLSX, XLS, atau CSV (pemisah koma/titik koma).'],
+        ]);
+        $petunjuk->getStyle('A1')->getFont()->setBold(true);
+        $petunjuk->getColumnDimension('A')->setAutoSize(true);
+        $spreadsheet->setActiveSheetIndex(0);
 
         // Style headers
         $sheet->getStyle('A1:C1')->getFont()->setBold(true);
@@ -482,15 +480,30 @@ class Peserta extends BaseController
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
 
-        // Create writer and output
-        $writer = new Xlsx($spreadsheet);
-        $filename = 'template_import_peserta.xlsx';
+        return $this->unduhSpreadsheet($spreadsheet, 'template_import_peserta.xlsx');
+    }
 
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="' . $filename . '"');
-        header('Cache-Control: max-age=0');
+    /**
+     * ID peserta (dari daftar) yang punya kemenangan yang belum dibatalkan.
+     *
+     * @param list<int|string> $ids
+     *
+     * @return array<int, true> id => true
+     */
+    private function idPesertaMenang(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
 
-        $writer->save('php://output');
-        exit;
+        $rows = filter_acara(\Config\Database::connect()->table('pemenang'))
+            ->distinct()
+            ->select('peserta_id')
+            ->whereIn('peserta_id', $ids)
+            ->where('dibatalkan', 0)
+            ->get()
+            ->getResultArray();
+
+        return array_fill_keys(array_map('intval', array_column($rows, 'peserta_id')), true);
     }
 }

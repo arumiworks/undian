@@ -79,7 +79,7 @@ $tempat = trim(($acara['tempat'] ?? '') . ', ' . ($acara['kota'] ?? ''), ', ');
                         <button type="button" class="pick flex items-center gap-3 rounded-md border-2 p-3 text-left <?= $penuh ? 'is-disabled' : '' ?>"
                                 data-hadiah="<?= $h['id'] ?>" data-preset="<?= esc((string) $h['preset_id']) ?>" <?= $penuh ? 'disabled' : '' ?>>
                             <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-slate-100">
-                                <?php if ($h['gambar_url']): ?><img src="<?= esc($h['gambar_url']) ?>" class="w-full h-full object-contain" alt=""><?php else: ?><i class="fas fa-gift text-xl text-slate-400"></i><?php endif; ?>
+                                <?php if ($h['gambar_url']): ?><img src="<?= esc(upload_url($h['gambar_url'])) ?>" class="w-full h-full object-contain" alt=""><?php else: ?><i class="fas fa-gift text-xl text-slate-400"></i><?php endif; ?>
                             </div>
                             <div class="min-w-0">
                                 <div class="truncate font-medium text-slate-800"><?= esc($h['nama']) ?></div>

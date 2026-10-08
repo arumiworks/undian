@@ -91,8 +91,8 @@ Virtual host: salin `docs/laragon/undian.test.conf` ke `C:\laragon\etc\nginx\sit
    ```bat
    php spark migrate --all
    ```
-   Hasilnya: tabel `acara` dibuat, semua data lama masuk **"Acara Utama"**, kupon menjadi unik per acara, `draw_lock` lama diganti `undian_lock`.
-4. `php spark undian:fix-urls --dry-run` lalu `php spark undian:fix-urls` (ubah URL gambar `http://localhost/undian/public/` → `http://undian.test/`).
+   Hasilnya: tabel `acara` dibuat, semua data lama masuk **"Acara Utama"**, kupon menjadi unik per acara, `draw_lock` lama diganti `undian_lock`, dan URL gambar lama (`http://localhost/undian/public/uploads/...`) diubah menjadi path relatif `uploads/...` sehingga tampil di host mana pun.
+4. *(Hanya bila data di-import ulang setelah migrasi)* `php spark undian:fix-urls --dry-run` lalu `php spark undian:fix-urls`.
 5. Buka menu **Acara** → edit "Acara Utama": isi kota, venue, dan spesifikasi layar.
 
 > Jangan menjalankan `php spark migrate:rollback` di database produksi — rollback migrasi dasar menghapus tabel.
@@ -214,6 +214,6 @@ Setiap acara punya kunci undian sendiri. Operator Semarang dan Surabaya (login d
 | "Kuota hadiah sudah penuh" | Semua slot terisi. Batalkan pemenang tidak hadir untuk undi ulang |
 | "Undian lain sedang berjalan" | Tunggu, atau Persiapan → **Lepas kunci** bila layar sebelumnya sudah ditutup |
 | Halaman admin tanpa styling saat offline | Halaman admin masih memakai Tailwind CDN (roadmap). Layar undian sendiri tetap berjalan offline |
-| Gambar hadiah lama tidak tampil | `php spark undian:fix-urls` |
+| Gambar hadiah lama tidak tampil | `php spark undian:fix-urls` (ubah URL absolut lama menjadi path relatif); pastikan berkasnya ada di `public\uploads\` |
 
 Log error: `writable\logs\log-YYYY-MM-DD.log`.

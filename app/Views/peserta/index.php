@@ -100,7 +100,7 @@
                             <td>
                                 <div class="flex items-center gap-3">
                                     <?php if ($p['avatar_url']): ?>
-                                        <div class="image-fit h-8 w-8 shrink-0 overflow-hidden rounded-full"><img src="<?= esc($p['avatar_url'], 'attr') ?>" alt=""></div>
+                                        <div class="image-fit h-8 w-8 shrink-0 overflow-hidden rounded-full"><img src="<?= esc(upload_url($p['avatar_url']), 'attr') ?>" alt=""></div>
                                     <?php else: ?>
                                         <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"><?= esc(mb_strtoupper(mb_substr($p['nama'], 0, 1))) ?></div>
                                     <?php endif; ?>
@@ -140,7 +140,7 @@
             <div class="modal-body">
                 <input type="file" name="import_file" accept=".csv,.xlsx,.xls" required
                     class="block w-full text-sm text-slate-500 file:mr-4 file:rounded-md file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/20">
-                <p class="form-help">Format: CSV atau Excel (kolom: Nama, Kontak, Kupon Undian)</p>
+                <p class="form-help">Format: XLSX, XLS, atau CSV. Baris 1 = judul kolom; kolom: Nama, Kontak, Kupon Undian (pakai template).</p>
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="closeImportModal()" class="btn btn-outline-secondary">Batal</button>

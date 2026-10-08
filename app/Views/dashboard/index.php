@@ -65,12 +65,12 @@
                         <li class="flex items-center gap-4 px-5 py-4">
                             <button type="button"
                                 class="open-image-btn image-fit h-14 w-14 shrink-0 overflow-hidden rounded-md bg-gradient-to-br from-theme-1 to-theme-2"
-                                data-src="<?= esc($hadiah['gambar_url'] ?? '', 'attr') ?>"
+                                data-src="<?= esc(upload_url($hadiah['gambar_url'] ?? null), 'attr') ?>"
                                 data-title="<?= esc($hadiah['nama'], 'attr') ?>"
                                 <?= empty($hadiah['gambar_url']) ? 'disabled' : '' ?>
                                 aria-label="Lihat gambar <?= esc($hadiah['nama'], 'attr') ?>">
                                 <?php if (! empty($hadiah['gambar_url'])): ?>
-                                    <img src="<?= esc($hadiah['gambar_url'], 'attr') ?>" alt="" loading="lazy">
+                                    <img src="<?= esc(upload_url($hadiah['gambar_url']), 'attr') ?>" alt="" loading="lazy">
                                 <?php else: ?>
                                     <span class="flex h-full items-center justify-center"><i class="fas fa-gift text-white/50"></i></span>
                                 <?php endif; ?>
@@ -79,7 +79,7 @@
                                 <div class="flex items-center gap-2">
                                     <span class="truncate font-medium text-slate-800"><?= esc($hadiah['nama']) ?></span>
                                     <?php if (! empty($hadiah['bg_image_url'])): ?>
-                                        <button type="button" class="open-image-btn badge badge-secondary" data-src="<?= esc($hadiah['bg_image_url'], 'attr') ?>" data-title="<?= esc('Background ' . $hadiah['nama'], 'attr') ?>"><i class="fas fa-image"></i>BG</button>
+                                        <button type="button" class="open-image-btn badge badge-secondary" data-src="<?= esc(upload_url($hadiah['bg_image_url']), 'attr') ?>" data-title="<?= esc('Background ' . $hadiah['nama'], 'attr') ?>"><i class="fas fa-image"></i>BG</button>
                                     <?php endif; ?>
                                 </div>
                                 <div class="mt-2 flex items-center gap-3">

@@ -7,8 +7,6 @@ use App\Models\HadiahModel;
 use App\Models\RondeModel;
 use App\Models\AuditLogModel;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpSpreadsheet\Writer\Csv;
 
 class Pemenang extends BaseController
 {
@@ -408,16 +406,7 @@ class Pemenang extends BaseController
             ])
         ]);
         
-        // Output
-        $writer = new Csv($spreadsheet);
-        $filename = 'pemenang_undian_' . date('YmdHis') . '.csv';
-        
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment;filename="' . $filename . '"');
-        header('Cache-Control: max-age=0');
-        
-        $writer->save('php://output');
-        exit;
+        return $this->unduhSpreadsheet($spreadsheet, 'pemenang_undian_' . date('YmdHis') . '.csv', 'Csv');
     }
     
     public function exportExcel()
@@ -439,19 +428,7 @@ class Pemenang extends BaseController
             ])
         ]);
         
-        // Output
-        $writer = new Xlsx($spreadsheet);
-        $filename = 'pemenang_undian_' . date('YmdHis') . '.xlsx';
-        
-        // Clear any existing output
-        if (ob_get_contents()) ob_end_clean();
-        
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="' . $filename . '"');
-        header('Cache-Control: max-age=0');
-        
-        $writer->save('php://output');
-        exit;
+        return $this->unduhSpreadsheet($spreadsheet, 'pemenang_undian_' . date('YmdHis') . '.xlsx');
     }
     
     public function exportPdf()

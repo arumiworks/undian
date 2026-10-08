@@ -7,14 +7,7 @@
 ]) ?>
 
 <?= $this->section('content') ?>
-<?php
-// Cek apakah hadiah sudah memiliki pemenang aktif
-$winnerCount = \Config\Database::connect()->table('pemenang')
-    ->where('hadiah_id', $hadiah['id'])
-    ->where('dibatalkan', 0)
-    ->countAllResults();
-$hasWinners = $winnerCount > 0;
-?>
+<?php $hasWinners = $winnerCount > 0; ?>
 <div class="page-header">
     <div>
         <h2 class="page-title">Edit Hadiah <span class="ml-1 text-slate-400">#<?= str_pad((string) $hadiah['id'], 4, '0', STR_PAD_LEFT) ?></span></h2>
@@ -78,8 +71,8 @@ $hasWinners = $winnerCount > 0;
                             <option value="">— Tidak memakai template —</option>
                             <?php foreach ($templates as $template): ?>
                                 <option value="<?= $template['id'] ?>" <?= (isset($hadiah['template_id']) && $hadiah['template_id'] == $template['id']) ? 'selected' : '' ?>
-                                    data-image="<?= esc($template['image_url'] ?? '', 'attr') ?>"
-                                    data-bg-image="<?= esc($template['bg_image_url'] ?? '', 'attr') ?>"
+                                    data-image="<?= esc(upload_url($template['image_url'] ?? null), 'attr') ?>"
+                                    data-bg-image="<?= esc(upload_url($template['bg_image_url'] ?? null), 'attr') ?>"
                                     data-jumlah="<?= esc($template['jumlah_default'] ?? 1, 'attr') ?>">
                                     <?= esc($template['name']) ?>
                                 </option>
@@ -128,8 +121,8 @@ $hasWinners = $winnerCount > 0;
                 <div class="box-header"><h3 class="section-title"><i class="fas fa-image text-primary"></i>Media</h3></div>
                 <div class="box-body space-y-5">
                     <?php foreach ([
-                        'gambar'     => ['Gambar Hadiah', $hadiah['gambar_url'], 'fa-camera', 'Ganti Gambar', 'Upload Gambar', 'Belum ada gambar', 'maks. 20 MB'],
-                        'background' => ['Background Layar', $hadiah['bg_image_url'], 'fa-image', 'Ganti Background', 'Upload Background', 'Belum ada background', 'maks. 50 MB'],
+                        'gambar'     => ['Gambar Hadiah', upload_url($hadiah['gambar_url']), 'fa-camera', 'Ganti Gambar', 'Upload Gambar', 'Belum ada gambar', 'maks. 20 MB'],
+                        'background' => ['Background Layar', upload_url($hadiah['bg_image_url']), 'fa-image', 'Ganti Background', 'Upload Background', 'Belum ada background', 'maks. 50 MB'],
                     ] as $tipe => [$label, $url, $icon, $ganti, $upload, $kosong, $batas]): ?>
                         <div>
                             <span class="form-label"><?= $label ?></span>
@@ -171,7 +164,7 @@ $hasWinners = $winnerCount > 0;
                 <div class="overflow-hidden rounded-md border border-slate-200">
                     <div class="h-28 bg-gradient-to-br from-theme-1 to-theme-2">
                         <?php if ($hadiah['gambar_url']): ?>
-                            <img src="<?= esc($hadiah['gambar_url'], 'attr') ?>?t=<?= time() ?>" alt="Pratinjau" id="cardPreviewImage" class="h-full w-full bg-white object-contain">
+                            <img src="<?= esc(upload_url($hadiah['gambar_url']), 'attr') ?>?t=<?= time() ?>" alt="Pratinjau" id="cardPreviewImage" class="h-full w-full bg-white object-contain">
                         <?php else: ?>
                             <div class="flex h-full items-center justify-center"><i class="fas fa-gift text-3xl text-white/40"></i></div>
                         <?php endif; ?>

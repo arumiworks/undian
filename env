@@ -58,6 +58,14 @@ database.default.DBCollat = utf8mb4_general_ci
 # session.expiration = 7200
 
 #--------------------------------------------------------------------
+# UNDIAN (app/Config/Undian.php)
+# sessionTimeout: detik tanpa aktivitas sebelum admin harus login ulang
+# (0 = ikut session.expiration).
+#--------------------------------------------------------------------
+
+# undian.sessionTimeout = 1800
+
+#--------------------------------------------------------------------
 # LOGGER
 # 9 = semua, 4 = error ke atas (disarankan untuk production)
 #--------------------------------------------------------------------

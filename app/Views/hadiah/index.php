@@ -76,7 +76,7 @@
             <div class="prize-card box overflow-hidden" data-id="<?= $h['id'] ?>">
                 <div class="group relative h-44 bg-gradient-to-br from-theme-1 to-theme-2">
                     <?php if (! empty($h['gambar_url'])): ?>
-                        <div class="image-fit h-full"><img src="<?= esc($h['gambar_url'], 'attr') ?>" alt="<?= esc($h['nama']) ?>"></div>
+                        <div class="image-fit h-full"><img src="<?= esc(upload_url($h['gambar_url']), 'attr') ?>" alt="<?= esc($h['nama']) ?>"></div>
                     <?php else: ?>
                         <div class="flex h-full items-center justify-center"><i class="fas fa-gift text-6xl text-white/40"></i></div>
                     <?php endif; ?>

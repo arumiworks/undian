@@ -16,7 +16,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
     <div class="flex items-center gap-4">
         <div class="image-fit h-14 w-14 shrink-0 overflow-hidden rounded-md bg-gradient-to-br from-theme-1 to-theme-2">
             <?php if ($hadiah['gambar_url']): ?>
-                <img src="<?= esc($hadiah['gambar_url'], 'attr') ?>" alt="<?= esc($hadiah['nama']) ?>">
+                <img src="<?= esc(upload_url($hadiah['gambar_url']), 'attr') ?>" alt="<?= esc($hadiah['nama']) ?>">
             <?php else: ?>
                 <div class="flex h-full items-center justify-center"><i class="fas fa-gift text-xl text-white/60"></i></div>
             <?php endif; ?>

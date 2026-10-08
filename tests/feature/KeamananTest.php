@@ -107,4 +107,20 @@ final class KeamananTest extends CIUnitTestCase
         $result->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $result->assertHeader('X-Content-Type-Options', 'nosniff');
     }
+
+    public function testTimeoutSesiDiambilDariConfig(): void
+    {
+        // B-27: 100 detik tidak aktif lolos dengan default 1800, tapi lewat batas 60
+        $config                 = config('Undian');
+        $config->sessionTimeout = 60;
+
+        try {
+            $result = $this->withSession(['isLoggedIn' => true, 'last_activity' => time() - 100])->get('dashboard');
+        } finally {
+            $config->sessionTimeout = 1800;
+        }
+
+        $result->assertRedirectTo(site_url('login'));
+        $result->assertSessionHas('error', 'Sesi telah berakhir, silakan login kembali');
+    }
 }
