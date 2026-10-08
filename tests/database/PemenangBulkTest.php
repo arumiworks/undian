@@ -116,7 +116,7 @@ final class PemenangBulkTest extends CIUnitTestCase
         $this->assertSame('1', (string) $row['dibatalkan_by']);
         $this->assertNotNull($row['dibatalkan_at']);
 
-        $audit = $this->db->table('audit_log')->where('aksi', 'BULK_BATALKAN_PEMENANG')->get()->getResultArray();
+        $audit = $this->db->table('audit_log')->where('aksi', 'BULK_BATALKAN_PEMENANG')->orderBy('id')->get()->getResultArray();
         $this->assertCount(7, $audit);
         $this->assertSame('Peserta ' . $this->acara . '-1', json_decode($audit[0]['detail'], true)['peserta']);
     }

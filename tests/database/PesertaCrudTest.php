@@ -166,7 +166,7 @@ final class PesertaCrudTest extends CIUnitTestCase
         $this->assertLessThan(10, $durasi, 'Kriteria Tahap 7: import 5.000 baris < 10 detik');
         $this->assertSame(10, $insert, '5.000 baris = 10 query INSERT @500');
 
-        $rows = $this->db->table('peserta')->where('acara_id', $this->acara)->get()->getResultArray();
+        $rows = $this->db->table('peserta')->where('acara_id', $this->acara)->orderBy('id')->get()->getResultArray();
         $this->assertCount(5001, $rows);
         $this->assertCount(5001, array_unique(array_map('strtoupper', array_column($rows, 'kupon_undian'))));
 

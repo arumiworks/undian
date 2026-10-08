@@ -42,6 +42,7 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
   salinan config di browser.
 - Test `PemenangBulkTest` & `PesertaCrudTest` gagal pada sebagian urutan acak (`--order-by=random`)
   karena service `security` bersama masih memegang hash CSRF dari test login — kini dibuat ulang per test.
+  Dua assertion juga bergantung pada urutan baris tanpa `ORDER BY` (gagal di MySQL 8.4 CI) — kini `orderBy('id')`.
 - `composer install` gagal di PHP 8.2 (padahal `composer.json` mensyaratkan `^8.2`): lock memuat
   `maennchen/zipstream-php` 3.2.2 yang butuh PHP 8.3. Kini `config.platform.php = 8.2.0` sehingga lock
   diresolusi untuk PHP 8.2 (zipstream 3.1.2) — ditemukan CI.
