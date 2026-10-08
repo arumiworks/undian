@@ -81,7 +81,7 @@ Tingkat: 🔴 kritis · 🟠 tinggi · 🟡 sedang · ⚪ rendah
 | D-07 engine/charset | ✅ | instalasi baru `InnoDB utf8mb4` |
 | D-08 / O-05 index gabungan | ✅ | `pemenang(hadiah_id,dibatalkan)`, `(peserta_id,dibatalkan)`, `(acara_id,dibatalkan)`, `pra_pemenang(hadiah_id,ronde_id)`, `peserta(acara_id,aktif)` |
 | O-07 / O-08 JS ganda & CDN (layar undian) | ✅ | layar undian 100% aset lokal (Babylon.js, GSAP, Howler, font) |
-| O-09 file catatan di `Views` | ✅ | dipindah ke `docs/catatan-desain/` |
+| O-09 file catatan di `Views` | ✅ | dipindah ke `docs/catatan-desain/`, lalu dihapus (PR #7) |
 | B-12 | ✅ | kolom `is_active`/`category` ada di migrasi `CreateBaseTables` |
 | B-17 | ✅ | PR #5 — upload di edit hadiah memakai route yang benar |
 | B-21–B-24, B-27, B-29, D-04–D-06 | ⏳ | di luar cakupan perombakan ini — lihat [`PROGRESS.md`](../../PROGRESS.md) |

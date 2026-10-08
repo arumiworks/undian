@@ -391,7 +391,7 @@ Langkah:
 1. Unit test `UndianService`: pengacakan (tidak ada duplikat, jumlah tepat), kuota, pra-pemenang, aturan menang ganda, lock.
 2. Feature test (`FeatureTestTrait`) untuk login, CRUD peserta/hadiah/ronde, alur undian (SQLite3 in-memory atau MySQL test DB).
 3. Konfigurasi `phpunit.xml.dist` + `composer test`; opsional GitHub Actions (lint + test).
-4. Update `README.md` (deskripsi aplikasi, bukan README bawaan CI) + `docs/SETUP_LARAGON.md` + `CHANGELOG.md`.
+4. Update `README.md` (deskripsi aplikasi, bukan README bawaan CI) + `docs/perombakan/03-DEPLOY-LARAGON.md` (menggantikan `docs/SETUP_LARAGON.md`) + `CHANGELOG.md`.
 5. UAT bersama pengguna: simulasi satu acara undian penuh (import peserta → set hadiah/ronde → pra-pemenang → undian → export pemenang).
 
 Kriteria selesai: semua test hijau, UAT disetujui.
@@ -419,7 +419,7 @@ Kriteria selesai: semua test hijau, UAT disetujui.
 | K-07 | `public/assets/js/undian.js` masih dipakai halaman lain? → **Tidak — dihapus setelah verifikasi** (default) |
 | K-08 | Modul yang route-nya ada tapi belum dibuat (Preset UI, Reports, Settings, Audit, PublicDisplay, API): dibuat atau dihapus routenya? → **Hapus route dulu; fitur dibuat sebagai pekerjaan terpisah** (default) |
 | K-12 | Tabel tak terpakai (`animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view `v_winner_statistics`) dihapus? → **Dihapus setelah backup** (default) |
-| K-14 | Isi `app/Views/undian/add/*` (file catatan CSS/TXT) masih diperlukan? → **Pindahkan ke `docs/catatan-desain/`** (default) |
+| K-14 | Isi `app/Views/undian/add/*` (file catatan CSS/TXT) masih diperlukan? → **Pindahkan ke `docs/catatan-desain/`** (default) — *2026-10-08: dihapus (PR #7), tetap ada di riwayat git* |
 
 ### 5.2 Masih perlu dikonfirmasi
 

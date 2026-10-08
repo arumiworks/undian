@@ -8,7 +8,7 @@
 #   cp env .env          (Linux/macOS)
 #
 # `.env` sudah ada di .gitignore — jangan di-commit.
-# Panduan lengkap: docs/SETUP_LARAGON.md
+# Panduan lengkap: docs/perombakan/03-DEPLOY-LARAGON.md
 #--------------------------------------------------------------------
 
 #--------------------------------------------------------------------

@@ -11,14 +11,15 @@ lalu tampilkan undian 3D di monitor/proyektor/videotron. Dipakai offline di lapt
 operator (Laragon, Windows) yang tersambung ke layar acara.
 
 Stack: CodeIgniter 4.7 · PHP 8.2+ · MySQL 8.4 (MariaDB 10.11 juga jalan) · Tailwind 3.4
-(build lokal, tema Midone *Enigma*) · Babylon.js 9.27 · GSAP · Howler.
+(build lokal, tema Midone *Enigma*) · Babylon.js 9.27.0 · GSAP 3.13.0 · Howler 2.2.4.
 Repo **private** (`arumiforge/undian`), branch utama `main`.
 
 ## Peta kode
 
 | Lokasi | Isi |
 |---|---|
-| `app/Controllers/` | `Auth`, `Dashboard`, `Acara`, `Peserta`, `Hadiah`, `Ronde`, `PraPemenang`, `Pemenang`, `Undian`, `Brand`, `HadiahTemplate`, `Preset`, `Api/Stats` |
+| `app/Config/Routes.php` | semua route ditulis eksplisit (`autoRoute` mati); halaman admin di grup `['filter' => 'auth']` (`app/Filters/AuthFilter.php`) |
+| `app/Controllers/` | `Auth`, `Dashboard`, `Acara`, `Peserta`, `Hadiah`, `Ronde`, `PraPemenang`, `Pemenang`, `Undian`, `Brand`, `HadiahTemplate`, `Api/Stats` |
 | `app/Services/UndianService.php` | inti undian: lock per acara, `draw()` dalam satu transaksi, CSPRNG + Fisher–Yates |
 | `app/Services/ResetService.php` | reset data (scope `hasil`/`data`/`semua`, per acara) |
 | `app/Models/Traits/AcaraScoped.php` | filter otomatis `acara_id` = acara aktif (find/update/delete/insert); `->semuaAcara()` untuk melewati |
@@ -29,19 +30,24 @@ Repo **private** (`arumiforge/undian`), branch utama `main`.
 | `public/assets/js/undian/` | layar undian 3D: `scene3d.js`, `layar.js`, `stage.js`, `tema.js`, `persiapan.js` |
 | `resources/midone/` | sumber CSS admin (turunan Midone yang dibersihkan) + skrip salin vendor |
 | `deploy/laragon/` | `install.bat`, `update.bat`, `menu.bat` |
-| `tests/unit`, `tests/database` | PHPUnit (DB test butuh MySQL) |
+| `public/assets/sounds/*.mp3` | suara layar; nama file dirangkai di `layar.js` (`CFG.sounds + n + '.mp3'`) — grep nama file tidak akan menemukannya |
+| `public/uploads/` | unggahan runtime (hadiah, template, avatar); isi lama dari server asal masih ter-commit (lihat *Pekerjaan lanjutan*) |
+| `tests/unit`, `tests/database` | PHPUnit (DB test butuh MySQL, lihat *Perintah*) |
 
 ## Aturan domain (jangan dilanggar)
 
 1. **Server yang menentukan pemenang.** Browser hanya menerima sampel nama untuk animasi;
    hasil diambil sekali lewat `POST /undian/stop` dan disimpan dalam satu transaksi.
-2. **Semua data terikat acara** (`acara_id`). Model peserta/hadiah/ronde/pra_pemenang/pemenang
-   memakai `AcaraScoped`; query builder manual wajib `filter_acara()`.
+2. **Data acara terikat `acara_id`**: tabel `peserta`, `hadiah`, `ronde`, `pra_pemenang`, `pemenang`
+   (modelnya memakai `AcaraScoped`; query builder manual wajib `filter_acara()`).
+   Data master **global** (tanpa `acara_id`): `brands`, `hadiah_templates`, `presets`
+   (+ `preset_assets`, `preset_usage`), `admin`, `audit_log`.
 3. **Lock undian per acara** (`undian_lock`), token 128-bit di sesi; `stop`/`release-lock`
    wajib membawa token yang sama.
 4. **Layar undian & panel admin harus jalan tanpa internet.** Jangan tambah CDN, Google Fonts,
    atau request eksternal. Library baru → `resources/midone/package.json` (versi dipin) +
-   `scripts/copy-vendor.mjs` → `public/assets/vendor/`.
+   `scripts/copy-vendor.mjs` → `public/assets/vendor/`. Pengecualian saat ini: `babylon/`,
+   `gsap.min.js`, `howler.min.js` disalin manual (versi di baris *Stack*) — belum lewat skrip.
 5. Tata letak layar memakai unit panggung (rasio acara), bukan piksel layar.
 
 ## Aturan UI panel admin
@@ -94,7 +100,10 @@ flash, footer, toast). Kerangka halaman baru:
 composer install                     # (pakai --no-dev bila hanya menjalankan app)
 php spark undian:install --demo      # DB + migrasi + admin + data contoh
 php spark serve                      # dev server http://localhost:8080
-vendor/bin/phpunit                   # test (butuh dev deps)
+composer test                        # PHPUnit (butuh dev deps: composer install tanpa --no-dev)
+# Test DB (tests/database) DI-SKIP diam-diam kecuali koneksi MySQL diberikan:
+env database.tests.DBDriver=MySQLi database.tests.hostname=localhost database.tests.database=tests \
+    database.tests.username=tests_user database.tests.password= database.tests.DBPrefix= vendor/bin/phpunit
 cd resources/midone && npm ci && npm run build   # CSS admin + vendor lokal
 ```
 
@@ -117,6 +126,10 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-08 — Pembersihan repo** (PR #7): hapus berkas tak terpakai (controller `Home` &
+  `Preset`, `welcome_message`, `tokenHelper`, `Dashboard::lihatRingkasan`, `custom.css`, vendor
+  `confetti`/`howler.spatial`, `docs/catatan-desain/`, test contoh bawaan CI); `CLAUDE.md` &
+  `PROGRESS.md` dikoreksi (tabel global vs per acara, vendor manual, S-05/S-06 ternyata selesai).
 - **2026-10-08 — Checklist tahap** (PR #6): `PROGRESS.md` dibuat dari pemeriksaan kode langsung;
   `docs/TAHAPAN_PERBAIKAN.md` §6 kini merujuk ke sana.
 - **2026-10-08 — Penyeragaman halaman** (PR #5). Semua halaman admin (dashboard, acara, peserta, hadiah,
@@ -142,15 +155,17 @@ Daftar lengkap & status per butir: [`PROGRESS.md`](PROGRESS.md). Yang paling pen
 
 - **Keamanan (Tahap 6, berikutnya):** filter `csrf` global masih dikomentari
   (`app/Config/Filters.php`), begitu juga `secureheaders`; login tanpa `session()->regenerate()` &
-  throttle; logout masih `GET /logout`. Layar undian baru sudah mengirim token CSRF, tetapi AJAX
-  halaman lama belum semuanya — uji semua `fetch()` saat mengaktifkan filter.
+  throttle; logout masih `GET /logout`. Layar undian & persiapan sudah mengirim token CSRF,
+  tetapi AJAX halaman lama belum semuanya — uji semua `fetch()` saat mengaktifkan filter.
 - **Bug CRUD (Tahap 5):** import `.xls` dibaca reader Xlsx (B-21); `Peserta::bulkDelete` tanpa
   cek pemenang/avatar (B-22); export memakai `header()` + `exit` (B-23); URL upload disimpan
-  absolut (B-24); timeout sesi hardcode `1800` di `AuthFilter` (B-27); `tokenHelper.php` mati (B-29).
+  absolut (B-24); timeout sesi hardcode `1800` di `AuthFilter` (B-27).
 - Query DB langsung di view `hadiah/edit` & `hadiahtemplate/edit` → pindah ke controller.
 - `alert()`/`confirm()` bawaan browser masih ada di beberapa aksi → `showToast()`/SweetAlert2.
-- Kode mati: `Dashboard` & `Preset` me-render `dashboard/ringkasan`, `preset/*` yang tidak ada;
-  tidak ada route ke sana (B-16), jadi tidak terpicu — hapus atau buat modulnya.
+- **Keputusan tertunda:** ±17 MB gambar/suara lama di `public/uploads/` (tidak dipakai kode
+  maupun `DemoSeeder`; 10 berkas latar 958 KB identik isinya). Disimpan berdasar K-03b; menghapusnya
+  dari git akan ikut menghapusnya di laptop operator saat `update.bat` (`git pull`).
+- DB hasil upgrade dari server lama masih menyimpan tabel tak terpakai (D-02/K-12).
 - Belum ada CI GitHub Actions, feature test, `CHANGELOG.md`; uji nyata di Laragon & UAT belum.
 - Dev deps Tailwind 3 punya advisory `braces`/`postcss-selector-parser` (build-time saja);
   solusi penuh = migrasi Tailwind 4.

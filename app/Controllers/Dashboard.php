@@ -42,22 +42,6 @@ class Dashboard extends BaseController
         return view('dashboard/index', $data);
     }
     
-    public function lihatRingkasan()
-    {
-        $data = [
-            'title' => 'Ringkasan Undian',
-            'total_peserta' => $this->pesertaModel->countAll(),
-            'peserta_aktif' => $this->pesertaModel->where('aktif', 1)->countAllResults(),
-            'total_hadiah' => $this->hadiahModel->countAll(),
-            'total_pemenang' => $this->pemenangModel->where('dibatalkan', 0)->countAllResults(),
-            'total_preselected' => $this->praPemenangModel->countAll(),
-            'hadiah_detail' => $this->getHadiahDetail(),
-            'ronde_detail' => $this->getRondeDetail()
-        ];
-        
-        return view('dashboard/ringkasan', $data);
-    }
-    
     private function getStatistik()
     {
         $db = \Config\Database::connect();
@@ -90,51 +74,5 @@ class Dashboard extends BaseController
             'preselected_aktif' => $preselectedAktif,
             'ronde_aktif' => $this->rondeModel->where('status', 'open')->countAllResults()
         ];
-    }
-    
-    private function getHadiahDetail()
-    {
-        $hadiah = $this->hadiahModel->findAll();
-        $result = [];
-        
-        foreach ($hadiah as $h) {
-            $pemenang = $this->pemenangModel
-                ->where('hadiah_id', $h['id'])
-                ->where('dibatalkan', 0)
-                ->countAllResults();
-            
-            $preselected = $this->praPemenangModel
-                ->where('hadiah_id', $h['id'])
-                ->countAllResults();
-            
-            $result[] = [
-                'hadiah' => $h,
-                'pemenang' => $pemenang,
-                'preselected' => $preselected,
-                'sisa' => $h['jumlah_default'] - $pemenang
-            ];
-        }
-        
-        return $result;
-    }
-    
-    private function getRondeDetail()
-    {
-        $ronde = $this->rondeModel->orderBy('urutan', 'ASC')->findAll();
-        $result = [];
-        
-        foreach ($ronde as $r) {
-            $pemenang = $this->pemenangModel
-                ->where('ronde_id', $r['id'])
-                ->where('dibatalkan', 0)
-                ->countAllResults();
-            
-            $result[] = [
-                'ronde' => $r,
-                'total_pemenang' => $pemenang
-            ];
-        }
-        
-        return $result;
     }
 }
