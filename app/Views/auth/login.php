@@ -1,199 +1,105 @@
-<!--location view/auth/login.php -->
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Sistem Undian Rucika</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        
-        .gradient-bg {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-        
-        .glass-effect {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-        }
-        
-        .floating {
-            animation: float 6s ease-in-out infinite;
-        }
-        
-        @keyframes float {
-            0% { transform: translateY(0px); }
-            50% { transform: translateY(-20px); }
-            100% { transform: translateY(0px); }
-        }
-        
-        .glow {
-            box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
-        }
-        
-        .input-focus {
-            transition: all 0.3s ease;
-        }
-        
-        .input-focus:focus {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
-        }
-    </style>
+    <title>Login - Sistem Undian</title>
+    <?= view('layout/head_assets') ?>
 </head>
-<body class="gradient-bg min-h-screen flex items-center justify-center p-4">
-    <!-- Animated Background Elements -->
-    <div class="absolute inset-0 overflow-hidden">
-        <div class="absolute w-96 h-96 bg-purple-400 rounded-full opacity-20 blur-3xl -top-20 -left-20 floating"></div>
-        <div class="absolute w-96 h-96 bg-blue-400 rounded-full opacity-20 blur-3xl -bottom-20 -right-20 floating" style="animation-delay: 3s;"></div>
-    </div>
-    
-    <!-- Login Card -->
-    <div class="relative z-10 w-full max-w-md">
-        <div class="glass-effect rounded-2xl shadow-2xl p-8 glow">
-            <!-- Logo/Title Section -->
-            <div class="text-center mb-8">
-                <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl mb-4 transform rotate-3 hover:rotate-6 transition-transform">
-                    <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
-                    </svg>
+<!-- Tata letak login Midone "Enigma": panel ilustrasi + formulir. -->
+<body class="min-h-screen bg-gradient-to-b from-theme-1 to-theme-2 xl:bg-white xl:bg-none">
+    <div class="pointer-events-none fixed inset-y-0 left-0 hidden w-[57%] rounded-r-[2.5rem] bg-gradient-to-b from-theme-1 to-theme-2 xl:block"></div>
+
+    <div class="relative z-10 mx-auto grid min-h-screen max-w-6xl grid-cols-1 px-5 sm:px-10 xl:grid-cols-2">
+        <!-- Panel kiri (desktop) -->
+        <div class="hidden flex-col justify-center py-10 text-white xl:flex">
+            <div class="flex items-center gap-3">
+                <img src="<?= base_url('assets/logo/logo.png') ?>" alt="" class="h-10 w-10 rounded-lg bg-white/90 object-contain p-0.5">
+                <span class="text-lg font-semibold">Sistem Undian</span>
+            </div>
+            <img src="<?= base_url('assets/images/midone/illustration.svg') ?>" alt="" class="-ml-6 mt-16 w-3/4">
+            <h1 class="mt-10 text-4xl font-semibold leading-tight">Undian acara yang adil,<br>transparan &amp; meriah.</h1>
+            <p class="mt-5 text-lg text-white/70">Kelola peserta, hadiah, dan ronde dari satu panel.</p>
+        </div>
+
+        <!-- Formulir -->
+        <div class="flex items-center py-10 xl:py-0">
+            <div class="mx-auto w-full rounded-xl bg-white px-6 py-8 shadow-lg sm:w-3/4 sm:px-8 lg:w-2/4 xl:ml-32 xl:w-auto xl:bg-transparent xl:p-0 xl:shadow-none">
+                <div class="mb-6 flex items-center gap-3 xl:hidden">
+                    <img src="<?= base_url('assets/logo/logo.png') ?>" alt="" class="h-10 w-10 object-contain">
+                    <span class="text-lg font-semibold text-slate-800">Sistem Undian</span>
                 </div>
-                <h1 class="text-3xl font-bold text-gray-800 mb-2">Sistem Undian</h1>
-                <p class="text-gray-600">Rucika Event Management</p>
-            </div>
-            
-            <!-- Alert Messages -->
-            <?php if(session()->getFlashdata('error')): ?>
-            <div class="mb-4 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg animate-pulse">
-                <p class="text-red-700 text-sm"><?= session()->getFlashdata('error') ?></p>
-            </div>
-            <?php endif; ?>
-            
-            <?php if(session()->getFlashdata('success')): ?>
-            <div class="mb-4 p-4 bg-green-50 border-l-4 border-green-500 rounded-lg">
-                <p class="text-green-700 text-sm"><?= session()->getFlashdata('success') ?></p>
-            </div>
-            <?php endif; ?>
-            
-            <!-- Login Form -->
-            <form action="<?= base_url('login') ?>" method="POST" class="space-y-6">
-                <?= csrf_field() ?>
-                
-                <div class="space-y-2">
-                    <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                            </svg>
-                        </div>
-                        <input 
-                            type="text" 
-                            name="username" 
-                            id="username"
-                            required
-                            value="<?= old('username') ?>"
-                            class="input-focus block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                            placeholder="Masukkan username"
-                        >
+
+                <h2 class="text-2xl font-bold text-slate-800 xl:text-3xl">Masuk</h2>
+                <p class="mt-2 text-slate-500">Gunakan akun admin untuk mengelola undian.</p>
+
+                <?php if (session()->getFlashdata('error')): ?>
+                    <div class="mt-6 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert" data-auto-hide>
+                        <i class="fas fa-circle-exclamation mt-0.5"></i><span><?= esc(session()->getFlashdata('error')) ?></span>
                     </div>
-                </div>
-                
-                <div class="space-y-2">
-                    <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                <?php endif; ?>
+                <?php if ($errors = session()->getFlashdata('errors')): ?>
+                    <div class="mt-6 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                        <i class="fas fa-circle-exclamation mt-0.5"></i>
+                        <ul><?php foreach ((array) $errors as $e): ?><li><?= esc($e) ?></li><?php endforeach; ?></ul>
+                    </div>
+                <?php endif; ?>
+                <?php if (session()->getFlashdata('success')): ?>
+                    <div class="mt-6 flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700" role="status" data-auto-hide>
+                        <i class="fas fa-circle-check mt-0.5"></i><span><?= esc(session()->getFlashdata('success')) ?></span>
+                    </div>
+                <?php endif; ?>
+
+                <form action="<?= base_url('login') ?>" method="POST" class="mt-8 space-y-4">
+                    <?= csrf_field() ?>
+
+                    <div>
+                        <label for="username" class="sr-only">Username</label>
+                        <input type="text" name="username" id="username" required autofocus autocomplete="username"
+                               value="<?= old('username') ?>"
+                               class="form-input block w-full rounded-lg border-slate-200 px-4 py-3 shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20 xl:min-w-[350px]"
+                               placeholder="Username">
+                    </div>
+
                     <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                            </svg>
-                        </div>
-                        <input 
-                            type="password" 
-                            name="password" 
-                            id="password"
-                            required
-                            class="input-focus block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                            placeholder="Masukkan password"
-                        >
-                        <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 pr-3 flex items-center">
-                            <svg id="eye-icon" class="h-5 w-5 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                            </svg>
+                        <label for="password" class="sr-only">Password</label>
+                        <input type="password" name="password" id="password" required autocomplete="current-password"
+                               class="form-input block w-full rounded-lg border-slate-200 px-4 py-3 pr-11 shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20 xl:min-w-[350px]"
+                               placeholder="Password">
+                        <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600" aria-label="Tampilkan password">
+                            <i class="fas fa-eye"></i>
                         </button>
                     </div>
-                </div>
-                
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center">
-                        <input 
-                            type="checkbox" 
-                            id="remember" 
-                            name="remember"
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                        >
-                        <label for="remember" class="ml-2 block text-sm text-gray-700">
-                            Ingat saya
-                        </label>
-                    </div>
-                </div>
-                
-                <button 
-                    type="submit"
-                    class="w-full py-3 px-4 border border-transparent rounded-xl shadow-sm text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 font-medium transition-all duration-200 transform hover:scale-[1.02]"
-                >
-                    <span class="flex items-center justify-center">
-                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
-                        </svg>
+
+                    <label for="remember" class="flex items-center gap-2 text-sm text-slate-500">
+                        <input type="checkbox" id="remember" name="remember" class="form-checkbox rounded border-slate-300 text-primary focus:ring-primary/30">
+                        Ingat saya
+                    </label>
+
+                    <button type="submit" class="w-full rounded-lg bg-primary px-4 py-3 font-medium text-white shadow-md transition hover:bg-primary/90 focus:outline-none focus:ring-4 focus:ring-primary/30 xl:w-40">
                         Masuk
-                    </span>
-                </button>
-            </form>
-        </div>
-        
-        <!-- Footer -->
-        <div class="text-center mt-6">
-            <p class="text-white/80 text-sm">
-                &copy; 2025 Rucika. All rights reserved.
-            </p>
+                    </button>
+                </form>
+
+                <p class="mt-10 text-sm text-slate-400">&copy; <?= date('Y') ?> Sistem Undian · ArumiForge</p>
+            </div>
         </div>
     </div>
-    
+
     <script>
-        function togglePassword() {
-            const passwordInput = document.getElementById('password');
-            const eyeIcon = document.getElementById('eye-icon');
-            
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                eyeIcon.innerHTML = `
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
-                `;
-            } else {
-                passwordInput.type = 'password';
-                eyeIcon.innerHTML = `
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                `;
-            }
-        }
-        
-        // Auto-hide alerts after 5 seconds
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const input = document.getElementById('password');
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            this.querySelector('i').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+            this.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+        });
+
         setTimeout(() => {
-            const alerts = document.querySelectorAll('[class*="border-l-4"]');
-            alerts.forEach(alert => {
-                alert.style.transition = 'opacity 0.5s';
-                alert.style.opacity = '0';
-                setTimeout(() => alert.remove(), 500);
+            document.querySelectorAll('[data-auto-hide]').forEach((el) => {
+                el.style.transition = 'opacity .5s';
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 500);
             });
         }, 5000);
     </script>

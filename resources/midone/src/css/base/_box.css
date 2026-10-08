@@ -1,0 +1,9 @@
+@layer components {
+    .box {
+        position: relative;
+        background-color: theme("colors.white");
+        border: 1px solid theme("colors.slate.200");
+        border-radius: 0.6rem;
+        box-shadow: 0 3px 5px #0000000b;
+    }
+}

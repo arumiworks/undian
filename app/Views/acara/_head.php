@@ -4,10 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($title) ?> - Sistem Undian</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script src="<?= base_url('assets/vendor/gsap.min.js') ?>"></script>
     <style>
         body { font-family: 'Inter', system-ui, sans-serif; }
         details > summary::-webkit-details-marker { display: none; }
@@ -16,6 +12,7 @@
         .field input:focus, .field select:focus, .field textarea:focus { outline:2px solid #6366f1; outline-offset:0; border-color:transparent; }
         .field small { color:#6b7280; font-size:.75rem; }
     </style>
+    <?= view('layout/head_assets') ?>
 </head>
 <body class="bg-gray-50 min-h-screen">
 <?= view('navbar/navbar', ['activePage' => $activePage ?? '']) ?>

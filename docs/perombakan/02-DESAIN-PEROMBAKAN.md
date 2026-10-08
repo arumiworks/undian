@@ -1,6 +1,6 @@
 # Dokumen 2 — Desain Perombakan
 
-> [1. Analisis](01-ANALISIS.md) · **2. Desain Perombakan** · [3. Deploy Laragon](03-DEPLOY-LARAGON.md)
+> [1. Analisis](01-ANALISIS.md) · **2. Desain Perombakan** · [3. Deploy Laragon](03-DEPLOY-LARAGON.md) · [4. UI Midone](04-UI-MIDONE.md)
 
 Dokumen ini menjelaskan *bagaimana* sistem baru bekerja: model data multi-acara, spesifikasi layar & rasio, layar undian 3D Babylon.js, alur undian di server, perintah CLI, dan pekerjaan lanjutan.
 
@@ -364,7 +364,7 @@ Hasil saat dokumen ditulis: **26 test, 237 assertion, semua lulus** (PHP 8.3, My
 | Prioritas | Pekerjaan |
 |---|---|
 | Tinggi | Aktifkan CSRF global (S-01) — layar & persiapan sudah mengirim token; perlu header di halaman CRUD lama |
-| Tinggi | Build Tailwind statis (Tailwind CLI standalone) untuk halaman admin agar seluruh aplikasi jalan offline (O-08) |
+| ~~Tinggi~~ | ~~Build Tailwind statis untuk halaman admin agar seluruh aplikasi jalan offline (O-08)~~ — **selesai**, lihat [Dokumen 4](04-UI-MIDONE.md) |
 | Sedang | Throttle login + `session()->regenerate()` (S-04); logout via POST (S-09) |
 | Sedang | Simpan path upload relatif + `UploadService` (B-24, O-06) |
 | Sedang | Modul Preset dengan UI lengkap (B-16) — saat ini preset dikelola dari Persiapan |
