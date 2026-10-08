@@ -5,10 +5,11 @@ namespace App\Services;
 use App\Models\AcaraModel;
 use App\Models\AuditLogModel;
 use App\Models\PresetModel;
-use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Database\BaseBuilder;
+use CodeIgniter\Database\BaseConnection;
 use Config\Database;
 use RuntimeException;
+use Throwable;
 
 /**
  * Logika inti undian.
@@ -23,10 +24,14 @@ use RuntimeException;
  */
 class UndianService
 {
-    /** Lock dianggap kedaluwarsa setelah N detik tanpa aktivitas. */
+    /**
+     * Lock dianggap kedaluwarsa setelah N detik tanpa aktivitas.
+     */
     public const LOCK_TTL = 600;
 
-    /** Jumlah maksimum nama acak yang dikirim ke layar untuk animasi. */
+    /**
+     * Jumlah maksimum nama acak yang dikirim ke layar untuk animasi.
+     */
     public const ANIMATION_SAMPLE = 150;
 
     private const SESSION_KEY = 'undian_session';
@@ -182,7 +187,7 @@ class UndianService
         $k     = min($k, $n);
 
         for ($i = 0; $i < $k; $i++) {
-            $j = random_int($i, $n - 1);
+            $j                       = random_int($i, $n - 1);
             [$items[$i], $items[$j]] = [$items[$j], $items[$i]];
         }
 
@@ -197,11 +202,11 @@ class UndianService
         $kupon = $peserta['kupon_undian'] ?: 'TMP-' . str_pad((string) $peserta['id'], 5, '0', STR_PAD_LEFT);
 
         return match ($format) {
-            'id'                  => str_pad((string) $peserta['id'], 6, '0', STR_PAD_LEFT),
+            'id'                   => str_pad((string) $peserta['id'], 6, '0', STR_PAD_LEFT),
             'kupon', 'kuponUndian' => $kupon,
-            'external'            => $peserta['external_code'] ?: $kupon,
-            'both'                => $peserta['nama'] . ' (' . $kupon . ')',
-            default               => $peserta['nama'],
+            'external'             => $peserta['external_code'] ?: $kupon,
+            'both'                 => $peserta['nama'] . ' (' . $kupon . ')',
+            default                => $peserta['nama'],
         };
     }
 
@@ -409,6 +414,7 @@ class UndianService
             }
 
             $peserta = [];
+
             foreach ($this->db->table('peserta')->whereIn('id', $pemenangIds)->get()->getResultArray() as $row) {
                 $peserta[(int) $row['id']] = $row;
             }
@@ -416,6 +422,7 @@ class UndianService
             $now     = date('Y-m-d H:i:s');
             $winners = [];
             $rows    = [];
+
             foreach ($pemenangIds as $i => $pid) {
                 $p       = $peserta[$pid];
                 $display = self::tokenTampilan($p, (string) $sesi['format']);
@@ -456,17 +463,17 @@ class UndianService
             }
 
             $this->log($adminId, 'UNDIAN_EKSEKUSI', [
-                'acara_id'    => $acaraId,
-                'hadiah_id'   => (int) $hadiah['id'],
-                'ronde_id'    => (int) $sesi['ronde_id'],
-                'mode'        => $mode,
-                'pemenang'    => array_column($rows, 'peserta_id'),
+                'acara_id'     => $acaraId,
+                'hadiah_id'    => (int) $hadiah['id'],
+                'ronde_id'     => (int) $sesi['ronde_id'],
+                'mode'         => $mode,
+                'pemenang'     => array_column($rows, 'peserta_id'),
                 'pra_pemenang' => count($pra),
-                'acak'        => count($acakan),
+                'acak'         => count($acakan),
             ]);
 
             $this->db->transComplete();
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $this->db->transRollback();
             $this->releaseLock($acaraId, $token);
             session()->remove(self::SESSION_KEY);

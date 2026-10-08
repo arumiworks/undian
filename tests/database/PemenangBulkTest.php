@@ -23,7 +23,6 @@ final class PemenangBulkTest extends CIUnitTestCase
     protected $migrateOnce = false;
     protected $refresh     = true;
     protected $namespace   = 'App';
-
     private int $acara;
     private int $acaraLain;
     private int $hadiah;
@@ -52,15 +51,18 @@ final class PemenangBulkTest extends CIUnitTestCase
         session()->remove('acara_id');
     }
 
-    /** @return list<int> id pemenang */
+    /**
+     * @return list<int> id pemenang
+     */
     private function pemenang(int $jumlah, ?int $acara = null): array
     {
         $acara ??= $this->acara;
         $ids = [];
+
         for ($i = 1; $i <= $jumlah; $i++) {
             $this->db->table('peserta')->insert(['acara_id' => $acara, 'nama' => "Peserta {$acara}-{$i}", 'aktif' => 1]);
             $this->db->table('pemenang')->insert([
-                'acara_id' => $acara, 'peserta_id' => (int) $this->db->insertID(), 'hadiah_id' => $this->hadiah,
+                'acara_id'      => $acara, 'peserta_id' => (int) $this->db->insertID(), 'hadiah_id' => $this->hadiah,
                 'display_token' => bin2hex(random_bytes(4)), 'dibatalkan' => 0,
             ]);
             $ids[] = (int) $this->db->insertID();
@@ -69,7 +71,9 @@ final class PemenangBulkTest extends CIUnitTestCase
         return $ids;
     }
 
-    /** @return array{0: array<string, mixed>, 1: int} JSON & jumlah query pemenang/audit_log */
+    /**
+     * @return array{0: array<string, mixed>, 1: int} JSON & jumlah query pemenang/audit_log
+     */
     private function bulk(array $ids, string $action): array
     {
         $jumlah = 0;

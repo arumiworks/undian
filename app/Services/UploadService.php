@@ -37,7 +37,9 @@ use Throwable;
  */
 class UploadService
 {
-    /** Tipe gambar yang diterima (deteksi isi berkas, bukan ekstensi nama). */
+    /**
+     * Tipe gambar yang diterima (deteksi isi berkas, bukan ekstensi nama).
+     */
     public const MIME = ['image/jpeg', 'image/png'];
 
     /**
@@ -67,7 +69,9 @@ class UploadService
         ],
     ];
 
-    /** Tabel => kolom DB yang menyimpan path unggahan. */
+    /**
+     * Tabel => kolom DB yang menyimpan path unggahan.
+     */
     public const KOLOM_DB = [
         'hadiah'           => ['gambar_url', 'bg_image_url'],
         'hadiah_templates' => ['image_url', 'bg_image_url'],
@@ -126,7 +130,9 @@ class UploadService
         return self::adaBerkas($request->getFile($field)) ? $this->aturan($field, $profil) : [];
     }
 
-    /** True bila pengguna memilih berkas (berhasil atau gagal diunggah). */
+    /**
+     * True bila pengguna memilih berkas (berhasil atau gagal diunggah).
+     */
     public static function adaBerkas(?UploadedFile $file): bool
     {
         return $file !== null && $file->getError() !== UPLOAD_ERR_NO_FILE;

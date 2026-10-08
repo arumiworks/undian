@@ -20,6 +20,8 @@ use Throwable;
  */
 class Install extends BaseCommand
 {
+    private const EXTENSIONS = ['intl', 'mbstring', 'gd', 'mysqli', 'fileinfo', 'zip', 'json'];
+
     protected $group       = 'Undian';
     protected $name        = 'undian:install';
     protected $description = 'Buat database, migrasi semua tabel, dan buat admin pertama.';
@@ -29,8 +31,6 @@ class Install extends BaseCommand
         '--password' => 'Password admin pertama (bila kosong akan ditanyakan)',
         '--demo'     => 'Isi data contoh (peserta, hadiah, ronde) ke acara pertama',
     ];
-
-    private const EXTENSIONS = ['intl', 'mbstring', 'gd', 'mysqli', 'fileinfo', 'zip', 'json'];
 
     public function run(array $params)
     {

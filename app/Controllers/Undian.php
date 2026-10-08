@@ -43,6 +43,7 @@ class Undian extends BaseController
         }
 
         $hadiah = model(HadiahModel::class)->getWithPemenangCount();
+
         foreach ($hadiah as &$h) {
             $h['sisa_kuota'] = max(0, (int) $h['jumlah_default'] - (int) $h['total_pemenang']);
         }

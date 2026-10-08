@@ -1,6 +1,8 @@
 <?php
+
 // ===================================
 // app/Models/HadiahModel.php
+
 namespace App\Models;
 
 use App\Models\Traits\AcaraScoped;
@@ -10,8 +12,8 @@ class HadiahModel extends Model
 {
     use AcaraScoped;
 
-    protected $table = 'hadiah';
-    protected $primaryKey = 'id';
+    protected $table         = 'hadiah';
+    protected $primaryKey    = 'id';
     protected $allowedFields = [
         'acara_id',
         'nama',
@@ -24,20 +26,19 @@ class HadiahModel extends Model
         'bolehMenangLebihDariSatu',
         'bolehMenangLagiSamaPrize',
         'urutan_display',
-        'updated_at'
+        'updated_at',
     ];
-
-    protected $beforeInsert = ['isiAcaraId'];
+    protected $beforeInsert      = ['isiAcaraId'];
     protected $beforeInsertBatch = ['isiAcaraId'];
-    protected $beforeFind   = ['scopeAcara'];
-    protected $useTimestamps = false;
-    protected $returnType = 'array';
-
-    protected $beforeUpdate = ['setUpdatedAt'];
+    protected $beforeFind        = ['scopeAcara'];
+    protected $useTimestamps     = false;
+    protected $returnType        = 'array';
+    protected $beforeUpdate      = ['setUpdatedAt'];
 
     protected function setUpdatedAt(array $data)
     {
         $data['data']['updated_at'] = date('Y-m-d H:i:s');
+
         return $data;
     }
 

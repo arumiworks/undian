@@ -16,6 +16,8 @@ use Config\Database;
  */
 class AdminPassword extends BaseCommand
 {
+    public const MIN_LENGTH = 8;
+
     protected $group       = 'Undian';
     protected $name        = 'admin:password';
     protected $description = 'Atur atau reset password admin (membuat akun bila belum ada).';
@@ -29,8 +31,6 @@ class AdminPassword extends BaseCommand
         '--email'    => 'Email (hanya saat membuat akun baru)',
         '--list'     => 'Tampilkan daftar admin',
     ];
-
-    public const MIN_LENGTH = 8;
 
     public function run(array $params)
     {

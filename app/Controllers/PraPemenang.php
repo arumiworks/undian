@@ -2,18 +2,19 @@
 
 namespace App\Controllers;
 
-use App\Models\PraPemenangModel;
-use App\Models\PesertaModel;
-use App\Models\HadiahModel;
-use App\Models\RondeModel;
 use App\Models\AuditLogModel;
-
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Style\Border;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use App\Models\HadiahModel;
+use App\Models\PesertaModel;
+use App\Models\PraPemenangModel;
+use App\Models\RondeModel;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
+use Config\Services;
+use Exception;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use Psr\Log\LoggerInterface;
 
 class PraPemenang extends BaseController
@@ -29,18 +30,18 @@ class PraPemenang extends BaseController
         parent::initController($request, $response, $logger);
 
         $this->praPemenangModel = model(PraPemenangModel::class);
-        $this->pesertaModel = model(PesertaModel::class);
-        $this->hadiahModel = model(HadiahModel::class);
-        $this->rondeModel = model(RondeModel::class);
-        $this->auditModel = model(AuditLogModel::class);
+        $this->pesertaModel     = model(PesertaModel::class);
+        $this->hadiahModel      = model(HadiahModel::class);
+        $this->rondeModel       = model(RondeModel::class);
+        $this->auditModel       = model(AuditLogModel::class);
     }
 
     public function index()
     {
         $data = [
-            'title' => 'Pra-Pemenang (Preselected)',
-            'praPemenang' => $this->praPemenangModel->getWithDetails(), // Method yang baru dibuat
-            'totalPreselected' => $this->praPemenangModel->countAll()
+            'title'            => 'Pra-Pemenang (Preselected)',
+            'praPemenang'      => $this->praPemenangModel->getWithDetails(), // Method yang baru dibuat
+            'totalPreselected' => $this->praPemenangModel->countAll(),
         ];
 
         return view('pra_pemenang/index', $data);
@@ -49,11 +50,11 @@ class PraPemenang extends BaseController
     public function tambah()
     {
         $data = [
-            'title' => 'Tambah Pra-Pemenang',
-            'peserta' => $this->pesertaModel->getAktif(),
-            'hadiah' => $this->hadiahModel->orderBy('urutan_display', 'ASC')->findAll(),
-            'ronde' => $this->rondeModel->where('status !=', 'closed')->findAll(),
-            'validation' => \Config\Services::validation()
+            'title'      => 'Tambah Pra-Pemenang',
+            'peserta'    => $this->pesertaModel->getAktif(),
+            'hadiah'     => $this->hadiahModel->orderBy('urutan_display', 'ASC')->findAll(),
+            'ronde'      => $this->rondeModel->where('status !=', 'closed')->findAll(),
+            'validation' => Services::validation(),
         ];
 
         return view('pra_pemenang/tambah', $data);
@@ -61,35 +62,35 @@ class PraPemenang extends BaseController
 
     public function simpan()
     {
-        $validation = \Config\Services::validation();
+        $validation = Services::validation();
 
         $rules = [
             'peserta_id' => 'required|numeric',
-            'hadiah_id' => 'required|numeric',
-            'ronde_id' => 'required|numeric',
-            'catatan' => 'permit_empty|max_length[255]'
+            'hadiah_id'  => 'required|numeric',
+            'ronde_id'   => 'required|numeric',
+            'catatan'    => 'permit_empty|max_length[255]',
         ];
 
-        if (!$this->validate($rules)) {
+        if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $validation->getErrors());
         }
 
-        $pesertaId = (int)$this->request->getPost('peserta_id');
-        $hadiahId = (int)$this->request->getPost('hadiah_id');
-        $rondeId = (int)$this->request->getPost('ronde_id');
+        $pesertaId = (int) $this->request->getPost('peserta_id');
+        $hadiahId  = (int) $this->request->getPost('hadiah_id');
+        $rondeId   = (int) $this->request->getPost('ronde_id');
 
         $peserta = $this->pesertaModel->find($pesertaId);
-        if (!$peserta || empty($peserta['aktif'])) {
+        if (! $peserta || empty($peserta['aktif'])) {
             return redirect()->back()->with('error', 'Peserta tidak valid atau tidak aktif');
         }
 
         $hadiah = $this->hadiahModel->find($hadiahId);
-        if (!$hadiah) {
+        if (! $hadiah) {
             return redirect()->back()->with('error', 'Hadiah tidak valid');
         }
 
         $ronde = $this->rondeModel->find($rondeId);
-        if (!$ronde || ($ronde['status'] ?? '') === 'closed') {
+        if (! $ronde || ($ronde['status'] ?? '') === 'closed') {
             return redirect()->back()->with('error', 'Ronde tidak valid atau sudah ditutup');
         }
 
@@ -114,14 +115,14 @@ class PraPemenang extends BaseController
         // robust check: coba beberapa nama kolom hadiah di-case DB
         $bolehMenangLagi = true;
         if (isset($hadiah['bolehMenangLagiSamaPrize'])) {
-            $bolehMenangLagi = (bool)$hadiah['bolehMenangLagiSamaPrize'];
+            $bolehMenangLagi = (bool) $hadiah['bolehMenangLagiSamaPrize'];
         } elseif (isset($hadiah['boleh_menang_lagi_sama_prize'])) {
-            $bolehMenangLagi = (bool)$hadiah['boleh_menang_lagi_sama_prize'];
+            $bolehMenangLagi = (bool) $hadiah['boleh_menang_lagi_sama_prize'];
         } elseif (isset($hadiah['boleh_menang_lagi'])) {
-            $bolehMenangLagi = (bool)$hadiah['boleh_menang_lagi'];
+            $bolehMenangLagi = (bool) $hadiah['boleh_menang_lagi'];
         }
 
-        if ($alreadyWon && !$bolehMenangLagi) {
+        if ($alreadyWon && ! $bolehMenangLagi) {
             return redirect()->back()->with('warning', 'Peserta sudah memenangkan hadiah ini dan tidak boleh menang lagi');
         }
 
@@ -131,20 +132,20 @@ class PraPemenang extends BaseController
             ->where('ronde_id', $rondeId)
             ->countAllResults();
 
-        $kuota = isset($hadiah['jumlah_default']) ? (int)$hadiah['jumlah_default'] : 0;
+        $kuota = isset($hadiah['jumlah_default']) ? (int) $hadiah['jumlah_default'] : 0;
         if ($kuota > 0 && $totalPreselected >= $kuota) {
             return redirect()->back()->with('warning', 'Jumlah pra-pemenang sudah mencapai kuota hadiah');
         }
 
         $data = [
             'peserta_id' => $pesertaId,
-            'hadiah_id' => $hadiahId,
-            'ronde_id' => $rondeId,
-            'catatan' => $this->request->getPost('catatan')
+            'hadiah_id'  => $hadiahId,
+            'ronde_id'   => $rondeId,
+            'catatan'    => $this->request->getPost('catatan'),
         ];
 
         // Jika model tidak auto-timestamp, set created_at manual (YYYY-mm-dd H:i:s)
-        if (!$this->praPemenangModel->useTimestamps) {
+        if (! $this->praPemenangModel->useTimestamps) {
             $data['created_at'] = date('Y-m-d H:i:s');
         }
 
@@ -154,14 +155,14 @@ class PraPemenang extends BaseController
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'TAMBAH_PRA_PEMENANG',
-            'detail' => json_encode([
+            'aksi'     => 'TAMBAH_PRA_PEMENANG',
+            'detail'   => json_encode([
                 'pra_pemenang_id' => $insertId,
-                'peserta' => $peserta['nama'],
-                'hadiah' => $hadiah['nama'],
-                'ronde' => $ronde['nama'],
-                'catatan' => $data['catatan']
-            ])
+                'peserta'         => $peserta['nama'],
+                'hadiah'          => $hadiah['nama'],
+                'ronde'           => $ronde['nama'],
+                'catatan'         => $data['catatan'],
+            ]),
         ]);
 
         return redirect()->to('/pra-pemenang')->with('success', 'Pra-pemenang berhasil ditambahkan (RAHASIA)');
@@ -171,7 +172,7 @@ class PraPemenang extends BaseController
     {
         $praPemenang = $this->praPemenangModel->find($id);
 
-        if (!$praPemenang) {
+        if (! $praPemenang) {
             return $this->response->setJSON(['success' => false, 'message' => 'Data tidak ditemukan']);
         }
 
@@ -180,7 +181,7 @@ class PraPemenang extends BaseController
         if ($ronde && $ronde['status'] == 'closed') {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Tidak dapat menghapus pra-pemenang untuk ronde yang sudah ditutup'
+                'message' => 'Tidak dapat menghapus pra-pemenang untuk ronde yang sudah ditutup',
             ]);
         }
 
@@ -193,7 +194,7 @@ class PraPemenang extends BaseController
         if ($drawExecuted) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Tidak dapat menghapus karena undian sudah dijalankan'
+                'message' => 'Tidak dapat menghapus karena undian sudah dijalankan',
             ]);
         }
 
@@ -202,11 +203,11 @@ class PraPemenang extends BaseController
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'HAPUS_PRA_PEMENANG',
-            'detail' => json_encode([
+            'aksi'     => 'HAPUS_PRA_PEMENANG',
+            'detail'   => json_encode([
                 'pra_pemenang_id' => $id,
-                'data' => $praPemenang
-            ])
+                'data'            => $praPemenang,
+            ]),
         ]);
 
         return $this->response->setJSON(['success' => true, 'message' => 'Pra-pemenang berhasil dihapus']);
@@ -216,7 +217,7 @@ class PraPemenang extends BaseController
     {
         $hadiah = $this->hadiahModel->find($hadiahId);
 
-        if (!$hadiah) {
+        if (! $hadiah) {
             return $this->response->setJSON(['success' => false, 'data' => []]);
         }
 
@@ -229,8 +230,8 @@ class PraPemenang extends BaseController
 
         return $this->response->setJSON([
             'success' => true,
-            'data' => $praPemenang,
-            'hadiah' => $hadiah
+            'data'    => $praPemenang,
+            'hadiah'  => $hadiah,
         ]);
     }
 
@@ -239,40 +240,40 @@ class PraPemenang extends BaseController
      */
     public function batchAdd()
     {
-        if (!$this->request->isAJAX()) {
+        if (! $this->request->isAJAX()) {
             return $this->response->setStatusCode(403);
         }
 
-        // NOTE: CSRF diharapkan ditangani oleh middleware / filter. 
+        // NOTE: CSRF diharapkan ditangani oleh middleware / filter.
         // Jika kamu mengaktifkan CSRF, pastikan token dikirim pada request via FormData.
 
         $pesertaIds = $this->request->getPost('peserta_ids');
-        $hadiahId = $this->request->getPost('hadiah_id');
-        $rondeId = $this->request->getPost('ronde_id');
+        $hadiahId   = $this->request->getPost('hadiah_id');
+        $rondeId    = $this->request->getPost('ronde_id');
 
-        if (!is_array($pesertaIds) || empty($pesertaIds)) {
+        if (! is_array($pesertaIds) || empty($pesertaIds)) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Pilih minimal satu peserta'
+                'message' => 'Pilih minimal satu peserta',
             ]);
         }
 
         $hadiah = $this->hadiahModel->find($hadiahId);
-        $ronde = $this->rondeModel->find($rondeId);
+        $ronde  = $this->rondeModel->find($rondeId);
 
-        if (!$hadiah || !$ronde || ($ronde['status'] ?? '') === 'closed') {
+        if (! $hadiah || ! $ronde || ($ronde['status'] ?? '') === 'closed') {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Hadiah atau ronde tidak valid'
+                'message' => 'Hadiah atau ronde tidak valid',
             ]);
         }
 
-        $added = 0;
+        $added   = 0;
         $skipped = 0;
-        $errors = [];
+        $errors  = [];
 
         foreach ($pesertaIds as $pesertaId) {
-            $pesertaId = (int)$pesertaId;
+            $pesertaId = (int) $pesertaId;
 
             $existing = $this->praPemenangModel
                 ->where('peserta_id', $pesertaId)
@@ -282,56 +283,55 @@ class PraPemenang extends BaseController
 
             if ($existing) {
                 $skipped++;
+
                 continue;
             }
 
             try {
                 $insertData = [
                     'peserta_id' => $pesertaId,
-                    'hadiah_id' => $hadiahId,
-                    'ronde_id' => $rondeId,
-                    'catatan' => 'Batch added'
+                    'hadiah_id'  => $hadiahId,
+                    'ronde_id'   => $rondeId,
+                    'catatan'    => 'Batch added',
                 ];
 
-                if (!$this->praPemenangModel->useTimestamps) {
+                if (! $this->praPemenangModel->useTimestamps) {
                     $insertData['created_at'] = date('Y-m-d H:i:s');
                 }
 
                 $this->praPemenangModel->insert($insertData);
                 $added++;
-            } catch (\Exception $e) {
-                $errors[] = "Peserta ID $pesertaId: " . $e->getMessage();
+            } catch (Exception $e) {
+                $errors[] = "Peserta ID {$pesertaId}: " . $e->getMessage();
             }
         }
 
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'BATCH_ADD_PRA_PEMENANG',
-            'detail' => json_encode([
-                'hadiah_id' => $hadiahId,
-                'ronde_id' => $rondeId,
-                'added' => $added,
-                'skipped' => $skipped,
-                'total_selected' => count($pesertaIds)
-            ])
+            'aksi'     => 'BATCH_ADD_PRA_PEMENANG',
+            'detail'   => json_encode([
+                'hadiah_id'      => $hadiahId,
+                'ronde_id'       => $rondeId,
+                'added'          => $added,
+                'skipped'        => $skipped,
+                'total_selected' => count($pesertaIds),
+            ]),
         ]);
 
-        $message = "$added pra-pemenang berhasil ditambahkan";
+        $message = "{$added} pra-pemenang berhasil ditambahkan";
         if ($skipped > 0) {
-            $message .= ", $skipped dilewati (sudah ada)";
+            $message .= ", {$skipped} dilewati (sudah ada)";
         }
 
         return $this->response->setJSON([
             'success' => true,
             'message' => $message,
-            'added' => $added,
+            'added'   => $added,
             'skipped' => $skipped,
-            'errors' => $errors
+            'errors'  => $errors,
         ]);
     }
-
-
 
     /**
      * Export Pra-Pemenang to Excel
@@ -340,15 +340,15 @@ class PraPemenang extends BaseController
     {
         $filter = [
             'hadiah' => $this->request->getGet('hadiah'),
-            'ronde' => $this->request->getGet('ronde'),
+            'ronde'  => $this->request->getGet('ronde'),
             'search' => $this->request->getGet('search'),
-            'ids' => $this->request->getGet('ids')
+            'ids'    => $this->request->getGet('ids'),
         ];
         // Gunakan method getFiltered yang baru
         $praPemenang = $this->praPemenangModel->getFiltered(
             $filter['hadiah'],
             $filter['ronde'],
-            $filter['search']
+            $filter['search'],
         );
 
         $builder = filter_acara($this->db->table('pra_pemenang pp'), 'pp.acara_id')
@@ -360,16 +360,16 @@ class PraPemenang extends BaseController
             ->join('ronde', 'ronde.id = pp.ronde_id', 'left');
 
         // Apply filters
-        if (!empty($filter['ids']) && is_array($filter['ids'])) {
+        if (! empty($filter['ids']) && is_array($filter['ids'])) {
             $builder->whereIn('pp.id', $filter['ids']);
         } else {
-            if (!empty($filter['hadiah'])) {
+            if (! empty($filter['hadiah'])) {
                 $builder->where('hadiah.nama', $filter['hadiah']);
             }
-            if (!empty($filter['ronde'])) {
+            if (! empty($filter['ronde'])) {
                 $builder->where('ronde.nama', $filter['ronde']);
             }
-            if (!empty($filter['search'])) {
+            if (! empty($filter['search'])) {
                 $builder->like('peserta.nama', $filter['search']);
             }
         }
@@ -379,13 +379,13 @@ class PraPemenang extends BaseController
         // Create new Spreadsheet
         $spreadsheet = new Spreadsheet();
         $spreadsheet->getProperties()
-            ->setCreator("Sistem Undian Rucika")
+            ->setCreator('Sistem Undian Rucika')
             ->setLastModifiedBy(session()->get('nama'))
-            ->setTitle("Data Pra-Pemenang (RAHASIA)")
-            ->setSubject("Export Data Pra-Pemenang")
-            ->setDescription("Data rahasia pra-pemenang undian Rucika")
-            ->setKeywords("preselected rahasia undian rucika")
-            ->setCategory("Confidential");
+            ->setTitle('Data Pra-Pemenang (RAHASIA)')
+            ->setSubject('Export Data Pra-Pemenang')
+            ->setDescription('Data rahasia pra-pemenang undian Rucika')
+            ->setKeywords('preselected rahasia undian rucika')
+            ->setCategory('Confidential');
 
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Pra-Pemenang');
@@ -423,7 +423,7 @@ class PraPemenang extends BaseController
             'G5' => 'Kuota Hadiah',
             'H5' => 'Ronde',
             'I5' => 'Catatan',
-            'J5' => 'Dibuat Pada'
+            'J5' => 'Dibuat Pada',
         ];
 
         foreach ($headers as $cell => $header) {
@@ -433,25 +433,25 @@ class PraPemenang extends BaseController
         // Style headers with purple gradient
         $headerStyle = [
             'font' => [
-                'bold' => true,
-                'color' => ['rgb' => 'FFFFFF']
+                'bold'  => true,
+                'color' => ['rgb' => 'FFFFFF'],
             ],
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_CENTER,
-                'vertical' => Alignment::VERTICAL_CENTER,
+                'vertical'   => Alignment::VERTICAL_CENTER,
             ],
             'fill' => [
-                'fillType' => Fill::FILL_GRADIENT_LINEAR,
-                'rotation' => 90,
+                'fillType'   => Fill::FILL_GRADIENT_LINEAR,
+                'rotation'   => 90,
                 'startColor' => ['argb' => 'FF8B5CF6'],
-                'endColor' => ['argb' => 'FF7C3AED']
+                'endColor'   => ['argb' => 'FF7C3AED'],
             ],
             'borders' => [
                 'allBorders' => [
                     'borderStyle' => Border::BORDER_THIN,
-                    'color' => ['argb' => 'FF000000']
-                ]
-            ]
+                    'color'       => ['argb' => 'FF000000'],
+                ],
+            ],
         ];
 
         $sheet->getStyle('A5:J5')->applyFromArray($headerStyle);
@@ -459,7 +459,7 @@ class PraPemenang extends BaseController
 
         // Add data with security indicators
         $row = 6;
-        $no = 1;
+        $no  = 1;
 
         foreach ($praPemenang as $pp) {
             $sheet->setCellValue('A' . $row, $no++);
@@ -525,21 +525,21 @@ class PraPemenang extends BaseController
         $summarySheet->getStyle('B5')->getFont()->setBold(true)->getColor()->setARGB('FF7C3AED');
 
         // Group by hadiah
-        $byHadiah = [];
-        $byRonde = [];
+        $byHadiah      = [];
+        $byRonde       = [];
         $uniquePeserta = [];
 
         foreach ($praPemenang as $pp) {
             // Count by hadiah
             $hadiahKey = $pp['hadiah_nama'] . ' (Kuota: ' . $pp['jumlah_default'] . ')';
-            if (!isset($byHadiah[$hadiahKey])) {
+            if (! isset($byHadiah[$hadiahKey])) {
                 $byHadiah[$hadiahKey] = 0;
             }
             $byHadiah[$hadiahKey]++;
 
             // Count by ronde
             $rondeKey = $pp['ronde_nama'] ?? 'Belum Ditentukan';
-            if (!isset($byRonde[$rondeKey])) {
+            if (! isset($byRonde[$rondeKey])) {
                 $byRonde[$rondeKey] = 0;
             }
             $byRonde[$rondeKey]++;
@@ -582,12 +582,12 @@ class PraPemenang extends BaseController
 
             // Check if quota is met
             preg_match('/Kuota: (\d+)/', $hadiah, $matches);
-            $kuota = isset($matches[1]) ? (int)$matches[1] : 0;
+            $kuota = isset($matches[1]) ? (int) $matches[1] : 0;
 
             if ($kuota > 0 && $count >= $kuota) {
                 $summarySheet->setCellValue('D' . $row, 'PENUH');
                 $summarySheet->getStyle('D' . $row)->getFont()->getColor()->setARGB('FFDC2626');
-            } else if ($kuota > 0) {
+            } elseif ($kuota > 0) {
                 $summarySheet->setCellValue('D' . $row, 'Sisa: ' . ($kuota - $count));
                 $summarySheet->getStyle('D' . $row)->getFont()->getColor()->setARGB('FF059669');
             }
@@ -655,14 +655,16 @@ class PraPemenang extends BaseController
 
         // Check for duplicate peserta
         $pesertaCount = [];
+
         foreach ($praPemenang as $pp) {
-            if (!isset($pesertaCount[$pp['peserta_nama']])) {
+            if (! isset($pesertaCount[$pp['peserta_nama']])) {
                 $pesertaCount[$pp['peserta_nama']] = [];
             }
             $pesertaCount[$pp['peserta_nama']][] = $pp['hadiah_nama'];
         }
 
         $row = 4;
+
         foreach ($pesertaCount as $nama => $hadiahList) {
             if (count($hadiahList) > 1) {
                 $validationSheet->setCellValue('A' . $row, $nama);
@@ -693,13 +695,13 @@ class PraPemenang extends BaseController
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'EXPORT_PRA_PEMENANG',
-            'detail' => json_encode([
-                'format' => 'XLSX',
-                'total_records' => count($praPemenang),
-                'filters' => $filter,
-                'security_notice' => 'CONFIDENTIAL EXPORT'
-            ])
+            'aksi'     => 'EXPORT_PRA_PEMENANG',
+            'detail'   => json_encode([
+                'format'          => 'XLSX',
+                'total_records'   => count($praPemenang),
+                'filters'         => $filter,
+                'security_notice' => 'CONFIDENTIAL EXPORT',
+            ]),
         ]);
 
         return $this->unduhSpreadsheet($spreadsheet, 'RAHASIA_pra_pemenang_' . date('YmdHis') . '.xlsx');
@@ -710,17 +712,16 @@ class PraPemenang extends BaseController
      */
     public function getStatistik()
     {
-        if (!$this->request->isAJAX()) {
+        if (! $this->request->isAJAX()) {
             return $this->response->setStatusCode(403);
         }
 
-
         // Get overall statistics
         $stats = [
-            'total' => $this->praPemenangModel->countAll(),
-            'byHadiah' => [],
-            'byRonde' => [],
-            'recentEntries' => []
+            'total'         => $this->praPemenangModel->countAll(),
+            'byHadiah'      => [],
+            'byRonde'       => [],
+            'recentEntries' => [],
         ];
 
         // Group by hadiah
@@ -732,7 +733,7 @@ class PraPemenang extends BaseController
             ->getResultArray();
 
         foreach ($byHadiah as $item) {
-            $stats['byHadiah'][$item['nama']] = (int)$item['total'];
+            $stats['byHadiah'][$item['nama']] = (int) $item['total'];
         }
 
         // Group by ronde
@@ -744,8 +745,8 @@ class PraPemenang extends BaseController
             ->getResultArray();
 
         foreach ($byRonde as $item) {
-            $rondeNama = $item['nama'] ?? 'Belum Ditentukan';
-            $stats['byRonde'][$rondeNama] = (int)$item['total'];
+            $rondeNama                    = $item['nama'] ?? 'Belum Ditentukan';
+            $stats['byRonde'][$rondeNama] = (int) $item['total'];
         }
 
         // Get recent entries
@@ -759,7 +760,7 @@ class PraPemenang extends BaseController
 
         return $this->response->setJSON([
             'success' => true,
-            'data' => $stats
+            'data'    => $stats,
         ]);
     }
 
@@ -768,30 +769,31 @@ class PraPemenang extends BaseController
      */
     public function bulkDelete()
     {
-        if (!$this->request->isAJAX()) {
+        if (! $this->request->isAJAX()) {
             return $this->response->setStatusCode(403);
         }
 
         $ids = $this->request->getPost('ids');
 
-        if (!is_array($ids) || empty($ids)) {
+        if (! is_array($ids) || empty($ids)) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Tidak ada item yang dipilih'
+                'message' => 'Tidak ada item yang dipilih',
             ]);
         }
 
         $this->db->transStart();
 
         $deleted = 0;
-        $failed = 0;
+        $failed  = 0;
 
         foreach ($ids as $id) {
             // Check if can be deleted (not yet drawn)
             $praPemenang = $this->praPemenangModel->find($id);
 
-            if (!$praPemenang) {
+            if (! $praPemenang) {
                 $failed++;
+
                 continue;
             }
 
@@ -803,6 +805,7 @@ class PraPemenang extends BaseController
 
             if ($drawExecuted) {
                 $failed++;
+
                 continue;
             }
 
@@ -819,25 +822,25 @@ class PraPemenang extends BaseController
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'BULK_DELETE_PRA_PEMENANG',
-            'detail' => json_encode([
+            'aksi'     => 'BULK_DELETE_PRA_PEMENANG',
+            'detail'   => json_encode([
                 'total_selected' => count($ids),
-                'deleted' => $deleted,
-                'failed' => $failed,
-                'ids' => $ids
-            ])
+                'deleted'        => $deleted,
+                'failed'         => $failed,
+                'ids'            => $ids,
+            ]),
         ]);
 
-        $message = "$deleted item berhasil dihapus";
+        $message = "{$deleted} item berhasil dihapus";
         if ($failed > 0) {
-            $message .= ", $failed gagal (sudah diundi atau tidak ditemukan)";
+            $message .= ", {$failed} gagal (sudah diundi atau tidak ditemukan)";
         }
 
         return $this->response->setJSON([
             'success' => true,
             'message' => $message,
             'deleted' => $deleted,
-            'failed' => $failed
+            'failed'  => $failed,
         ]);
     }
 }

@@ -4,14 +4,15 @@ namespace App\Models;
 
 use App\Models\Traits\AcaraScoped;
 use CodeIgniter\Model;
+use Config\Database;
 
 class PesertaModel extends Model
 {
     use AcaraScoped;
 
-    protected $table            = 'peserta';
-    protected $primaryKey       = 'id';
-    protected $allowedFields    = [
+    protected $table         = 'peserta';
+    protected $primaryKey    = 'id';
+    protected $allowedFields = [
         'acara_id',
         'nama',
         'kontak',
@@ -20,17 +21,16 @@ class PesertaModel extends Model
         'avatar_url',
         'meta',
         'aktif',
-        'updated_at'
+        'updated_at',
     ];
-    protected $useTimestamps    = true;
-    protected $createdField     = 'created_at';
-    protected $updatedField     = 'updated_at';
-    protected $returnType       = 'array';
-
-    protected $beforeInsert     = ['isiAcaraId', 'generateCodes'];
+    protected $useTimestamps     = true;
+    protected $createdField      = 'created_at';
+    protected $updatedField      = 'updated_at';
+    protected $returnType        = 'array';
+    protected $beforeInsert      = ['isiAcaraId', 'generateCodes'];
     protected $beforeInsertBatch = ['isiAcaraId'];
-    protected $beforeFind       = ['scopeAcara'];
-    protected $beforeUpdate     = ['setUpdatedAt'];
+    protected $beforeFind        = ['scopeAcara'];
+    protected $beforeUpdate      = ['setUpdatedAt'];
 
     /**
      * Aturan validasi data peserta — dipakai form tambah peserta dan
@@ -68,7 +68,7 @@ class PesertaModel extends Model
         ];
     }
 
-    /** 
+    /**
      * Generate kode external dan kupon undian unik
      */
     protected function generateCodes(array $data)
@@ -78,7 +78,7 @@ class PesertaModel extends Model
         }
 
         if (empty($data['data']['kupon_undian'])) {
-            $acaraId = $data['data']['acara_id'] ?? null;
+            $acaraId                      = $data['data']['acara_id'] ?? null;
             $data['data']['kupon_undian'] = $this->generateUniqueKupon($acaraId === null ? null : (int) $acaraId);
         }
 
@@ -95,6 +95,7 @@ class PesertaModel extends Model
     protected function generateUniqueKupon(?int $acaraId = null): string
     {
         $kandidat = [];
+
         while (count($kandidat) < 10) {
             $kandidat[self::kuponAcak()] = true;
         }
@@ -105,6 +106,7 @@ class PesertaModel extends Model
         }
 
         $terpakai = [];
+
         foreach ($builder->get()->getResultArray() as $row) {
             $terpakai[strtoupper($row['kupon_undian'])] = true;
         }
@@ -141,6 +143,7 @@ class PesertaModel extends Model
     {
         $karakter = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
         $kupon    = 'RCK-';
+
         for ($i = 0; $i < 5; $i++) {
             $kupon .= $karakter[random_int(0, 35)];
         }
@@ -159,6 +162,7 @@ class PesertaModel extends Model
     protected function setUpdatedAt(array $data)
     {
         $data['data']['updated_at'] = date('Y-m-d H:i:s');
+
         return $data;
     }
 
@@ -172,6 +176,8 @@ class PesertaModel extends Model
 
     /**
      * Cari peserta by nama (tanpa pagination)
+     *
+     * @param mixed $keyword
      */
     public function searchByName($keyword)
     {
@@ -180,6 +186,8 @@ class PesertaModel extends Model
 
     /**
      * Cari peserta by kupon
+     *
+     * @param mixed $kupon
      */
     public function searchByKupon($kupon)
     {
@@ -188,19 +196,24 @@ class PesertaModel extends Model
 
     /**
      * Update status banyak peserta sekaligus
+     *
+     * @param mixed $ids
+     * @param mixed $status
      */
     public function bulkUpdateStatus($ids, $status)
     {
         return $this->whereIn('id', $ids)
             ->set([
                 'aktif'      => $status,
-                'updated_at' => date('Y-m-d H:i:s')
+                'updated_at' => date('Y-m-d H:i:s'),
             ])
             ->update();
     }
 
     /**
      * Hapus banyak peserta sekaligus
+     *
+     * @param mixed $ids
      */
     public function bulkDelete($ids)
     {
@@ -231,7 +244,6 @@ class PesertaModel extends Model
         ];
     }
 
-
     /**
      * Hitung total peserta setelah filter
      */
@@ -253,7 +265,8 @@ class PesertaModel extends Model
 
     public function getPesertaBelumMenang()
     {
-        $db = \Config\Database::connect();
+        $db = Database::connect();
+
         return filter_acara($db->table('peserta p'), 'p.acara_id')
             ->select('p.*')
             ->join('pemenang pm', 'p.id = pm.peserta_id AND pm.dibatalkan = 0', 'left')

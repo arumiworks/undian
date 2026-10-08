@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\PesertaModel;
 use App\Services\ImportPesertaService;
 use App\Services\UploadService;
 use CodeIgniter\Events\Events;
@@ -27,7 +28,6 @@ final class PesertaCrudTest extends CIUnitTestCase
     protected $migrateOnce = false;
     protected $refresh     = true;
     protected $namespace   = 'App';
-
     private int $acara;
     private int $acaraLain;
     private string $dir;
@@ -61,7 +61,9 @@ final class PesertaCrudTest extends CIUnitTestCase
         session()->remove('acara_id');
     }
 
-    /** Simpan spreadsheet ke berkas tanpa ekstensi, seperti nama sementara upload PHP. */
+    /**
+     * Simpan spreadsheet ke berkas tanpa ekstensi, seperti nama sementara upload PHP.
+     */
     private function berkas(array $rows, string $format): string
     {
         $ss = new Spreadsheet();
@@ -134,6 +136,7 @@ final class PesertaCrudTest extends CIUnitTestCase
         $this->db->table('peserta')->insert(['acara_id' => $this->acara, 'nama' => 'Lama', 'kupon_undian' => 'RCK-AAAAA', 'aktif' => 1]);
 
         $baris = ['Nama,Kontak,Kupon'];
+
         for ($i = 1; $i <= 5000; $i++) {
             // Separuh kupon diisi, separuh dibuat otomatis
             $baris[] = "Peserta {$i},08{$i}," . ($i % 2 === 0 ? "K-{$i}" : '');
@@ -141,7 +144,7 @@ final class PesertaCrudTest extends CIUnitTestCase
         $path = $this->dir . '/phpbesar';
         file_put_contents($path, implode("\n", $baris) . "\n");
 
-        $insert  = 0;
+        $insert = 0;
         $hitung = static function ($query) use (&$insert): void {
             if (str_starts_with(ltrim((string) $query), 'INSERT')) {
                 $insert++;
@@ -173,7 +176,7 @@ final class PesertaCrudTest extends CIUnitTestCase
     public function testGalatDatabaseMembatalkanSeluruhImport(): void
     {
         // Batch pertama tersimpan, batch berikutnya gagal → semua harus dibatalkan
-        $model = new class () extends \App\Models\PesertaModel {
+        $model = new class () extends PesertaModel {
             public function insertBatch(?array $set = null, ?bool $escape = null, int $batchSize = 100, bool $testing = false)
             {
                 parent::insertBatch(array_slice($set, 0, 1), $escape, $batchSize, $testing);
@@ -195,7 +198,7 @@ final class PesertaCrudTest extends CIUnitTestCase
 
     public function testInsertTunggalMembuatKuponOtomatis(): void
     {
-        $model = model(\App\Models\PesertaModel::class);
+        $model = model(PesertaModel::class);
         $model->insert(['nama' => 'Tanpa Kupon']);
 
         $peserta = $this->db->table('peserta')->where('nama', 'Tanpa Kupon')->get()->getRowArray();
@@ -262,9 +265,10 @@ final class PesertaCrudTest extends CIUnitTestCase
         file_put_contents(FCPATH . $avatar, 'x');
 
         $ids = [];
+
         foreach (['Menang', 'Biasa', 'Beravatar'] as $nama) {
             $this->db->table('peserta')->insert([
-                'acara_id' => $this->acara, 'nama' => $nama, 'aktif' => 1,
+                'acara_id'   => $this->acara, 'nama' => $nama, 'aktif' => 1,
                 'avatar_url' => $nama === 'Beravatar' ? $avatar : null,
             ]);
             $ids[$nama] = (int) $this->db->insertID();
@@ -274,7 +278,7 @@ final class PesertaCrudTest extends CIUnitTestCase
 
         $this->db->table('hadiah')->insert(['acara_id' => $this->acara, 'nama' => 'TV', 'jumlah_default' => 1]);
         $this->db->table('pemenang')->insert([
-            'acara_id' => $this->acara, 'peserta_id' => $ids['Menang'], 'hadiah_id' => (int) $this->db->insertID(),
+            'acara_id'      => $this->acara, 'peserta_id' => $ids['Menang'], 'hadiah_id' => (int) $this->db->insertID(),
             'display_token' => 'T1', 'dibatalkan' => 0,
         ]);
 

@@ -25,7 +25,9 @@ use Throwable;
  */
 class ImportPesertaService
 {
-    /** Jumlah baris per query INSERT. */
+    /**
+     * Jumlah baris per query INSERT.
+     */
     public const UKURAN_BATCH = 500;
 
     private PesertaModel $model;
@@ -45,6 +47,7 @@ class ImportPesertaService
         $rows = $this->baca($path);
 
         $kuponTerpakai = [];
+
         foreach ($this->model->select('kupon_undian')->where('kupon_undian IS NOT NULL')->findAll() as $p) {
             $kuponTerpakai[strtoupper($p['kupon_undian'])] = true;
         }

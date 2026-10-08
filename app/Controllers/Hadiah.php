@@ -1,14 +1,18 @@
 <?php
+
 // File: app/Controllers/Hadiah.php
 
 namespace App\Controllers;
 
-use App\Models\HadiahModel;
 use App\Models\AuditLogModel;
+use App\Models\HadiahModel;
+use App\Models\HadiahTemplateModel;
 use App\Services\UploadService;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
+use Config\Services;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 class Hadiah extends BaseController
 {
@@ -20,14 +24,14 @@ class Hadiah extends BaseController
         parent::initController($request, $response, $logger);
 
         $this->hadiahModel = model(HadiahModel::class);
-        $this->auditModel = model(AuditLogModel::class);
+        $this->auditModel  = model(AuditLogModel::class);
     }
 
     public function index()
     {
         $data = [
-            'title' => 'Data Hadiah',
-            'hadiah' => $this->hadiahModel->getWithPemenangCount()
+            'title'  => 'Data Hadiah',
+            'hadiah' => $this->hadiahModel->getWithPemenangCount(),
         ];
 
         return view('hadiah/index', $data);
@@ -36,15 +40,13 @@ class Hadiah extends BaseController
     public function tambah()
     {
         // Ambil data template hadiah dari database
-        $templateModel = model(\App\Models\HadiahTemplateModel::class);
-        $templates = $templateModel->findAll();
-
-
+        $templateModel = model(HadiahTemplateModel::class);
+        $templates     = $templateModel->findAll();
 
         $data = [
-            'title' => 'Tambah Hadiah',
-            'validation' => \Config\Services::validation(),
-            'templates' => $templates // Teruskan data template ke view
+            'title'      => 'Tambah Hadiah',
+            'validation' => Services::validation(),
+            'templates'  => $templates, // Teruskan data template ke view
         ];
 
         return view('hadiah/tambah', $data);
@@ -52,19 +54,19 @@ class Hadiah extends BaseController
 
     public function simpan()
     {
-        $validation = \Config\Services::validation();
+        $validation = Services::validation();
         $upload     = service('upload');
 
         $rules = [
-            'nama' => 'required|min_length[3]|max_length[191]',
-            'deskripsi' => 'permit_empty|max_length[500]',
+            'nama'           => 'required|min_length[3]|max_length[191]',
+            'deskripsi'      => 'permit_empty|max_length[500]',
             'jumlah_default' => 'required|integer|greater_than[0]',
             'urutan_display' => 'required|integer',
         ];
         $rules += $upload->aturanOpsional($this->request, 'gambar', 'hadiah');
         $rules += $upload->aturanOpsional($this->request, 'background', 'hadiah_bg');
 
-        if (!$this->validate($rules)) {
+        if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $validation->getErrors());
         }
 
@@ -74,16 +76,16 @@ class Hadiah extends BaseController
         $bgUrl      = UploadService::adaBerkas($background) ? $upload->simpan($background, 'hadiah_bg') : null;
 
         $data = [
-            'nama' => $this->request->getPost('nama'),
-            'deskripsi' => $this->request->getPost('deskripsi'),
-            'gambar_url' => $gambarUrl,
-            'bg_image_url' => $bgUrl,
-            'jumlah_default' => $this->request->getPost('jumlah_default'),
+            'nama'                     => $this->request->getPost('nama'),
+            'deskripsi'                => $this->request->getPost('deskripsi'),
+            'gambar_url'               => $gambarUrl,
+            'bg_image_url'             => $bgUrl,
+            'jumlah_default'           => $this->request->getPost('jumlah_default'),
             'bolehMenangLebihDariSatu' => $this->request->getPost('bolehMenangLebihDariSatu') ? 1 : 0,
             'bolehMenangLagiSamaPrize' => $this->request->getPost('bolehMenangLagiSamaPrize') ? 1 : 0,
-            'urutan_display' => $this->request->getPost('urutan_display'),
-            'template_id' => $this->request->getPost('template_id') ?: null,
-            'preset_id' => $this->request->getPost('preset_id')
+            'urutan_display'           => $this->request->getPost('urutan_display'),
+            'template_id'              => $this->request->getPost('template_id') ?: null,
+            'preset_id'                => $this->request->getPost('preset_id'),
         ];
 
         $this->hadiahModel->insert($data);
@@ -92,12 +94,12 @@ class Hadiah extends BaseController
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'TAMBAH_HADIAH',
-            'detail' => json_encode([
+            'aksi'     => 'TAMBAH_HADIAH',
+            'detail'   => json_encode([
                 'hadiah_id' => $insertId,
-                'nama' => $data['nama'],
-                'jumlah' => $data['jumlah_default']
-            ])
+                'nama'      => $data['nama'],
+                'jumlah'    => $data['jumlah_default'],
+            ]),
         ]);
 
         return redirect()->to('/hadiah')->with('success', 'Hadiah berhasil ditambahkan');
@@ -107,15 +109,15 @@ class Hadiah extends BaseController
     {
         $hadiah = $this->hadiahModel->find($id);
 
-        if (!$hadiah) {
+        if (! $hadiah) {
             return redirect()->to('/hadiah')->with('error', 'Hadiah tidak ditemukan');
         }
 
         $data = [
-            'title' => 'Edit Hadiah',
-            'hadiah' => $hadiah,
-            'validation' => \Config\Services::validation(),
-            'templates' => model(\App\Models\HadiahTemplateModel::class)->findAll(),
+            'title'      => 'Edit Hadiah',
+            'hadiah'     => $hadiah,
+            'validation' => Services::validation(),
+            'templates'  => model(HadiahTemplateModel::class)->findAll(),
             // Pemenang aktif hadiah ini (peringatan & tombol hapus di view)
             'winnerCount' => filter_acara($this->db->table('pemenang'))
                 ->where('hadiah_id', $hadiah['id'])
@@ -130,32 +132,32 @@ class Hadiah extends BaseController
     {
         $hadiah = $this->hadiahModel->find($id);
 
-        if (!$hadiah) {
+        if (! $hadiah) {
             return redirect()->to('/hadiah')->with('error', 'Hadiah tidak ditemukan');
         }
 
-        $validation = \Config\Services::validation();
+        $validation = Services::validation();
 
         $rules = [
-            'nama' => 'required|min_length[3]|max_length[191]',
-            'deskripsi' => 'permit_empty|max_length[500]',
+            'nama'           => 'required|min_length[3]|max_length[191]',
+            'deskripsi'      => 'permit_empty|max_length[500]',
             'jumlah_default' => 'required|integer|greater_than[0]',
-            'urutan_display' => 'required|integer'
+            'urutan_display' => 'required|integer',
         ];
 
-        if (!$this->validate($rules)) {
+        if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $validation->getErrors());
         }
 
         $data = [
-            'nama' => $this->request->getPost('nama'),
-            'deskripsi' => $this->request->getPost('deskripsi'),
-            'jumlah_default' => $this->request->getPost('jumlah_default'),
+            'nama'                     => $this->request->getPost('nama'),
+            'deskripsi'                => $this->request->getPost('deskripsi'),
+            'jumlah_default'           => $this->request->getPost('jumlah_default'),
             'bolehMenangLebihDariSatu' => $this->request->getPost('bolehMenangLebihDariSatu') ? 1 : 0,
             'bolehMenangLagiSamaPrize' => $this->request->getPost('bolehMenangLagiSamaPrize') ? 1 : 0,
-            'urutan_display' => $this->request->getPost('urutan_display'),
-            'template_id' => $this->request->getPost('template_id') ?: null,
-            'preset_id' => $this->request->getPost('preset_id')
+            'urutan_display'           => $this->request->getPost('urutan_display'),
+            'template_id'              => $this->request->getPost('template_id') ?: null,
+            'preset_id'                => $this->request->getPost('preset_id'),
         ];
 
         $this->hadiahModel->update($id, $data);
@@ -163,11 +165,11 @@ class Hadiah extends BaseController
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'EDIT_HADIAH',
-            'detail' => json_encode([
+            'aksi'     => 'EDIT_HADIAH',
+            'detail'   => json_encode([
                 'hadiah_id' => $id,
-                'changes' => array_diff_assoc($data, $hadiah)
-            ])
+                'changes'   => array_diff_assoc($data, $hadiah),
+            ]),
         ]);
 
         return redirect()->to('/hadiah')->with('success', 'Hadiah berhasil diperbarui');
@@ -177,7 +179,7 @@ class Hadiah extends BaseController
     {
         $hadiah = $this->hadiahModel->find($id);
 
-        if (!$hadiah) {
+        if (! $hadiah) {
             return $this->response->setJSON(['success' => false, 'message' => 'Hadiah tidak ditemukan']);
         }
 
@@ -190,7 +192,7 @@ class Hadiah extends BaseController
         if ($hasWinners) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Hadiah tidak dapat dihapus karena sudah memiliki pemenang'
+                'message' => 'Hadiah tidak dapat dihapus karena sudah memiliki pemenang',
             ]);
         }
 
@@ -203,11 +205,11 @@ class Hadiah extends BaseController
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'HAPUS_HADIAH',
-            'detail' => json_encode([
+            'aksi'     => 'HAPUS_HADIAH',
+            'detail'   => json_encode([
                 'hadiah_id' => $id,
-                'nama' => $hadiah['nama']
-            ])
+                'nama'      => $hadiah['nama'],
+            ]),
         ]);
 
         return $this->response->setJSON(['success' => true, 'message' => 'Hadiah berhasil dihapus']);
@@ -217,16 +219,16 @@ class Hadiah extends BaseController
     {
         $hadiah = $this->hadiahModel->find($id);
 
-        if (!$hadiah) {
+        if (! $hadiah) {
             return $this->response->setJSON(['success' => false, 'message' => 'Hadiah tidak ditemukan']);
         }
 
         $upload = service('upload');
 
-        if (!$this->validate($upload->aturan('gambar', 'hadiah'))) {
+        if (! $this->validate($upload->aturan('gambar', 'hadiah'))) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => implode(', ', $this->validator->getErrors())
+                'message' => implode(', ', $this->validator->getErrors()),
             ]);
         }
 
@@ -238,7 +240,7 @@ class Hadiah extends BaseController
         return $this->response->setJSON([
             'success' => true,
             'message' => 'Gambar berhasil diupload',
-            'url' => upload_url($gambarUrl)
+            'url'     => upload_url($gambarUrl),
         ]);
     }
 
@@ -246,16 +248,16 @@ class Hadiah extends BaseController
     {
         $hadiah = $this->hadiahModel->find($id);
 
-        if (!$hadiah) {
+        if (! $hadiah) {
             return $this->response->setJSON(['success' => false, 'message' => 'Hadiah tidak ditemukan']);
         }
 
         $upload = service('upload');
 
-        if (!$this->validate($upload->aturan('background', 'hadiah_bg'))) {
+        if (! $this->validate($upload->aturan('background', 'hadiah_bg'))) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => implode(', ', $this->validator->getErrors())
+                'message' => implode(', ', $this->validator->getErrors()),
             ]);
         }
 
@@ -267,18 +269,18 @@ class Hadiah extends BaseController
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'UPLOAD_BG_HADIAH',
-            'detail' => json_encode([
+            'aksi'     => 'UPLOAD_BG_HADIAH',
+            'detail'   => json_encode([
                 'hadiah_id' => $id,
-                'nama' => $hadiah['nama'],
-                'bg_url' => $bgUrl
-            ])
+                'nama'      => $hadiah['nama'],
+                'bg_url'    => $bgUrl,
+            ]),
         ]);
 
         return $this->response->setJSON([
             'success' => true,
             'message' => 'Background berhasil diupload',
-            'url' => upload_url($bgUrl)
+            'url'     => upload_url($bgUrl),
         ]);
     }
 
@@ -288,18 +290,18 @@ class Hadiah extends BaseController
     public function bulkDelete()
     {
         // hanya AJAX POST
-        if (!$this->request->isAJAX() || ! $this->request->is('post')) {
+        if (! $this->request->isAJAX() || ! $this->request->is('post')) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Akses tidak diizinkan']);
         }
 
         $ids = $this->request->getPost('ids');
-        if (empty($ids) || !is_array($ids)) {
+        if (empty($ids) || ! is_array($ids)) {
             return $this->response->setJSON(['success' => false, 'message' => 'Tidak ada item yang dipilih']);
         }
 
         // pastikan semua numeric
         $ids = array_filter($ids, function ($v) {
-            return is_numeric($v) && (int)$v > 0;
+            return is_numeric($v) && (int) $v > 0;
         });
         if (empty($ids)) {
             return $this->response->setJSON(['success' => false, 'message' => 'ID tidak valid']);
@@ -328,13 +330,14 @@ class Hadiah extends BaseController
 
         try {
             $this->hadiahModel->whereIn('id', array_column($hapus, 'id'))->delete();
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             log_message('error', 'Bulk delete hadiah error: ' . $e->getMessage());
 
             return $this->response->setJSON(['success' => false, 'message' => 'Terjadi kesalahan server saat menghapus.']);
         }
 
         $upload = service('upload');
+
         foreach ($hapus as $h) {
             $upload->hapus($h['gambar_url']);
             $upload->hapus($h['bg_image_url']);

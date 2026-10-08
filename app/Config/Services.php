@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Models\PesertaModel;
 use App\Services\ImportPesertaService;
 use App\Services\LoginThrottle;
 use App\Services\ResetService;
@@ -45,7 +46,7 @@ class Services extends BaseService
             return static::getSharedInstance('importPeserta');
         }
 
-        return new ImportPesertaService(model(\App\Models\PesertaModel::class));
+        return new ImportPesertaService(model(PesertaModel::class));
     }
 
     public static function resetData(bool $getShared = true): ResetService

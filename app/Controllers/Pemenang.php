@@ -2,13 +2,17 @@
 
 namespace App\Controllers;
 
-use App\Models\PemenangModel;
-use App\Models\HadiahModel;
-use App\Models\RondeModel;
 use App\Models\AuditLogModel;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use App\Models\HadiahModel;
+use App\Models\PemenangModel;
+use App\Models\RondeModel;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
+use Config\Services;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use Psr\Log\LoggerInterface;
 
 class Pemenang extends BaseController
@@ -17,17 +21,17 @@ class Pemenang extends BaseController
     protected $hadiahModel;
     protected $rondeModel;
     protected $auditModel;
-    
+
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
         parent::initController($request, $response, $logger);
 
         $this->pemenangModel = model(PemenangModel::class);
-        $this->hadiahModel = model(HadiahModel::class);
-        $this->rondeModel = model(RondeModel::class);
-        $this->auditModel = model(AuditLogModel::class);
+        $this->hadiahModel   = model(HadiahModel::class);
+        $this->rondeModel    = model(RondeModel::class);
+        $this->auditModel    = model(AuditLogModel::class);
     }
-    
+
     public function index()
     {
         $filter = [
@@ -35,11 +39,11 @@ class Pemenang extends BaseController
             'ronde_id'  => $this->request->getGet('ronde'),
             'search'    => $this->request->getGet('search'),
             'date_from' => $this->request->getGet('date_from'),
-            'date_to'   => $this->request->getGet('date_to')
+            'date_to'   => $this->request->getGet('date_to'),
         ];
 
         $perPage = 50;
-        
+
         // Build query manually since buildFilterQuery doesn't exist
         $builder = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, 
@@ -47,44 +51,44 @@ class Pemenang extends BaseController
             ->join('peserta', 'peserta.id = p.peserta_id')
             ->join('hadiah', 'hadiah.id = p.hadiah_id')
             ->join('ronde', 'ronde.id = p.ronde_id', 'left');
-        
+
         // Apply filters
-        if (!empty($filter['hadiah_id'])) {
+        if (! empty($filter['hadiah_id'])) {
             $builder->where('p.hadiah_id', $filter['hadiah_id']);
         }
-        if (!empty($filter['ronde_id'])) {
+        if (! empty($filter['ronde_id'])) {
             $builder->where('p.ronde_id', $filter['ronde_id']);
         }
-        if (!empty($filter['search'])) {
+        if (! empty($filter['search'])) {
             $builder->groupStart()
                 ->like('peserta.nama', $filter['search'])
                 ->orLike('peserta.kontak', $filter['search'])
                 ->orLike('p.display_token', $filter['search'])
                 ->groupEnd();
         }
-        if (!empty($filter['date_from'])) {
+        if (! empty($filter['date_from'])) {
             $builder->where('DATE(p.created_at) >=', $filter['date_from']);
         }
-        if (!empty($filter['date_to'])) {
+        if (! empty($filter['date_to'])) {
             $builder->where('DATE(p.created_at) <=', $filter['date_to']);
         }
-        
+
         // Clone for counting
-        $countBuilder = clone $builder;
+        $countBuilder  = clone $builder;
         $totalFiltered = $countBuilder->countAllResults(false);
-        
+
         // Get paginated results
         $builder->orderBy('p.created_at', 'DESC');
-        
+
         // Manual pagination
-        $page = $this->request->getGet('page_pemenang') ?? 1;
+        $page   = $this->request->getGet('page_pemenang') ?? 1;
         $offset = ($page - 1) * $perPage;
         $builder->limit($perPage, $offset);
-        
+
         $pemenang = $builder->get()->getResultArray();
-        
+
         // Setup pager manually
-        $pager = \Config\Services::pager();
+        $pager = Services::pager();
         $pager->setPath('pemenang', 'pemenang');
         $pager->makeLinks($page, $perPage, $totalFiltered, 'default_full', 0, 'pemenang');
 
@@ -96,20 +100,20 @@ class Pemenang extends BaseController
             'ronde'           => $this->rondeModel->findAll(),
             'filter'          => $filter,
             'totalPemenang'   => $this->pemenangModel->where('dibatalkan', 0)->countAllResults(),
-            'totalDibatalkan' => $this->pemenangModel->where('dibatalkan', 1)->countAllResults()
+            'totalDibatalkan' => $this->pemenangModel->where('dibatalkan', 1)->countAllResults(),
         ];
 
         return view('pemenang/index', $data);
     }
-    
+
     public function byHadiah($hadiahId)
     {
         $hadiah = $this->hadiahModel->find($hadiahId);
-        
-        if (!$hadiah) {
+
+        if (! $hadiah) {
             return redirect()->to('/pemenang')->with('error', 'Hadiah tidak ditemukan');
         }
-        
+
         $pemenang = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, ronde.nama as ronde_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
@@ -119,26 +123,26 @@ class Pemenang extends BaseController
             ->orderBy('p.created_at', 'DESC')
             ->get()
             ->getResultArray();
-        
+
         $data = [
-            'title' => 'Pemenang ' . $hadiah['nama'],
-            'hadiah' => $hadiah,
+            'title'    => 'Pemenang ' . $hadiah['nama'],
+            'hadiah'   => $hadiah,
             'pemenang' => $pemenang,
-            'total' => count($pemenang),
-            'kuota' => $hadiah['jumlah_default']
+            'total'    => count($pemenang),
+            'kuota'    => $hadiah['jumlah_default'],
         ];
-        
+
         return view('pemenang/by_hadiah', $data);
     }
-    
+
     public function byRonde($rondeId)
     {
         $ronde = $this->rondeModel->find($rondeId);
-        
-        if (!$ronde) {
+
+        if (! $ronde) {
             return redirect()->to('/pemenang')->with('error', 'Ronde tidak ditemukan');
         }
-        
+
         $pemenang = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, hadiah.nama as hadiah_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
@@ -148,36 +152,36 @@ class Pemenang extends BaseController
             ->orderBy('p.created_at', 'DESC')
             ->get()
             ->getResultArray();
-        
+
         $data = [
-            'title' => 'Pemenang Ronde ' . $ronde['nama'],
-            'ronde' => $ronde,
+            'title'    => 'Pemenang Ronde ' . $ronde['nama'],
+            'ronde'    => $ronde,
             'pemenang' => $pemenang,
-            'total' => count($pemenang)
+            'total'    => count($pemenang),
         ];
-        
+
         return view('pemenang/by_ronde', $data);
     }
-    
+
     public function batalkan($id)
     {
         // Token CSRF diverifikasi filter global `csrf` (S-01).
         $pemenang = $this->pemenangModel->find($id);
-        
-        if (!$pemenang) {
+
+        if (! $pemenang) {
             return $this->response->setJSON([
-                'success' => false, 
-                'message' => 'Data pemenang tidak ditemukan'
+                'success' => false,
+                'message' => 'Data pemenang tidak ditemukan',
             ]);
         }
-        
+
         if ($pemenang['dibatalkan']) {
             return $this->response->setJSON([
-                'success' => false, 
-                'message' => 'Pemenang sudah dibatalkan sebelumnya'
+                'success' => false,
+                'message' => 'Pemenang sudah dibatalkan sebelumnya',
             ]);
         }
-        
+
         $detail = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, hadiah.nama as hadiah_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
@@ -185,46 +189,45 @@ class Pemenang extends BaseController
             ->where('p.id', $id)
             ->get()
             ->getRowArray();
-        
+
         // Soft delete - mark as cancelled
         $this->pemenangModel->update($id, [
             'dibatalkan'    => 1,
             'alasan_batal'  => mb_substr((string) ($this->request->getPost('alasan') ?: 'Tidak ada alasan'), 0, 255),
             'dibatalkan_at' => date('Y-m-d H:i:s'),
             'dibatalkan_by' => session()->get('admin_id'),
-            'updated_at'    => date('Y-m-d H:i:s')
+            'updated_at'    => date('Y-m-d H:i:s'),
         ]);
-        
+
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'BATALKAN_PEMENANG',
-            'detail' => json_encode([
+            'aksi'     => 'BATALKAN_PEMENANG',
+            'detail'   => json_encode([
                 'pemenang_id' => $id,
-                'peserta' => $detail['peserta_nama'],
-                'hadiah' => $detail['hadiah_nama'],
-                'alasan' => $this->request->getPost('alasan') ?? 'Tidak ada alasan'
-            ])
+                'peserta'     => $detail['peserta_nama'],
+                'hadiah'      => $detail['hadiah_nama'],
+                'alasan'      => $this->request->getPost('alasan') ?? 'Tidak ada alasan',
+            ]),
         ]);
-        
+
         return $this->response->setJSON([
             'success' => true,
-            'message' => 'Pemenang berhasil dibatalkan'
+            'message' => 'Pemenang berhasil dibatalkan',
         ]);
     }
-    
+
     public function verifikasi($id)
     {
         $pemenang = $this->pemenangModel->find($id);
-        
-        if (!$pemenang) {
+
+        if (! $pemenang) {
             return $this->response->setJSON([
-                'success' => false, 
-                'message' => 'Data tidak ditemukan'
+                'success' => false,
+                'message' => 'Data tidak ditemukan',
             ]);
         }
-        
-        
+
         // Get full details
         $detail = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.aktif, 
@@ -236,13 +239,13 @@ class Pemenang extends BaseController
             ->where('p.id', $id)
             ->get()
             ->getRowArray();
-        
+
         // Check if was preselected
         $wasPreselected = $this->db->table('pra_pemenang')
             ->where('peserta_id', $pemenang['peserta_id'])
             ->where('hadiah_id', $pemenang['hadiah_id'])
             ->countAllResults() > 0;
-        
+
         // Get audit trail
         $auditTrail = $this->db->table('audit_log')
             ->like('detail', '"pemenang_id":' . $id, 'both')
@@ -250,20 +253,20 @@ class Pemenang extends BaseController
             ->limit(10)
             ->get()
             ->getResultArray();
-        
+
         return $this->response->setJSON([
-            'success' => true,
-            'data' => $detail,
+            'success'    => true,
+            'data'       => $detail,
             'verifikasi' => [
-                'is_preselected_db' => $pemenang['is_preselected'] == 1,
+                'is_preselected_db'        => $pemenang['is_preselected'] == 1,
                 'was_in_preselected_table' => $wasPreselected,
-                'peserta_aktif' => $detail['aktif'] == 1,
-                'dibatalkan' => $pemenang['dibatalkan'] == 1
+                'peserta_aktif'            => $detail['aktif'] == 1,
+                'dibatalkan'               => $pemenang['dibatalkan'] == 1,
             ],
-            'audit_trail' => $auditTrail
+            'audit_trail' => $auditTrail,
         ]);
     }
-    
+
     /**
      * Batalkan / verifikasi banyak pemenang sekaligus.
      *
@@ -279,14 +282,14 @@ class Pemenang extends BaseController
         if ($ids === []) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Tidak ada data yang dipilih'
+                'message' => 'Tidak ada data yang dipilih',
             ]);
         }
 
         if (! in_array($action, ['batalkan', 'verifikasi'], true)) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Aksi tidak dikenal'
+                'message' => 'Aksi tidak dikenal',
             ]);
         }
 
@@ -301,11 +304,12 @@ class Pemenang extends BaseController
 
         $messages = [];
         $proses   = [];
+
         foreach ($ids as $id) {
             if (! isset($rows[$id])) {
-                $messages[] = "ID $id tidak ditemukan";
+                $messages[] = "ID {$id} tidak ditemukan";
             } elseif ($action === 'batalkan' && (int) $rows[$id]['dibatalkan'] === 1) {
-                $messages[] = "ID $id sudah dibatalkan";
+                $messages[] = "ID {$id} sudah dibatalkan";
             } else {
                 $proses[] = $id;
             }
@@ -349,7 +353,7 @@ class Pemenang extends BaseController
             if ($this->db->transStatus() === false) {
                 return $this->response->setJSON([
                     'success' => false,
-                    'message' => 'Terjadi kesalahan dalam pemrosesan data'
+                    'message' => 'Terjadi kesalahan dalam pemrosesan data',
                 ]);
             }
         }
@@ -366,29 +370,31 @@ class Pemenang extends BaseController
 
     public function exportCsv()
     {
-        $filter = $this->getExportFilters();
+        $filter   = $this->getExportFilters();
         $pemenang = $this->getFilteredPemenang($filter);
-        
+
         // Create spreadsheet
         $spreadsheet = new Spreadsheet();
-        $sheet = $spreadsheet->getActiveSheet();
-        
+        $sheet       = $spreadsheet->getActiveSheet();
+
         // Set headers
         $headers = [
-            'No', 'Nama Peserta', 'Kontak', 'Kode External', 
-            'Hadiah', 'Ronde', 'Token Display', 'Urutan Ke', 
-            'Preselected', 'Waktu Undian'
+            'No', 'Nama Peserta', 'Kontak', 'Kode External',
+            'Hadiah', 'Ronde', 'Token Display', 'Urutan Ke',
+            'Preselected', 'Waktu Undian',
         ];
-        
+
         $col = 'A';
+
         foreach ($headers as $header) {
             $sheet->setCellValue($col . '1', $header);
             $col++;
         }
-        
+
         // Add data
         $row = 2;
-        $no = 1;
+        $no  = 1;
+
         foreach ($pemenang as $p) {
             $sheet->setCellValue('A' . $row, $no++);
             $sheet->setCellValue('B' . $row, $p['peserta_nama']);
@@ -402,64 +408,64 @@ class Pemenang extends BaseController
             $sheet->setCellValue('J' . $row, date('d/m/Y H:i', strtotime($p['created_at'])));
             $row++;
         }
-        
+
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'EXPORT_PEMENANG_CSV',
-            'detail' => json_encode([
+            'aksi'     => 'EXPORT_PEMENANG_CSV',
+            'detail'   => json_encode([
                 'total_records' => count($pemenang),
-                'filters' => $filter
-            ])
+                'filters'       => $filter,
+            ]),
         ]);
-        
+
         return $this->unduhSpreadsheet($spreadsheet, 'pemenang_undian_' . date('YmdHis') . '.csv', 'Csv');
     }
-    
+
     public function exportExcel()
     {
-        $filter = $this->getExportFilters();
+        $filter   = $this->getExportFilters();
         $pemenang = $this->getFilteredPemenang($filter);
-        
+
         // Create spreadsheet with styling
         $spreadsheet = new Spreadsheet();
         $this->createExcelReport($spreadsheet, $pemenang);
-        
+
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'EXPORT_PEMENANG_EXCEL',
-            'detail' => json_encode([
+            'aksi'     => 'EXPORT_PEMENANG_EXCEL',
+            'detail'   => json_encode([
                 'total_records' => count($pemenang),
-                'filters' => $filter
-            ])
+                'filters'       => $filter,
+            ]),
         ]);
-        
+
         return $this->unduhSpreadsheet($spreadsheet, 'pemenang_undian_' . date('YmdHis') . '.xlsx');
     }
-    
+
     public function exportPdf()
     {
         // Implement PDF export using TCPDF or DomPDF
-        $filter = $this->getExportFilters();
+        $filter   = $this->getExportFilters();
         $pemenang = $this->getFilteredPemenang($filter);
-        
+
         // For now, redirect with message
         return redirect()->back()->with('info', 'Fitur export PDF dalam pengembangan');
     }
-    
+
     // Helper methods
     private function getExportFilters()
     {
         return [
             'hadiah_id' => $this->request->getGet('hadiah'),
-            'ronde_id' => $this->request->getGet('ronde'),
+            'ronde_id'  => $this->request->getGet('ronde'),
             'date_from' => $this->request->getGet('date_from'),
-            'date_to' => $this->request->getGet('date_to'),
-            'ids' => $this->request->getGet('ids')
+            'date_to'   => $this->request->getGet('date_to'),
+            'ids'       => $this->request->getGet('ids'),
         ];
     }
-    
+
     private function getFilteredPemenang($filter)
     {
         $builder = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
@@ -470,64 +476,66 @@ class Pemenang extends BaseController
             ->join('hadiah', 'hadiah.id = p.hadiah_id')
             ->join('ronde', 'ronde.id = p.ronde_id', 'left')
             ->where('p.dibatalkan', 0);
-        
+
         // Apply filters
-        if (!empty($filter['ids']) && is_array($filter['ids'])) {
+        if (! empty($filter['ids']) && is_array($filter['ids'])) {
             $builder->whereIn('p.id', $filter['ids']);
         } else {
-            if (!empty($filter['hadiah_id'])) {
+            if (! empty($filter['hadiah_id'])) {
                 $builder->where('p.hadiah_id', $filter['hadiah_id']);
             }
-            if (!empty($filter['ronde_id'])) {
+            if (! empty($filter['ronde_id'])) {
                 $builder->where('p.ronde_id', $filter['ronde_id']);
             }
-            if (!empty($filter['date_from'])) {
+            if (! empty($filter['date_from'])) {
                 $builder->where('DATE(p.created_at) >=', $filter['date_from']);
             }
-            if (!empty($filter['date_to'])) {
+            if (! empty($filter['date_to'])) {
                 $builder->where('DATE(p.created_at) <=', $filter['date_to']);
             }
         }
-        
+
         return $builder->orderBy('p.created_at', 'DESC')->get()->getResultArray();
     }
-    
+
     private function createExcelReport($spreadsheet, $pemenang)
     {
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Pemenang');
-        
+
         // Title
         $sheet->mergeCells('A1:L1');
         $sheet->setCellValue('A1', 'DAFTAR PEMENANG UNDIAN RUCIKA');
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(16);
-        $sheet->getStyle('A1')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
-        
+        $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
         // Export info
         $sheet->mergeCells('A2:L2');
         $sheet->setCellValue('A2', 'Diekspor: ' . date('d F Y H:i') . ' oleh ' . session()->get('nama'));
         $sheet->getStyle('A2')->getFont()->setItalic(true)->setSize(10);
-        
+
         // Headers
-        $headers = ['No', 'ID', 'Nama Peserta', 'Kontak', 'Kode External', 'Hadiah', 
-                   'Deskripsi', 'Ronde', 'Token', 'Urutan', 'Preselected', 'Waktu'];
-        
+        $headers = ['No', 'ID', 'Nama Peserta', 'Kontak', 'Kode External', 'Hadiah',
+            'Deskripsi', 'Ronde', 'Token', 'Urutan', 'Preselected', 'Waktu'];
+
         $col = 'A';
+
         foreach ($headers as $header) {
             $sheet->setCellValue($col . '4', $header);
             $col++;
         }
-        
+
         // Style headers
         $sheet->getStyle('A4:L4')->getFont()->setBold(true);
         $sheet->getStyle('A4:L4')->getFill()
-            ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+            ->setFillType(Fill::FILL_SOLID)
             ->getStartColor()->setARGB('FF6366F1');
         $sheet->getStyle('A4:L4')->getFont()->getColor()->setARGB('FFFFFFFF');
-        
+
         // Add data
         $row = 5;
-        $no = 1;
+        $no  = 1;
+
         foreach ($pemenang as $p) {
             $sheet->setCellValue('A' . $row, $no++);
             $sheet->setCellValue('B' . $row, 'WIN-' . str_pad($p['id'], 6, '0', STR_PAD_LEFT));
@@ -541,24 +549,24 @@ class Pemenang extends BaseController
             $sheet->setCellValue('J' . $row, $p['urutan_ke']);
             $sheet->setCellValue('K' . $row, $p['is_preselected'] ? 'Ya' : 'Tidak');
             $sheet->setCellValue('L' . $row, date('d/m/Y H:i:s', strtotime($p['created_at'])));
-            
+
             // Alternate row colors
             if ($row % 2 == 0) {
                 $sheet->getStyle('A' . $row . ':L' . $row)->getFill()
-                    ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                    ->setFillType(Fill::FILL_SOLID)
                     ->getStartColor()->setARGB('FFF3F4F6');
             }
-            
+
             $row++;
         }
-        
+
         // Auto size columns
         foreach (range('A', 'L') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
-        
+
         // Add borders
         $sheet->getStyle('A4:L' . ($row - 1))->getBorders()->getAllBorders()
-            ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+            ->setBorderStyle(Border::BORDER_THIN);
     }
 }

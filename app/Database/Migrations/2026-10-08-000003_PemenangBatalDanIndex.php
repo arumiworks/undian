@@ -11,7 +11,7 @@ use CodeIgniter\Database\Migration;
 class PemenangBatalDanIndex extends Migration
 {
     private const INDEXES = [
-        'pemenang'     => [
+        'pemenang' => [
             'idx_pemenang_hadiah_batal'  => '(`hadiah_id`, `dibatalkan`)',
             'idx_pemenang_peserta_batal' => '(`peserta_id`, `dibatalkan`)',
             'idx_pemenang_acara_batal'   => '(`acara_id`, `dibatalkan`)',
@@ -19,7 +19,7 @@ class PemenangBatalDanIndex extends Migration
         'pra_pemenang' => [
             'idx_pra_hadiah_ronde' => '(`hadiah_id`, `ronde_id`)',
         ],
-        'peserta'      => [
+        'peserta' => [
             'idx_peserta_acara_aktif' => '(`acara_id`, `aktif`)',
         ],
     ];
@@ -44,7 +44,7 @@ class PemenangBatalDanIndex extends Migration
         foreach (self::INDEXES as $table => $indexes) {
             foreach ($indexes as $name => $cols) {
                 if (! $this->indexExists($table, $name)) {
-                    $this->db->query("ALTER TABLE `" . $this->db->prefixTable($table) . "` ADD INDEX `{$name}` {$cols}");
+                    $this->db->query('ALTER TABLE `' . $this->db->prefixTable($table) . "` ADD INDEX `{$name}` {$cols}");
                 }
             }
         }
@@ -57,7 +57,7 @@ class PemenangBatalDanIndex extends Migration
         foreach (self::INDEXES as $table => $indexes) {
             foreach (array_keys($indexes) as $name) {
                 if ($this->indexExists($table, $name)) {
-                    $this->db->query("ALTER TABLE `" . $this->db->prefixTable($table) . "` DROP INDEX `{$name}`");
+                    $this->db->query('ALTER TABLE `' . $this->db->prefixTable($table) . "` DROP INDEX `{$name}`");
                 }
             }
         }

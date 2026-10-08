@@ -33,8 +33,8 @@ class ResetData extends BaseCommand
 
     public function run(array $params)
     {
-        $force    = CLI::getOption('force') !== null || array_key_exists('force', $params);
-        $uploads  = CLI::getOption('uploads') !== null || array_key_exists('uploads', $params);
+        $force    = CLI::getOption('force') !== null     || array_key_exists('force', $params);
+        $uploads  = CLI::getOption('uploads') !== null   || array_key_exists('uploads', $params);
         $noBackup = CLI::getOption('no-backup') !== null || array_key_exists('no-backup', $params);
 
         if (CLI::getOption('fresh') !== null || array_key_exists('fresh', $params)) {
@@ -70,6 +70,7 @@ class ResetData extends BaseCommand
         CLI::newLine();
 
         $rows = [];
+
         foreach ($preview as $table => $count) {
             $rows[] = [$table, $count];
         }
@@ -116,6 +117,7 @@ class ResetData extends BaseCommand
         foreach ($db->query("SHOW FULL TABLES WHERE Table_type = 'VIEW'")->getResultArray() as $view) {
             $db->query('DROP VIEW IF EXISTS ' . $db->escapeIdentifiers((string) array_values($view)[0]));
         }
+
         foreach ($db->listTables(true) as $table) {
             $db->query('DROP TABLE IF EXISTS ' . $db->escapeIdentifiers($table));
         }

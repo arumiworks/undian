@@ -23,6 +23,7 @@ final class KuponPesertaTest extends CIUnitTestCase
     public function testRibuanKuponTidakKembar(): void
     {
         $terpakai = [];
+
         for ($i = 0; $i < 5000; $i++) {
             $this->assertMatchesRegularExpression('/^RCK-[0-9A-Z]{5}$/', PesertaModel::kuponUnik($terpakai));
         }
