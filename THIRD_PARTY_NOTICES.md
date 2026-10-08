@@ -31,7 +31,17 @@ Turunannya tidak boleh dipublikasikan atau dibagikan di luar ketentuan lisensi t
 | PhpSpreadsheet (`phpoffice/phpspreadsheet`) | 5.10.0 | MIT |
 | Intervention Image (`intervention/image`) | 3.11.9 | MIT |
 | laminas-escaper | ^2.18 | BSD-3-Clause |
+| dompdf (`dompdf/dompdf`, export PDF pemenang) | 3.1.6 | LGPL-2.1 |
+| php-font-lib (`dompdf/php-font-lib`, dependensi dompdf) | 1.0.2 | LGPL-2.1-or-later |
+| php-svg-lib (`dompdf/php-svg-lib`, dependensi dompdf) | 1.0.2 | LGPL-3.0-or-later |
+| HTML5 (`masterminds/html5`, dependensi dompdf) | 2.11.0 | MIT |
+| PHP CSS Parser (`sabberworm/php-css-parser`, dependensi dompdf) | 9.5.0 | MIT |
+| Font DejaVu (dibawa dompdf, `vendor/dompdf/dompdf/lib/fonts/`) | — | Bitstream Vera / DejaVu (bebas pakai & sebar) |
 | Tailwind CSS (build saja) | 3.4.19 | MIT |
+
+Catatan dompdf & pustakanya (LGPL): dipakai sebagai pustaka **tanpa diubah**, dipasang terpisah
+lewat Composer di `vendor/` (tidak digabung ke kode proyek), sehingga dapat diganti/diperbarui
+pengguna sesuai ketentuan LGPL. Jangan menyalin/mengubah kode dompdf ke dalam `app/`.
 
 Daftar lengkap termasuk dependensi tidak langsung: `composer licenses` (PHP) dan
 `resources/midone/package-lock.json` (npm).

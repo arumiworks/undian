@@ -5,6 +5,7 @@ namespace Config;
 use App\Models\PesertaModel;
 use App\Services\ImportPesertaService;
 use App\Services\LoginThrottle;
+use App\Services\RekapHasilService;
 use App\Services\ResetService;
 use App\Services\UndianService;
 use App\Services\UploadService;
@@ -65,5 +66,17 @@ class Services extends BaseService
         }
 
         return new LoginThrottle();
+    }
+
+    /**
+     * Rekap hasil undian: export PDF pemenang & data kartu hasil PNG per hadiah.
+     */
+    public static function rekapHasil(bool $getShared = true): RekapHasilService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('rekapHasil');
+        }
+
+        return new RekapHasilService();
     }
 }

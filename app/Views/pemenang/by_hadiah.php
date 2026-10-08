@@ -29,7 +29,12 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
     </div>
     <div class="page-actions">
         <a href="<?= base_url('pemenang') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i>Kembali</a>
-        <a href="<?= base_url('pemenang/export-csv?hadiah=' . $hadiah['id']) ?>" class="btn btn-primary"><i class="fas fa-file-csv"></i>Export CSV</a>
+        <a href="<?= base_url('pemenang/export-csv?hadiah=' . $hadiah['id']) ?>" class="btn btn-outline-secondary"><i class="fas fa-file-csv"></i>CSV</a>
+        <a href="<?= base_url('pemenang/export-pdf?hadiah=' . $hadiah['id']) ?>" class="btn btn-outline-secondary"><i class="fas fa-file-pdf"></i>PDF</a>
+        <?php if ($total > 0): ?>
+            <button type="button" class="btn btn-outline-primary" data-kartu-hasil="<?= esc(base_url('pemenang/hasil/' . $hadiah['id']), 'attr') ?>" data-rasio="1:1" title="Kartu hasil persegi untuk media sosial"><i class="fas fa-image"></i>PNG 1:1</button>
+            <button type="button" class="btn btn-primary" data-kartu-hasil="<?= esc(base_url('pemenang/hasil/' . $hadiah['id']), 'attr') ?>" data-rasio="16:9" title="Kartu hasil 16:9"><i class="fas fa-image"></i>Unduh PNG</button>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -116,6 +121,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
+<script src="<?= base_url('assets/js/kartu-hasil.js') . '?v=' . @filemtime(FCPATH . 'assets/js/kartu-hasil.js') ?>"></script>
 <script>
     async function batalkanPemenang(id, nama) {
         const alasan = await mintaTeks(`Batalkan kemenangan "${nama}"?`, {

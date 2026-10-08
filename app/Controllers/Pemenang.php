@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\AcaraModel;
 use App\Models\AuditLogModel;
 use App\Models\HadiahModel;
 use App\Models\PemenangModel;
@@ -102,6 +103,12 @@ class Pemenang extends BaseController
             'totalPemenang'   => $this->pemenangModel->where('dibatalkan', 0)->countAllResults(),
             'totalDibatalkan' => $this->pemenangModel->where('dibatalkan', 1)->countAllResults(),
         ];
+
+        // Rekaman hasil (PNG/PDF per hadiah): hanya hadiah yang sudah punya pemenang aktif
+        $data['hadiahHasil'] = array_values(array_filter(
+            $this->hadiahModel->getWithPemenangCount(),
+            static fn (array $h): bool => (int) $h['total_pemenang'] > 0,
+        ));
 
         return view('pemenang/index', $data);
     }
@@ -445,14 +452,96 @@ class Pemenang extends BaseController
         return $this->unduhSpreadsheet($spreadsheet, 'pemenang_undian_' . date('YmdHis') . '.xlsx');
     }
 
+    /**
+     * Export PDF pemenang aktif acara aktif, dikelompokkan per hadiah (dompdf).
+     *
+     * Filter sama dengan export Excel/CSV (`hadiah`, `ronde`, `date_from`,
+     * `date_to`, `ids[]`). Kontak disamarkan (dokumen biasanya dicetak/ditempel);
+     * `?kontak=1` menampilkan kontak lengkap untuk arsip internal panitia.
+     */
     public function exportPdf()
     {
-        // Implement PDF export using TCPDF or DomPDF
-        $filter   = $this->getExportFilters();
-        $pemenang = $this->getFilteredPemenang($filter);
+        $filter        = $this->getExportFilters();
+        $pemenang      = $this->getFilteredPemenang($filter);
+        $kontakLengkap = $this->request->getGet('kontak') === '1';
+        $rekap         = service('rekapHasil');
+        $acara         = $this->acaraAktif();
 
-        // For now, redirect with message
-        return redirect()->back()->with('info', 'Fitur export PDF dalam pengembangan');
+        $html = view('pemenang/pdf', [
+            'acara'         => $acara,
+            'keterangan'    => $rekap->keteranganAcara($acara),
+            'grup'          => $rekap->kelompokkanPerHadiah($pemenang),
+            'total'         => count($pemenang),
+            'filterTeks'    => $this->keteranganFilter($filter),
+            'kontakLengkap' => $kontakLengkap,
+            'rekap'         => $rekap,
+            'logo'          => $rekap->gambarPdf('assets/logo/logo.png'),
+            'dicetak'       => $rekap->tanggal(date('Y-m-d H:i:s'), true),
+            'oleh'          => (string) session()->get('nama'),
+        ]);
+
+        $this->auditModel->insert([
+            'admin_id' => session()->get('admin_id'),
+            'aksi'     => 'EXPORT_PEMENANG_PDF',
+            'detail'   => json_encode([
+                'total_records'  => count($pemenang),
+                'filters'        => $filter,
+                'kontak_lengkap' => $kontakLengkap,
+            ]),
+        ]);
+
+        $nama = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) ($acara['nama'] ?? 'acara'))), '-') ?: 'acara';
+
+        return $this->unduhPdf($rekap->pdf($html), 'pemenang_' . $nama . '_' . date('YmdHis') . '.pdf');
+    }
+
+    /**
+     * Data "kartu hasil" satu hadiah (JSON) untuk digambar menjadi PNG di browser
+     * (`assets/js/kartu-hasil.js`): acara aktif, hadiah + gambarnya, ronde, dan
+     * pemenang aktif (tanpa kontak). Opsional `?ronde=<id>`.
+     *
+     * @param mixed $hadiahId
+     */
+    public function hasilHadiah($hadiahId)
+    {
+        $hadiah = $this->hadiahModel->find($hadiahId);
+
+        if (! $hadiah) {
+            return $this->response->setStatusCode(404)->setJSON([
+                'success' => false,
+                'message' => 'Hadiah tidak ditemukan di acara aktif',
+            ]);
+        }
+
+        $rekap = service('rekapHasil');
+        $rows  = $this->getFilteredPemenang([
+            'hadiah_id' => (int) $hadiah['id'],
+            'ronde_id'  => $this->request->getGet('ronde'),
+        ]);
+        $pemenang = $rekap->kelompokkanPerHadiah($rows)[0]['pemenang'] ?? [];
+        $acara    = $this->acaraAktif();
+
+        return $this->response->setJSON([
+            'success' => true,
+            'acara'   => [
+                'nama'       => (string) ($acara['nama'] ?? ''),
+                'keterangan' => $rekap->keteranganAcara($acara),
+            ],
+            'hadiah' => [
+                'id'        => (int) $hadiah['id'],
+                'nama'      => (string) $hadiah['nama'],
+                'deskripsi' => (string) ($hadiah['deskripsi'] ?? ''),
+                'gambar'    => upload_url($hadiah['gambar_url'] ?? null),
+                'brand'     => (string) ($rows[0]['brand_nama'] ?? ''),
+            ],
+            'ronde'    => array_values(array_unique(array_filter(array_column($pemenang, 'ronde_nama')))),
+            'pemenang' => array_map(static fn (array $p): array => [
+                'nama'  => (string) $p['peserta_nama'],
+                'kupon' => (string) ($p['kupon_undian'] ?: ($p['external_code'] ?? '')),
+                'ronde' => (string) ($p['ronde_nama'] ?? ''),
+            ], $pemenang),
+            'dibuat' => $rekap->tanggal(date('Y-m-d H:i:s'), true),
+        ]);
     }
 
     // Helper methods
@@ -470,12 +559,15 @@ class Pemenang extends BaseController
     private function getFilteredPemenang($filter)
     {
         $builder = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
-            ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, peserta.external_code,
+            ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, peserta.external_code, peserta.kupon_undian,
                      hadiah.nama as hadiah_nama, hadiah.deskripsi as hadiah_deskripsi,
-                     ronde.nama as ronde_nama')
+                     hadiah.gambar_url as hadiah_gambar, hadiah.urutan_display as hadiah_urutan,
+                     ronde.nama as ronde_nama, ronde.urutan as ronde_urutan, brands.name as brand_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
             ->join('hadiah', 'hadiah.id = p.hadiah_id')
             ->join('ronde', 'ronde.id = p.ronde_id', 'left')
+            ->join('hadiah_templates ht', 'ht.id = hadiah.template_id', 'left')
+            ->join('brands', 'brands.id = ht.brand_id', 'left')
             ->where('p.dibatalkan', 0);
 
         // Apply filters
@@ -497,6 +589,47 @@ class Pemenang extends BaseController
         }
 
         return $builder->orderBy('p.created_at', 'DESC')->get()->getResultArray();
+    }
+
+    /**
+     * Baris acara aktif langsung dari DB (bukan cache statis `acara_aktif()`),
+     * agar kop dokumen selalu memakai nama/tempat/tanggal terbaru.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function acaraAktif(): ?array
+    {
+        $id = acara_aktif_id();
+
+        return $id === null ? null : model(AcaraModel::class)->find($id);
+    }
+
+    /**
+     * Ringkasan filter export untuk kop dokumen ("Hadiah: TV · Ronde: Sesi 1").
+     *
+     * @param array<string, mixed> $filter
+     */
+    private function keteranganFilter(array $filter): string
+    {
+        if (! empty($filter['ids']) && is_array($filter['ids'])) {
+            return count($filter['ids']) . ' pemenang terpilih';
+        }
+
+        $bagian = [];
+
+        if (! empty($filter['hadiah_id']) && ($h = $this->hadiahModel->find($filter['hadiah_id']))) {
+            $bagian[] = 'Hadiah: ' . $h['nama'];
+        }
+        if (! empty($filter['ronde_id']) && ($r = $this->rondeModel->find($filter['ronde_id']))) {
+            $bagian[] = 'Ronde: ' . $r['nama'];
+        }
+        if (! empty($filter['date_from']) || ! empty($filter['date_to'])) {
+            $rekap    = service('rekapHasil');
+            $bagian[] = 'Tanggal: ' . (empty($filter['date_from']) ? '…' : $rekap->tanggal($filter['date_from']))
+                . ' s.d. ' . (empty($filter['date_to']) ? '…' : $rekap->tanggal($filter['date_to']));
+        }
+
+        return implode(' · ', $bagian);
     }
 
     private function createExcelReport($spreadsheet, $pemenang)

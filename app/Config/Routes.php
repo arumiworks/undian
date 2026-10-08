@@ -126,6 +126,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->get('export-csv', 'Pemenang::exportCsv');
         $routes->get('export-pdf', 'Pemenang::exportPdf');
         $routes->get('export-excel', 'Pemenang::exportExcel');
+        $routes->get('hasil/(:num)', 'Pemenang::hasilHadiah/$1'); // data kartu hasil PNG
     });
 
     // Template Hadiah
