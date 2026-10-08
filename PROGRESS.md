@@ -295,7 +295,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8) perlu dikonfirmasi pengguna sebelum/selama
 
 | Tanggal | PR | Isi |
 |---|---|---|
-| 2026-10-08 | (PR ini) | Rencana Batch R: Dokumen 5 `05-RENCANA-PERUBAHAN-LAYAR.md` (R-01…R-24, keputusan K-19…K-27), checklist Batch R |
+| 2026-10-08 | [#14](https://github.com/arumiforge/undian/pull/14) | Rencana Batch R: Dokumen 5 `05-RENCANA-PERUBAHAN-LAYAR.md` (R-01…R-24, keputusan K-19…K-27), checklist Batch R |
 | 2026-10-08 | [#13](https://github.com/arumiforge/undian/pull/13) | Backlog: modul Preset Tampilan (CRUD, pratinjau, duplikat, default), preset per hadiah, kontrol tampilan bersama, config preset disaring di server; perbaikan test bergantung urutan (`security`) |
 | 2026-10-08 | [#12](https://github.com/arumiforge/undian/pull/12) | Tahap 8 (bagian otomatis): feature test HTTP login/CRUD/alur undian (`AlurAdminTest`), test DB wajib di CI (`ButuhMysql`, `UNDIAN_TEST_DB_WAJIB`), CI GitHub Actions, `CHANGELOG.md`; sisa UAT |
 | 2026-10-08 | [#11](https://github.com/arumiforge/undian/pull/11) | Tahap 7: import `insertBatch` (O-03), `bulkAction` tanpa N+1 (O-02), `initController`/`model()`/`Config\Services` (O-01), dialog SweetAlert2 menggantikan `alert/confirm/prompt`, vendor layar lewat `package.json`, cache config production + OPcache, `composer cs-fix` |
