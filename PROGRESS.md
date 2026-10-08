@@ -218,7 +218,8 @@ dokumen 01–04, `CLAUDE.md`, file ini.
 - [x] CI GitHub Actions `.github/workflows/ci.yml`: job `php` (PHP 8.2 & 8.3, MySQL 8.4 service) —
       `php -l` semua berkas, `composer audit`, `composer cs`, PHPUnit lengkap; job `aset` — `npm ci`,
       `npm run build`, gagal bila `public/assets` (admin.css + vendor) berbeda dari yang di-commit,
-      `npm audit --omit=dev --audit-level=high`
+      `npm audit --omit=dev --audit-level=high`. **Run pertama menemukan:** `composer.lock` tidak bisa
+      dipasang di PHP 8.2 (zipstream 3.2.2 butuh 8.3) → `config.platform.php = 8.2.0`, zipstream 3.1.2
 - [x] `CHANGELOG.md` (Keep a Changelog, per tanggal & PR; PR baru menambah baris di *Belum dirilis*)
 - [ ] **UAT** satu acara penuh di Laragon: import peserta → hadiah/ronde → pra-pemenang → undian di layar acara → batal & undi ulang → export pemenang
 

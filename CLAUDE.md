@@ -124,7 +124,7 @@ flash, footer, toast). Kerangka halaman baru:
 ## Perintah
 
 ```bash
-composer install                     # (pakai --no-dev bila hanya menjalankan app)
+composer install                     # (pakai --no-dev bila hanya menjalankan app; lock diresolusi untuk PHP 8.2 lewat config.platform)
 php spark undian:install --demo      # DB + migrasi + admin + data contoh
 php spark serve                      # dev server http://localhost:8080
 composer test                        # PHPUnit (butuh dev deps: composer install tanpa --no-dev)

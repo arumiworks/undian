@@ -21,6 +21,9 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 - `CHANGELOG.md` ini.
 
 ### Diperbaiki
+- `composer install` gagal di PHP 8.2 (padahal `composer.json` mensyaratkan `^8.2`): lock memuat
+  `maennchen/zipstream-php` 3.2.2 yang butuh PHP 8.3. Kini `config.platform.php = 8.2.0` sehingga lock
+  diresolusi untuk PHP 8.2 (zipstream 3.1.2) — ditemukan CI.
 - Test `KeamananTest` bisa gagal bila test lain lebih dulu membuat service `loginThrottle`
   (memegang cache lama) — service kini dibuat ulang per test.
 
