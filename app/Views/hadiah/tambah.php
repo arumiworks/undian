@@ -79,7 +79,7 @@
                         <span class="form-label">Gambar Hadiah</span>
                         <input type="file" name="gambar" id="gambar" accept="image/jpeg,image/png" onchange="previewImage(this, 'gambarPreview')" class="hidden">
                         <label for="gambar" class="upload-zone">
-                            <span id="gambarPreviewContainer" class="mb-3 hidden"><img id="gambarPreview" class="mx-auto max-h-40 rounded-md shadow" alt="Pratinjau gambar"></span>
+                            <span id="gambarPreviewContainer" class="mb-3 hidden"><img id="gambarPreview" class="mx-auto max-h-40 rounded-md shadow-sm" alt="Pratinjau gambar"></span>
                             <i class="fas fa-cloud-upload-alt mb-2 text-3xl text-slate-400"></i>
                             <span class="block text-sm text-slate-600">Klik untuk upload gambar hadiah</span>
                             <span class="form-help block">JPG, PNG maks. 20 MB</span>
@@ -89,7 +89,7 @@
                         <span class="form-label">Background Layar Undian</span>
                         <input type="file" name="background" id="background" accept="image/jpeg,image/png" onchange="previewImage(this, 'bgPreview')" class="hidden">
                         <label for="background" class="upload-zone">
-                            <span id="bgPreviewContainer" class="mb-3 hidden"><img id="bgPreview" class="mx-auto max-h-40 rounded-md shadow" alt="Pratinjau background"></span>
+                            <span id="bgPreviewContainer" class="mb-3 hidden"><img id="bgPreview" class="mx-auto max-h-40 rounded-md shadow-sm" alt="Pratinjau background"></span>
                             <i class="fas fa-panorama mb-2 text-3xl text-slate-400"></i>
                             <span class="block text-sm text-slate-600">Klik untuk upload background</span>
                             <span class="form-help block">Rekomendasi 1920×1080, maks. 50 MB</span>
@@ -131,7 +131,7 @@
             <div class="box p-5">
                 <h3 class="section-title mb-3">Pratinjau Kartu</h3>
                 <div class="overflow-hidden rounded-md border border-slate-200">
-                    <div class="flex h-28 items-center justify-center bg-gradient-to-br from-theme-1 to-theme-2"><i class="fas fa-gift text-3xl text-white/40"></i></div>
+                    <div class="flex h-28 items-center justify-center bg-linear-to-br from-theme-1 to-theme-2"><i class="fas fa-gift text-3xl text-white/40"></i></div>
                     <div class="p-3">
                         <h4 id="previewNama" class="font-medium text-slate-800">Nama Hadiah</h4>
                         <p id="previewDeskripsi" class="mt-0.5 text-xs text-slate-500">Deskripsi hadiah</p>

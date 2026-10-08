@@ -15,7 +15,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
 ?>
 <div class="page-header">
     <div class="flex items-center gap-4">
-        <div class="image-fit h-14 w-14 shrink-0 overflow-hidden rounded-md bg-gradient-to-br from-theme-1 to-theme-2">
+        <div class="image-fit h-14 w-14 shrink-0 overflow-hidden rounded-md bg-linear-to-br from-theme-1 to-theme-2">
             <?php if ($hadiah['gambar_url']): ?>
                 <img src="<?= esc(upload_url($hadiah['gambar_url']), 'attr') ?>" alt="<?= esc($hadiah['nama']) ?>">
             <?php else: ?>
@@ -85,7 +85,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
                     <span class="badge <?= $medali ?? 'badge-secondary' ?>">#<?= $index + 1 ?></span>
                 </div>
                 <dl class="mt-4 divide-y divide-slate-200/60 border-t border-slate-200/60 text-sm">
-                    <div class="flex justify-between py-2"><dt class="text-slate-500">Token</dt><dd><code class="rounded bg-slate-100 px-2 py-0.5 text-xs"><?= esc($p['display_token']) ?></code></dd></div>
+                    <div class="flex justify-between py-2"><dt class="text-slate-500">Token</dt><dd><code class="rounded-sm bg-slate-100 px-2 py-0.5 text-xs"><?= esc($p['display_token']) ?></code></dd></div>
                     <div class="flex justify-between py-2"><dt class="text-slate-500">Ronde</dt><dd class="font-medium"><?= esc($p['ronde_nama'] ?? '-') ?></dd></div>
                     <div class="flex justify-between py-2"><dt class="text-slate-500">Waktu</dt><dd><?= date('d/m/Y H:i', strtotime($p['created_at'])) ?></dd></div>
                 </dl>
@@ -187,7 +187,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
                     <dt class="text-slate-600">Ronde:</dt>
                     <dd class="font-medium">${d.ronde_nama || '-'}</dd>
                     <dt class="text-slate-600">Token:</dt>
-                    <dd class="font-mono bg-slate-100 px-2 py-1 rounded">${d.display_token}</dd>
+                    <dd class="font-mono bg-slate-100 px-2 py-1 rounded-sm">${d.display_token}</dd>
                     <dt class="text-slate-600">Waktu Undian:</dt>
                     <dd>${new Date(d.created_at).toLocaleString('id-ID')}</dd>
                 </dl>

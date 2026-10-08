@@ -12,7 +12,7 @@ diambil dan yang dibuang, dan (3) perubahan panel admin.
 
 | | Sebelum | Sesudah |
 |---|---|---|
-| CSS admin | `cdn.tailwindcss.com` (Play CDN, dikompilasi di browser, bukan untuk produksi) | `public/assets/css/admin.css` hasil build Tailwind 3.4 (± 55 KB) |
+| CSS admin | `cdn.tailwindcss.com` (Play CDN, dikompilasi di browser, bukan untuk produksi) | `public/assets/css/admin.css` hasil build Tailwind 3.4 (± 55 KB); sejak §8 Tailwind 4.3 (± 91 KB) |
 | Font | Google Fonts | Inter lokal (`public/assets/fonts`) |
 | Ikon & library | Font Awesome, SweetAlert2 `@11`, Alpine `@3.x.x`, Flatpickr (tanpa versi), jQuery, Select2, GSAP, Howler, Confetti dari 4 CDN | lokal di `public/assets/vendor/`, versi dipin di `resources/midone/package.json` |
 | Navigasi | navbar putih + bar bawah mobile + footer berisi tautan pribadi | top bar + top menu gaya Midone *Enigma*, menu geser mobile, footer ringkas |
@@ -91,7 +91,7 @@ tersebut tidak ditemukan.
 
 | Dari template | Menjadi | Perubahan |
 |---|---|---|
-| Token warna di `tailwind.config.js` (tema default Enigma: `blue-800/900`) | `resources/midone/tailwind.config.js` | hanya `:root`; dark mode & tema 1–4 tidak dibawa; forms plugin strategi `class` |
+| Token warna di `tailwind.config.js` (tema default Enigma: `blue-800/900`) | `resources/midone/tailwind.config.js` (sejak §8: `src/css/base/_tema.css` + `src/css/tailwind/theme.css`) | hanya `:root`; dark mode & tema 1–4 tidak dibawa; forms plugin strategi `class` |
 | `_box.css`, `_image-fit.css`, `_zoom-in.css`, `_scrollbar-hidden.css` | `src/css/base/` | disederhanakan |
 | `themes/enigma/top-nav.css` | `src/css/themes/enigma/top-nav.css` | ditulis ulang tanpa `@left4code/tw-starter`, tanpa loop `postcss-advanced-variables`; animasi masuk CSS murni + `prefers-reduced-motion` |
 | Markup mobile menu (simplebar + jQuery-like `dom.js`) | `navbar/navbar.php` + `public/assets/js/admin.js` | vanilla JS, tanpa simplebar/lucide/tailwind-merge |
@@ -109,7 +109,7 @@ perlu diganti.
   dicatat di `CLAUDE.md` dan README.
 - Urutan cascade dijaga sama dengan CDN (CSS dimuat sebelum `</head>`, setelah `<style>` halaman).
   Selisih kecil tetap mungkin karena Play CDN memakai Tailwind versi terbaru saat dimuat,
-  sedangkan build dipin ke 3.4.19.
+  sedangkan build dipin ke 3.4.19 (sejak §8: 4.3.3).
 - ~~Halaman lama tetap memakai gaya masing-masing di dalam konten.~~ Sudah diseragamkan — lihat §7.
 - Tidak ada perubahan controller, route, model, atau layar undian 3D.
 
@@ -188,3 +188,56 @@ Lingkungan sama dengan §6 (PHP 8.3, MariaDB 10.11, Chromium/Playwright).
   terhapus), peserta (hapus massal SweetAlert2), hadiah (`confirm()`).
 - Belum diuji: Laragon/Windows & MySQL 8.4, import Excel, export PDF/Excel, layar undian 3D
   (tidak diubah).
+
+---
+
+## 8. Migrasi Tailwind CSS 4 (2026-10-08)
+
+Tujuan: menutup advisory dev `braces` / `postcss-selector-parser` yang ikut `tailwindcss@3.4.x`
+tanpa mengubah tampilan. Hasil: `npm audit` (termasuk dev) **0 kerentanan**.
+
+| | Tailwind 3 | Tailwind 4 |
+|---|---|---|
+| Versi | `tailwindcss` 3.4.19 + `@tailwindcss/forms` 0.5.10 | `tailwindcss` / `@tailwindcss/postcss` **4.3.3** + `@tailwindcss/forms` 0.5.11 |
+| Pipeline | `postcss-cli` 11 + `postcss-import` + `tailwindcss/nesting` + `autoprefixer` + `cssnano` | `postcss-cli` 12 + `@tailwindcss/postcss` (import, nesting, prefix & minify oleh Lightning CSS) |
+| Konfigurasi | `tailwind.config.js` | CSS: `src/css/tailwind/theme.css` (`@theme`), `@source`, `@plugin` di `src/css/app.css` |
+| Kelas dinamis | `safelist` | `@source inline("…")` |
+| Node | 18+ | **22+** |
+
+Keputusan:
+
+- **`@theme` di CSS, bukan `@config`.** Konfigurasinya kecil (warna, font, forms) sehingga mudah
+  dikonversi; `@config` akan membawa API JS v3 (`tailwindcss/lib/util/color`) yang tidak ada di v4.
+  Palet warna sengaja memakai **nilai hex Tailwind 3** (bukan oklch v4) agar warna identik.
+  Warna Midone tetap berupa variabel `R G B` di `:root` (`base/_tema.css`) karena CSS di view
+  memakai `rgb(var(--color-primary) / .2)`; utilitas membacanya lewat `@theme inline reference`.
+- **`@tailwindcss/postcss`, bukan `@tailwindcss/cli`.** CLI 4.3.3 mengunci `@parcel/watcher@2.5.1`
+  → `micromatch` → `braces` (advisory high tanpa perbaikan), jadi tidak menutup advisory.
+  Nama skrip npm (`build`, `build:css`, `watch`, `vendor`) tidak berubah; CI tidak perlu diubah.
+- **Tanpa cascade layer.** Preflight, komponen, dan utilitas diimpor tanpa `@layer` sehingga
+  urutan & spesifisitas sama dengan v3. Dengan layer, CSS vendor (Font Awesome, Select2,
+  Flatpickr, SweetAlert2) dan `<style>` di view akan selalu menang atas utilitas Tailwind.
+- **Perilaku v3 dipertahankan** (`src/css/tailwind/compat-v3*.css`): warna border bawaan,
+  warna placeholder, kursor tombol, `ring` 3 px, `space-x/y-*` cara v3 (utilitas tambahan
+  bernama sama), koreksi `divide-*` untuk elemen tak tampil di akhir kontainer. `.btn:hover`
+  meredupkan warna 90% kini ditulis per varian (v4 tidak memakai `--tw-bg-opacity`).
+  `.form-select` menyalin gaya dasar plugin forms (utilitas `form-select` plugin tidak dibangun
+  agar tidak menimpa komponen).
+- `hover:` mengikuti v4 (hanya pada perangkat ber-hover); di laptop operator tidak berbeda.
+
+Kelas yang diganti nama di view (19 berkas): `shadow-sm`→`shadow-xs`, `shadow`→`shadow-sm`,
+`rounded-sm`→`rounded-xs`, `rounded`→`rounded-sm`, `focus:outline-none`→`focus:outline-hidden`,
+`backdrop-blur`→`backdrop-blur-sm`, `bg-gradient-to-{b,br}`→`bg-linear-to-{b,br}`.
+
+**Kompatibilitas browser:** Tailwind 4 butuh **Chrome/Edge 111+, Safari 16.4+, Firefox 128+**.
+Laptop operator (Windows + Laragon) memakai Chrome/Edge terbaru — aman. Browser lebih lama
+(mis. Windows 7 dengan Chrome 109) tidak didukung untuk panel admin.
+
+Verifikasi (PHP 8.3, MariaDB 10.11, Chromium 141 headless/Playwright): 30 halaman (login,
+dashboard, acara + tambah/edit + uji layar, persiapan undian, peserta/hadiah/ronde/brand/template
+hadiah/preset + tambah/edit, pra-pemenang + tambah, pemenang + per hadiah/per ronde) × 1440 px
+& 390 px, ditambah menu mobile terbuka, dropdown akun, fokus input, dialog SweetAlert2, dan 10
+keadaan hover — dibandingkan piksel dengan build v3: **tidak ada perbedaan > 15/255 selain data
+(log aktivitas dashboard), 1 piksel antialias logo, dan ikon datalist bawaan Chrome mobile**;
+0 request eksternal, 0 error JS.
+

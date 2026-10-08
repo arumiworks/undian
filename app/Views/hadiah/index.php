@@ -75,14 +75,14 @@
             $isComplete = $percentage >= 100;
             ?>
             <div class="prize-card box overflow-hidden" data-id="<?= $h['id'] ?>">
-                <div class="group relative h-44 bg-gradient-to-br from-theme-1 to-theme-2">
+                <div class="group relative h-44 bg-linear-to-br from-theme-1 to-theme-2">
                     <?php if (! empty($h['gambar_url'])): ?>
                         <div class="image-fit h-full"><img src="<?= esc(upload_url($h['gambar_url']), 'attr') ?>" alt="<?= esc($h['nama']) ?>"></div>
                     <?php else: ?>
                         <div class="flex h-full items-center justify-center"><i class="fas fa-gift text-6xl text-white/40"></i></div>
                     <?php endif; ?>
 
-                    <label class="absolute left-3 top-3 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-md bg-white/90 shadow">
+                    <label class="absolute left-3 top-3 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-md bg-white/90 shadow-sm">
                         <input type="checkbox" class="hadiah-row-checkbox form-check" value="<?= $h['id'] ?>" onchange="updateHadiahSelectedCount()" aria-label="Pilih <?= esc($h['nama']) ?>" />
                     </label>
                     <span class="badge absolute right-3 top-3 z-10 bg-slate-900/80 text-white">#<?= esc($h['urutan_display']) ?></span>

@@ -96,7 +96,7 @@ if ($ronde['started_at'] && $ronde['ended_at']) {
             <ol class="relative ml-2 border-l-2 border-slate-200">
                 <?php foreach ($groupedByTime as $time => $group): ?>
                     <li class="timeline-item mb-6 ml-6 last:mb-0">
-                        <span class="absolute -left-[9px] mt-1 h-4 w-4 rounded-full border-2 border-white bg-primary shadow"></span>
+                        <span class="absolute -left-[9px] mt-1 h-4 w-4 rounded-full border-2 border-white bg-primary shadow-sm"></span>
                         <div class="mb-3 flex items-center justify-between">
                             <span class="font-medium text-slate-800"><i class="fas fa-clock mr-1 text-slate-400"></i><?= $time ?></span>
                             <span class="text-sm text-slate-500"><?= count($group) ?> pemenang</span>
@@ -222,7 +222,7 @@ if ($ronde['started_at'] && $ronde['ended_at']) {
                     <dt class="text-slate-600">Ronde:</dt>
                     <dd class="font-medium">${d.ronde_nama || '-'}</dd>
                     <dt class="text-slate-600">Token:</dt>
-                    <dd class="font-mono bg-slate-100 px-2 py-1 rounded">${d.display_token}</dd>
+                    <dd class="font-mono bg-slate-100 px-2 py-1 rounded-sm">${d.display_token}</dd>
                     <dt class="text-slate-600">Waktu Undian:</dt>
                     <dd>${new Date(d.created_at).toLocaleString('id-ID')}</dd>
                 </dl>

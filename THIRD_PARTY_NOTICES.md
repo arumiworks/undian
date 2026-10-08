@@ -31,7 +31,8 @@ Turunannya tidak boleh dipublikasikan atau dibagikan di luar ketentuan lisensi t
 | PhpSpreadsheet (`phpoffice/phpspreadsheet`) | 5.10.0 | MIT |
 | Intervention Image (`intervention/image`) | 3.11.9 | MIT |
 | laminas-escaper | ^2.18 | BSD-3-Clause |
-| Tailwind CSS (build saja) | 3.4.19 | MIT |
+| Tailwind CSS + `@tailwindcss/postcss` (build saja) | 4.3.3 | MIT |
+| `@tailwindcss/forms` (build saja) | 0.5.11 | MIT |
 
 Daftar lengkap termasuk dependensi tidak langsung: `composer licenses` (PHP) dan
 `resources/midone/package-lock.json` (npm).

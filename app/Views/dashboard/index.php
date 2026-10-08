@@ -64,7 +64,7 @@
                         ?>
                         <li class="flex items-center gap-4 px-5 py-4">
                             <button type="button"
-                                class="open-image-btn image-fit h-14 w-14 shrink-0 overflow-hidden rounded-md bg-gradient-to-br from-theme-1 to-theme-2"
+                                class="open-image-btn image-fit h-14 w-14 shrink-0 overflow-hidden rounded-md bg-linear-to-br from-theme-1 to-theme-2"
                                 data-src="<?= esc(upload_url($hadiah['gambar_url'] ?? null), 'attr') ?>"
                                 data-title="<?= esc($hadiah['nama'], 'attr') ?>"
                                 <?= empty($hadiah['gambar_url']) ? 'disabled' : '' ?>

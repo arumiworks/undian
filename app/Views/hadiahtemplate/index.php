@@ -31,7 +31,7 @@
     <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         <?php foreach ($templates as $template): ?>
             <div class="box overflow-hidden">
-                <div class="h-44 bg-gradient-to-br from-theme-1 to-theme-2">
+                <div class="h-44 bg-linear-to-br from-theme-1 to-theme-2">
                     <?php if (! empty($template['image_url'])): ?>
                         <div class="image-fit h-full"><img src="<?= esc(upload_url($template['image_url']), 'attr') ?>" alt="<?= esc($template['name']) ?>"></div>
                     <?php else: ?>

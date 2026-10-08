@@ -9,7 +9,7 @@ Aplikasi undian (lucky draw) untuk acara: kelola peserta, hadiah, ronde, pra-pem
 
 - **Panel admin offline** — tema Midone *Enigma*, Tailwind dibuild lokal; tanpa CDN.
 
-Stack: CodeIgniter 4.7 · PHP 8.2+ · MySQL 8.4 · Tailwind 3.4 · Babylon.js 9.27 · GSAP · Howler.
+Stack: CodeIgniter 4.7 · PHP 8.2+ · MySQL 8.4 · Tailwind 4.3 · Babylon.js 9.27 · GSAP · Howler.
 
 ## Instalasi (Laragon, Windows)
 

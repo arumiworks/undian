@@ -20,7 +20,7 @@
 <div class="box max-w-3xl p-5">
     <form action="<?= base_url('peserta/update/' . $peserta['id']) ?>" method="post" enctype="multipart/form-data" class="space-y-5">
         <div class="flex flex-col items-center gap-3 sm:flex-row sm:gap-5">
-            <div class="image-fit h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-slate-100 shadow">
+            <div class="image-fit h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-slate-100 shadow-sm">
                 <img id="avatar-preview" src="<?= esc(upload_url($peserta['avatar_url']) ?: base_url('assets/img/default-avatar.png'), 'attr') ?>" alt="Foto <?= esc($peserta['nama']) ?>">
             </div>
             <div class="text-center sm:text-left">

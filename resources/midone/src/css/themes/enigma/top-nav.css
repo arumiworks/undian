@@ -3,140 +3,139 @@
  | Ditulis ulang tanpa dependensi @left4code/tw-starter & tanpa loop
  | postcss-advanced-variables; animasi masuk dibuat sekali (CSS murni).
  */
-@layer components {
-    /* Bar utama: kotak primary bertumpuk (efek "stacked" Enigma) */
-    .top-bar {
-        position: relative;
-        z-index: 40;
-        &::before,
-        &::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: theme("borderRadius.xl");
-            z-index: -1;
-        }
-        &::before {
-            background-color: rgb(var(--color-primary) / 0.3);
-            margin: theme("spacing.3") theme("spacing.4") -0.5rem;
-        }
-        &::after {
-            background-image: linear-gradient(
-                to right,
-                rgb(var(--color-theme-1)),
-                rgb(var(--color-theme-2))
-            );
-            box-shadow: theme("boxShadow.md");
-        }
-    }
 
-    .top-bar__breadcrumb {
-        color: rgb(255 255 255 / 0.7);
-        & a:hover {
-            color: theme("colors.white");
-        }
-        & li + li::before {
-            content: "/";
-            margin: 0 theme("spacing.2");
-            color: rgb(255 255 255 / 0.4);
-        }
-        & li:last-child {
-            color: theme("colors.white");
-        }
+/* Bar utama: kotak primary bertumpuk (efek "stacked" Enigma) */
+.top-bar {
+    position: relative;
+    z-index: 40;
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-xl);
+        z-index: -1;
     }
-
-    /* Menu horizontal */
-    .top-nav {
-        & > ul {
-            display: flex;
-            flex-wrap: wrap;
-            gap: theme("spacing.1");
-        }
-        & > ul > li {
-            animation: top-nav-intro 0.35s ease-out both;
-        }
-        & > ul > li:nth-child(2) { animation-delay: 0.04s; }
-        & > ul > li:nth-child(3) { animation-delay: 0.08s; }
-        & > ul > li:nth-child(4) { animation-delay: 0.12s; }
-        & > ul > li:nth-child(5) { animation-delay: 0.16s; }
-        & > ul > li:nth-child(6) { animation-delay: 0.2s; }
-        & > ul > li:nth-child(7) { animation-delay: 0.24s; }
-        & > ul > li:nth-child(n + 8) { animation-delay: 0.28s; }
+    &::before {
+        background-color: rgb(var(--color-primary) / 0.3);
+        margin: --spacing(3) --spacing(4) -0.5rem;
     }
-
-    .top-menu {
-        position: relative;
-        display: flex;
-        align-items: center;
-        height: 46px;
-        padding: 0 theme("spacing.4");
-        border-radius: theme("borderRadius.xl");
-        color: theme("colors.slate.600");
-        font-weight: 500;
-        white-space: nowrap;
-        transition: background-color 0.15s ease, color 0.15s ease;
-        &:hover {
-            background-color: theme("colors.white" / 60%);
-            color: theme("colors.slate.800");
-        }
-    }
-
-    .top-menu__icon {
-        width: theme("spacing.4");
-        text-align: center;
-    }
-
-    .top-menu__title {
-        margin-left: theme("spacing.2");
-    }
-
-    .top-menu--active {
-        background-color: theme("colors.white");
-        color: rgb(var(--color-theme-1));
-        font-weight: 600;
-        box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.06), 0 3px 5px #0000000b;
-        &:hover {
-            background-color: theme("colors.white");
-            color: rgb(var(--color-theme-1));
-        }
-    }
-
-    /* Tombol aksi utama di menu (Mulai Undian) */
-    .top-menu--cta {
-        color: theme("colors.white");
+    &::after {
         background-image: linear-gradient(
             to right,
             rgb(var(--color-theme-1)),
             rgb(var(--color-theme-2))
         );
-        box-shadow: theme("boxShadow.md");
-        &:hover {
-            color: theme("colors.white");
-            filter: brightness(1.1);
-        }
-        &.top-menu--active {
-            outline: 2px solid rgb(var(--color-theme-1) / 0.35);
-            outline-offset: 2px;
-        }
+        box-shadow: var(--shadow-md);
     }
+}
 
-    /* Dropdown sederhana berbasis <details> */
-    .top-dropdown {
-        position: relative;
-        & > summary {
-            cursor: pointer;
-        }
-        & > .top-dropdown__content {
-            position: absolute;
-            right: 0;
-            margin-top: theme("spacing.2");
-            background-color: theme("colors.white");
-            border-radius: theme("borderRadius.lg");
-            box-shadow: 0 3px 10px #00000017;
-            border: 1px solid theme("colors.slate.200");
-            z-index: 60;
-            animation: top-nav-intro 0.15s ease-out both;
-        }
+.top-bar__breadcrumb {
+    color: rgb(255 255 255 / 0.7);
+    & a:hover {
+        color: var(--color-white);
+    }
+    & li + li::before {
+        content: "/";
+        margin: 0 --spacing(2);
+        color: rgb(255 255 255 / 0.4);
+    }
+    & li:last-child {
+        color: var(--color-white);
+    }
+}
+
+/* Menu horizontal */
+.top-nav {
+    & > ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: --spacing(1);
+    }
+    & > ul > li {
+        animation: top-nav-intro 0.35s ease-out both;
+    }
+    & > ul > li:nth-child(2) { animation-delay: 0.04s; }
+    & > ul > li:nth-child(3) { animation-delay: 0.08s; }
+    & > ul > li:nth-child(4) { animation-delay: 0.12s; }
+    & > ul > li:nth-child(5) { animation-delay: 0.16s; }
+    & > ul > li:nth-child(6) { animation-delay: 0.2s; }
+    & > ul > li:nth-child(7) { animation-delay: 0.24s; }
+    & > ul > li:nth-child(n + 8) { animation-delay: 0.28s; }
+}
+
+.top-menu {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 46px;
+    padding: 0 --spacing(4);
+    border-radius: var(--radius-xl);
+    color: var(--color-slate-600);
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    &:hover {
+        background-color: rgb(255 255 255 / 0.6);
+        color: var(--color-slate-800);
+    }
+}
+
+.top-menu__icon {
+    width: --spacing(4);
+    text-align: center;
+}
+
+.top-menu__title {
+    margin-left: --spacing(2);
+}
+
+.top-menu--active {
+    background-color: var(--color-white);
+    color: rgb(var(--color-theme-1));
+    font-weight: 600;
+    box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.06), 0 3px 5px #0000000b;
+    &:hover {
+        background-color: var(--color-white);
+        color: rgb(var(--color-theme-1));
+    }
+}
+
+/* Tombol aksi utama di menu (Mulai Undian) */
+.top-menu--cta {
+    color: var(--color-white);
+    background-image: linear-gradient(
+        to right,
+        rgb(var(--color-theme-1)),
+        rgb(var(--color-theme-2))
+    );
+    box-shadow: var(--shadow-md);
+    &:hover {
+        color: var(--color-white);
+        filter: brightness(1.1);
+    }
+    &.top-menu--active {
+        outline: 2px solid rgb(var(--color-theme-1) / 0.35);
+        outline-offset: 2px;
+    }
+}
+
+/* Dropdown sederhana berbasis <details> */
+.top-dropdown {
+    position: relative;
+    & > summary {
+        cursor: pointer;
+    }
+    & > .top-dropdown__content {
+        position: absolute;
+        right: 0;
+        margin-top: --spacing(2);
+        background-color: var(--color-white);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 3px 10px #00000017;
+        border: 1px solid var(--color-slate-200);
+        z-index: 60;
+        animation: top-nav-intro 0.15s ease-out both;
     }
 }
 

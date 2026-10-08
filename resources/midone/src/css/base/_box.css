@@ -1,9 +1,11 @@
-@layer components {
-    .box {
-        position: relative;
-        background-color: theme("colors.white");
-        border: 1px solid theme("colors.slate.200");
-        border-radius: 0.6rem;
-        box-shadow: 0 3px 5px #0000000b;
-    }
+/* Kotak/kartu Midone. .report-box & .modal-box memakai dasar yang sama
+   (di v3 lewat `@apply box`; v4 hanya bisa @apply utilitas). */
+.box,
+.report-box,
+.modal-box {
+    position: relative;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-slate-200);
+    border-radius: 0.6rem;
+    box-shadow: 0 3px 5px #0000000b;
 }

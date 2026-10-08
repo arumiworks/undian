@@ -1,0 +1,60 @@
+/*
+ | Kompatibilitas Tailwind 3 yang harus berada SETELAH utilitas.
+ |
+ | 1) space-y-N / space-x-N memakai cara v3.
+ |    v4 memberi margin-bottom ke semua anak kecuali yang terakhir, dengan
+ |    spesifisitas 0. Di panel ini hal itu mengubah tata letak: elemen tak
+ |    tampil di akhir kontainer (csrf_field(), datalist) menambah jarak, dan
+ |    margin anak sendiri (`.form-actions` = mt-6, `.alert` = mb-5/mb-0) ikut
+ |    berlaku. Utilitas di bawah DITAMBAHKAN ke utilitas bawaan v4 dengan nama
+ |    yang sama: margin bawaan v4 dinolkan, lalu jarak dipasang seperti v3
+ |    (margin-top pada anak kedua dst., spesifisitas tinggi).
+ */
+@utility space-y-* {
+    /* netralkan margin bawaan v4 (spesifisitas 0,0,1: kalah dari kelas apa pun
+       di anak, mis. .alert/mb-5 di anak pertama, seperti di v3) */
+    :where(&) > :not(x-tw) {
+        margin-block-end: 0;
+    }
+    & > :not([hidden]) ~ :not([hidden]) {
+        margin-top: calc(var(--spacing) * --value(number));
+        margin-top: --value([length], [percentage]);
+        margin-bottom: 0;
+    }
+}
+@utility space-x-* {
+    :where(&) > :not(x-tw) {
+        margin-inline-end: 0;
+    }
+    & > :not([hidden]) ~ :not([hidden]) {
+        margin-left: calc(var(--spacing) * --value(number));
+        margin-left: --value([length], [percentage]);
+        margin-right: 0;
+    }
+}
+
+/*
+ | 2) divide-y / divide-x: v3 memberi border-top ke anak kedua dst.; v4 memberi
+ |    border-bottom ke semua anak kecuali yang terakhir. Elemen tak tampil di
+ |    akhir kontainer (input hidden, datalist, template, script, .hidden) akan
+ |    menimbulkan garis ekstra di bawah anak terakhir yang terlihat — dihapus di
+ |    sini (spesifisitas 0 lewat :where, jadi border-b milik elemen tetap menang).
+ |    `.hidden` yang punya kelas tampil responsif (`hidden sm:block`) tidak
+ |    dihitung sebagai tak tampil.
+ */
+:where(
+        [class*="divide-y"] > :not(:has(~ :not(
+                input[type="hidden"], datalist, template, script, style, [hidden],
+                .hidden:not([class*=":block"], [class*=":flex"], [class*=":grid"], [class*=":inline"], [class*=":table"], [class*=":contents"])
+            )))
+    ) {
+    border-bottom-width: 0;
+}
+:where(
+        [class*="divide-x"] > :not(:has(~ :not(
+                input[type="hidden"], datalist, template, script, style, [hidden],
+                .hidden:not([class*=":block"], [class*=":flex"], [class*=":grid"], [class*=":inline"], [class*=":table"], [class*=":contents"])
+            )))
+    ) {
+    border-inline-end-width: 0;
+}

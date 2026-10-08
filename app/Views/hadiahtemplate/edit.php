@@ -119,7 +119,7 @@
             <div class="box p-5">
                 <h3 class="section-title mb-3">Pratinjau Template</h3>
                 <div class="overflow-hidden rounded-md border border-slate-200">
-                    <div class="h-28 bg-gradient-to-br from-theme-1 to-theme-2">
+                    <div class="h-28 bg-linear-to-br from-theme-1 to-theme-2">
                         <?php if (! empty($template['image_url'])): ?>
                             <img src="<?= esc(upload_url($template['image_url']), 'attr') ?>" alt="Pratinjau" class="h-full w-full object-cover">
                         <?php else: ?>

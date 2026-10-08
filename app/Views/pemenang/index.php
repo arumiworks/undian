@@ -136,7 +136,7 @@
                             </td>
                             <td><span class="badge badge-primary"><?= esc($p['hadiah_nama']) ?></span></td>
                             <td class="text-slate-600"><?= esc($p['ronde_nama'] ?? '-') ?></td>
-                            <td><span class="rounded bg-slate-100 px-2 py-1 font-mono text-xs"><?= esc($p['display_token']) ?></span></td>
+                            <td><span class="rounded-sm bg-slate-100 px-2 py-1 font-mono text-xs"><?= esc($p['display_token']) ?></span></td>
                             <td class="whitespace-nowrap">
                                 <?php if ($p['dibatalkan']): ?>
                                     <span class="badge badge-danger"><i class="fas fa-times-circle"></i>Dibatalkan</span>
@@ -572,7 +572,7 @@
             </div>
             <div class="flex justify-between">
                 <span class="text-slate-600">Token:</span>
-                <span class="font-mono bg-slate-200 px-2 py-1 rounded">${data.display_token}</span>
+                <span class="font-mono bg-slate-200 px-2 py-1 rounded-sm">${data.display_token}</span>
             </div>
             <div class="flex justify-between items-center">
                 <span class="text-slate-600">Status:</span>
