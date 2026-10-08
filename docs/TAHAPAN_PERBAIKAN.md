@@ -429,12 +429,15 @@ Tidak ada — semua keputusan mengikuti jawaban pengguna atau usulan default.
 
 ## 6. Checklist Progres
 
+> **Checklist rinci per butir kini ada di [`PROGRESS.md`](../PROGRESS.md)** (diperiksa langsung di
+> kode, 2026-10-08). Daftar di bawah hanya ringkasan; bila berbeda, `PROGRESS.md` yang berlaku.
+
 - [x] Tahap 0 — Persiapan & Baseline *(dump skema, `.gitignore`, `vendor/`/sesi/log keluar dari git; poin 4 & 6 digabung ke tahap berikutnya)*
 - [ ] Tahap 1 — Environment Laragon + Nginx *(implementasi selesai, menunggu uji di Laragon)*
 - [x] Tahap 2 — Update CodeIgniter & Dependency Composer *(CI 4.7.4 via Composer, dependency dirapikan; menunggu `composer install` & uji di Laragon)*
 - [x] Tahap 3 — Skema Database & Migrasi *(3 migrasi idempoten + tabel `acara`, `undian:install`, `DemoSeeder` — lihat `docs/perombakan/02-DESAIN-PEROMBAKAN.md` §2)*
 - [x] Tahap 4 — Perbaikan Bug Kritis Alur Undian *(B-01–B-11, lock per acara, undi ulang — Dokumen 2 §3 & §7)*
-- [ ] Tahap 5 — Perbaikan Bug Modul CRUD & Routing *(sebagian: B-13, B-14, B-15, B-16, B-18, B-19, B-20, B-28 selesai)*
-- [ ] Tahap 6 — Pengamanan
-- [ ] Tahap 7 — Optimasi Kode & Performa
-- [ ] Tahap 8 — Testing, QA & Dokumentasi
+- [ ] Tahap 5 — Perbaikan Bug Modul CRUD & Routing *(sebagian: B-13–B-20, B-25, B-26, B-28 selesai; sisa B-21–B-24, B-27, B-29)*
+- [ ] Tahap 6 — Pengamanan *(sebagian: S-02, S-03, S-06 layar baru, S-08)*
+- [ ] Tahap 7 — Optimasi Kode & Performa *(sebagian: O-04, O-05, O-07, O-08, O-09)*
+- [ ] Tahap 8 — Testing, QA & Dokumentasi *(sebagian: unit test, test `UndianService`, dokumen 01–04)*

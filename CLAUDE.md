@@ -1,6 +1,7 @@
 # CLAUDE.md — memori proyek Sistem Undian
 
-Konteks singkat untuk asisten AI (dan developer baru). Baca ini dulu, lalu dokumen di
+Konteks singkat untuk asisten AI (dan developer baru). Baca ini dulu, lalu
+**[`PROGRESS.md`](PROGRESS.md)** (checklist tahap: apa yang selesai & berikutnya), lalu dokumen di
 `docs/perombakan/` untuk detail. Bahasa proyek: **Indonesia** (kode, komentar, commit, UI).
 
 ## Apa ini
@@ -101,17 +102,30 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 [02 Desain](docs/perombakan/02-DESAIN-PEROMBAKAN.md) ·
 [03 Deploy Laragon](docs/perombakan/03-DEPLOY-LARAGON.md) ·
 [04 UI Midone + audit template](docs/perombakan/04-UI-MIDONE.md) ·
-[Tahapan perbaikan](docs/TAHAPAN_PERBAIKAN.md).
+[Tahapan perbaikan](docs/TAHAPAN_PERBAIKAN.md) (daftar temuan `B-/S-/O-/D-` & keputusan `K-`).
+
+## Cara kerja (alur PR)
+
+1. Ambil butir dari [`PROGRESS.md`](PROGRESS.md) — urutan disarankan: Tahap 6 → 5 → 7 → 8.
+2. Periksa kodenya dulu; status di dokumen bisa tertinggal dari kode.
+3. Kerjakan di branch fitur, PR ke `main`. Pesan commit berbahasa Indonesia (`feat:`, `fix:`,
+   `docs:`, `chore:`).
+4. Di PR yang sama: centang butir di `PROGRESS.md`, tambah baris *Riwayat*, dan perbarui bagian
+   *Status* di bawah bila ada perubahan arsitektur/aturan.
+5. Uji minimal: `vendor/bin/phpunit` (unit), `php -l` berkas yang diubah; untuk UI cek halaman di
+   1440 px & 390 px tanpa request eksternal dan tanpa error JS.
 
 ## Status & riwayat (terbaru di atas)
 
-- **2026-10-08 — Penyeragaman halaman.** Semua halaman admin (dashboard, acara, peserta, hadiah,
+- **2026-10-08 — Checklist tahap** (PR #6): `PROGRESS.md` dibuat dari pemeriksaan kode langsung;
+  `docs/TAHAPAN_PERBAIKAN.md` §6 kini merujuk ke sana.
+- **2026-10-08 — Penyeragaman halaman** (PR #5). Semua halaman admin (dashboard, acara, peserta, hadiah,
   ronde, pra-pemenang, pemenang, brand, template hadiah, persiapan undian) memakai layout bersama
   & komponen Midone; navbar lama di brand/template dihapus (keduanya kini di menu akun → Data
   master). Ikut diperbaiki: form hadiah tanpa template gagal simpan (`template_id` kosong),
   upload gambar di edit hadiah 404, validasi klien yang menempel ke form navbar, dashboard tanpa
   gambar, tanggal "01/01/1970".
-- **2026-10-08 — UI Midone.** Panel admin pindah dari Tailwind Play CDN ke build lokal bertema
+- **2026-10-08 — UI Midone** (PR #4). Panel admin pindah dari Tailwind Play CDN ke build lokal bertema
   Midone Enigma: navbar top-bar/top-menu, menu mobile geser, footer ringkas, login baru; semua
   CDN (Tailwind, Google Fonts, Font Awesome, SweetAlert2, jQuery, Select2, Flatpickr, Alpine)
   diganti aset lokal berversi pin. Template Midone diaudit — data/API key pihak ketiga, font
@@ -119,15 +133,24 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
   (877 halaman demo, .xd) tidak disimpan di repo.
 - **2026-10-08 — Perombakan multi-acara** (PR #3): tabel `acara`, rasio layar, layar undian 3D
   Babylon.js, halaman persiapan, perintah `spark`, deploy Laragon.
-- **Tahap 1–2**: environment Laragon + Nginx, CodeIgniter 4.7.4 via Composer.
+- **Tahap 1–2** (PR #2): environment Laragon + Nginx, CodeIgniter 4.7.4 via Composer.
+- **Tahap 0** (PR #1): baseline skema, `.gitignore`, rencana tahapan.
 
 ## Pekerjaan lanjutan yang diketahui
 
-- CSRF global belum aktif (`app/Config/Filters.php`), throttle login, logout via POST.
-- Beberapa halaman masih memuat query DB langsung di view (`hadiah/edit`, `hadiahtemplate/edit`);
-  sebaiknya dipindah ke controller.
-- JS halaman lama memakai `alert()`/`confirm()` bawaan browser di beberapa aksi; bisa diganti
-  `showToast()`/SweetAlert2 agar seragam.
-- Controller merujuk view yang belum ada: `dashboard/ringkasan`, `preset/*`.
+Daftar lengkap & status per butir: [`PROGRESS.md`](PROGRESS.md). Yang paling penting:
+
+- **Keamanan (Tahap 6, berikutnya):** filter `csrf` global masih dikomentari
+  (`app/Config/Filters.php`), begitu juga `secureheaders`; login tanpa `session()->regenerate()` &
+  throttle; logout masih `GET /logout`. Layar undian baru sudah mengirim token CSRF, tetapi AJAX
+  halaman lama belum semuanya — uji semua `fetch()` saat mengaktifkan filter.
+- **Bug CRUD (Tahap 5):** import `.xls` dibaca reader Xlsx (B-21); `Peserta::bulkDelete` tanpa
+  cek pemenang/avatar (B-22); export memakai `header()` + `exit` (B-23); URL upload disimpan
+  absolut (B-24); timeout sesi hardcode `1800` di `AuthFilter` (B-27); `tokenHelper.php` mati (B-29).
+- Query DB langsung di view `hadiah/edit` & `hadiahtemplate/edit` → pindah ke controller.
+- `alert()`/`confirm()` bawaan browser masih ada di beberapa aksi → `showToast()`/SweetAlert2.
+- Kode mati: `Dashboard` & `Preset` me-render `dashboard/ringkasan`, `preset/*` yang tidak ada;
+  tidak ada route ke sana (B-16), jadi tidak terpicu — hapus atau buat modulnya.
+- Belum ada CI GitHub Actions, feature test, `CHANGELOG.md`; uji nyata di Laragon & UAT belum.
 - Dev deps Tailwind 3 punya advisory `braces`/`postcss-selector-parser` (build-time saja);
   solusi penuh = migrasi Tailwind 4.

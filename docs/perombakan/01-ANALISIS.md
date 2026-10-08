@@ -82,9 +82,11 @@ Tingkat: 🔴 kritis · 🟠 tinggi · 🟡 sedang · ⚪ rendah
 | D-08 / O-05 index gabungan | ✅ | `pemenang(hadiah_id,dibatalkan)`, `(peserta_id,dibatalkan)`, `(acara_id,dibatalkan)`, `pra_pemenang(hadiah_id,ronde_id)`, `peserta(acara_id,aktif)` |
 | O-07 / O-08 JS ganda & CDN (layar undian) | ✅ | layar undian 100% aset lokal (Babylon.js, GSAP, Howler, font) |
 | O-09 file catatan di `Views` | ✅ | dipindah ke `docs/catatan-desain/` |
-| B-12, B-17, B-21–B-24, B-27, B-29, D-04–D-06 | ⏳ | di luar cakupan perombakan ini |
+| B-12 | ✅ | kolom `is_active`/`category` ada di migrasi `CreateBaseTables` |
+| B-17 | ✅ | PR #5 — upload di edit hadiah memakai route yang benar |
+| B-21–B-24, B-27, B-29, D-04–D-06 | ⏳ | di luar cakupan perombakan ini — lihat [`PROGRESS.md`](../../PROGRESS.md) |
 | S-01 CSRF global, S-04 throttle login, S-05–S-09 | ⏳ | Tahap 6 (keamanan) — layar baru sudah mengirim token CSRF di body & header agar siap saat filter diaktifkan |
-| O-08 Tailwind CDN di halaman admin | ⏳ | admin masih butuh internet untuk CSS; build Tailwind statis direncanakan |
+| O-08 Tailwind CDN di halaman admin | ✅ | PR #4 — build Tailwind lokal (`resources/midone`), semua library admin lokal |
 
 ---
 
