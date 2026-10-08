@@ -1,172 +1,99 @@
-<!-- location view/hadiahtemplate/index.php -->
+<?= $this->extend('layout/admin') ?>
+<?php $this->setVar('activePage', 'hadiah') ?>
+<?php $this->setVar('breadcrumb', [
+    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Template Hadiah', 'url' => null],
+]) ?>
 
+<?= $this->section('styles') ?>
+<meta name="csrf-name" content="<?= csrf_token() ?>">
+<meta name="csrf-hash" content="<?= csrf_hash() ?>">
+<?= $this->endSection() ?>
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= esc($title) ?> - Sistem Undian Rucika</title>
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .template-card {
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-        .template-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-        }
-    </style>
-    <?= view('layout/head_assets') ?>
-</head>
-<body class="bg-gray-50">
-    <!-- Navbar -->
-    <?= view('navbar/navbar', ['activePage' => $activePage ?? '']) ?>
+<?= $this->section('content') ?>
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Template Hadiah</h2>
+        <p class="page-subtitle">Kelola template yang dipakai saat membuat hadiah</p>
+    </div>
+    <div class="page-actions">
+        <a href="<?= base_url('brand') ?>" class="btn btn-outline-secondary"><i class="fas fa-tag"></i>Brand</a>
+        <a href="<?= base_url('hadiahtemplate/tambah') ?>" class="btn btn-primary"><i class="fas fa-plus"></i>Tambah Template</a>
+    </div>
+</div>
 
-    
-    <!-- Main Content -->
-    <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-        <!-- Header Section -->
-        <div class="mb-6 flex items-center justify-between">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">Template Hadiah</h1>
-                <p class="mt-1 text-gray-600">Kelola template hadiah untuk digunakan dalam pembuatan hadiah</p>
-            </div>
-
-            <a href="<?= base_url('hadiahtemplate/tambah') ?>" class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-3 rounded-lg hover:from-indigo-600 hover:to-purple-700 transition-all duration-200 flex items-center">
-                <i class="fas fa-plus mr-2"></i>Tambah Template
-            </a>
+<?php if (empty($templates)): ?>
+    <div class="box">
+        <div class="empty-state">
+            <i class="fas fa-clone"></i>
+            <p class="empty-state__title">Belum Ada Template Hadiah</p>
+            <p class="empty-state__text">Mulai dengan menambahkan template untuk hadiah</p>
+            <a href="<?= base_url('hadiahtemplate/tambah') ?>" class="btn btn-primary mt-4"><i class="fas fa-plus"></i>Tambah Template Pertama</a>
         </div>
-        
-        <!-- Alert Messages -->
-        <?php if(session()->getFlashdata('success')): ?>
-        <div class="mb-4 bg-green-50 border-l-4 border-green-500 p-4 rounded-lg animate-pulse">
-            <div class="flex">
-                <i class="fas fa-check-circle text-green-500 mt-0.5"></i>
-                <p class="ml-3 text-green-700"><?= session()->getFlashdata('success') ?></p>
-            </div>
-        </div>
-        <?php endif; ?>
-        
-        <?php if(session()->getFlashdata('error')): ?>
-        <div class="mb-4 bg-red-50 border-l-4 border-red-500 p-4 rounded-lg">
-            <div class="flex">
-                <i class="fas fa-exclamation-circle text-red-500 mt-0.5"></i>
-                <p class="ml-3 text-red-700"><?= session()->getFlashdata('error') ?></p>
-            </div>
-        </div>
-        <?php endif; ?>
-
-        <!-- Template Cards Grid -->
-        <?php if(empty($templates)): ?>
-        <div class="bg-white rounded-xl shadow-md p-12 text-center">
-            <i class="fas fa-clone text-gray-300 text-6xl mb-4"></i>
-            <h3 class="text-xl font-semibold text-gray-700 mb-2">Belum Ada Template Hadiah</h3>
-            <p class="text-gray-500 mb-6">Mulai dengan menambahkan template untuk hadiah</p>
-            <a href="<?= base_url('hadiahtemplate/tambah') ?>" class="inline-block bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700">
-                <i class="fas fa-plus mr-2"></i>Tambah Template Pertama
-            </a>
-        </div>
-        <?php else: ?>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <?php foreach($templates as $template): ?>
-            <div class="template-card bg-white rounded-xl shadow-lg relative">
-                <!-- Image Section -->
-                <div class="relative h-48 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-t-xl overflow-hidden">
-                    <?php if(!empty($template['image_url'])): ?>
-                    <img src="<?= $template['image_url'] ?>" alt="<?= esc($template['name']) ?>" 
-                         class="w-full h-full object-cover">
+    </div>
+<?php else: ?>
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <?php foreach ($templates as $template): ?>
+            <div class="box overflow-hidden">
+                <div class="h-44 bg-gradient-to-br from-theme-1 to-theme-2">
+                    <?php if (! empty($template['image_url'])): ?>
+                        <div class="image-fit h-full"><img src="<?= esc($template['image_url'], 'attr') ?>" alt="<?= esc($template['name']) ?>"></div>
                     <?php else: ?>
-                    <div class="w-full h-full flex items-center justify-center">
-                        <i class="fas fa-clone text-white text-6xl opacity-50"></i>
-                    </div>
+                        <div class="flex h-full items-center justify-center"><i class="fas fa-clone text-6xl text-white/40"></i></div>
                     <?php endif; ?>
                 </div>
-                
-                <!-- Content Section -->
-                <div class="p-6">
-                    <!-- Title & Description -->
-                    <h3 class="text-xl font-bold text-gray-800 mb-2"><?= esc($template['name']) ?></h3>
-                    <?php if(!empty($template['description'])): ?>
-                    <p class="text-sm text-gray-600 mb-4 line-clamp-2"><?= esc($template['description']) ?></p>
+                <div class="p-5">
+                    <h3 class="truncate text-base font-medium text-slate-800"><?= esc($template['name']) ?></h3>
+                    <?php if (! empty($template['description'])): ?>
+                        <p class="mt-1 line-clamp-2 text-sm text-slate-500"><?= esc($template['description']) ?></p>
                     <?php endif; ?>
-                    
-                    <!-- Stats -->
-                    <div class="space-y-3 mb-4">
-                        <!-- Kuota -->
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm text-gray-500">Jumlah Default</span>
-                            <span class="text-lg font-bold text-gray-800"><?= $template['jumlah_default'] ?></span>
-                        </div>
-                        
-                        <!-- Brand -->
-                        <?php if(!empty($template['brand_name'])): ?>
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm text-gray-500">Brand</span>
-                            <span class="text-sm font-medium text-gray-700"><?= esc($template['brand_name']) ?></span>
-                        </div>
+                    <dl class="mt-4 space-y-2 text-sm">
+                        <div class="flex justify-between"><dt class="text-slate-500">Jumlah default</dt><dd class="font-medium text-slate-800"><?= esc($template['jumlah_default']) ?></dd></div>
+                        <?php if (! empty($template['brand_name'])): ?>
+                            <div class="flex justify-between"><dt class="text-slate-500">Brand</dt><dd><span class="badge badge-primary"><?= esc($template['brand_name']) ?></span></dd></div>
                         <?php endif; ?>
-                    </div>
-                    
-                    <!-- Action Buttons -->
-                    <div class="flex items-center justify-between pt-4 border-t border-gray-200">
-                        <div class="flex space-x-2">
-                            <a href="<?= base_url('hadiahtemplate/edit/' . $template['id']) ?>" 
-                               class="text-indigo-600 hover:text-indigo-800 p-2" 
-                               title="Edit">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <button onclick="hapusTemplate(<?= $template['id'] ?>, '<?= esc(addslashes($template['name'])) ?>')" 
-                                    class="text-red-600 hover:text-red-800 p-2" 
-                                    title="Hapus">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </div>
-                        
-                        <a href="<?= base_url('hadiah/tambah?template=' . $template['id']) ?>" 
-                           class="text-sm text-green-600 hover:text-green-800 font-medium">
-                            Gunakan Template <i class="fas fa-arrow-right ml-1"></i>
-                        </a>
-                    </div>
+                    </dl>
+                </div>
+                <div class="flex items-center border-t border-slate-200/60 px-5 py-3">
+                    <a href="<?= base_url('hadiahtemplate/edit/' . $template['id']) ?>" class="action-link text-primary" title="Edit"><i class="fas fa-edit"></i>Edit</a>
+                    <button onclick="hapusTemplate(<?= $template['id'] ?>, '<?= esc($template['name'], 'js') ?>')" class="action-link text-danger" title="Hapus"><i class="fas fa-trash"></i>Hapus</button>
+                    <a href="<?= base_url('hadiah/tambah?template=' . $template['id']) ?>" class="action-link ml-auto text-lime-700">Gunakan <i class="fas fa-arrow-right"></i></a>
                 </div>
             </div>
-            <?php endforeach; ?>
-        </div>
-        <?php endif; ?>
-    </main>
- <!-- Mobile Navbar -->
-    <?= view('navbar/mobile', ['activePage' => $activePage ?? '']) ?>
-    <script>
-        const baseUrl = '<?= rtrim(base_url(), "/") ?>';
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
+<?= $this->endSection() ?>
 
-        function hapusTemplate(id, nama) {
-            if (!confirm(`Apakah Anda yakin ingin menghapus template \"${nama}\"?`)) {
-                return;
-            }
-            
-            fetch(`${baseUrl}/hadiahtemplate/hapus/${id}`, {
-                method: 'DELETE',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: `${document.querySelector('meta[name="csrf-name"]')?.getAttribute('content') || ''}=${document.querySelector('meta[name="csrf-hash"]')?.getAttribute('content') || ''}`
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    location.reload();
-                } else {
-                    alert(data.message || 'Gagal menghapus template');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Terjadi kesalahan');
-            });
+<?= $this->section('scripts') ?>
+<script>
+    const baseUrl = '<?= rtrim(base_url(), "/") ?>';
+
+    function hapusTemplate(id, nama) {
+        if (!confirm(`Apakah Anda yakin ingin menghapus template \"${nama}\"?`)) {
+            return;
         }
-    </script>
-</body>
-</html>
+        
+        fetch(`${baseUrl}/hadiahtemplate/hapus/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `${document.querySelector('meta[name="csrf-name"]')?.getAttribute('content') || ''}=${document.querySelector('meta[name="csrf-hash"]')?.getAttribute('content') || ''}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.message || 'Gagal menghapus template');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Terjadi kesalahan');
+        });
+    }
+</script>
+<?= $this->endSection() ?>

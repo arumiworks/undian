@@ -15,6 +15,10 @@ $menu    = [
     'pra-pemenang' => ['label' => 'Pra-Pemenang', 'icon' => 'fa-star', 'url' => base_url('pra-pemenang')],
     'pemenang'     => ['label' => 'Pemenang', 'icon' => 'fa-trophy', 'url' => base_url('pemenang')],
 ];
+$master   = [
+    ['label' => 'Template Hadiah', 'icon' => 'fa-clone', 'url' => base_url('hadiahtemplate')],
+    ['label' => 'Brand', 'icon' => 'fa-tag', 'url' => base_url('brand')],
+];
 $cta      = ['key' => 'undian', 'label' => 'Mulai Undian', 'icon' => 'fa-play', 'url' => base_url('undian')];
 $nama     = (string) (session()->get('nama') ?? 'Admin');
 $username = (string) (session()->get('username') ?? '');
@@ -45,6 +49,14 @@ $inisial  = mb_strtoupper(mb_substr(trim($nama) !== '' ? trim($nama) : 'A', 0, 1
             <?php foreach ($menu as $key => $item): ?>
                 <li>
                     <a href="<?= $item['url'] ?>" class="mobile-menu__link <?= $current === $key ? 'mobile-menu__link--active' : '' ?>">
+                        <i class="fas <?= $item['icon'] ?> w-5 text-center"></i><?= esc($item['label']) ?>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+            <li class="mt-2 border-t border-white/10 px-5 pb-1 pt-3 text-xs uppercase tracking-wide text-white/50">Data master</li>
+            <?php foreach ($master as $item): ?>
+                <li>
+                    <a href="<?= $item['url'] ?>" class="mobile-menu__link">
                         <i class="fas <?= $item['icon'] ?> w-5 text-center"></i><?= esc($item['label']) ?>
                     </a>
                 </li>
@@ -93,6 +105,13 @@ $inisial  = mb_strtoupper(mb_substr(trim($nama) !== '' ? trim($nama) : 'A', 0, 1
                 <a href="<?= base_url('acara') ?>" class="mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-100">
                     <i class="fas fa-gear w-4 text-slate-400"></i>Kelola acara &amp; layar
                 </a>
+                <p class="mt-1 border-t border-slate-100 px-3 pb-1 pt-2 text-xs uppercase tracking-wide text-slate-400">Data master</p>
+                <?php foreach ($master as $item): ?>
+                    <a href="<?= $item['url'] ?>" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-100">
+                        <i class="fas <?= $item['icon'] ?> w-4 text-slate-400"></i><?= esc($item['label']) ?>
+                    </a>
+                <?php endforeach; ?>
+                <div class="my-1 border-t border-slate-100"></div>
                 <a href="<?= base_url('logout') ?>" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50">
                     <i class="fas fa-right-from-bracket w-4"></i>Logout
                 </a>
