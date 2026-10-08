@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Traits\AcaraScoped;
 use CodeIgniter\Model;
 
 class PemenangModel extends Model
 {
+    use AcaraScoped;
+
     protected $table = 'pemenang';
     protected $primaryKey = 'id';
     protected $useAutoIncrement = true;
@@ -14,6 +17,7 @@ class PemenangModel extends Model
     protected $protectFields = true;
     
     protected $allowedFields = [
+        'acara_id',
         'peserta_id',
         'hadiah_id', 
         'ronde_id',
@@ -26,8 +30,16 @@ class PemenangModel extends Model
         'created_at',
         'animation_data',
         'revealed_at',
-        'display_order'
+        'display_order',
+        'alasan_batal',
+        'dibatalkan_at',
+        'dibatalkan_by',
+        'updated_at'
     ];
+
+    protected $beforeInsert = ['isiAcaraId'];
+    protected $beforeInsertBatch = ['isiAcaraId'];
+    protected $beforeFind   = ['scopeAcara'];
     
     protected $useTimestamps = false; // Changed to false since we manage timestamps manually
     protected $dateFormat = 'datetime';
@@ -56,7 +68,7 @@ class PemenangModel extends Model
     public function getByHadiah($hadiahId)
     {
         $db = \Config\Database::connect();
-        return $db->table($this->table . ' p')
+        return filter_acara($db->table($this->table . ' p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, ronde.nama as ronde_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
             ->join('ronde', 'ronde.id = p.ronde_id', 'left')
@@ -73,7 +85,7 @@ class PemenangModel extends Model
     public function getByRonde($rondeId)
     {
         $db = \Config\Database::connect();
-        return $db->table($this->table . ' p')
+        return filter_acara($db->table($this->table . ' p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, hadiah.nama as hadiah_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
             ->join('hadiah', 'hadiah.id = p.hadiah_id')
@@ -90,7 +102,7 @@ class PemenangModel extends Model
     public function getAllWithDetails($filters = [])
     {
         $db = \Config\Database::connect();
-        $builder = $db->table($this->table . ' p')
+        $builder = filter_acara($db->table($this->table . ' p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, 
                      hadiah.nama as hadiah_nama, ronde.nama as ronde_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
@@ -153,7 +165,7 @@ class PemenangModel extends Model
         ];
         
         // Get per hadiah
-        $perHadiah = $db->table($this->table . ' p')
+        $perHadiah = filter_acara($db->table($this->table . ' p'), 'p.acara_id')
             ->select('hadiah.nama, COUNT(p.id) as total')
             ->join('hadiah', 'hadiah.id = p.hadiah_id')
             ->where('p.dibatalkan', 0)
@@ -164,7 +176,7 @@ class PemenangModel extends Model
         $stats['per_hadiah'] = $perHadiah;
         
         // Get per ronde
-        $perRonde = $db->table($this->table . ' p')
+        $perRonde = filter_acara($db->table($this->table . ' p'), 'p.acara_id')
             ->select('ronde.nama, COUNT(p.id) as total')
             ->join('ronde', 'ronde.id = p.ronde_id', 'left')
             ->where('p.dibatalkan', 0)
@@ -204,10 +216,11 @@ class PemenangModel extends Model
     public function getLatest($limit = 10)
     {
         $db = \Config\Database::connect();
-        return $db->table($this->table . ' p')
-            ->select('p.*, peserta.nama as peserta_nama, hadiah.nama as hadiah_nama')
+        return filter_acara($db->table($this->table . ' p'), 'p.acara_id')
+            ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, hadiah.nama as hadiah_nama, ronde.nama as ronde_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
             ->join('hadiah', 'hadiah.id = p.hadiah_id')
+            ->join('ronde', 'ronde.id = p.ronde_id', 'left')
             ->where('p.dibatalkan', 0)
             ->orderBy('p.created_at', 'DESC')
             ->limit($limit)

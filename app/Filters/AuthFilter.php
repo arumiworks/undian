@@ -31,6 +31,10 @@ class AuthFilter implements FilterInterface
         
         // Update last activity
         $session->set('last_activity', time());
+
+        // Semua data admin bekerja di dalam satu acara aktif
+        helper('acara');
+        pastikan_acara_aktif();
     }
     
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)

@@ -3,13 +3,20 @@
 // app/Models/RondeModel.php
 namespace App\Models;
 
+use App\Models\Traits\AcaraScoped;
 use CodeIgniter\Model;
 
 class RondeModel extends Model
 {
+    use AcaraScoped;
+
     protected $table = 'ronde';
     protected $primaryKey = 'id';
-    protected $allowedFields = ['nama', 'started_at', 'ended_at', 'urutan', 'status', 'updated_at'];
+    protected $allowedFields = ['acara_id', 'nama', 'started_at', 'ended_at', 'urutan', 'status', 'updated_at'];
+
+    protected $beforeInsert = ['isiAcaraId'];
+    protected $beforeInsertBatch = ['isiAcaraId'];
+    protected $beforeFind   = ['scopeAcara'];
     protected $useTimestamps = false;
     protected $returnType = 'array';
     

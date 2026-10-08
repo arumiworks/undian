@@ -438,7 +438,7 @@ class Hadiah extends BaseController
     public function bulkDelete()
     {
         // hanya AJAX POST
-        if (!$this->request->isAJAX() || $this->request->getMethod() !== 'post') {
+        if (!$this->request->isAJAX() || ! $this->request->is('post')) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Akses tidak diizinkan']);
         }
 

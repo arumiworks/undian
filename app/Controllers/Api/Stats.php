@@ -29,8 +29,8 @@ class Stats extends BaseController
         $data = [
             'totalPeserta'   => $this->pesertaModel->countAll(),
             'totalHadiah'    => $this->hadiahModel->countAll(),
-            'totalPemenang'  => $this->pemenangModel->countAll(),
-            'rondeAktif'     => $this->rondeModel->where('aktif', 1)->countAll(),
+            'totalPemenang'  => $this->pemenangModel->where('dibatalkan', 0)->countAllResults(),
+            'rondeAktif'     => $this->rondeModel->where('status', 'open')->countAllResults(),
         ];
 
         return $this->response->setJSON($data);
