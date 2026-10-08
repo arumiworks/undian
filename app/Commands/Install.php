@@ -14,7 +14,7 @@ use Throwable;
  *   php spark undian:install --admin admin --password "Rahasia123" --demo
  *
  * Langkah: cek ekstensi PHP → buat database bila belum ada → migrasi semua
- * tabel → buat admin pertama bila belum ada → (opsional) data contoh.
+ * tabel → buat admin pertama (peran `superadmin`) bila belum ada → (opsional) data contoh.
  * Aman dijalankan berulang kali (mis. setelah git pull) — hanya migrasi baru
  * yang dijalankan.
  */

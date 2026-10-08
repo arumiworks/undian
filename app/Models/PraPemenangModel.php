@@ -3,12 +3,18 @@
 namespace App\Models;
 
 use App\Models\Traits\AcaraScoped;
+use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Model;
 use Config\Database;
 
 class PraPemenangModel extends Model
 {
     use AcaraScoped;
+
+    /**
+     * Kode galat MySQL/MariaDB "Duplicate entry" (ER_DUP_ENTRY).
+     */
+    public const KODE_DUPLIKAT = 1062;
 
     protected $table            = 'pra_pemenang';
     protected $primaryKey       = 'id';
@@ -103,13 +109,79 @@ class PraPemenangModel extends Model
     }
 
     /**
-     * Batch add preselected
-     *
-     * @param mixed $data
+     * Kombinasi peserta + hadiah + ronde sudah ada (D-05). Diperiksa lintas
+     * acara seperti unique `uq_pra_peserta_hadiah_ronde`; `ronde_id` null
+     * dibandingkan dengan `IS NULL` (unique index membolehkan banyak NULL).
      */
-    public function batchAdd($data)
+    public function sudahAda(int $pesertaId, int $hadiahId, ?int $rondeId): bool
     {
-        return $this->insertBatch($data);
+        return $this->semuaAcara()
+            ->where('peserta_id', $pesertaId)
+            ->where('hadiah_id', $hadiahId)
+            ->where('ronde_id', $rondeId)
+            ->countAllResults() > 0;
+    }
+
+    /**
+     * Peserta yang sudah menjadi pra-pemenang hadiah + ronde ini (satu query).
+     *
+     * @param list<int> $pesertaIds
+     *
+     * @return list<int>
+     */
+    public function pesertaSudahAda(int $hadiahId, ?int $rondeId, array $pesertaIds): array
+    {
+        if ($pesertaIds === []) {
+            return [];
+        }
+
+        $rows = $this->semuaAcara()
+            ->select('peserta_id')
+            ->where('hadiah_id', $hadiahId)
+            ->where('ronde_id', $rondeId)
+            ->whereIn('peserta_id', $pesertaIds)
+            ->findAll();
+
+        return array_map(intval(...), array_column($rows, 'peserta_id'));
+    }
+
+    /**
+     * Simpan satu pra-pemenang.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return int|null id baru, atau null bila kombinasi peserta + hadiah + ronde
+     *                  sudah ada (pengecekan aplikasi atau unique index, D-05)
+     */
+    public function tambah(array $data): ?int
+    {
+        $rondeId = isset($data['ronde_id']) && $data['ronde_id'] !== '' ? (int) $data['ronde_id'] : null;
+
+        if ($this->sudahAda((int) $data['peserta_id'], (int) $data['hadiah_id'], $rondeId)) {
+            return null;
+        }
+
+        try {
+            $id = $this->insert($data);
+        } catch (DatabaseException $e) {
+            // Dua permintaan bersamaan: yang kalah ditolak unique index
+            if ($e->getCode() === self::KODE_DUPLIKAT) {
+                return null;
+            }
+
+            throw $e;
+        }
+
+        if ($id === false) {
+            // DBDebug mati (production): galat DB tidak dilempar
+            if (($this->db->error()['code'] ?? 0) === self::KODE_DUPLIKAT) {
+                return null;
+            }
+
+            throw new DatabaseException('Gagal menyimpan pra-pemenang: ' . implode(' ', $this->errors()));
+        }
+
+        return (int) $id;
     }
 
     /**

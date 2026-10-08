@@ -94,14 +94,8 @@ class PraPemenang extends BaseController
             return redirect()->back()->with('error', 'Ronde tidak valid atau sudah ditutup');
         }
 
-        // Check existence
-        $existing = $this->praPemenangModel
-            ->where('peserta_id', $pesertaId)
-            ->where('hadiah_id', $hadiahId)
-            ->where('ronde_id', $rondeId)
-            ->first();
-
-        if ($existing) {
+        // Kombinasi peserta + hadiah + ronde unik (D-05)
+        if ($this->praPemenangModel->sudahAda($pesertaId, $hadiahId, $rondeId)) {
             return redirect()->back()->with('warning', 'Pra-pemenang sudah ada untuk kombinasi ini');
         }
 
@@ -149,8 +143,11 @@ class PraPemenang extends BaseController
             $data['created_at'] = date('Y-m-d H:i:s');
         }
 
-        $this->praPemenangModel->insert($data);
-        $insertId = $this->praPemenangModel->getInsertID();
+        $insertId = $this->praPemenangModel->tambah($data);
+        if ($insertId === null) {
+            // Didahului permintaan lain di antara pengecekan & simpan
+            return redirect()->back()->with('warning', 'Pra-pemenang sudah ada untuk kombinasi ini');
+        }
 
         // Log audit
         $this->auditModel->insert([
@@ -248,8 +245,8 @@ class PraPemenang extends BaseController
         // Jika kamu mengaktifkan CSRF, pastikan token dikirim pada request via FormData.
 
         $pesertaIds = $this->request->getPost('peserta_ids');
-        $hadiahId   = $this->request->getPost('hadiah_id');
-        $rondeId    = $this->request->getPost('ronde_id');
+        $hadiahId   = (int) $this->request->getPost('hadiah_id');
+        $rondeId    = (int) $this->request->getPost('ronde_id');
 
         if (! is_array($pesertaIds) || empty($pesertaIds)) {
             return $this->response->setJSON([
@@ -268,20 +265,22 @@ class PraPemenang extends BaseController
             ]);
         }
 
+        $pesertaIds = array_values(array_unique(array_filter(array_map(intval(...), $pesertaIds), static fn (int $id): bool => $id > 0)));
+
+        // Hanya peserta aktif di acara aktif; sisanya dilaporkan tidak valid
+        $valid = $pesertaIds === [] ? [] : array_map(intval(...), array_column(
+            $this->pesertaModel->select('id')->whereIn('id', $pesertaIds)->where('aktif', 1)->findAll(),
+            'id',
+        ));
+        $sudahAda = array_flip($this->praPemenangModel->pesertaSudahAda($hadiahId, $rondeId, $valid));
+
         $added   = 0;
         $skipped = 0;
+        $invalid = count($pesertaIds) - count($valid);
         $errors  = [];
 
-        foreach ($pesertaIds as $pesertaId) {
-            $pesertaId = (int) $pesertaId;
-
-            $existing = $this->praPemenangModel
-                ->where('peserta_id', $pesertaId)
-                ->where('hadiah_id', $hadiahId)
-                ->where('ronde_id', $rondeId)
-                ->first();
-
-            if ($existing) {
+        foreach ($valid as $pesertaId) {
+            if (isset($sudahAda[$pesertaId])) {
                 $skipped++;
 
                 continue;
@@ -299,10 +298,11 @@ class PraPemenang extends BaseController
                     $insertData['created_at'] = date('Y-m-d H:i:s');
                 }
 
-                $this->praPemenangModel->insert($insertData);
-                $added++;
+                // null = kombinasi sudah ada (unique D-05), dihitung "dilewati"
+                $this->praPemenangModel->tambah($insertData) === null ? $skipped++ : $added++;
             } catch (Exception $e) {
-                $errors[] = "Peserta ID {$pesertaId}: " . $e->getMessage();
+                log_message('error', 'Batch pra-pemenang peserta {id}: {msg}', ['id' => $pesertaId, 'msg' => $e->getMessage()]);
+                $errors[] = "Peserta ID {$pesertaId}: gagal disimpan";
             }
         }
 
@@ -315,6 +315,7 @@ class PraPemenang extends BaseController
                 'ronde_id'       => $rondeId,
                 'added'          => $added,
                 'skipped'        => $skipped,
+                'invalid'        => $invalid,
                 'total_selected' => count($pesertaIds),
             ]),
         ]);
@@ -323,12 +324,16 @@ class PraPemenang extends BaseController
         if ($skipped > 0) {
             $message .= ", {$skipped} dilewati (sudah ada)";
         }
+        if ($invalid > 0) {
+            $message .= ", {$invalid} dilewati (peserta tidak aktif / bukan acara ini)";
+        }
 
         return $this->response->setJSON([
             'success' => true,
             'message' => $message,
             'added'   => $added,
             'skipped' => $skipped,
+            'invalid' => $invalid,
             'errors'  => $errors,
         ]);
     }

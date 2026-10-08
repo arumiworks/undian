@@ -207,7 +207,7 @@ class PemenangModel extends Model
     {
         return $this->update($id, [
             'verified_at' => date('Y-m-d H:i:s'),
-            'verified_by' => $adminId,
+            'verified_by' => $adminId ? (int) $adminId : null, // admin.id (D-04)
         ]);
     }
 
