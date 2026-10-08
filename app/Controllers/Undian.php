@@ -2,461 +2,213 @@
 
 namespace App\Controllers;
 
-use App\Services\UndianService;
+use App\Models\AcaraModel;
 use App\Models\HadiahModel;
-use App\Models\RondeModel;
-use App\Models\PesertaModel;
-use App\Models\PemenangModel;
 use App\Models\PresetModel;
+use App\Models\RondeModel;
+use App\Services\UndianService;
 
+/**
+ * Persiapan & layar undian.
+ *
+ * Alur: /undian (persiapan: acara & layar → hadiah → ronde → tampilan)
+ *       → /undian/layar/{hadiah}/{ronde} (layar fullscreen 3D)
+ *       → start → stop (draw) di server.
+ */
 class Undian extends BaseController
 {
-    protected $undianService;
-    protected $hadiahModel;
-    protected $rondeModel;
-    protected $pesertaModel;
-    protected $pemenangModel;
-    protected $presetModel;
+    private UndianService $service;
+    private PresetModel $presetModel;
 
     public function __construct()
     {
-        $this->undianService = new UndianService();
-        $this->hadiahModel = new HadiahModel();
-        $this->rondeModel = new RondeModel();
-        $this->pesertaModel = new PesertaModel();
-        $this->pemenangModel = new PemenangModel();
-        $this->presetModel = new PresetModel();
+        $this->service     = new UndianService();
+        $this->presetModel = model(PresetModel::class);
     }
 
     /**
-     * Enhanced Wizard UI
+     * Halaman persiapan undian.
      */
     public function index()
     {
-        // Get hadiah with templates
-        $hadiah = $this->hadiahModel->getWithPemenangCount();
-
-        // Get active rounds
-        $ronde = $this->rondeModel->getActiveRonde();
-
-        // Get presets
-        $presets = $this->presetModel->getPublicPresets();
-        $popularPresets = $this->presetModel->getPopular(6);
-
-        // Get templates for quick setup
-        $db = \Config\Database::connect();
-        $templates = $db->table('hadiah_templates')
-            ->where('is_active', 1)
-            ->orderBy('category', 'ASC')
-            ->orderBy('name', 'ASC')
-            ->get()
-            ->getResultArray();
-
-        $data = [
-            'title' => 'Wizard Konfigurasi Undian',
-            'hadiah' => $hadiah,
-            'ronde' => $ronde,
-            'presets' => $presets,
-            'popularPresets' => $popularPresets,
-            'templates' => $templates,
-            'defaultPreset' => $this->presetModel->getDefaultConfig()
-        ];
-
-        return view('undian/wizard', $data);
-    }
-
-    /**
-     * Initialize undian with preset
-     */
-    public function initialize()
-    {
-        if (!$this->request->isAJAX()) {
-            return $this->response->setStatusCode(403);
+        $acara = acara_aktif();
+        if (! $acara) {
+            return redirect()->to('/acara')->with('error', 'Buat atau pilih acara terlebih dahulu.');
         }
 
-        $hadiahId = $this->request->getPost('hadiah_id');
-        $rondeId = $this->request->getPost('ronde_id');
-        $presetId = $this->request->getPost('preset_id');
-
-        try {
-            $initData = $this->undianService->initializeWithPreset($hadiahId, $rondeId, $presetId);
-
-            return $this->response->setJSON([
-                'success' => true,
-                'hadiah' => $initData['hadiah'],
-                'ronde' => $initData['ronde'],
-                'preset' => $initData['preset'],
-                'gridLayout' => $initData['gridLayout'],
-                'eligibleCount' => $initData['eligibleCount'],
-                'preselectedCount' => $initData['preselectedCount'],
-                'sessionData' => $initData['sessionData']
-            ]);
-        } catch (\Exception $e) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => $e->getMessage()
-            ]);
+        $hadiah = model(HadiahModel::class)->getWithPemenangCount();
+        foreach ($hadiah as &$h) {
+            $h['sisa_kuota'] = max(0, (int) $h['jumlah_default'] - (int) $h['total_pemenang']);
         }
-    }
+        unset($h);
 
-    /**
-     * Enhanced fullscreen view
-     */
-    public function fullscreen($hadiahId, $rondeId)
-    {
-        $hadiah = $this->hadiahModel->find($hadiahId);
-        $ronde = $this->rondeModel->find($rondeId);
-
-        if (!$hadiah || !$ronde) {
-            return redirect()->to('/undian')->with('error', 'Data tidak valid');
-        }
-
-        // Get preset
-        $presetId = $this->request->getGet('preset') ?? $hadiah['preset_id'];
-        $preset = null;
-
-        if ($presetId) {
-            $preset = $this->presetModel->getWithAssets($presetId);
-        }
-
-        if (!$preset) {
-            $preset = [
-                'config' => $this->presetModel->getDefaultConfig(),
-                'name' => 'Default'
-            ];
-        }
-
-        // Initialize service with preset
-        // benar: gunakan setter publik
-        $this->undianService->setCurrentPreset($preset);
-
-        // Get grid layout
-        $gridLayout = $this->undianService->calculateGridLayout($hadiah['jumlah_default']);
-
-        // Check eligibility
-        $eligibleCount = $this->undianService->countEligibleCandidates($hadiahId, $rondeId);
-        $preselectedCount = $this->undianService->countPreselected($hadiahId, $rondeId);
-
-        $data = [
-            'title' => 'Undian ' . $hadiah['nama'],
-            'hadiah' => $hadiah,
-            'ronde' => $ronde,
-            'preset' => $preset,
-            'gridLayout' => $gridLayout,
-            'eligibleCount' => $eligibleCount,
-            'preselectedCount' => $preselectedCount,
-            'csrfToken' => csrf_hash(),
-            'csrfName' => csrf_token()
-        ];
-
-        return view('undian/layar_fullscreen', $data);
-    }
-
-    /**
-     * Start undian with animation
-     */
-    public function start()
-    {
-        if (!$this->request->isAJAX()) {
-            return $this->response->setStatusCode(403);
-        }
-
-        $hadiahId = $this->request->getPost('hadiah_id');
-        $rondeId = $this->request->getPost('ronde_id');
-
-        $sessionData = [
-            'undian_id' => uniqid('undian_'),
-            'hadiah_id' => $hadiahId,
-            'ronde_id' => $rondeId,
-            'preset_id' => $this->request->getPost('preset_id'),
-            'started_at' => microtime(true),
-            'status' => 'running'
-        ];
-
-        $result = $this->undianService->startUndian($sessionData);
-
-        return $this->response->setJSON($result);
-    }
-
-    /**
-     * Get animation candidates
-     */
-    public function getCandidates()
-    {
-        if (!$this->request->isAJAX()) {
-            return $this->response->setStatusCode(403);
-        }
-
-        $hadiahId = session()->get('undian_session')['hadiah_id'] ?? $this->request->getGet('hadiah_id');
-        $rondeId = session()->get('undian_session')['ronde_id'] ?? $this->request->getGet('ronde_id');
-
-        $candidates = $this->undianService->getAnimationCandidates($hadiahId, $rondeId);
-
-        return $this->response->setJSON([
-            'success' => true,
-            'candidates' => $candidates,
-            'total' => count($candidates)
+        return view('undian/persiapan', [
+            'title'      => 'Persiapan Undian',
+            'acara'      => $acara,
+            'stage'      => AcaraModel::stageSpec($acara),
+            'hadiah'     => $hadiah,
+            'ronde'      => model(RondeModel::class)->where('status !=', 'closed')->orderBy('urutan', 'ASC')->findAll(),
+            'presets'    => $this->presetModel->select('id, name, is_default, config')->orderBy('is_default', 'DESC')->orderBy('name')->findAll(),
+            'lock'       => $this->service->lockStatus((int) $acara['id']),
+            'jenisLayar' => AcaraModel::JENIS_LAYAR,
         ]);
     }
 
     /**
-     * Stop with reveal one by one
+     * Ringkasan hadiah + ronde (AJAX dari halaman persiapan).
      */
+    public function info()
+    {
+        $acaraId = acara_aktif_id();
+        $hadiah  = $this->service->hadiah((int) $this->request->getGet('hadiah_id'), $acaraId);
+        $ronde   = $this->service->ronde((int) $this->request->getGet('ronde_id'), (int) $acaraId);
+
+        if (! $hadiah) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Hadiah tidak ditemukan']);
+        }
+
+        return $this->response->setJSON([
+            'success'     => true,
+            'sisa_kuota'  => $hadiah['sisa_kuota'],
+            'eligible'    => $this->service->countEligible($hadiah),
+            'praPemenang' => $ronde ? $this->service->countPraPemenang($hadiah, (int) $ronde['id']) : 0,
+        ]);
+    }
+
+    /**
+     * Layar undian fullscreen.
+     */
+    public function layar(int $hadiahId, int $rondeId)
+    {
+        $acara  = acara_aktif();
+        $hadiah = $acara ? $this->service->hadiah($hadiahId, (int) $acara['id']) : null;
+        $ronde  = $acara ? $this->service->ronde($rondeId, (int) $acara['id']) : null;
+
+        if (! $hadiah || ! $ronde) {
+            return redirect()->to('/undian')->with('error', 'Hadiah/ronde tidak ditemukan di acara aktif.');
+        }
+
+        $presetParam = $this->request->getGet('preset');
+        $preset      = $this->service->resolvePreset($presetParam ? (int) $presetParam : null, $hadiah, $acara);
+
+        // Override tampilan sekali pakai dari halaman persiapan (tidak disimpan)
+        $override = json_decode((string) $this->request->getGet('tampilan'), true);
+        if (is_array($override)) {
+            $preset['config'] = array_replace_recursive($preset['config'], $override);
+        }
+
+        return view('undian/layar', [
+            'acara'       => $acara,
+            'stage'       => AcaraModel::stageSpec($acara),
+            'hadiah'      => $hadiah,
+            'ronde'       => $ronde,
+            'preset'      => $preset,
+            'eligible'    => $this->service->countEligible($hadiah),
+            'praPemenang' => $this->service->countPraPemenang($hadiah, $rondeId),
+        ]);
+    }
+
+    public function start()
+    {
+        $acaraId = acara_aktif_id();
+        if ($acaraId === null) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Tidak ada acara aktif']);
+        }
+
+        $presetId = $this->request->getPost('preset_id');
+
+        return $this->response->setJSON($this->service->start(
+            $acaraId,
+            (int) $this->request->getPost('hadiah_id'),
+            (int) $this->request->getPost('ronde_id'),
+            $presetId ? (int) $presetId : null,
+            session('admin_id') ? (int) session('admin_id') : null,
+        ));
+    }
+
+    /**
+     * Hentikan & tentukan pemenang. mode=one (buka satu per satu) atau all.
+     * Server selalu menentukan semua pemenang sekaligus; mode hanya
+     * mengatur cara layar membukanya.
+     */
+    public function stop()
+    {
+        return $this->draw($this->request->getPost('mode') === 'one' ? 'one' : 'all');
+    }
+
     public function stopOne()
     {
-        if (!$this->request->isAJAX()) {
-            return $this->response->setStatusCode(403);
-        }
-
-        $sessionData = session()->get('undian_session');
-        if (!$sessionData) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Sesi tidak valid'
-            ]);
-        }
-
-        $result = $this->undianService->executeDrawWithAnimation(
-            $sessionData['hadiah_id'],
-            $sessionData['ronde_id'],
-            'one'
-        );
-
-        // Clear session
-        session()->remove('undian_session');
-
-        // Format for frontend
-        if ($result['success']) {
-            $sequence = [];
-            foreach ($result['winners'] as $winner) {
-                $sequence[] = [
-                    'id' => $winner['id'],
-                    'nama' => $winner['peserta']['nama'],
-                    'token' => $winner['display_token'],
-                    'display' => $winner['display_token'],
-                    'urutan' => $winner['urutan_ke'],
-                    'index' => $winner['urutan_ke'],
-                    'animation_data' => $winner['animation_data']
-                ];
-            }
-
-            $result['sequence'] = $sequence;
-        }
-
-        return $this->response->setJSON($result);
+        return $this->draw('one');
     }
 
-    /**
-     * Stop with reveal all at once
-     */
     public function stopAll()
     {
-        if (!$this->request->isAJAX()) {
-            return $this->response->setStatusCode(403);
-        }
+        return $this->draw('all');
+    }
 
-        $sessionData = session()->get('undian_session');
-        if (!$sessionData) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Sesi tidak valid'
-            ]);
-        }
-
-        $result = $this->undianService->executeDrawWithAnimation(
-            $sessionData['hadiah_id'],
-            $sessionData['ronde_id'],
-            'all'
-        );
-
-        // Clear session
-        session()->remove('undian_session');
-
-        // Format for frontend
-        if ($result['success']) {
-            $winners = [];
-            foreach ($result['winners'] as $winner) {
-                $winners[] = [
-                    'id' => $winner['id'],
-                    'nama' => $winner['peserta']['nama'],
-                    'token' => $winner['display_token'],
-                    'display' => $winner['display_token'],
-                    'urutan' => $winner['urutan_ke'],
-                    'index' => $winner['urutan_ke'],
-                    'animation_data' => $winner['animation_data']
-                ];
-            }
-
-            $result['winners'] = $winners;
-        }
-
-        return $this->response->setJSON($result);
+    private function draw(string $mode)
+    {
+        return $this->response->setJSON($this->service->draw(
+            $this->request->getPost('token'),
+            session('admin_id') ? (int) session('admin_id') : null,
+            $mode,
+        ));
     }
 
     /**
-     * Release lock
+     * Batalkan sesi berjalan (tanpa pemenang) atau, dengan force=1,
+     * lepas paksa kunci acara (mis. browser operator tertutup saat undian).
      */
     public function releaseLock()
     {
-        if (!$this->request->isAJAX()) {
-            return $this->response->setStatusCode(403);
+        $adminId = session('admin_id') ? (int) session('admin_id') : null;
+
+        if ($this->request->getPost('force')) {
+            $acaraId = acara_aktif_id();
+            if ($acaraId !== null) {
+                $this->service->releaseLock($acaraId);
+                model(\App\Models\AuditLogModel::class)->insert([
+                    'admin_id' => $adminId,
+                    'aksi'     => 'UNDIAN_LEPAS_KUNCI',
+                    'detail'   => json_encode(['acara_id' => $acaraId]),
+                ]);
+            }
+        } else {
+            $this->service->cancel($this->request->getPost('token'), $adminId);
         }
 
-        $this->undianService->releaseLock();
-        session()->remove('undian_session');
-
-        return $this->response->setJSON([
-            'success' => true,
-            'message' => 'Lock released'
-        ]);
+        return $this->response->setJSON(['success' => true]);
     }
 
-    /**
-     * Get undian status
-     */
     public function status()
     {
-        if (!$this->request->isAJAX()) {
-            return $this->response->setStatusCode(403);
-        }
+        $acaraId = acara_aktif_id();
 
-        $lockStatus = $this->undianService->checkLockStatus();
-        $sessionData = session()->get('undian_session');
-
-        return $this->response->setJSON([
-            'locked' => $lockStatus['locked'],
-            'is_mine' => $lockStatus['is_mine'] ?? false,
-            'undian_aktif' => !empty($sessionData),
-            'session_data' => $sessionData
-        ]);
+        return $this->response->setJSON($acaraId ? $this->service->lockStatus($acaraId, session('undian_session')['token'] ?? null) : ['locked' => false]);
     }
 
     /**
-     * Preview with custom settings
-     */
-    public function preview()
-    {
-        if (!$this->request->isAJAX()) {
-            return $this->response->setStatusCode(403);
-        }
-
-        $settings = $this->request->getPost('settings');
-        $hadiahId = $this->request->getPost('hadiah_id');
-
-        $hadiah = $this->hadiahModel->find($hadiahId);
-        if (!$hadiah) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Hadiah tidak ditemukan'
-            ]);
-        }
-
-        // Parse settings
-        $config = is_string($settings) ? json_decode($settings, true) : $settings;
-
-        // Generate preview data
-        $gridLayout = $this->calculatePreviewGrid($hadiah['jumlah_default'], $config);
-
-        return $this->response->setJSON([
-            'success' => true,
-            'gridLayout' => $gridLayout,
-            'config' => $config
-        ]);
-    }
-
-    /**
-     * Save custom preset
+     * Simpan tampilan sebagai preset baru (dari halaman persiapan).
      */
     public function savePreset()
     {
-        if (!$this->request->isAJAX()) {
-            return $this->response->setStatusCode(403);
+        $name   = trim((string) $this->request->getPost('name'));
+        $config = json_decode((string) $this->request->getPost('config'), true);
+
+        if ($name === '' || ! is_array($config)) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Nama dan konfigurasi wajib diisi']);
         }
 
-        $data = [
-            'name' => $this->request->getPost('name'),
-            'config' => $this->request->getPost('config'),
-            'animation_config' => $this->request->getPost('animation_config'),
-            'sound_config' => $this->request->getPost('sound_config'),
-            'ui_config' => $this->request->getPost('ui_config'),
-            'author_id' => session()->get('admin_id'),
-            'is_public' => $this->request->getPost('is_public') ? 1 : 0
-        ];
-
-        $result = $this->presetModel->saveWithConfigs($data);
-
-        if ($result) {
-            return $this->response->setJSON([
-                'success' => true,
-                'message' => 'Preset berhasil disimpan',
-                'preset_id' => $result
-            ]);
-        }
-
-        return $this->response->setJSON([
-            'success' => false,
-            'message' => 'Gagal menyimpan preset'
+        $base = $this->presetModel->getDefaultConfig();
+        $id   = $this->presetModel->saveWithConfigs([
+            'name'      => mb_substr($name, 0, 191),
+            'config'    => array_replace_recursive($base, $config),
+            'author_id' => session('admin_id'),
+            'is_public' => 1,
         ]);
-    }
 
-    /**
-     * Clone existing preset
-     */
-    public function clonePreset($presetId)
-    {
-        if (!$this->request->isAJAX()) {
-            return $this->response->setStatusCode(403);
-        }
-
-        $newName = $this->request->getPost('name') ?? 'Copy of Preset';
-        $authorId = session()->get('admin_id');
-
-        $result = $this->presetModel->clonePreset($presetId, $newName, $authorId);
-
-        if ($result) {
-            return $this->response->setJSON([
-                'success' => true,
-                'message' => 'Preset berhasil diduplikasi',
-                'preset_id' => $result
-            ]);
-        }
-
-        return $this->response->setJSON([
-            'success' => false,
-            'message' => 'Gagal menduplikasi preset'
-        ]);
-    }
-
-    /**
-     * Calculate preview grid
-     */
-    private function calculatePreviewGrid($totalBoxes, $config)
-    {
-        $layout = $config['layout'] ?? [];
-        $cols = $layout['gridCols'] ?? 3;
-        $autoFill = $layout['autoFillDummy'] ?? true;
-
-        $rows = ceil($totalBoxes / $cols);
-        $totalWithDummy = $autoFill ? $rows * $cols : $totalBoxes;
-        $dummyCount = $totalWithDummy - $totalBoxes;
-
-        $positions = [];
-        for ($i = 0; $i < $totalWithDummy; $i++) {
-            $positions[] = [
-                'index' => $i + 1,
-                'row' => floor($i / $cols),
-                'col' => $i % $cols,
-                'isDummy' => $i >= $totalBoxes
-            ];
-        }
-
-        return [
-            'cols' => $cols,
-            'rows' => $rows,
-            'totalBoxes' => $totalBoxes,
-            'totalWithDummy' => $totalWithDummy,
-            'dummyCount' => $dummyCount,
-            'positions' => $positions
-        ];
+        return $this->response->setJSON($id
+            ? ['success' => true, 'message' => 'Preset disimpan', 'preset_id' => $id]
+            : ['success' => false, 'message' => 'Gagal menyimpan preset']);
     }
 }

@@ -1,0 +1,1 @@
+Babylon.js 9.27.0 (npm: babylonjs@9.27.0) — UMD build, global BABYLON. Apache-2.0.

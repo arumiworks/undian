@@ -392,8 +392,6 @@
         }, 60000); // Check every minute
     </script>
     
-    <!-- Custom JavaScript -->
-    <script src="<?= base_url('assets/js/undian.js') ?>"></script>
     
     <!-- Additional JavaScript from views -->
     <?php if(isset($js)): ?>
