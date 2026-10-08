@@ -7,6 +7,9 @@
  *              ditentukan server, layar membuka satu per satu tiap tombol S
  *  - Buka semua: POST /undian/stop (mode=all) bila belum, lalu buka sisanya
  *  - Batal   : POST /undian/release-lock → putaran dibatalkan tanpa pemenang
+ *  - Layar publik (/tayang/{token}) mengikuti lewat server: start/stop/batal
+ *    disiarkan oleh UndianService; layar ini menambah POST /undian/tayang
+ *    (aksi=siap saat dibuka, aksi=buka tiap pemenang dibuka satu per satu).
  *
  * Mode pratinjau (?preview=1): tanpa panel & API, menampilkan demo dan
  * menerima konfigurasi baru via postMessage dari halaman persiapan.
@@ -148,6 +151,7 @@
 
         initSounds();
         bindUi();
+        siarkan({ aksi: 'siap', hadiah_id: CFG.hadiah.id, ronde_id: CFG.ronde.id, preset_id: CFG.preset.id || '', tampilan: JSON.stringify(CFG.preset.config || {}) });
         setStatus(CFG.hadiah.sisa > 0 ? 'Siap diundi' : 'Kuota hadiah sudah penuh');
         updateButtons();
     }
@@ -195,6 +199,17 @@
         return res.json();
     }
 
+    /**
+     * Siaran ke layar publik (/tayang/{token}) — pelengkap, kegagalannya diabaikan.
+     * Kontrak: aksi=siap saat layar hadiah dibuka; aksi=buka&dibuka=n setiap kali
+     * pemenang ke-n tampil (start/stop/batal sudah disiarkan server). Bukan untuk
+     * pratinjau/gladi (hasilnya tidak resmi).
+     */
+    function siarkan(data) {
+        if (CFG.preview || CFG.gladi) return;
+        api('/tayang', data).catch(() => {});
+    }
+
     // ------------------------------------------------------------------
     // Alur undian
     // ------------------------------------------------------------------
@@ -217,7 +232,7 @@
         state = 'starting';
         updateButtons();
         try {
-            const res = await api('/start', { hadiah_id: CFG.hadiah.id, ronde_id: CFG.ronde.id, preset_id: CFG.preset.id || '' });
+            const res = await api('/start', { hadiah_id: CFG.hadiah.id, ronde_id: CFG.ronde.id, preset_id: CFG.preset.id || '', tampilan: JSON.stringify(CFG.preset.config || {}) });
             if (!res.success) throw new Error(res.message || 'Gagal memulai undian');
             token = res.token;
             winners = null;
@@ -265,6 +280,7 @@
         if (!(await fetchWinners('one'))) return;
         if (revealed >= winners.length) return;
         const i = revealed++;
+        siarkan({ aksi: 'buka', dibuka: revealed });
         updateButtons();
         setStatus(`Pemenang ${i + 1} dari ${winners.length}`);
         await scene.reveal(i, winners[i], { onFlip: () => play('reveal') });
@@ -277,6 +293,7 @@
         if (!(await fetchWinners('all'))) return;
         const start = revealed;
         revealed = winners.length;
+        siarkan({ aksi: 'buka', dibuka: revealed }); // mode=all: server sudah mencatat semua dibuka (diabaikan)
         updateButtons();
         setStatus('Selamat kepada para pemenang!');
         const step = Math.max(40, Math.min(opsi.jedaBuka, 2400 / Math.max(1, winners.length - start)));

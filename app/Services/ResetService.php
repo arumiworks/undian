@@ -29,10 +29,10 @@ class ResetService
      * Urutan hapus: anak dulu baru induk.
      */
     private const TABLES = [
-        'hasil' => ['pemenang', 'undian_lock', 'preset_usage'],
-        'data'  => ['pemenang', 'undian_lock', 'preset_usage', 'pra_pemenang', 'peserta', 'hadiah', 'ronde'],
+        'hasil' => ['pemenang', 'undian_lock', 'undian_siaran', 'preset_usage'],
+        'data'  => ['pemenang', 'undian_lock', 'undian_siaran', 'preset_usage', 'pra_pemenang', 'peserta', 'hadiah', 'ronde'],
         'semua' => [
-            'pemenang', 'undian_lock', 'preset_usage', 'pra_pemenang', 'peserta', 'hadiah', 'ronde',
+            'pemenang', 'undian_lock', 'undian_siaran', 'preset_usage', 'pra_pemenang', 'peserta', 'hadiah', 'ronde',
             'acara', 'preset_assets', 'presets', 'hadiah_templates', 'brands', 'audit_log',
         ],
     ];
@@ -201,6 +201,7 @@ class ResetService
     {
         switch ($table) {
             case 'undian_lock':
+            case 'undian_siaran':
                 $builder->where('acara_id', $acaraId);
                 break;
 

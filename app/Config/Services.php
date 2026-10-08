@@ -6,6 +6,7 @@ use App\Models\PesertaModel;
 use App\Services\ImportPesertaService;
 use App\Services\LoginThrottle;
 use App\Services\ResetService;
+use App\Services\SiaranService;
 use App\Services\UndianService;
 use App\Services\UploadService;
 use CodeIgniter\Config\BaseService;
@@ -65,5 +66,17 @@ class Services extends BaseService
         }
 
         return new LoginThrottle();
+    }
+
+    /**
+     * Siaran keadaan undian untuk layar publik read-only (`/tayang/{token}`).
+     */
+    public static function siaran(bool $getShared = true): SiaranService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('siaran');
+        }
+
+        return new SiaranService();
     }
 }
