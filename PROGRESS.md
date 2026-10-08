@@ -96,7 +96,8 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #5).
 - [x] Hapus `docs/catatan-desain/` (catatan CSS layar lama, K-14) & `docs/SETUP_LARAGON.md` (rujukan ke Dokumen 3)
 - [x] Hapus test contoh bawaan CodeIgniter (`Example*`, `tests/README.md`)
 - [x] `CLAUDE.md`: tabel per acara vs global, vendor manual, cara menjalankan test DB
-- [ ] *(keputusan pengguna)* Gambar/suara lama di `public/uploads/` (±17 MB, tidak dirujuk kode) — lihat [Keputusan tertunda](#keputusan-tertunda)
+- [x] Gambar/suara lama di `public/uploads/` (±17 MB, tidak dirujuk kode) **tetap disimpan** — diputuskan pengguna 2026-10-08 (lihat [Keputusan](#keputusan))
+- [x] Lisensi: `LICENSE` proprietary, `composer.json` `"license": "proprietary"`, `THIRD_PARTY_NOTICES.md` (PR #8)
 
 ---
 
@@ -171,11 +172,12 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 ---
 
-## Keputusan tertunda
+## Keputusan
 
 | Topik | Fakta | Pilihan |
 |---|---|---|
-| `public/uploads/` lama (30 berkas, ±17 MB) | Tidak dirujuk kode maupun `DemoSeeder`; 10 berkas latar 958 KB identik isinya. Disimpan berdasar K-03b. | (a) biarkan; (b) hapus dari git — **ikut terhapus di laptop operator saat `update.bat`**, gambar hadiah lama di DB jadi rusak; (c) pindah ke `docs/contoh-media/` & isi `DemoSeeder` |
+| `public/uploads/` lama (30 berkas, ±17 MB) | Tidak dirujuk kode maupun `DemoSeeder`; 10 berkas latar 958 KB identik isinya. Menghapusnya dari git ikut menghapusnya di laptop operator saat `update.bat`. | **Dibiarkan** (2026-10-08, menguatkan K-03b) |
+| Lisensi repo | `LICENSE` lama = MIT bawaan appstarter CodeIgniter, `composer.json` `"MIT"` — bertentangan dengan repo private & turunan Midone komersial. | **Proprietary** (2026-10-08); teks MIT CodeIgniter dipindah ke `THIRD_PARTY_NOTICES.md` |
 
 ---
 
@@ -183,6 +185,7 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-08 | [#8](https://github.com/arumiforge/undian/pull/8) | Lisensi proprietary + `THIRD_PARTY_NOTICES.md`; keputusan `public/uploads/` lama |
 | 2026-10-08 | [#7](https://github.com/arumiforge/undian/pull/7) | Pembersihan repo, koreksi `CLAUDE.md`/`PROGRESS.md` |
 | 2026-10-08 | [#6](https://github.com/arumiforge/undian/pull/6) | `PROGRESS.md` (checklist tahap), `CLAUDE.md` diperbarui |
 | 2026-10-08 | [#5](https://github.com/arumiforge/undian/pull/5) | UI-2 penyeragaman halaman, B-17, fix `template_id` |
