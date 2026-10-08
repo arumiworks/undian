@@ -76,7 +76,7 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #15).
 ## UI-1 — Panel admin Midone, tanpa CDN ✅ (PR #4)
 
 - [x] Audit keamanan template Midone (Dokumen 4 §3)
-- [x] Tailwind 3.4 build lokal (`resources/midone`) → `public/assets/css/admin.css` (O-08)
+- [x] Tailwind 3.4 (kini 4.3, PR #16) build lokal (`resources/midone`) → `public/assets/css/admin.css` (O-08)
 - [x] Semua library admin lokal & dipin (Font Awesome, SweetAlert2, jQuery, Select2, Flatpickr, Alpine)
 - [x] Navbar Enigma, menu mobile, login baru
 - [x] `CLAUDE.md` sebagai memori proyek
@@ -289,7 +289,11 @@ Keputusan K-19…K-27 (Dokumen 5 §8) perlu dikonfirmasi pengguna sebelum/selama
       filter sama dengan Excel, per hadiah, kop acara, nomor halaman, kontak disamarkan, `?kontak=1` arsip panitia)
       + kartu PNG 16:9/1:1 digambar di browser (`pemenang/hasil/<id>`, `assets/js/kartu-hasil.js`).
       Test: `tests/database/PemenangRekapTest.php`, `tests/unit/RekapHasilTest.php`
-- [ ] Migrasi Tailwind 4 (menutup advisory dev `braces`/`postcss-selector-parser`)
+- [x] Migrasi Tailwind 4 (menutup advisory dev `braces`/`postcss-selector-parser`) (PR #16): Tailwind CSS 4.3.3 via
+      `@tailwindcss/postcss` + `postcss-cli` 12 (Node 22+), konfigurasi `@theme` di CSS (palet hex v3, tanpa
+      `tailwind.config.js`), tanpa cascade layer, kompat v3 (`compat-v3*.css`: border, placeholder, ring, `space-*`,
+      `divide-*`); ganti nama kelas v4 di 19 view; `npm audit` (termasuk dev) 0 kerentanan; dibandingkan piksel
+      30 halaman × 1440/390 px — tampilan sama. *(CLI `@tailwindcss/cli` tidak dipakai: masih membawa `braces`.)*
 
 ---
 
@@ -306,7 +310,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8) perlu dikonfirmasi pengguna sebelum/selama
 
 | Tanggal | PR | Isi |
 |---|---|---|
-| 2026-10-08 | [#16](https://github.com/arumiforge/undian/pull/16) | Backlog: export PDF pemenang (dompdf 3) & kartu hasil PNG per hadiah; perbaikan migrasi D-05 di MySQL 8.4; dokumen untuk PR #15 |
+| 2026-10-08 | [#16](https://github.com/arumiforge/undian/pull/16) | Backlog: export PDF pemenang (dompdf 3) & kartu hasil PNG per hadiah; migrasi Tailwind CSS 4.3 (`npm audit` dev bersih, tampilan identik); perbaikan migrasi D-05 di MySQL 8.4; dokumen untuk PR #15 |
 | 2026-10-08 | [#15](https://github.com/arumiforge/undian/pull/15) | Backlog skema: hapus tabel/view/trigger lama (D-02/K-12), `verified_by` INT + FK admin & FK ronde (D-04), unique pra-pemenang (D-05), `admin.role` (D-06) — migrasi 000005–000008 |
 | 2026-10-08 | [#14](https://github.com/arumiforge/undian/pull/14) | Rencana Batch R: Dokumen 5 `05-RENCANA-PERUBAHAN-LAYAR.md` (R-01…R-24, keputusan K-19…K-27), checklist Batch R |
 | 2026-10-08 | [#13](https://github.com/arumiforge/undian/pull/13) | Backlog: modul Preset Tampilan (CRUD, pratinjau, duplikat, default), preset per hadiah, kontrol tampilan bersama, config preset disaring di server; perbaikan test bergantung urutan (`security`) |

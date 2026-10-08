@@ -42,6 +42,11 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 - `CHANGELOG.md` ini.
 
 ### Diubah
+- Build CSS panel admin pindah ke **Tailwind CSS 4.3.3** (`@tailwindcss/postcss`, Node 22+); konfigurasi di CSS
+  (`resources/midone/src/css/tailwind/theme.css`), `tailwind.config.js` dihapus. Tampilan tidak berubah (diuji
+  piksel). Kelas berganti nama di view: `shadow-sm`→`shadow-xs`, `shadow`→`shadow-sm`, `rounded-sm`→`rounded-xs`,
+  `rounded`→`rounded-sm`, `outline-none`→`outline-hidden`, `backdrop-blur`→`backdrop-blur-sm`,
+  `bg-gradient-to-*`→`bg-linear-to-*`. Panel admin butuh Chrome/Edge 111+, Safari 16.4+, Firefox 128+.
 - `pemenang.verified_by` kini INT berisi `admin.id` (dulu VARCHAR); nilai lama tidak valid menjadi NULL (D-04).
 - Tambah pra-pemenang massal melewati peserta tidak aktif / dari acara lain dan id ganda, dengan laporan jumlahnya.
 - Kontrol tampilan Persiapan Undian & form Preset memakai komponen bersama
@@ -49,6 +54,10 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
   `.preview-frame` pindah ke `ui.css`.
 - Config preset yang disimpan (form Preset & "Simpan sebagai preset") disaring di server lewat
   `PresetModel::rapikanConfig()` — hanya opsi UI yang sah (`PresetModel::OPSI_UI`); nama preset unik.
+
+### Keamanan
+- Advisory dev `braces`/`micromatch`/`postcss-selector-parser` (build CSS) tertutup oleh migrasi Tailwind 4 —
+  `npm audit` termasuk dev: 0 kerentanan.
 
 ### Dihapus
 - Tabel `animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view

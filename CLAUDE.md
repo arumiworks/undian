@@ -10,8 +10,8 @@ Aplikasi undian (lucky draw) untuk acara: kelola peserta, hadiah, ronde, pra-pem
 lalu tampilkan undian 3D di monitor/proyektor/videotron. Dipakai offline di laptop
 operator (Laragon, Windows) yang tersambung ke layar acara.
 
-Stack: CodeIgniter 4.7 · PHP 8.2+ · MySQL 8.4 (MariaDB 10.11 juga jalan) · Tailwind 3.4
-(build lokal, tema Midone *Enigma*) · Babylon.js 9.27.0 · GSAP 3.13.0 · Howler 2.2.4.
+Stack: CodeIgniter 4.7 · PHP 8.2+ · MySQL 8.4 (MariaDB 10.11 juga jalan) · Tailwind 4.3
+(build lokal `@tailwindcss/postcss`, Node 22+, tema Midone *Enigma*) · Babylon.js 9.27.0 · GSAP 3.13.0 · Howler 2.2.4.
 Repo **private** (`arumiforge/undian`), branch utama `main`. Lisensi **proprietary** ([`LICENSE`](LICENSE));
 lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — perbarui saat menambah/naik versi library.
 
@@ -39,7 +39,7 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `app/Views/` | halaman admin `extend('layout/admin')`; partial bersama di `layout/` (`admin`, `head_assets`, `flash`) & `navbar/` |
 | `public/assets/js/undian/` | layar undian 3D: `scene3d.js`, `layar.js`, `stage.js`, `tema.js`, `persiapan.js`, `opsi-tampilan.js` (kontrol tampilan bersama Persiapan & Preset, markup `undian/_opsi_tampilan.php`) |
 | `app/Models/PresetModel.php` | preset tampilan (global): `getDefaultConfig()`, `rapikanConfig()` — **semua** config preset yang disimpan lewat sini (hanya kunci `OPSI_UI`), `jadikanDefault()` (satu default), urutan pakai di `UndianService::resolvePreset()` |
-| `resources/midone/` | sumber CSS admin (turunan Midone yang dibersihkan) + skrip salin vendor |
+| `resources/midone/` | sumber CSS admin (turunan Midone; Tailwind 4 lewat `@tailwindcss/postcss`, Node 22+: tema `@theme` di `src/css/tailwind/theme.css`, warna `:root` di `src/css/base/_tema.css`, `@source`/`@plugin` di `src/css/app.css`, perilaku v3 di `compat-v3*.css`) + skrip salin vendor |
 | `deploy/laragon/` | `install.bat`, `update.bat`, `menu.bat` |
 | `public/assets/sounds/*.mp3` | suara layar; nama file dirangkai di `layar.js` (`CFG.sounds + n + '.mp3'`) — grep nama file tidak akan menemukannya |
 | `public/uploads/` | unggahan runtime (hadiah, template, avatar); isi lama dari server asal **sengaja tetap di-commit** — jangan dihapus (keputusan pengguna, K-03b) |
@@ -122,7 +122,13 @@ flash, footer, toast). Kerangka halaman baru:
 - Form berbagi markup tambah/edit → partial `_form.php` (contoh: `brand/_form.php`).
 - **Setelah menambah/mengubah kelas Tailwind di view atau JS: `cd resources/midone && npm run build:css`**
   lalu commit `public/assets/css/admin.css`. Tanpa build, kelas baru tidak berlaku.
-  Kelas yang dirangkai dinamis (`` `bg-${x}-100` ``) → tambahkan ke `safelist`.
+  Kelas yang dirangkai dinamis (`` `bg-${x}-100` ``) → daftarkan lengkap dengan
+  `@source inline("bg-red-100 bg-lime-100")` di `resources/midone/src/css/app.css` (pengganti `safelist`).
+- Tailwind 4: pakai nama kelas v4 — `shadow-xs` (dulu `shadow-sm`), `shadow-sm` (dulu `shadow`),
+  `rounded-xs`/`rounded-sm` (dulu `rounded-sm`/`rounded`), `outline-hidden` (dulu `outline-none`),
+  `bg-linear-to-*` (dulu `bg-gradient-to-*`), `ring-3` (dulu `ring`). Di CSS sumber jangan pakai
+  `@layer` (CSS vendor & `<style>` view akan selalu menang), `@apply` hanya untuk utilitas. Browser minimum
+  Chrome/Edge 111, Safari 16.4, Firefox 128.
 - Escape semua output (`esc()`, konteks `'attr'`/`'js'` bila perlu); jangan echo flashdata/input mentah.
 - Ikon: Font Awesome 6 (lokal). Font: Inter lokal (`public/assets/fonts/fonts.css`).
 - Halaman di luar layout: `auth/login.php` (layout login sendiri), `undian/layar.php` &
@@ -141,7 +147,7 @@ composer cs-fix                      # rapikan gaya kode (php-cs-fixer, CodeIgni
 env database.tests.DBDriver=MySQLi database.tests.hostname=localhost database.tests.database=tests \
     database.tests.username=tests_user database.tests.password= database.tests.DBPrefix= \
     UNDIAN_TEST_DB_WAJIB=1 vendor/bin/phpunit
-cd resources/midone && npm ci && npm run build   # CSS admin + vendor lokal
+cd resources/midone && npm ci && npm run build   # CSS admin + vendor lokal (Node 22+)
 ```
 
 Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
@@ -166,6 +172,10 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-08 — Migrasi Tailwind 4** (PR #16, backlog): Tailwind CSS 4.3.3 lewat `@tailwindcss/postcss` + `postcss-cli` 12
+  (Node 22+); `tailwind.config.js` → `@theme` di `src/css/tailwind/theme.css` (palet hex v3 agar warna identik); tanpa
+  cascade layer; `compat-v3*.css` mempertahankan perilaku v3 (border, placeholder, ring, `space-*`, `divide-*`). Kelas v4
+  berganti nama di 19 view. `npm audit` (termasuk dev) 0. Diuji piksel 30 halaman × 1440/390 px terhadap build v3.
 - **2026-10-08 — Export PDF & kartu hasil PNG** (PR #16, backlog): `Pemenang::exportPdf()` (dompdf 3, per hadiah,
   kontak disamarkan, `?kontak=1`), `Pemenang::hasilHadiah()` JSON + `kartu-hasil.js`, `BaseController::unduhPdf()`.
   `acara_aktif()` punya cache statis per proses yang bisa basi di test → kop dokumen membaca acara dari DB.
@@ -233,8 +243,5 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 Daftar lengkap & status per butir: [`PROGRESS.md`](PROGRESS.md). Yang paling penting:
 
-- DB hasil upgrade dari server lama masih menyimpan tabel tak terpakai (D-02/K-12).
 - **Uji nyata di Laragon & UAT** (Tahap 1 & 8) belum — butuh pengguna di laptop operator.
 - AJAX setelah sesi habis menerima redirect 302 ke `/login` (bukan 401 JSON) → pesan galat generik di halaman.
-- Dev deps Tailwind 3 punya advisory `braces`/`postcss-selector-parser` (build-time saja);
-  solusi penuh = migrasi Tailwind 4.
