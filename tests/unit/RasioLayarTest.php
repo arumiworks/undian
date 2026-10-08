@@ -10,26 +10,32 @@ use PHPUnit\Framework\Attributes\DataProvider;
 final class RasioLayarTest extends CIUnitTestCase
 {
     /**
-     * @return iterable<string, array{0: float, 1: float, 2: array{0: float, 1: float}}>
-     */
-    public static function provideSederhanakan(): iterable
-    {
-        yield 'full hd'          => [1920, 1080, [16.0, 9.0]];
-        yield 'portrait'         => [1080, 1920, [9.0, 16.0]];
-        yield 'dua layar'        => [3840, 1080, [32.0, 9.0]];
-        yield 'videotron 8x3 m'  => [2046, 767, [8.0, 3.0]];
-        yield 'videotron 35:12'  => [4480, 1536, [35.0, 12.0]];
-        yield 'laptop 1366x768'  => [1366, 768, [16.0, 9.0]];
-        yield 'tak ringkas'      => [1000, 337, [2.967, 1.0]];
-    }
-
-    /**
      * @param array{0: float, 1: float} $expected
      */
     #[DataProvider('provideSederhanakan')]
     public function testSederhanakan(float $w, float $h, array $expected): void
     {
         $this->assertSame($expected, AcaraModel::sederhanakan($w, $h));
+    }
+
+    /**
+     * @return iterable<string, array{0: float, 1: float, 2: array{0: float, 1: float}}>
+     */
+    public static function provideSederhanakan(): iterable
+    {
+        yield 'full hd' => [1920, 1080, [16.0, 9.0]];
+
+        yield 'portrait' => [1080, 1920, [9.0, 16.0]];
+
+        yield 'dua layar' => [3840, 1080, [32.0, 9.0]];
+
+        yield 'videotron 8x3 m' => [2046, 767, [8.0, 3.0]];
+
+        yield 'videotron 35:12' => [4480, 1536, [35.0, 12.0]];
+
+        yield 'laptop 1366x768' => [1366, 768, [16.0, 9.0]];
+
+        yield 'tak ringkas' => [1000, 337, [2.967, 1.0]];
     }
 
     public function testHitungRasioPresetMenang(): void

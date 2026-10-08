@@ -40,9 +40,11 @@ final class AcakPemenangTest extends CIUnitTestCase
     public function testDistribusiKiraKiraMerata(): void
     {
         $hit = array_fill(1, 10, 0);
+
         for ($i = 0; $i < 20000; $i++) {
             $hit[UndianService::ambilAcak(range(1, 10), 1)[0]]++;
         }
+
         foreach ($hit as $n) {
             $this->assertGreaterThan(1700, $n);
             $this->assertLessThan(2300, $n);

@@ -1,5 +1,6 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'hadiah') ?>
+<?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
     ['label' => 'Dashboard', 'url' => base_url('dashboard')],
     ['label' => 'Template Hadiah', 'url' => null],
@@ -64,8 +65,8 @@
 <script>
     const baseUrl = '<?= rtrim(base_url(), "/") ?>';
 
-    function hapusTemplate(id, nama) {
-        if (!confirm(`Apakah Anda yakin ingin menghapus template \"${nama}\"?`)) {
+    async function hapusTemplate(id, nama) {
+        if (!(await konfirmasi(`Hapus template "${nama}"?`, { judul: 'Hapus template', tombol: 'Hapus', bahaya: true }))) {
             return;
         }
         
@@ -82,12 +83,12 @@
             if (data.success) {
                 location.reload();
             } else {
-                alert(data.message || 'Gagal menghapus template');
+                showToast(data.message || 'Gagal menghapus template', 'error');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Terjadi kesalahan');
+            showToast('Terjadi kesalahan', 'error');
         });
     }
 </script>

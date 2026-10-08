@@ -9,6 +9,38 @@ use CodeIgniter\Model;
  */
 class AcaraModel extends Model
 {
+    /**
+     * Jenis layar yang dikenal.
+     */
+    public const JENIS_LAYAR = [
+        'monitor'   => 'Monitor / TV',
+        'proyektor' => 'Proyektor',
+        'videotron' => 'Videotron / LED Wall',
+        'led_tv'    => 'LED TV besar',
+    ];
+
+    /**
+     * Preset rasio: kode => [w, h, keterangan].
+     */
+    public const RASIO = [
+        '16:9'   => [16, 9, 'Standar TV / proyektor (1920×1080, 3840×2160)'],
+        '16:10'  => [16, 10, 'Proyektor WUXGA (1920×1200)'],
+        '4:3'    => [4, 3, 'Proyektor lama (1024×768)'],
+        '21:9'   => [21, 9, 'Ultra-wide (2560×1080)'],
+        '2:1'    => [2, 1, 'Videotron panggung (mis. 6×3 m)'],
+        '3:1'    => [3, 1, 'Videotron lebar (mis. 9×3 m)'],
+        '32:9'   => [32, 9, 'Dua layar 16:9 berdampingan (3840×1080)'],
+        '4:1'    => [4, 1, 'Videotron sangat lebar / banner LED'],
+        '1:1'    => [1, 1, 'Layar persegi'],
+        '9:16'   => [9, 16, 'Portrait / totem LED (1080×1920)'],
+        'custom' => [0, 0, 'Hitung dari resolusi piksel atau ukuran fisik'],
+    ];
+
+    /**
+     * Sisi terpendek panggung logis (unit desain).
+     */
+    public const BASE_SHORT_SIDE = 1080;
+
     protected $table         = 'acara';
     protected $primaryKey    = 'id';
     protected $returnType    = 'array';
@@ -19,33 +51,6 @@ class AcaraModel extends Model
         'layar_lebar_px', 'layar_tinggi_px', 'layar_lebar_m', 'layar_tinggi_m', 'pixel_pitch_mm',
         'safe_area_pct', 'layar_catatan', 'preset_id', 'status',
     ];
-
-    /** Jenis layar yang dikenal. */
-    public const JENIS_LAYAR = [
-        'monitor'   => 'Monitor / TV',
-        'proyektor' => 'Proyektor',
-        'videotron' => 'Videotron / LED Wall',
-        'led_tv'    => 'LED TV besar',
-    ];
-
-    /** Preset rasio: kode => [w, h, keterangan]. */
-    public const RASIO = [
-        '16:9'  => [16, 9, 'Standar TV / proyektor (1920×1080, 3840×2160)'],
-        '16:10' => [16, 10, 'Proyektor WUXGA (1920×1200)'],
-        '4:3'   => [4, 3, 'Proyektor lama (1024×768)'],
-        '21:9'  => [21, 9, 'Ultra-wide (2560×1080)'],
-        '2:1'   => [2, 1, 'Videotron panggung (mis. 6×3 m)'],
-        '3:1'   => [3, 1, 'Videotron lebar (mis. 9×3 m)'],
-        '32:9'  => [32, 9, 'Dua layar 16:9 berdampingan (3840×1080)'],
-        '4:1'   => [4, 1, 'Videotron sangat lebar / banner LED'],
-        '1:1'   => [1, 1, 'Layar persegi'],
-        '9:16'  => [9, 16, 'Portrait / totem LED (1080×1920)'],
-        'custom' => [0, 0, 'Hitung dari resolusi piksel atau ukuran fisik'],
-    ];
-
-    /** Sisi terpendek panggung logis (unit desain). */
-    public const BASE_SHORT_SIDE = 1080;
-
     protected $validationRules = [
         'nama'            => 'required|min_length[3]|max_length[191]',
         'kota'            => 'permit_empty|max_length[100]',
@@ -139,6 +144,7 @@ class AcaraModel extends Model
         }
 
         $r = $w / $h;
+
         for ($b = 1; $b <= 32; $b++) {
             $a = (int) round($r * $b);
             if ($a > 0 && $a <= 64 && abs($a / $b - $r) / $r < 0.002) {
@@ -168,8 +174,8 @@ class AcaraModel extends Model
      */
     public static function stageSpec(?array $acara): array
     {
-        $w = (float) ($acara['layar_rasio_w'] ?? 16) ?: 16.0;
-        $h = (float) ($acara['layar_rasio_h'] ?? 9) ?: 9.0;
+        $w     = (float) ($acara['layar_rasio_w'] ?? 16) ?: 16.0;
+        $h     = (float) ($acara['layar_rasio_h'] ?? 9) ?: 9.0;
         $ratio = $w / $h;
 
         if ($ratio >= 1) {

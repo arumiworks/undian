@@ -1,5 +1,6 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'undian') ?>
+<?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
     ['label' => 'Dashboard', 'url' => base_url('dashboard')],
     ['label' => 'Persiapan Undian', 'url' => null],

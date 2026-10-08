@@ -24,7 +24,9 @@ class LoginThrottle
         $this->cache = $cache ?? service('cache');
     }
 
-    /** Sisa detik penguncian; 0 bila boleh mencoba login. */
+    /**
+     * Sisa detik penguncian; 0 bila boleh mencoba login.
+     */
     public function sisaKunci(string $ip): int
     {
         $data = $this->baca($ip);
@@ -36,7 +38,9 @@ class LoginThrottle
         return max(0, $data['mulai'] + self::JENDELA - time());
     }
 
-    /** Catat satu kegagalan; mengembalikan jumlah gagal dalam jendela berjalan. */
+    /**
+     * Catat satu kegagalan; mengembalikan jumlah gagal dalam jendela berjalan.
+     */
     public function catatGagal(string $ip): int
     {
         $data = $this->baca($ip);
@@ -60,7 +64,7 @@ class LoginThrottle
     {
         $data = $this->cache->get($this->kunci($ip));
 
-        if (! is_array($data) || ! isset($data['gagal'], $data['mulai']) || $data['mulai'] + self::JENDELA <= time()) {
+        if (! is_array($data) || ! isset($data['gagal'], $data['mulai']) || time() >= $data['mulai'] + self::JENDELA) {
             return ['gagal' => 0, 'mulai' => time()];
         }
 

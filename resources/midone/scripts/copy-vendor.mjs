@@ -1,10 +1,11 @@
 /**
  * Salin library pihak ketiga dari node_modules ke public/assets/vendor
- * agar panel admin tidak bergantung pada CDN (versi dipin di package.json).
+ * agar panel admin & layar undian tidak bergantung pada CDN (versi dipin di
+ * package.json).
  *
  *   npm run vendor
  */
-import { cpSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -28,9 +29,15 @@ const files = {
     "flatpickr/l10n/id.js": "flatpickr/dist/l10n/id.js",
     "flatpickr/LICENSE.md": "flatpickr/LICENSE.md",
     "alpinejs/alpine.min.js": "alpinejs/dist/cdn.min.js",
+    // Layar undian (Tahap 7; dulu disalin manual)
+    "babylon/babylon.js": "babylonjs/babylon.js",
+    "babylon/LICENSE.md": "babylonjs/license.md",
+    "gsap/gsap.min.js": "gsap/dist/gsap.min.js",
+    "howler/howler.min.js": "howler/dist/howler.core.min.js", // tanpa plugin spatial (tidak dipakai)
+    "howler/LICENSE.md": "howler/LICENSE.md",
 };
 
-for (const dir of ["fontawesome", "sweetalert2", "jquery", "select2", "flatpickr", "alpinejs"]) {
+for (const dir of ["fontawesome", "sweetalert2", "jquery", "select2", "flatpickr", "alpinejs", "babylon", "gsap", "howler"]) {
     rmSync(out(dir), { recursive: true, force: true });
 }
 
@@ -39,3 +46,7 @@ for (const [dest, src] of Object.entries(files)) {
     cpSync(nm(src), out(dest), { recursive: true });
     console.log(`vendor/${dest}`);
 }
+
+const babylon = JSON.parse(readFileSync(nm("babylonjs/package.json"), "utf8")).version;
+writeFileSync(out("babylon/VERSION.txt"), `Babylon.js ${babylon} (npm: babylonjs@${babylon}) — UMD build, global BABYLON. Apache-2.0.\n`);
+console.log("vendor/babylon/VERSION.txt");

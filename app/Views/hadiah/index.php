@@ -1,5 +1,6 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'hadiah') ?>
+<?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
     ['label' => 'Dashboard', 'url' => base_url('dashboard')],
     ['label' => 'Hadiah', 'url' => null],
@@ -226,8 +227,8 @@
     }
 
     // HANDLE SINGLE DELETE (existing)
-    function hapusHadiah(id, nama) {
-        if (!confirm(`Apakah Anda yakin ingin menghapus hadiah \"${nama}\"?\n\nPeringatan: Hadiah yang sudah memiliki pemenang tidak dapat dihapus.`)) {
+    async function hapusHadiah(id, nama) {
+        if (!(await konfirmasi('Hadiah yang sudah memiliki pemenang tidak dapat dihapus.', { judul: `Hapus hadiah "${nama}"?`, tombol: 'Hapus', bahaya: true }))) {
             return;
         }
 
@@ -245,13 +246,14 @@
                     // remove card
                     const el = document.querySelector('.prize-card[data-id="' + id + '"]');
                     if (el) el.remove();
+                    showToast('Hadiah dihapus', 'success');
                 } else {
-                    alert(data.message || 'Gagal menghapus hadiah');
+                    showToast(data.message || 'Gagal menghapus hadiah', 'error');
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Terjadi kesalahan');
+                showToast('Terjadi kesalahan', 'error');
             });
     }
 
@@ -270,10 +272,10 @@
             });
             const result = await response.json();
             if (result.success) location.reload();
-            else alert(result.message || 'Gagal upload gambar');
+            else showToast(result.message || 'Gagal upload gambar', 'error');
         } catch (err) {
             console.error(err);
-            alert('Terjadi kesalahan saat upload');
+            showToast('Terjadi kesalahan saat upload', 'error');
         }
     });
 
@@ -291,10 +293,10 @@
             });
             const result = await response.json();
             if (result.success) location.reload();
-            else alert(result.message || 'Gagal upload background');
+            else showToast(result.message || 'Gagal upload background', 'error');
         } catch (err) {
             console.error(err);
-            alert('Terjadi kesalahan saat upload');
+            showToast('Terjadi kesalahan saat upload', 'error');
         }
     });
 
@@ -352,8 +354,8 @@
 
     async function confirmBulkDeleteHadiah() {
         const checked = qsa('.hadiah-row-checkbox').filter(cb => cb.checked);
-        if (!checked.length) return alert('Tidak ada hadiah yang dipilih');
-        if (!confirm('Hapus ' + checked.length + ' hadiah terpilih? Tindakan ini permanen.')) return;
+        if (!checked.length) return showToast('Tidak ada hadiah yang dipilih', 'warning');
+        if (!(await konfirmasi('Tindakan ini permanen. Hadiah yang sudah memiliki pemenang akan dilewati.', { judul: 'Hapus ' + checked.length + ' hadiah terpilih?', tombol: 'Hapus', bahaya: true }))) return;
 
         const form = new FormData();
         checked.forEach(cb => form.append('ids[]', cb.value));
@@ -373,18 +375,23 @@
             });
             const j = await res.json();
             if (j && j.success) {
-                // remove each card from DOM
+                // Hapus kartu yang benar-benar terhapus (hadiah berpemenang dilewati server)
+                const terhapus = new Set((j.deleted_ids || checked.map(cb => cb.value)).map(String));
                 checked.forEach(cb => {
                     const card = cb.closest('.prize-card');
-                    if (card) card.remove();
+                    if (terhapus.has(String(cb.value))) {
+                        if (card) card.remove();
+                    } else {
+                        cb.checked = false;
+                    }
                 });
                 updateHadiahSelectedCount();
-                alert(j.message || 'Berhasil menghapus hadiah terpilih');
+                showToast(j.message || 'Berhasil menghapus hadiah terpilih', terhapus.size < checked.length ? 'warning' : 'success');
             } else {
                 // If server returns list of failed / partial information, show it
                 if (j && j.failed && Array.isArray(j.failed) && j.failed.length) {
                     const names = j.failed.map(f => f.nama || f.id).join(', ');
-                    alert((j.message || 'Beberapa hadiah gagal dihapus: ') + names);
+                    showToast((j.message || 'Beberapa hadiah gagal dihapus: ') + names, 'error');
                     // remove successful ones if server returned that info
                     if (j.deleted_ids && Array.isArray(j.deleted_ids)) {
                         j.deleted_ids.forEach(id => {
@@ -394,12 +401,12 @@
                     }
                     updateHadiahSelectedCount();
                 } else {
-                    alert(j.message || 'Gagal menghapus hadiah');
+                    showToast(j.message || 'Gagal menghapus hadiah', 'error');
                 }
             }
         } catch (err) {
             console.error(err);
-            alert('Terjadi kesalahan saat menghapus hadiah');
+            showToast('Terjadi kesalahan saat menghapus hadiah', 'error');
         }
     }
 

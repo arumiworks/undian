@@ -1,5 +1,6 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'hadiah') ?>
+<?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
     ['label' => 'Dashboard', 'url' => base_url('dashboard')],
     ['label' => 'Hadiah', 'url' => base_url('hadiah')],
@@ -300,9 +301,16 @@
             document.getElementById('templateJumlahPreview').textContent = jumlah || '1';
             
             // Auto-fill jumlah if empty
-            if (jumlah && (!document.getElementById('jumlah_default').value || confirm('Ganti jumlah pemenang dengan nilai dari template?'))) {
-                document.getElementById('jumlah_default').value = jumlah;
+            const isiJumlah = document.getElementById('jumlah_default');
+            const pakaiJumlah = () => {
+                isiJumlah.value = jumlah;
                 document.getElementById('previewKuota').textContent = jumlah;
+            };
+            if (jumlah && !isiJumlah.value) {
+                pakaiJumlah();
+            } else if (jumlah && isiJumlah.value !== jumlah) {
+                konfirmasi(`Ganti jumlah pemenang (${isiJumlah.value}) dengan nilai dari template (${jumlah})?`, { judul: 'Pakai jumlah template?', tombol: 'Ganti' })
+                    .then(ok => { if (ok) pakaiJumlah(); });
             }
             
             formChanged = true;
@@ -365,14 +373,14 @@
         // Validate file type
         const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
         if (!validTypes.includes(file.type)) {
-            alert('Format file tidak didukung. Harap pilih file JPG atau PNG.');
+            showToast('Format file tidak didukung. Harap pilih file JPG atau PNG.', 'warning');
             return;
         }
         
         // Validate file size based on type
         const maxSize = currentUploadType === 'background' ? 50 : 20; // in MB
         if (file.size > maxSize * 1024 * 1024) {
-            alert(`Ukuran file terlalu besar. Maksimal ${maxSize}MB.`);
+            showToast(`Ukuran file terlalu besar. Maksimal ${maxSize}MB.`, 'warning');
             return;
         }
         
@@ -455,22 +463,22 @@
                 const response = JSON.parse(xhr.responseText);
                 if (response.success) {
                     // Success
-                    alert('Upload berhasil!');
+                    showToast('Upload berhasil', 'success');
                     hideUploadModal();
-                    location.reload(); // Reload to show new image
+                    setTimeout(() => location.reload(), 800); // muat ulang untuk menampilkan gambar baru
                 } else {
                     // Error
-                    alert(response.message || 'Terjadi kesalahan saat upload');
+                    showToast(response.message || 'Terjadi kesalahan saat upload', 'error');
                     hideUploadModal();
                 }
             } else {
-                alert('Terjadi kesalahan saat upload');
+                showToast('Terjadi kesalahan saat upload', 'error');
                 hideUploadModal();
             }
         });
         
         xhr.addEventListener('error', function() {
-            alert('Terjadi kesalahan saat upload');
+            showToast('Terjadi kesalahan saat upload', 'error');
             hideUploadModal();
         });
         
@@ -486,19 +494,19 @@
 
         if (nama.length < 3) {
             e.preventDefault();
-            alert('Nama hadiah minimal 3 karakter');
+            showToast('Nama hadiah minimal 3 karakter', 'warning');
             return false;
         }
 
         if (jumlah < 1) {
             e.preventDefault();
-            alert('Jumlah pemenang minimal 1');
+            showToast('Jumlah pemenang minimal 1', 'warning');
             return false;
         }
 
         if (urutan < 1) {
             e.preventDefault();
-            alert('Urutan tampil minimal 1');
+            showToast('Urutan tampil minimal 1', 'warning');
             return false;
         }
 
@@ -511,8 +519,8 @@
     });
 
     // Delete hadiah
-    function hapusHadiah(id) {
-        if (!confirm('Apakah Anda yakin ingin menghapus hadiah ini?\n\nPeringatan: Tindakan ini tidak dapat dibatalkan!')) {
+    async function hapusHadiah(id) {
+        if (!(await konfirmasi('Hadiah ini akan dihapus permanen.', { judul: 'Hapus hadiah?', tombol: 'Hapus', bahaya: true }))) {
             return;
         }
 
@@ -529,12 +537,12 @@
                 if (data.success) {
                     window.location.href = '<?= base_url('hadiah') ?>';
                 } else {
-                    alert(data.message || 'Gagal menghapus hadiah');
+                    showToast(data.message || 'Gagal menghapus hadiah', 'error');
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Terjadi kesalahan saat menghapus');
+                showToast('Terjadi kesalahan saat menghapus', 'error');
             });
     }
 

@@ -1,6 +1,6 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'pemenang') ?>
-<?php $this->setVar('libs', ['flatpickr']) ?>
+<?php $this->setVar('libs', ['flatpickr', 'sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
     ['label' => 'Dashboard', 'url' => base_url('dashboard')],
     ['label' => 'Pemenang', 'url' => null],
@@ -357,7 +357,7 @@
     // Bulk export to Excel
     function bulkExportExcel() {
         if (selectedWinners.size === 0) {
-            alert('Pilih minimal satu pemenang untuk export');
+            showToast('Pilih minimal satu pemenang untuk export', 'warning');
             return;
         }
 
@@ -372,17 +372,24 @@
     // Bulk cancel winners
     async function bulkCancel() {
         if (selectedWinners.size === 0) {
-            alert('Pilih minimal satu pemenang untuk dibatalkan');
+            showToast('Pilih minimal satu pemenang untuk dibatalkan', 'warning');
             return;
         }
 
-        if (!confirm(`Batalkan ${selectedWinners.size} pemenang yang dipilih?`)) {
+        const alasan = await mintaTeks(`Batalkan ${selectedWinners.size} pemenang yang dipilih?`, {
+            pesan: 'Alasan pembatalan (opsional):',
+            placeholder: 'Pembatalan massal',
+            tombol: 'Batalkan pemenang',
+            bahaya: true,
+        });
+        if (alasan === null) {
             return;
         }
 
         const formData = new FormData();
         formData.append(getCsrfName(), getCsrfToken());
         formData.append('action', 'batalkan');
+        formData.append('alasan', alasan);
         selectedWinners.forEach(id => {
             formData.append('ids[]', id);
         });
@@ -399,21 +406,21 @@
             const data = await response.json();
 
             if (data.success) {
-                alert(data.message);
-                location.reload();
+                showToast(data.message, 'success');
+                setTimeout(() => location.reload(), 800);
             } else {
-                alert(data.message || 'Terjadi kesalahan');
+                showToast(data.message || 'Terjadi kesalahan', 'error');
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('Terjadi kesalahan jaringan');
+            showToast('Terjadi kesalahan jaringan', 'error');
         }
     }
 
     // Bulk verify winners
     async function bulkVerify() {
         if (selectedWinners.size === 0) {
-            alert('Pilih minimal satu pemenang untuk diverifikasi');
+            showToast('Pilih minimal satu pemenang untuk diverifikasi', 'warning');
             return;
         }
 
@@ -436,14 +443,14 @@
             const data = await response.json();
 
             if (data.success) {
-                alert(data.message);
-                location.reload();
+                showToast(data.message, 'success');
+                setTimeout(() => location.reload(), 800);
             } else {
-                alert(data.message || 'Terjadi kesalahan');
+                showToast(data.message || 'Terjadi kesalahan', 'error');
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('Terjadi kesalahan jaringan');
+            showToast('Terjadi kesalahan jaringan', 'error');
         }
     }
 
@@ -454,15 +461,15 @@
 
     // Cancel single winner
     async function batalkanPemenang(id, nama) {
-        const alasan = prompt(`Alasan pembatalan untuk "${nama}":`);
+        const alasan = await mintaTeks(`Batalkan kemenangan "${nama}"?`, {
+            pesan: 'Alasan pembatalan:',
+            tombol: 'Batalkan pemenang',
+            bahaya: true,
+            wajib: 'Alasan pembatalan harus diisi',
+        });
 
         if (alasan === null) {
-            return; // User cancelled
-        }
-
-        if (!alasan.trim()) {
-            alert('Alasan pembatalan harus diisi');
-            return;
+            return; // dibatalkan pengguna
         }
 
         const formData = new FormData();
@@ -481,14 +488,14 @@
             const data = await response.json();
 
             if (data.success) {
-                alert('Pemenang berhasil dibatalkan');
-                location.reload();
+                showToast('Pemenang berhasil dibatalkan', 'success');
+                setTimeout(() => location.reload(), 800);
             } else {
-                alert(data.message || 'Gagal membatalkan pemenang');
+                showToast(data.message || 'Gagal membatalkan pemenang', 'error');
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('Terjadi kesalahan jaringan');
+            showToast('Terjadi kesalahan jaringan', 'error');
         }
     }
 
@@ -507,11 +514,11 @@
             if (data.success) {
                 showVerificationDetails(data.data, data.verifikasi, data.audit_trail);
             } else {
-                alert(data.message || 'Gagal memverifikasi');
+                showToast(data.message || 'Gagal memverifikasi', 'error');
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('Terjadi kesalahan jaringan');
+            showToast('Terjadi kesalahan jaringan', 'error');
         }
     }
 

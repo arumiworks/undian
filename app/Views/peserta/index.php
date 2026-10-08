@@ -206,66 +206,6 @@
             .map(cb => cb.value);
     }
 
-    function bulkAktifkan() {
-        const ids = getSelectedIds();
-        if (ids.length === 0) return;
-
-        if (!confirm(`Aktifkan ${ids.length} peserta terpilih?`)) {
-            return;
-        }
-
-        fetch(`<?= base_url('peserta/bulk-toggle-status') ?>`, {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: `ids=${JSON.stringify(ids)}&status=1&<?= csrf_token() ?>=<?= csrf_hash() ?>`
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    location.reload();
-                } else {
-                    alert(data.message || 'Gagal mengaktifkan peserta');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Terjadi kesalahan');
-            });
-    }
-
-    function bulkNonaktifkan() {
-        const ids = getSelectedIds();
-        if (ids.length === 0) return;
-
-        if (!confirm(`Nonaktifkan ${ids.length} peserta terpilih?`)) {
-            return;
-        }
-
-        fetch(`<?= base_url('peserta/bulk-toggle-status') ?>`, {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: `ids=${JSON.stringify(ids)}&status=0&<?= csrf_token() ?>=<?= csrf_hash() ?>`
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    location.reload();
-                } else {
-                    alert(data.message || 'Gagal menonaktifkan peserta');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Terjadi kesalahan');
-            });
-    }
-
     // Bulk Delete dengan SweetAlert2
     function bulkHapus() {
         const ids = getSelectedIds();
@@ -320,31 +260,6 @@
         document.getElementById('importModal').classList.add('hidden');
     }
 
-    function toggleStatus(id, currentStatus) {
-        fetch(`<?= base_url('peserta/toggle-aktif') ?>/${id}`, {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: '<?= csrf_token() ?>=<?= csrf_hash() ?>'
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    location.reload();
-                } else {
-                    alert(data.message || 'Gagal mengubah status');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Terjadi kesalahan');
-            });
-    }
-
-
-
     // Bulk Toggle Status dengan SweetAlert2
     function bulkToggleStatus(status) {
         const ids = getSelectedIds();
@@ -389,33 +304,6 @@
                     });
             }
         });
-    }
-
-    function hapusPeserta(id, nama) {
-        if (!confirm(`Apakah Anda yakin ingin menghapus peserta "${nama}"?`)) {
-            return;
-        }
-
-        fetch(`<?= base_url('peserta/hapus') ?>/${id}`, {
-                method: 'DELETE',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: '<?= csrf_token() ?>=<?= csrf_hash() ?>'
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    location.reload();
-                } else {
-                    alert(data.message || 'Gagal menghapus peserta');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Terjadi kesalahan');
-            });
     }
 
     // Close modal when clicking outside

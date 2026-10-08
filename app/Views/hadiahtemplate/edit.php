@@ -1,5 +1,6 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'hadiah') ?>
+<?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
     ['label' => 'Dashboard', 'url' => base_url('dashboard')],
     ['label' => 'Template Hadiah', 'url' => base_url('hadiahtemplate')],
@@ -111,7 +112,7 @@
                 <h3 class="section-title mb-3">Aksi Cepat</h3>
                 <div class="flex flex-col gap-2">
                     <a href="<?= base_url('hadiah/tambah?template=' . $template['id']) ?>" class="btn btn-outline-secondary w-full"><i class="fas fa-plus text-lime-700"></i>Buat Hadiah Baru</a>
-                    <button type="button" onclick="if (confirm('Duplikasi template akan membuat salinan dengan nama berbeda. Lanjutkan?')) { duplicateTemplate(<?= $template['id'] ?>) }" class="btn btn-outline-secondary w-full"><i class="fas fa-copy text-primary"></i>Duplikasi Template</button>
+                    <button type="button" onclick="duplicateTemplate(<?= $template['id'] ?>)" class="btn btn-outline-secondary w-full"><i class="fas fa-copy text-primary"></i>Duplikasi Template</button>
                 </div>
             </div>
 
@@ -238,20 +239,20 @@
         
         if (name.length < 3) {
             e.preventDefault();
-            alert('Nama template minimal 3 karakter');
+            showToast('Nama template minimal 3 karakter', 'warning');
             return false;
         }
         
         if (jumlah < 1) {
             e.preventDefault();
-            alert('Jumlah default minimal 1');
+            showToast('Jumlah default minimal 1', 'warning');
             return false;
         }
     });
     
     // Delete template
-    function hapusTemplate(id) {
-        if (!confirm('Apakah Anda yakin ingin menghapus template ini?\n\nPeringatan: Tindakan ini tidak dapat dibatalkan!')) {
+    async function hapusTemplate(id) {
+        if (!(await konfirmasi('Template ini akan dihapus permanen.', { judul: 'Hapus template?', tombol: 'Hapus', bahaya: true }))) {
             return;
         }
         
@@ -268,19 +269,19 @@
             if (data.success) {
                 window.location.href = '<?= base_url('hadiahtemplate') ?>';
             } else {
-                alert(data.message || 'Gagal menghapus template');
+                showToast(data.message || 'Gagal menghapus template', 'error');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Terjadi kesalahan saat menghapus');
+            showToast('Terjadi kesalahan saat menghapus', 'error');
         });
     }
     
     // Duplicate template
     function duplicateTemplate(id) {
-        // This would need a new endpoint in controller
-        alert('Fitur duplikasi akan segera tersedia');
+        // Belum ada endpoint duplikasi di controller
+        showToast('Fitur duplikasi akan segera tersedia', 'info');
     }
     
     // Upload forms handlers
@@ -296,9 +297,9 @@
             });
             const result = await response.json();
             if (result.success) location.reload();
-            else alert(result.message || 'Gagal upload gambar');
+            else showToast(result.message || 'Gagal upload gambar', 'error');
         } catch (err) {
-            console.error(err); alert('Terjadi kesalahan saat upload');
+            console.error(err); showToast('Terjadi kesalahan saat upload', 'error');
         }
     });
 
@@ -314,9 +315,9 @@
             });
             const result = await response.json();
             if (result.success) location.reload();
-            else alert(result.message || 'Gagal upload background');
+            else showToast(result.message || 'Gagal upload background', 'error');
         } catch (err) {
-            console.error(err); alert('Terjadi kesalahan saat upload');
+            console.error(err); showToast('Terjadi kesalahan saat upload', 'error');
         }
     });
 

@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Database\BaseConnection;
 use Config\Database;
+use DirectoryIterator;
 use InvalidArgumentException;
 
 /**
@@ -23,7 +25,9 @@ class ResetService
 {
     public const SCOPES = ['hasil', 'data', 'semua'];
 
-    /** Urutan hapus: anak dulu baru induk. */
+    /**
+     * Urutan hapus: anak dulu baru induk.
+     */
     private const TABLES = [
         'hasil' => ['pemenang', 'undian_lock', 'preset_usage'],
         'data'  => ['pemenang', 'undian_lock', 'preset_usage', 'pra_pemenang', 'peserta', 'hadiah', 'ronde'],
@@ -33,7 +37,9 @@ class ResetService
         ],
     ];
 
-    /** Folder upload yang dikosongkan bila diminta (scope semua). */
+    /**
+     * Folder upload yang dikosongkan bila diminta (scope semua).
+     */
     public const UPLOAD_DIRS = ['hadiah', 'hadiah_bg', 'avatars', 'template_hadiah', 'template_hadiah_bg', 'sounds'];
 
     private BaseConnection $db;
@@ -83,10 +89,10 @@ class ResetService
         }
 
         $data = [
-            'dibuat'  => date('c'),
-            'scope'   => $scope,
-            'acara'   => $acaraId,
-            'tabel'   => [],
+            'dibuat' => date('c'),
+            'scope'  => $scope,
+            'acara'  => $acaraId,
+            'tabel'  => [],
         ];
 
         foreach (self::TABLES[$scope] as $table) {
@@ -161,7 +167,8 @@ class ResetService
             if (! is_dir($dir)) {
                 continue;
             }
-            foreach (new \DirectoryIterator($dir) as $file) {
+
+            foreach (new DirectoryIterator($dir) as $file) {
                 if ($file->isDot() || ! $file->isFile()) {
                     continue;
                 }
@@ -188,7 +195,7 @@ class ResetService
     }
 
     /**
-     * @param \CodeIgniter\Database\BaseBuilder $builder
+     * @param BaseBuilder $builder
      */
     private function scopeToAcara($builder, string $table, int $acaraId): void
     {

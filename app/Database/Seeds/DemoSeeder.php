@@ -31,6 +31,7 @@ class DemoSeeder extends Seeder
 
         $peserta = [];
         $used    = [];
+
         for ($i = 1; $i <= 250; $i++) {
             do {
                 $kupon = 'DMO-' . str_pad((string) random_int(1, 99999), 5, '0', STR_PAD_LEFT);
@@ -51,13 +52,13 @@ class DemoSeeder extends Seeder
 
         $this->db->table('hadiah')->insertBatch([
             ['acara_id' => $acaraId, 'nama' => 'Voucher Belanja 500rb', 'jumlah_default' => 12, 'urutan_display' => 1, 'bolehMenangLebihDariSatu' => 0, 'bolehMenangLagiSamaPrize' => 0],
-            ['acara_id' => $acaraId, 'nama' => 'Smartphone',            'jumlah_default' => 6,  'urutan_display' => 2, 'bolehMenangLebihDariSatu' => 0, 'bolehMenangLagiSamaPrize' => 0],
-            ['acara_id' => $acaraId, 'nama' => 'Smart TV 50"',          'jumlah_default' => 3,  'urutan_display' => 3, 'bolehMenangLebihDariSatu' => 0, 'bolehMenangLagiSamaPrize' => 0],
-            ['acara_id' => $acaraId, 'nama' => 'Sepeda Motor',          'jumlah_default' => 1,  'urutan_display' => 4, 'bolehMenangLebihDariSatu' => 0, 'bolehMenangLagiSamaPrize' => 0],
+            ['acara_id' => $acaraId, 'nama' => 'Smartphone', 'jumlah_default' => 6, 'urutan_display' => 2, 'bolehMenangLebihDariSatu' => 0, 'bolehMenangLagiSamaPrize' => 0],
+            ['acara_id' => $acaraId, 'nama' => 'Smart TV 50"', 'jumlah_default' => 3, 'urutan_display' => 3, 'bolehMenangLebihDariSatu' => 0, 'bolehMenangLagiSamaPrize' => 0],
+            ['acara_id' => $acaraId, 'nama' => 'Sepeda Motor', 'jumlah_default' => 1, 'urutan_display' => 4, 'bolehMenangLebihDariSatu' => 0, 'bolehMenangLagiSamaPrize' => 0],
         ]);
 
         $this->db->table('ronde')->insertBatch([
-            ['acara_id' => $acaraId, 'nama' => 'Sesi Pagi',  'urutan' => 1, 'status' => 'open'],
+            ['acara_id' => $acaraId, 'nama' => 'Sesi Pagi', 'urutan' => 1, 'status' => 'open'],
             ['acara_id' => $acaraId, 'nama' => 'Sesi Malam', 'urutan' => 2, 'status' => 'open'],
         ]);
 

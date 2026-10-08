@@ -4,58 +4,57 @@ namespace App\Models;
 
 use App\Models\Traits\AcaraScoped;
 use CodeIgniter\Model;
+use Config\Database;
 
 class PraPemenangModel extends Model
 {
     use AcaraScoped;
 
-    protected $table = 'pra_pemenang';
-    protected $primaryKey = 'id';
+    protected $table            = 'pra_pemenang';
+    protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;
-    protected $returnType = 'array';
-    protected $useSoftDeletes = false;
-    protected $protectFields = true;
-
-    protected $allowedFields = [
+    protected $returnType       = 'array';
+    protected $useSoftDeletes   = false;
+    protected $protectFields    = true;
+    protected $allowedFields    = [
         'acara_id',
         'peserta_id',
         'hadiah_id',
         'ronde_id',
         'catatan',
-        'created_at'
+        'created_at',
     ];
-
-    protected $beforeInsert = ['isiAcaraId'];
+    protected $beforeInsert      = ['isiAcaraId'];
     protected $beforeInsertBatch = ['isiAcaraId'];
-    protected $beforeFind   = ['scopeAcara'];
-
-    protected $useTimestamps = false;
-    protected $dateFormat = 'datetime';
-    protected $createdField = 'created_at';
-    protected $updatedField = ''; // kalau tidak ada updated field, bisa kosong
-
-    protected $validationRules = [
+    protected $beforeFind        = ['scopeAcara'];
+    protected $useTimestamps     = false;
+    protected $dateFormat        = 'datetime';
+    protected $createdField      = 'created_at';
+    protected $updatedField      = ''; // kalau tidak ada updated field, bisa kosong
+    protected $validationRules   = [
         'peserta_id' => 'required|numeric',
-        'hadiah_id' => 'required|numeric'
+        'hadiah_id'  => 'required|numeric',
     ];
-
     protected $validationMessages = [
         'peserta_id' => [
             'required' => 'Peserta harus dipilih',
-            'numeric' => 'ID peserta tidak valid'
+            'numeric'  => 'ID peserta tidak valid',
         ],
         'hadiah_id' => [
             'required' => 'Hadiah harus dipilih',
-            'numeric' => 'ID hadiah tidak valid'
-        ]
+            'numeric'  => 'ID hadiah tidak valid',
+        ],
     ];
 
     /**
      * Get preselected by hadiah
+     *
+     * @param mixed $hadiahId
      */
     public function getByHadiah($hadiahId)
     {
-        $db = \Config\Database::connect();
+        $db = Database::connect();
+
         return filter_acara($db->table($this->table . ' pp'), 'pp.acara_id')
             ->select('pp.*, peserta.nama as peserta_nama, peserta.kupon_undian')
             ->join('peserta', 'peserta.id = pp.peserta_id')
@@ -67,10 +66,13 @@ class PraPemenangModel extends Model
 
     /**
      * Get preselected by ronde
+     *
+     * @param mixed $rondeId
      */
     public function getByRonde($rondeId)
     {
-        $db = \Config\Database::connect();
+        $db = Database::connect();
+
         return filter_acara($db->table($this->table . ' pp'), 'pp.acara_id')
             ->select('pp.*, peserta.nama as peserta_nama, hadiah.nama as hadiah_nama')
             ->join('peserta', 'peserta.id = pp.peserta_id')
@@ -83,6 +85,10 @@ class PraPemenangModel extends Model
 
     /**
      * Check if peserta is already preselected for hadiah
+     *
+     * @param mixed      $pesertaId
+     * @param mixed      $hadiahId
+     * @param mixed|null $rondeId
      */
     public function isPreselected($pesertaId, $hadiahId, $rondeId = null)
     {
@@ -98,6 +104,8 @@ class PraPemenangModel extends Model
 
     /**
      * Batch add preselected
+     *
+     * @param mixed $data
      */
     public function batchAdd($data)
     {
@@ -109,12 +117,12 @@ class PraPemenangModel extends Model
      */
     public function getStatistics()
     {
-        $db = \Config\Database::connect();
+        $db = Database::connect();
 
         $stats = [
-            'total' => $this->countAllResults(),
+            'total'      => $this->countAllResults(),
             'per_hadiah' => [],
-            'per_ronde' => []
+            'per_ronde'  => [],
         ];
 
         // Per hadiah
@@ -143,7 +151,8 @@ class PraPemenangModel extends Model
     // Tambahkan method ini ke PraPemenangModel
     public function getWithDetails()
     {
-        $db = \Config\Database::connect();
+        $db = Database::connect();
+
         return filter_acara($db->table($this->table . ' pp'), 'pp.acara_id')
             ->select('pp.*, peserta.nama as peserta_nama, hadiah.nama as hadiah_nama, ronde.nama as ronde_nama')
             ->join('peserta', 'peserta.id = pp.peserta_id')
@@ -156,7 +165,7 @@ class PraPemenangModel extends Model
 
     public function getFiltered($hadiah = null, $ronde = null, $search = null)
     {
-        $db = \Config\Database::connect();
+        $db      = Database::connect();
         $builder = filter_acara($db->table($this->table . ' pp'), 'pp.acara_id')
             ->select('pp.*, peserta.nama as peserta_nama, hadiah.nama as hadiah_nama, ronde.nama as ronde_nama')
             ->join('peserta', 'peserta.id = pp.peserta_id')

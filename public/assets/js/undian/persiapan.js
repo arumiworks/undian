@@ -153,7 +153,7 @@
     $('btnStart').onclick = () => { location.href = layarUrl(false); };
     $('btnStartWindow').onclick = () => {
         const w = window.open(layarUrl(false), 'undian_layar', 'popup=yes,width=1280,height=720');
-        if (!w) alert('Pop-up diblokir browser. Izinkan pop-up untuk situs ini.');
+        if (!w) showToast('Pop-up diblokir browser. Izinkan pop-up untuk situs ini.', 'warning');
     };
 
     $('btnSavePreset').onclick = async () => {
@@ -164,13 +164,13 @@
         body.append('config', JSON.stringify(deepMerge(JSON.parse(JSON.stringify(presetConfig())), override())));
         body.append(P.csrf.name, P.csrf.hash);
         const res = await fetch(`${P.api}/save-preset`, { method: 'POST', body, headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(r => r.json()).catch(() => ({}));
-        alert(res.message || 'Gagal menyimpan preset');
-        if (res.success) location.reload();
+        showToast(res.message || 'Gagal menyimpan preset', res.success ? 'success' : 'error');
+        if (res.success) setTimeout(() => location.reload(), 800);
     };
 
     const unlock = $('btnForceUnlock');
     if (unlock) unlock.onclick = async () => {
-        if (!confirm('Lepas kunci undian? Lakukan hanya bila layar undian yang sedang berjalan sudah ditutup.')) return;
+        if (!(await konfirmasi('Lakukan hanya bila layar undian yang sedang berjalan sudah ditutup.', { judul: 'Lepas kunci undian?', tombol: 'Lepas kunci', bahaya: true }))) return;
         const body = new FormData();
         body.append('force', '1');
         body.append(P.csrf.name, P.csrf.hash);

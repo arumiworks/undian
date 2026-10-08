@@ -10,7 +10,6 @@ $routes->get('/login', 'Auth::login');
 $routes->post('/login', 'Auth::prosesLogin');
 $routes->post('/logout', 'Auth::logout'); // S-09: hanya POST + CSRF
 
-
 // Protected Routes (dengan filter auth)
 $routes->group('', ['filter' => 'auth'], function ($routes) {
     // Dashboard
@@ -119,7 +118,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->get('export-excel', 'Pemenang::exportExcel');
     });
 
-    //Template Hadiah
+    // Template Hadiah
 
     $routes->get('hadiahtemplate', 'HadiahTemplate::index');
     $routes->get('hadiahtemplate/tambah', 'HadiahTemplate::tambah');

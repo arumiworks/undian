@@ -25,7 +25,6 @@ final class UndianServiceTest extends CIUnitTestCase
     protected $migrateOnce = false;
     protected $refresh     = true;
     protected $namespace   = 'App';
-
     private int $acaraA;
     private int $acaraB;
     private int $hadiahA;

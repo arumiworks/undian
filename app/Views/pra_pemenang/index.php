@@ -1,5 +1,6 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'pra-pemenang') ?>
+<?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
     ['label' => 'Dashboard', 'url' => base_url('dashboard')],
     ['label' => 'Pra-Pemenang', 'url' => null],
@@ -335,7 +336,7 @@ $uniquePeserta = array_unique(array_column($praPemenang, 'peserta_nama'));
     }
 
     async function hapusPreselected(id, nama) {
-        if (!confirm('Hapus pra-pemenang: ' + nama + ' ?')) return;
+        if (!(await konfirmasi('Hapus pra-pemenang "' + nama + '"?', { judul: 'Hapus pra-pemenang', tombol: 'Hapus', bahaya: true }))) return;
 
         try {
             const headers = {
@@ -362,20 +363,20 @@ $uniquePeserta = array_unique(array_column($praPemenang, 'peserta_nama'));
                 const row = qs('#preselected-table tbody tr[data-id="' + id + '"]');
                 if (row) row.remove();
                 updateSelectedCount();
-                alert('Berhasil dihapus');
+                showToast('Pra-pemenang dihapus', 'success');
             } else {
-                alert(j.message || 'Gagal menghapus');
+                showToast(j.message || 'Gagal menghapus', 'error');
             }
         } catch (err) {
             console.error(err);
-            alert('Terjadi kesalahan saat menghapus');
+            showToast('Terjadi kesalahan saat menghapus', 'error');
         }
     }
 
     async function confirmBulkDelete() {
         const checked = qsa('.row-checkbox').filter(c => c.checked);
-        if (!checked.length) return alert('Tidak ada item terpilih');
-        if (!confirm('Hapus ' + checked.length + ' pra-pemenang terpilih?')) return;
+        if (!checked.length) return showToast('Tidak ada item terpilih', 'warning');
+        if (!(await konfirmasi('Hapus ' + checked.length + ' pra-pemenang terpilih?', { judul: 'Hapus massal', tombol: 'Hapus', bahaya: true }))) return;
 
         const form = new FormData();
         checked.forEach(c => form.append('ids[]', c.value));
@@ -402,13 +403,13 @@ $uniquePeserta = array_unique(array_column($praPemenang, 'peserta_nama'));
                     if (row) row.remove();
                 });
                 updateSelectedCount();
-                alert('Berhasil menghapus terpilih');
+                showToast(checked.length + ' pra-pemenang dihapus', 'success');
             } else {
-                alert(j.message || 'Gagal menghapus beberapa item');
+                showToast(j.message || 'Gagal menghapus beberapa item', 'error');
             }
         } catch (err) {
             console.error(err);
-            alert('Terjadi kesalahan saat penghapusan massal');
+            showToast('Terjadi kesalahan saat penghapusan massal', 'error');
         }
     }
 
@@ -427,7 +428,7 @@ $uniquePeserta = array_unique(array_column($praPemenang, 'peserta_nama'));
 
     function exportSelected() {
         const checked = qsa('.row-checkbox').filter(c => c.checked).map(c => c.value);
-        if (!checked.length) return alert('Tidak ada item terpilih');
+        if (!checked.length) return showToast('Tidak ada item terpilih', 'warning');
         const params = checked.map(id => 'ids[]=' + encodeURIComponent(id)).join('&');
         const url = baseUrl + '/pra-pemenang/export-excel?' + params;
         window.open(url, '_blank');
@@ -445,7 +446,7 @@ $uniquePeserta = array_unique(array_column($praPemenang, 'peserta_nama'));
 
             if (!j || !j.success) {
                 // jika server mengembalikan success = false
-                alert((j && j.message) ? j.message : 'Gagal memuat statistik');
+                showToast((j && j.message) ? j.message : 'Gagal memuat statistik', 'error');
                 return;
             }
 
@@ -543,7 +544,7 @@ $uniquePeserta = array_unique(array_column($praPemenang, 'peserta_nama'));
 
         } catch (err) {
             console.error(err);
-            alert('Gagal memuat statistik');
+            showToast('Gagal memuat statistik', 'error');
         }
     }
 

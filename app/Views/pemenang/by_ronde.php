@@ -1,5 +1,6 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'pemenang') ?>
+<?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
     ['label' => 'Dashboard', 'url' => base_url('dashboard')],
     ['label' => 'Pemenang', 'url' => base_url('pemenang')],
@@ -151,12 +152,16 @@ if ($ronde['started_at'] && $ronde['ended_at']) {
 
 <?= $this->section('scripts') ?>
 <script>
-    function batalkanPemenang(id, nama) {
-        if (!confirm(`Apakah Anda yakin ingin membatalkan kemenangan "${nama}"?\n\nTindakan ini akan menandai pemenang sebagai dibatalkan.`)) {
+    async function batalkanPemenang(id, nama) {
+        const alasan = await mintaTeks(`Batalkan kemenangan "${nama}"?`, {
+            pesan: 'Pemenang akan ditandai dibatalkan. Alasan (opsional):',
+            placeholder: 'mis. tidak hadir',
+            tombol: 'Batalkan pemenang',
+            bahaya: true,
+        });
+        if (alasan === null) {
             return;
         }
-        
-        const alasan = prompt('Alasan pembatalan (opsional):');
         
         fetch(`<?= base_url('pemenang/batalkan') ?>/${id}`, {
             method: 'POST',
@@ -169,15 +174,15 @@ if ($ronde['started_at'] && $ronde['ended_at']) {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('Pemenang berhasil dibatalkan');
-                location.reload();
+                showToast('Pemenang berhasil dibatalkan', 'success');
+                setTimeout(() => location.reload(), 800);
             } else {
-                alert(data.message || 'Gagal membatalkan pemenang');
+                showToast(data.message || 'Gagal membatalkan pemenang', 'error');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Terjadi kesalahan');
+            showToast('Terjadi kesalahan', 'error');
         });
     }
     
@@ -192,12 +197,12 @@ if ($ronde['started_at'] && $ronde['ended_at']) {
             if (data.success) {
                 showVerificationDetails(data);
             } else {
-                alert(data.message || 'Gagal memuat data verifikasi');
+                showToast(data.message || 'Gagal memuat data verifikasi', 'error');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Terjadi kesalahan');
+            showToast('Terjadi kesalahan', 'error');
         });
     }
     

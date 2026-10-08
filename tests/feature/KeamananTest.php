@@ -2,6 +2,7 @@
 
 use App\Services\LoginThrottle;
 use CodeIgniter\Config\Services;
+use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\Security\Exceptions\SecurityException;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
@@ -56,6 +57,7 @@ final class KeamananTest extends CIUnitTestCase
     public function testTokenLewatHeaderDiterimaDanThrottleMenolak(): void
     {
         $throttle = new LoginThrottle();
+
         for ($i = 0; $i < LoginThrottle::MAKS_GAGAL; $i++) {
             $throttle->catatGagal('0.0.0.0');
         }
@@ -72,6 +74,7 @@ final class KeamananTest extends CIUnitTestCase
     public function testTokenLewatBodyDiterima(): void
     {
         $throttle = new LoginThrottle();
+
         for ($i = 0; $i < LoginThrottle::MAKS_GAGAL; $i++) {
             $throttle->catatGagal('0.0.0.0');
         }
@@ -85,7 +88,7 @@ final class KeamananTest extends CIUnitTestCase
 
     public function testLogoutLewatGetTidakAda(): void
     {
-        $this->expectException(\CodeIgniter\Exceptions\PageNotFoundException::class);
+        $this->expectException(PageNotFoundException::class);
 
         $this->withSession(['isLoggedIn' => true])->get('logout');
     }

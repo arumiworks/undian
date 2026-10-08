@@ -20,7 +20,9 @@ use CodeIgniter\Database\RawSql;
  */
 class CreateAcara extends Migration
 {
-    /** Tabel data yang dipisah per acara. */
+    /**
+     * Tabel data yang dipisah per acara.
+     */
     public const SCOPED_TABLES = ['peserta', 'hadiah', 'ronde', 'pra_pemenang', 'pemenang'];
 
     public function up(): void
@@ -70,11 +72,11 @@ class CreateAcara extends Migration
             $this->db->table($table)->where('acara_id', null)->update(['acara_id' => $defaultId]);
 
             if (! $this->indexExists($table, "idx_{$table}_acara")) {
-                $this->db->query("ALTER TABLE `" . $this->db->prefixTable($table) . "` ADD INDEX `idx_{$table}_acara` (`acara_id`)");
+                $this->db->query('ALTER TABLE `' . $this->db->prefixTable($table) . "` ADD INDEX `idx_{$table}_acara` (`acara_id`)");
             }
 
             if (! $this->foreignKeyExists($table, "fk_{$table}_acara")) {
-                $this->db->query("ALTER TABLE `" . $this->db->prefixTable($table) . "` ADD CONSTRAINT `fk_{$table}_acara` FOREIGN KEY (`acara_id`) REFERENCES `" . $this->db->prefixTable('acara') . "` (`id`) ON DELETE CASCADE");
+                $this->db->query('ALTER TABLE `' . $this->db->prefixTable($table) . "` ADD CONSTRAINT `fk_{$table}_acara` FOREIGN KEY (`acara_id`) REFERENCES `" . $this->db->prefixTable('acara') . '` (`id`) ON DELETE CASCADE');
             }
         }
 
@@ -116,7 +118,7 @@ class CreateAcara extends Migration
 
         foreach (self::SCOPED_TABLES as $table) {
             if ($this->foreignKeyExists($table, "fk_{$table}_acara")) {
-                $this->db->query("ALTER TABLE `" . $this->db->prefixTable($table) . "` DROP FOREIGN KEY `fk_{$table}_acara`");
+                $this->db->query('ALTER TABLE `' . $this->db->prefixTable($table) . "` DROP FOREIGN KEY `fk_{$table}_acara`");
             }
             if ($this->db->fieldExists('acara_id', $table)) {
                 $this->forge->dropColumn($table, 'acara_id');

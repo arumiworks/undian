@@ -22,12 +22,14 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `app/Config/Routes.php` | semua route ditulis eksplisit (`autoRoute` mati); halaman admin di grup `['filter' => 'auth']` (`app/Filters/AuthFilter.php`) |
 | `app/Controllers/` | `Auth`, `Dashboard`, `Acara`, `Peserta`, `Hadiah`, `Ronde`, `PraPemenang`, `Pemenang`, `Undian`, `Brand`, `HadiahTemplate`, `Api/Stats` |
 | `app/Services/UndianService.php` | inti undian: lock per acara, `draw()` dalam satu transaksi, CSPRNG + Fisher–Yates |
+| `app/Config/Services.php` | service aplikasi: `service('undian')`, `upload`, `importPeserta`, `resetData`, `loginThrottle` — pakai ini di controller, bukan `new ...Service()` |
 | `app/Services/ResetService.php` | reset data (scope `hasil`/`data`/`semua`, per acara) |
 | `app/Services/UploadService.php` | **semua** unggahan gambar: aturan validasi (`aturan()`/`aturanOpsional()`), `simpan()` (→ path relatif `uploads/...`), `hapus()`, `relatifkanDatabase()` |
-| `app/Services/ImportPesertaService.php` | import peserta XLSX/XLS/CSV (jenis dari isi berkas), validasi baris = `PesertaModel::aturanForm()` |
+| `app/Services/ImportPesertaService.php` | import peserta XLSX/XLS/CSV (jenis dari isi berkas), validasi baris = `PesertaModel::aturanForm()`, simpan `insertBatch` per 500 dalam satu transaksi |
 | `app/Config/Undian.php` | pengaturan aplikasi (`sessionTimeout`); timpa lewat `.env` `undian.*` |
+| `app/Config/Optimize.php` | cache config & FileLocator otomatis untuk web saat `production` (setara `spark optimize`); ubah `.env` di production → `php spark cache:clear` |
 | `app/Services/LoginThrottle.php` | batas login gagal (5×/10 menit per IP, cache) — buka kunci: `php spark cache:clear` |
-| `app/Models/Traits/AcaraScoped.php` | filter otomatis `acara_id` = acara aktif (find/update/delete/insert); `->semuaAcara()` untuk melewati |
+| `app/Models/Traits/AcaraScoped.php` | filter otomatis `acara_id` = acara aktif (find/update/delete/insert); `->semuaAcara()` melewati filter untuk **satu query** saja |
 | `app/Helpers/acara_helper.php` | `acara_aktif()`, `acara_aktif_id()`, `set_acara_aktif()`, `pastikan_acara_aktif()`, `filter_acara($builder)` |
 | `app/Helpers/upload_helper.php` | `upload_url($path)` — URL lengkap berkas unggahan dari nilai DB (autoload bersama `acara`) |
 | `app/Commands/` | `undian:install`, `admin:password`, `undian:reset`, `undian:backup`, `undian:fix-urls` |
@@ -53,8 +55,7 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
    wajib membawa token yang sama.
 4. **Layar undian & panel admin harus jalan tanpa internet.** Jangan tambah CDN, Google Fonts,
    atau request eksternal. Library baru → `resources/midone/package.json` (versi dipin) +
-   `scripts/copy-vendor.mjs` → `public/assets/vendor/`. Pengecualian saat ini: `babylon/`,
-   `gsap.min.js`, `howler.min.js` disalin manual (versi di baris *Stack*) — belum lewat skrip.
+   `scripts/copy-vendor.mjs` → `public/assets/vendor/` (termasuk `babylon/`, `gsap/`, `howler/` layar undian).
 5. Tata letak layar memakai unit panggung (rasio acara), bukan piksel layar.
 6. **CSRF aktif global** (mode sesi, token tetap per sesi). Form POST wajib `csrf_field()`;
    `fetch()` di halaman ber-layout dapat header token otomatis dari `csrf.js`. `XMLHttpRequest`/
@@ -101,6 +102,11 @@ flash, footer, toast). Kerangka halaman baru:
 - Warna: `primary`, `theme-1/2`, `success`, `warning`, `pending`, `danger`, `info`; netral pakai
   `slate-*` (bukan `gray-*`). Hindari gradien ungu/indigo lama.
 - Notifikasi JS: `showToast(pesan, 'success'|'error'|'warning'|'info')` (global dari `admin.js`).
+- **Jangan** `alert()`/`confirm()`/`prompt()` bawaan browser. Pakai `await konfirmasi(pesan, { judul, tombol, bahaya })`
+  (→ boolean) dan `await mintaTeks(judul, { pesan, placeholder, wajib })` (→ string, `null` = batal) dari `admin.js`;
+  keduanya SweetAlert2 → tambahkan `'sweetalert2'` ke `$libs` halaman.
+- Controller: inisialisasi di `initController()` (panggil `parent::initController()` dulu) dengan `model(X::class)`
+  / `service('…')`; koneksi DB = `$this->db` (`BaseController`), jangan `\Config\Database::connect()` per method.
 - Jangan pakai `document.querySelector('form')` — navbar berisi form pemilih acara; beri `id` pada form.
 - Taruh `<?= csrf_field() ?>` di akhir form yang memakai `space-y-*`. AJAX: cukup `fetch()` biasa
   (token otomatis); untuk `FormData`/XHR manual pakai `csrf.name`/`csrf.hash` (global dari `csrf.js`).
@@ -120,6 +126,7 @@ composer install                     # (pakai --no-dev bila hanya menjalankan ap
 php spark undian:install --demo      # DB + migrasi + admin + data contoh
 php spark serve                      # dev server http://localhost:8080
 composer test                        # PHPUnit (butuh dev deps: composer install tanpa --no-dev)
+composer cs-fix                      # rapikan gaya kode (php-cs-fixer, CodeIgniter4 standard; `composer cs` = cek saja)
 # Test DB (tests/database) DI-SKIP diam-diam kecuali koneksi MySQL diberikan:
 env database.tests.DBDriver=MySQLi database.tests.hostname=localhost database.tests.database=tests \
     database.tests.username=tests_user database.tests.password= database.tests.DBPrefix= vendor/bin/phpunit
@@ -134,17 +141,24 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Cara kerja (alur PR)
 
-1. Ambil butir dari [`PROGRESS.md`](PROGRESS.md) — urutan disarankan: Tahap 7 → 8 (Tahap 5 & 6 selesai).
+1. Ambil butir dari [`PROGRESS.md`](PROGRESS.md) — berikutnya: Tahap 8 (Tahap 5–7 selesai).
 2. Periksa kodenya dulu; status di dokumen bisa tertinggal dari kode.
 3. Kerjakan di branch fitur, PR ke `main`. Pesan commit berbahasa Indonesia (`feat:`, `fix:`,
    `docs:`, `chore:`).
 4. Di PR yang sama: centang butir di `PROGRESS.md`, tambah baris *Riwayat*, dan perbarui bagian
    *Status* di bawah bila ada perubahan arsitektur/aturan.
-5. Uji minimal: `vendor/bin/phpunit` (unit), `php -l` berkas yang diubah; untuk UI cek halaman di
+5. Uji minimal: `vendor/bin/phpunit` (unit), `php -l` berkas yang diubah, `composer cs`; untuk UI cek halaman di
    1440 px & 390 px tanpa request eksternal dan tanpa error JS.
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-08 — Tahap 7 Optimasi** (PR #11): import `insertBatch` per 500 dalam transaksi + kupon di
+  memori (O-03); `Pemenang::bulkAction` 3 query tetap, batal massal mengisi kolom pembatalan (O-02);
+  controller `initController()` + `model()` + `$this->db`, service di `Config\Services`, `semuaAcara()`
+  satu query (O-01). `alert/confirm/prompt` → `showToast`/`konfirmasi`/`mintaTeks` (SweetAlert2).
+  Babylon/GSAP/Howler lewat `package.json` (`vendor/gsap/`, `vendor/howler/`). Cache config production
+  otomatis (`Config\Optimize`), deploy `composer --no-dev --optimize-autoloader`, panduan OPcache.
+  `composer cs-fix` = php-cs-fixer CodeIgniter4 (risky mati), kode dirapikan.
 - **2026-10-08 — Tahap 5 Bug CRUD** (PR #10): `ImportPesertaService` (XLS terbaca, CSV `;`, validasi
   baris sama dengan form, kupon kembar dalam berkas; catatan template tidak lagi ikut terimpor; kupon
   `RCK-XXXXX` kini lolos validasi form). Bulk delete peserta & hadiah melewati yang sudah menang +
@@ -188,11 +202,9 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 Daftar lengkap & status per butir: [`PROGRESS.md`](PROGRESS.md). Yang paling penting:
 
-- **Optimasi (Tahap 7, berikutnya):** import `insertBatch` (O-03), model/service lewat `Config\Services`
-  (O-01), N+1 `Pemenang::bulkAction` (O-02), vendor layar masuk `package.json`.
-- `alert()`/`confirm()` bawaan browser masih ada di beberapa aksi → `showToast()`/SweetAlert2.
 - DB hasil upgrade dari server lama masih menyimpan tabel tak terpakai (D-02/K-12).
-- Belum ada CI GitHub Actions & `CHANGELOG.md`; feature test baru `KeamananTest`; uji nyata di Laragon & UAT belum.
+- **Tahap 8 (berikutnya):** CI GitHub Actions (`php -l`, PHPUnit + MySQL, `composer cs`, build CSS) & `CHANGELOG.md`;
+  feature test CRUD/alur undian; uji nyata di Laragon & UAT belum.
 - AJAX setelah sesi habis menerima redirect 302 ke `/login` (bukan 401 JSON) → pesan galat generik di halaman.
 - Dev deps Tailwind 3 punya advisory `braces`/`postcss-selector-parser` (build-time saja);
   solusi penuh = migrasi Tailwind 4.

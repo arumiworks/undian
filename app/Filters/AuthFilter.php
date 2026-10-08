@@ -11,26 +11,27 @@ class AuthFilter implements FilterInterface
     public function before(RequestInterface $request, $arguments = null)
     {
         $session = session();
-        
+
         // Cek apakah user sudah login
-        if (!$session->get('isLoggedIn')) {
+        if (! $session->get('isLoggedIn')) {
             // Simpan URL yang ingin diakses untuk redirect setelah login —
             // hanya halaman biasa (GET non-AJAX); URL POST/AJAX tidak bisa dibuka ulang.
             if ($request->is('get') && ! $request->isAJAX()) {
                 $session->set('redirect_url', current_url());
             }
-            
+
             return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu');
         }
-        
+
         // Cek batas waktu tidak aktif (Config\Undian::$sessionTimeout, default 30 menit)
         $timeout      = (int) config('Undian')->sessionTimeout;
         $lastActivity = $session->get('last_activity');
         if ($timeout > 0 && $lastActivity && (time() - $lastActivity > $timeout)) {
             $session->destroy();
+
             return redirect()->to('/login')->with('error', 'Sesi telah berakhir, silakan login kembali');
         }
-        
+
         // Update last activity
         $session->set('last_activity', time());
 
@@ -38,7 +39,7 @@ class AuthFilter implements FilterInterface
         helper('acara');
         pastikan_acara_aktif();
     }
-    
+
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
     {
         // Nothing to do here

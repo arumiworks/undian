@@ -9,8 +9,8 @@ masing-masing. Versi dan lisensi diperiksa dari berkas/paket itu sendiri pada 20
 | Komponen | Versi | Lisensi | Lokasi | Sumber lisensi |
 |---|---|---|---|---|
 | Babylon.js | 9.27.0 | Apache-2.0 | `public/assets/vendor/babylon/` | `LICENSE.md` di folder yang sama |
-| GSAP | 3.13.0 | **GSAP Standard License** (bukan open source; bebas biaya) | `public/assets/vendor/gsap.min.js` | header berkas → https://gsap.com/standard-license |
-| howler.js | 2.2.4 | MIT | `public/assets/vendor/howler.min.js` | header berkas |
+| GSAP | 3.13.0 | **GSAP Standard License** (bukan open source; bebas biaya) | `public/assets/vendor/gsap/` | header berkas → https://gsap.com/standard-license |
+| howler.js (build core) | 2.2.4 | MIT | `public/assets/vendor/howler/` | `LICENSE.md` di folder yang sama |
 | Font Awesome Free | 6.7.2 | ikon CC BY 4.0 · font SIL OFL 1.1 · kode MIT | `public/assets/vendor/fontawesome/` | `LICENSE.txt` |
 | jQuery | 3.7.1 | MIT | `public/assets/vendor/jquery/` | `LICENSE.txt` |
 | Select2 | 4.1.0-rc.0 | MIT | `public/assets/vendor/select2/` | `LICENSE.md` |

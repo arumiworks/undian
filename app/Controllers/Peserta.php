@@ -2,26 +2,34 @@
 
 namespace App\Controllers;
 
-use App\Models\PesertaModel;
 use App\Models\AuditLogModel;
-use App\Services\ImportPesertaService;
+use App\Models\PesertaModel;
 use App\Services\UploadService;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+use Config\Services;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 class Peserta extends BaseController
 {
-    /** Maksimal pesan galat import yang disimpan ke flash (sisanya diringkas). */
+    /**
+     * Maksimal pesan galat import yang disimpan ke flash (sisanya diringkas).
+     */
     private const MAKS_GALAT_IMPORT = 50;
 
     protected $pesertaModel;
     protected $auditModel;
 
-    public function __construct()
+    public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
-        $this->pesertaModel = new PesertaModel();
-        $this->auditModel = new AuditLogModel();
+        parent::initController($request, $response, $logger);
+
+        $this->pesertaModel = model(PesertaModel::class);
+        $this->auditModel   = model(AuditLogModel::class);
     }
 
     public function index()
@@ -40,42 +48,41 @@ class Peserta extends BaseController
             'total_all'      => $this->pesertaModel->countAll(),
             'total_filtered' => $this->pesertaModel->countFiltered($keyword),
             'aktif'          => $this->pesertaModel->where('aktif', 1)->countAllResults(),
-            'activePage' => 'peserta',
-            'breadcrumb' => [
+            'activePage'     => 'peserta',
+            'breadcrumb'     => [
                 ['label' => 'Dashboard', 'url' => base_url('dashboard')],
-                ['label' => 'Peserta', 'url' => null]
+                ['label' => 'Peserta', 'url' => null],
             ],
         ];
 
         return view('peserta/index', $data);
     }
 
-
-
     public function tambah()
     {
         $data = [
-            'title' => 'Tambah Peserta',
-            'validation' => \Config\Services::validation(),
+            'title'      => 'Tambah Peserta',
+            'validation' => Services::validation(),
             'activePage' => 'peserta',
             'breadcrumb' => [
                 ['label' => 'Dashboard', 'url' => base_url('dashboard')],
                 ['label' => 'Peserta', 'url' => base_url('peserta')],
-                ['label' => 'Tambah', 'url' => null]
-            ]
+                ['label' => 'Tambah', 'url' => null],
+            ],
         ];
+
         return view('peserta/tambah', $data);
     }
 
     public function simpan()
     {
-        $validation = \Config\Services::validation();
-        $upload     = new UploadService();
+        $validation = Services::validation();
+        $upload     = service('upload');
 
-        $rules  = PesertaModel::aturanForm();
+        $rules = PesertaModel::aturanForm();
         $rules += $upload->aturanOpsional($this->request, 'avatar', 'avatar');
 
-        if (!$this->validate($rules)) {
+        if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $validation->getErrors());
         }
 
@@ -86,8 +93,9 @@ class Peserta extends BaseController
             if ($exists) {
                 session()->setFlashdata('toast', [
                     'message' => 'Kupon sudah digunakan!',
-                    'type' => 'error'
+                    'type'    => 'error',
                 ]);
+
                 return redirect()->back()->withInput();
             }
         }
@@ -97,15 +105,15 @@ class Peserta extends BaseController
         $avatarUrl = UploadService::adaBerkas($avatar) ? $upload->simpan($avatar, 'avatar') : null;
 
         $data = [
-            'nama' => $this->request->getPost('nama'),
-            'kontak' => $this->request->getPost('kontak'),
+            'nama'         => $this->request->getPost('nama'),
+            'kontak'       => $this->request->getPost('kontak'),
             'kupon_undian' => $kuponManual,
-            'avatar_url' => $avatarUrl,
-            'meta' => json_encode([
+            'avatar_url'   => $avatarUrl,
+            'meta'         => json_encode([
                 'added_by' => session()->get('admin_id'),
-                'added_at' => date('Y-m-d H:i:s')
+                'added_at' => date('Y-m-d H:i:s'),
             ]),
-            'aktif' => 1
+            'aktif' => 1,
         ];
 
         $this->pesertaModel->insert($data);
@@ -113,24 +121,22 @@ class Peserta extends BaseController
 
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'TAMBAH_PESERTA',
-            'detail' => json_encode([
-                'peserta_id' => $insertId,
-                'nama' => $data['nama'],
-                'kupon_undian' => $kuponManual ?: 'AUTO'
-            ])
+            'aksi'     => 'TAMBAH_PESERTA',
+            'detail'   => json_encode([
+                'peserta_id'   => $insertId,
+                'nama'         => $data['nama'],
+                'kupon_undian' => $kuponManual ?: 'AUTO',
+            ]),
         ]);
 
         // Toast sukses
         session()->setFlashdata('toast', [
             'message' => 'Peserta berhasil ditambahkan',
-            'type' => 'success'
+            'type'    => 'success',
         ]);
 
         return redirect()->to('/peserta');
     }
-
-
 
     // Bulk Actions
     /**
@@ -164,7 +170,8 @@ class Peserta extends BaseController
 
         $this->pesertaModel->whereIn('id', array_column($hapus, 'id'))->delete();
 
-        $upload = new UploadService();
+        $upload = service('upload');
+
         foreach ($hapus as $p) {
             $upload->hapus($p['avatar_url']);
         }
@@ -188,38 +195,41 @@ class Peserta extends BaseController
 
     public function bulkToggleStatus()
     {
-        $data = $this->request->getJSON(true);
-        $ids = $data['ids'] ?? [];
+        $data   = $this->request->getJSON(true);
+        $ids    = $data['ids'] ?? [];
         $status = $data['status'] ?? null;
-        if (empty($ids)) return $this->response->setJSON(['success' => false, 'message' => 'Tidak ada peserta yang dipilih']);
-        if (!in_array($status, [0, 1])) return $this->response->setJSON(['success' => false, 'message' => 'Status tidak valid']);
-        $updated = $this->pesertaModel->whereIn('id', $ids)->set(['aktif' => $status])->update();
+        if (empty($ids)) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Tidak ada peserta yang dipilih']);
+        }
+        if (! in_array($status, [0, 1])) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Status tidak valid']);
+        }
+        $updated    = $this->pesertaModel->whereIn('id', $ids)->set(['aktif' => $status])->update();
         $statusText = $status ? 'diaktifkan' : 'dinonaktifkan';
-        return $this->response->setJSON(['success' => true, 'message' => "Berhasil $statusText $updated peserta"]);
+
+        return $this->response->setJSON(['success' => true, 'message' => "Berhasil {$statusText} {$updated} peserta"]);
     }
-
-
- 
 
     public function edit($id)
     {
         $peserta = $this->pesertaModel->find($id);
 
-        if (!$peserta) {
+        if (! $peserta) {
             return redirect()->to('/peserta')->with('error', 'Peserta tidak ditemukan');
         }
 
         $data = [
-            'title' => 'Edit Peserta',
-            'peserta' => $peserta,
+            'title'      => 'Edit Peserta',
+            'peserta'    => $peserta,
             'activePage' => 'peserta',
-            'validation' => \Config\Services::validation(),
+            'validation' => Services::validation(),
             'breadcrumb' => [
                 ['label' => 'Dashboard', 'url' => base_url('dashboard')],
                 ['label' => 'Peserta', 'url' => base_url('peserta')],
-                ['label' => 'Edit', 'url' => null]
-            ]
+                ['label' => 'Edit', 'url' => null],
+            ],
         ];
+
         return view('peserta/edit', $data);
     }
 
@@ -227,26 +237,26 @@ class Peserta extends BaseController
     {
         $peserta = $this->pesertaModel->find($id);
 
-        if (!$peserta) {
+        if (! $peserta) {
             return redirect()->to('/peserta')->with('error', 'Peserta tidak ditemukan');
         }
 
-        $validation = \Config\Services::validation();
-        $upload     = new UploadService();
+        $validation = Services::validation();
+        $upload     = service('upload');
 
         $rules = [
-            'nama' => 'required|min_length[3]|max_length[191]',
+            'nama'   => 'required|min_length[3]|max_length[191]',
             'kontak' => 'permit_empty|max_length[150]',
         ];
         $rules += $upload->aturanOpsional($this->request, 'avatar', 'avatar');
 
-        if (!$this->validate($rules)) {
+        if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $validation->getErrors());
         }
 
         $data = [
-            'nama' => $this->request->getPost('nama'),
-            'kontak' => $this->request->getPost('kontak')
+            'nama'   => $this->request->getPost('nama'),
+            'kontak' => $this->request->getPost('kontak'),
         ];
 
         $avatar = $this->request->getFile('avatar');
@@ -260,11 +270,11 @@ class Peserta extends BaseController
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'EDIT_PESERTA',
-            'detail' => json_encode([
+            'aksi'     => 'EDIT_PESERTA',
+            'detail'   => json_encode([
                 'peserta_id' => $id,
-                'changes' => array_diff_assoc($data, $peserta)
-            ])
+                'changes'    => array_diff_assoc($data, $peserta),
+            ]),
         ]);
 
         return redirect()->to('/peserta')->with('success', 'Peserta berhasil diperbarui');
@@ -274,29 +284,29 @@ class Peserta extends BaseController
     {
         $peserta = $this->pesertaModel->find($id);
 
-        if (!$peserta) {
+        if (! $peserta) {
             return $this->response->setJSON(['success' => false, 'message' => 'Peserta tidak ditemukan']);
         }
 
         if ($this->idPesertaMenang([(int) $peserta['id']]) !== []) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Peserta tidak dapat dihapus karena sudah memenangkan hadiah'
+                'message' => 'Peserta tidak dapat dihapus karena sudah memenangkan hadiah',
             ]);
         }
 
-        (new UploadService())->hapus($peserta['avatar_url']);
+        (service('upload'))->hapus($peserta['avatar_url']);
 
         $this->pesertaModel->delete($id);
 
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'HAPUS_PESERTA',
-            'detail' => json_encode([
+            'aksi'     => 'HAPUS_PESERTA',
+            'detail'   => json_encode([
                 'peserta_id' => $id,
-                'nama' => $peserta['nama']
-            ])
+                'nama'       => $peserta['nama'],
+            ]),
         ]);
 
         return $this->response->setJSON(['success' => true, 'message' => 'Peserta berhasil dihapus']);
@@ -306,7 +316,7 @@ class Peserta extends BaseController
     {
         $peserta = $this->pesertaModel->find($id);
 
-        if (!$peserta) {
+        if (! $peserta) {
             return $this->response->setJSON(['success' => false, 'message' => 'Peserta tidak ditemukan']);
         }
 
@@ -316,17 +326,17 @@ class Peserta extends BaseController
         // Log audit
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => $newStatus ? 'AKTIFKAN_PESERTA' : 'NONAKTIFKAN_PESERTA',
-            'detail' => json_encode([
+            'aksi'     => $newStatus ? 'AKTIFKAN_PESERTA' : 'NONAKTIFKAN_PESERTA',
+            'detail'   => json_encode([
                 'peserta_id' => $id,
-                'nama' => $peserta['nama']
-            ])
+                'nama'       => $peserta['nama'],
+            ]),
         ]);
 
         return $this->response->setJSON([
             'success' => true,
             'message' => $newStatus ? 'Peserta diaktifkan' : 'Peserta dinonaktifkan',
-            'status' => $newStatus
+            'status'  => $newStatus,
         ]);
     }
 
@@ -335,27 +345,27 @@ class Peserta extends BaseController
      */
     public function import()
     {
-        $validation = \Config\Services::validation();
+        $validation = Services::validation();
 
         $rules = [
             'import_file' => [
-                'rules' => 'uploaded[import_file]|max_size[import_file,5120]|ext_in[import_file,csv,xlsx,xls]',
+                'rules'  => 'uploaded[import_file]|max_size[import_file,5120]|ext_in[import_file,csv,xlsx,xls]',
                 'errors' => [
                     'uploaded' => 'Pilih file untuk diimport',
                     'max_size' => 'Ukuran file maksimal 5MB',
-                    'ext_in' => 'File harus berformat CSV atau Excel'
-                ]
-            ]
+                    'ext_in'   => 'File harus berformat CSV atau Excel',
+                ],
+            ],
         ];
 
-        if (!$this->validate($rules)) {
+        if (! $this->validate($rules)) {
             return redirect()->back()->with('error', 'File tidak valid: ' . implode(', ', $validation->getErrors()));
         }
 
         $file = $this->request->getFile('import_file');
 
         try {
-            $hasil = (new ImportPesertaService())->import($file->getTempName(), (int) session()->get('admin_id'));
+            $hasil = service('importPeserta')->import($file->getTempName(), (int) session()->get('admin_id'));
         } catch (Throwable $e) {
             log_message('error', 'Import peserta gagal dibaca: {msg}', ['msg' => $e->getMessage()]);
 
@@ -366,21 +376,21 @@ class Peserta extends BaseController
 
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
-            'aksi' => 'IMPORT_PESERTA',
-            'detail' => json_encode([
+            'aksi'     => 'IMPORT_PESERTA',
+            'detail'   => json_encode([
                 'file'     => $file->getClientName(),
                 'imported' => $imported,
                 'failed'   => $failed,
                 'errors'   => array_slice($errors, 0, self::MAKS_GALAT_IMPORT),
-            ])
+            ]),
         ]);
 
-        $message = "Import selesai: $imported berhasil";
+        $message = "Import selesai: {$imported} berhasil";
         if ($failed > 0) {
-            $message .= ", $failed gagal";
+            $message .= ", {$failed} gagal";
             if (count($errors) > self::MAKS_GALAT_IMPORT) {
-                $sisa   = count($errors) - self::MAKS_GALAT_IMPORT;
-                $errors = array_slice($errors, 0, self::MAKS_GALAT_IMPORT);
+                $sisa     = count($errors) - self::MAKS_GALAT_IMPORT;
+                $errors   = array_slice($errors, 0, self::MAKS_GALAT_IMPORT);
                 $errors[] = "… dan {$sisa} baris lain";
             }
             session()->setFlashdata('import_errors', $errors);
@@ -394,7 +404,7 @@ class Peserta extends BaseController
         $peserta = $this->pesertaModel->findAll();
 
         $spreadsheet = new Spreadsheet();
-        $sheet = $spreadsheet->getActiveSheet();
+        $sheet       = $spreadsheet->getActiveSheet();
 
         // Set headers
         $sheet->setCellValue('A1', 'No');
@@ -408,11 +418,12 @@ class Peserta extends BaseController
         // Style headers
         $sheet->getStyle('A1:G1')->getFont()->setBold(true);
         $sheet->getStyle('A1:G1')->getFill()
-            ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+            ->setFillType(Fill::FILL_SOLID)
             ->getStartColor()->setARGB('FFE0E0E0');
 
         // Add data
         $row = 2;
+
         foreach ($peserta as $index => $p) {
             $sheet->setCellValue('A' . $row, $index + 1);
             $sheet->setCellValue('B' . $row, $p['nama']);
@@ -435,7 +446,7 @@ class Peserta extends BaseController
     public function exportTemplate()
     {
         $spreadsheet = new Spreadsheet();
-        $sheet = $spreadsheet->getActiveSheet();
+        $sheet       = $spreadsheet->getActiveSheet();
 
         // Set headers
         $sheet->setCellValue('A1', 'Nama*');
@@ -472,7 +483,7 @@ class Peserta extends BaseController
         // Style headers
         $sheet->getStyle('A1:C1')->getFont()->setBold(true);
         $sheet->getStyle('A1:C1')->getFill()
-            ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+            ->setFillType(Fill::FILL_SOLID)
             ->getStartColor()->setARGB('FFE0E0E0');
 
         // Auto size columns
@@ -496,7 +507,7 @@ class Peserta extends BaseController
             return [];
         }
 
-        $rows = filter_acara(\Config\Database::connect()->table('pemenang'))
+        $rows = filter_acara($this->db->table('pemenang'))
             ->distinct()
             ->select('peserta_id')
             ->whereIn('peserta_id', $ids)

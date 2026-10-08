@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\PesertaModel;
 use App\Services\ImportPesertaService;
 use App\Services\UploadService;
+use CodeIgniter\Events\Events;
 use CodeIgniter\HTTP\DownloadResponse;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
@@ -26,7 +28,6 @@ final class PesertaCrudTest extends CIUnitTestCase
     protected $migrateOnce = false;
     protected $refresh     = true;
     protected $namespace   = 'App';
-
     private int $acara;
     private int $acaraLain;
     private string $dir;
@@ -60,7 +61,9 @@ final class PesertaCrudTest extends CIUnitTestCase
         session()->remove('acara_id');
     }
 
-    /** Simpan spreadsheet ke berkas tanpa ekstensi, seperti nama sementara upload PHP. */
+    /**
+     * Simpan spreadsheet ke berkas tanpa ekstensi, seperti nama sementara upload PHP.
+     */
     private function berkas(array $rows, string $format): string
     {
         $ss = new Spreadsheet();
@@ -128,6 +131,81 @@ final class PesertaCrudTest extends CIUnitTestCase
         $this->assertMatchesRegularExpression('/^RCK-[0-9A-Z]{5}$/', $andi['kupon_undian']);
     }
 
+    public function testImport5000BarisDenganInsertBatch(): void
+    {
+        $this->db->table('peserta')->insert(['acara_id' => $this->acara, 'nama' => 'Lama', 'kupon_undian' => 'RCK-AAAAA', 'aktif' => 1]);
+
+        $baris = ['Nama,Kontak,Kupon'];
+
+        for ($i = 1; $i <= 5000; $i++) {
+            // Separuh kupon diisi, separuh dibuat otomatis
+            $baris[] = "Peserta {$i},08{$i}," . ($i % 2 === 0 ? "K-{$i}" : '');
+        }
+        $path = $this->dir . '/phpbesar';
+        file_put_contents($path, implode("\n", $baris) . "\n");
+
+        $insert = 0;
+        $hitung = static function ($query) use (&$insert): void {
+            if (str_starts_with(ltrim((string) $query), 'INSERT')) {
+                $insert++;
+            }
+        };
+        Events::on('DBQuery', $hitung);
+
+        $mulai  = microtime(true);
+        $hasil  = (new ImportPesertaService())->import($path, 1);
+        $durasi = microtime(true) - $mulai;
+        Events::removeListener('DBQuery', $hitung);
+
+        $this->assertSame(['imported' => 5000, 'failed' => 0, 'errors' => []], $hasil);
+        $this->assertLessThan(10, $durasi, 'Kriteria Tahap 7: import 5.000 baris < 10 detik');
+        $this->assertSame(10, $insert, '5.000 baris = 10 query INSERT @500');
+
+        $rows = $this->db->table('peserta')->where('acara_id', $this->acara)->get()->getResultArray();
+        $this->assertCount(5001, $rows);
+        $this->assertCount(5001, array_unique(array_map('strtoupper', array_column($rows, 'kupon_undian'))));
+
+        $baru = $rows[1];
+        $this->assertSame('Peserta 1', $baru['nama']);
+        $this->assertMatchesRegularExpression('/^RCK-[0-9A-Z]{5}$/', $baru['kupon_undian']);
+        $this->assertMatchesRegularExpression('/^[0-9A-F]{8}$/', $baru['external_code']);
+        $this->assertNotNull($baru['created_at']);
+        $this->assertSame('K-2', $rows[2]['kupon_undian']);
+    }
+
+    public function testGalatDatabaseMembatalkanSeluruhImport(): void
+    {
+        // Batch pertama tersimpan, batch berikutnya gagal → semua harus dibatalkan
+        $model = new class () extends PesertaModel {
+            public function insertBatch(?array $set = null, ?bool $escape = null, int $batchSize = 100, bool $testing = false)
+            {
+                parent::insertBatch(array_slice($set, 0, 1), $escape, $batchSize, $testing);
+
+                return false;
+            }
+        };
+
+        $path = $this->dir . '/phpgagal';
+        file_put_contents($path, "Nama,Kontak,Kupon\nAndi,,\nBudi,,\nX,,\n");
+
+        $hasil = (new ImportPesertaService($model))->import($path);
+
+        $this->assertSame(0, $hasil['imported']);
+        $this->assertSame(3, $hasil['failed']);
+        $this->assertStringContainsString('tidak ada peserta yang diimpor', end($hasil['errors']));
+        $this->assertSame([], $this->namaPeserta());
+    }
+
+    public function testInsertTunggalMembuatKuponOtomatis(): void
+    {
+        $model = model(PesertaModel::class);
+        $model->insert(['nama' => 'Tanpa Kupon']);
+
+        $peserta = $this->db->table('peserta')->where('nama', 'Tanpa Kupon')->get()->getRowArray();
+        $this->assertSame($this->acara, (int) $peserta['acara_id']);
+        $this->assertMatchesRegularExpression('/^RCK-[0-9A-Z]{5}$/', $peserta['kupon_undian']);
+    }
+
     public function testBerkasBukanSpreadsheetDitolak(): void
     {
         $path = $this->dir . '/phpbin';
@@ -187,9 +265,10 @@ final class PesertaCrudTest extends CIUnitTestCase
         file_put_contents(FCPATH . $avatar, 'x');
 
         $ids = [];
+
         foreach (['Menang', 'Biasa', 'Beravatar'] as $nama) {
             $this->db->table('peserta')->insert([
-                'acara_id' => $this->acara, 'nama' => $nama, 'aktif' => 1,
+                'acara_id'   => $this->acara, 'nama' => $nama, 'aktif' => 1,
                 'avatar_url' => $nama === 'Beravatar' ? $avatar : null,
             ]);
             $ids[$nama] = (int) $this->db->insertID();
@@ -199,7 +278,7 @@ final class PesertaCrudTest extends CIUnitTestCase
 
         $this->db->table('hadiah')->insert(['acara_id' => $this->acara, 'nama' => 'TV', 'jumlah_default' => 1]);
         $this->db->table('pemenang')->insert([
-            'acara_id' => $this->acara, 'peserta_id' => $ids['Menang'], 'hadiah_id' => (int) $this->db->insertID(),
+            'acara_id'      => $this->acara, 'peserta_id' => $ids['Menang'], 'hadiah_id' => (int) $this->db->insertID(),
             'display_token' => 'T1', 'dibatalkan' => 0,
         ]);
 

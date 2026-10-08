@@ -42,7 +42,8 @@ echo [OK] PHP !PHPV!
 rem --- 2. Dependency -----------------------------------------------------
 echo.
 echo [..] composer install
-call composer install --no-interaction --prefer-dist || (echo [GAGAL] composer install. Cek ekstensi intl, gd, zip, fileinfo di Laragon: Menu ^> PHP ^> Extensions. & goto :fail)
+rem Tanpa paket dev (PHPUnit dll.) + autoload teroptimasi; pengembang cukup `composer install`.
+call composer install --no-interaction --prefer-dist --no-dev --optimize-autoloader || (echo [GAGAL] composer install. Cek ekstensi intl, gd, zip, fileinfo di Laragon: Menu ^> PHP ^> Extensions. & goto :fail)
 
 rem --- 3. File .env -------------------------------------------------------
 if not exist ".env" (

@@ -75,8 +75,8 @@
     ],
     "test": "phpunit --no-coverage",
     "test-coverage": "phpunit",
-    "cs": "phpcs",
-    "cs-fix": "phpcbf"
+    "cs": "php-cs-fixer fix --ansi --verbose --dry-run --diff",
+    "cs-fix": "php-cs-fixer fix --ansi --verbose --diff"
   },
   "minimum-stability": "stable",
   "prefer-stable": true

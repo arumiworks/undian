@@ -3,10 +3,14 @@
 namespace App\Controllers;
 
 use App\Models\AcaraModel;
+use App\Models\AuditLogModel;
 use App\Models\HadiahModel;
 use App\Models\PresetModel;
 use App\Models\RondeModel;
 use App\Services\UndianService;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Persiapan & layar undian.
@@ -20,9 +24,11 @@ class Undian extends BaseController
     private UndianService $service;
     private PresetModel $presetModel;
 
-    public function __construct()
+    public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
-        $this->service     = new UndianService();
+        parent::initController($request, $response, $logger);
+
+        $this->service     = service('undian');
         $this->presetModel = model(PresetModel::class);
     }
 
@@ -37,6 +43,7 @@ class Undian extends BaseController
         }
 
         $hadiah = model(HadiahModel::class)->getWithPemenangCount();
+
         foreach ($hadiah as &$h) {
             $h['sisa_kuota'] = max(0, (int) $h['jumlah_default'] - (int) $h['total_pemenang']);
         }
@@ -167,7 +174,7 @@ class Undian extends BaseController
             $acaraId = acara_aktif_id();
             if ($acaraId !== null) {
                 $this->service->releaseLock($acaraId);
-                model(\App\Models\AuditLogModel::class)->insert([
+                model(AuditLogModel::class)->insert([
                     'admin_id' => $adminId,
                     'aksi'     => 'UNDIAN_LEPAS_KUNCI',
                     'detail'   => json_encode(['acara_id' => $acaraId]),
