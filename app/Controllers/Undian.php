@@ -123,6 +123,7 @@ class Undian extends BaseController
         }
 
         $presetId = $this->request->getPost('preset_id');
+        $tampilan = json_decode((string) $this->request->getPost('tampilan'), true);
 
         return $this->response->setJSON($this->service->start(
             $acaraId,
@@ -130,6 +131,7 @@ class Undian extends BaseController
             (int) $this->request->getPost('ronde_id'),
             $presetId ? (int) $presetId : null,
             session('admin_id') ? (int) session('admin_id') : null,
+            is_array($tampilan) ? $tampilan : null,
         ));
     }
 
@@ -173,7 +175,7 @@ class Undian extends BaseController
         if ($this->request->getPost('force')) {
             $acaraId = acara_aktif_id();
             if ($acaraId !== null) {
-                $this->service->releaseLock($acaraId);
+                $this->service->lepasKunciPaksa($acaraId);
                 model(AuditLogModel::class)->insert([
                     'admin_id' => $adminId,
                     'aksi'     => 'UNDIAN_LEPAS_KUNCI',

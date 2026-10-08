@@ -154,5 +154,16 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->get('api/stats', 'Api\\Stats::index');
 });
 
+// Layar publik read-only (layar kedua): TANPA login, URL bertoken acak per acara.
+// Hanya GET & tidak mengubah data (CSRF dikecualikan untuk `tayang/*` di Config\Filters).
+// Kendali token & siaran dari panel admin tetap lewat filter auth + CSRF.
+$routes->get('tayang/(:segment)', 'Tayang::index/$1');
+$routes->get('tayang/(:segment)/status', 'Tayang::status/$1');
+$routes->group('', ['filter' => 'auth'], static function ($routes) {
+    $routes->post('acara/layar-publik/(:num)', 'LayarPublik::buatToken/$1');
+    $routes->post('acara/layar-publik/(:num)/cabut', 'LayarPublik::cabutToken/$1');
+    $routes->post('undian/tayang', 'LayarPublik::siaran');
+});
+
 // Route ke controller yang belum dibuat (templates, reports, settings, audit,
 // api/*, public/*, dev/*) dihapus — lihat docs/perombakan/01-ANALISIS.md (B-15).

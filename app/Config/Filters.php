@@ -38,7 +38,9 @@ class Filters extends BaseConfig
     public array $globals = [
         'before' => [
             // 'honeypot',
-            'csrf', // S-01: semua POST/PUT/PATCH/DELETE wajib token (form: csrf_field(), AJAX: assets/js/csrf.js)
+            // S-01: semua POST/PUT/PATCH/DELETE wajib token (form: csrf_field(), AJAX: assets/js/csrf.js).
+            // Kecuali layar publik `tayang/*` (GET saja, tanpa sesi — filter csrf mode sesi akan membuat sesi tiap polling).
+            'csrf' => ['except' => ['tayang/*']],
             // 'invalidchars',
         ],
         'after' => [

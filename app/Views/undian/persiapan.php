@@ -133,7 +133,8 @@ $tempat = trim(($acara['tempat'] ?? '') . ', ' . ($acara['kota'] ?? ''), ', ');
 
     <!-- Pratinjau + mulai -->
     <aside class="xl:col-span-2">
-        <div class="box sticky top-4 space-y-4 p-5">
+        <div class="sticky top-4 space-y-5">
+        <div class="box space-y-4 p-5">
             <div class="flex items-center justify-between">
                 <h3 class="section-title">Pratinjau layar (<?= esc($stage['label']) ?>)</h3>
                 <span class="text-xs text-slate-500">rasio sama dengan layar acara</span>
@@ -153,6 +154,45 @@ $tempat = trim(($acara['tempat'] ?? '') . ', ' . ($acara['kota'] ?? ''), ', ');
                 <p class="text-xs text-slate-500">Di layar undian: <b>F</b> layar penuh · <b>Spasi</b> mulai · <b>S</b> buka satu · <b>A</b> buka semua · <b>Esc</b> batal · <b>H</b> sembunyikan panel.</p>
             </div>
         </div>
+
+        <!-- Layar publik read-only (layar kedua) -->
+        <?php $tokenLayar = $acara['token_layar'] ?? null; ?>
+        <section class="box p-5" id="boxLayarPublik">
+            <div class="mb-2 flex items-center justify-between gap-2">
+                <h3 class="section-title"><i class="fas fa-tv mr-2 text-slate-500"></i>Layar publik (layar kedua)</h3>
+                <span class="badge <?= $tokenLayar ? 'badge-success' : 'badge-secondary' ?>"><?= $tokenLayar ? 'Aktif' : 'Nonaktif' ?></span>
+            </div>
+            <p class="mb-3 text-sm text-slate-500">Tampilan <b>tanpa tombol kendali</b> yang mengikuti undian acara ini (menunggu → mengundi → pemenang). Buka di monitor, laptop, atau videotron lain <b>tanpa login</b>.</p>
+
+            <?php if ($tokenLayar): ?>
+                <?php $urlPublik = site_url('tayang/' . $tokenLayar); ?>
+                <label for="urlLayarPublik" class="form-label">URL layar publik</label>
+                <div class="flex gap-2">
+                    <input id="urlLayarPublik" class="form-control font-mono text-xs" readonly value="<?= esc($urlPublik, 'attr') ?>">
+                    <button type="button" id="btnSalinUrl" class="btn btn-outline-secondary shrink-0" title="Salin URL"><i class="far fa-copy"></i>Salin</button>
+                </div>
+                <p class="form-help">Siapa pun yang tahu URL ini bisa melihat layar (hanya data yang juga tampil di layar undian). Dari perangkat lain di jaringan, ganti nama host dengan alamat IP laptop operator.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <a href="<?= esc($urlPublik, 'attr') ?>" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm"><i class="fas fa-external-link-alt"></i>Buka layar publik</a>
+                    <form method="post" action="<?= base_url('acara/layar-publik/' . $acara['id']) ?>" id="formTokenUlang" class="js-konfirmasi"
+                          data-judul="Buat ulang token?" data-pesan="URL lama langsung tidak berlaku (404). Layar kedua yang sedang terbuka harus memakai URL baru." data-tombol="Buat ulang">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="fas fa-sync-alt"></i>Buat ulang token</button>
+                        <?= csrf_field() ?>
+                    </form>
+                    <form method="post" action="<?= base_url('acara/layar-publik/' . $acara['id'] . '/cabut') ?>" id="formTokenCabut" class="js-konfirmasi"
+                          data-judul="Nonaktifkan layar publik?" data-pesan="URL layar publik tidak bisa dibuka lagi sampai diaktifkan kembali (dengan URL baru)." data-tombol="Nonaktifkan" data-bahaya="1">
+                        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fas fa-ban"></i>Nonaktifkan</button>
+                        <?= csrf_field() ?>
+                    </form>
+                </div>
+            <?php else: ?>
+                <form method="post" action="<?= base_url('acara/layar-publik/' . $acara['id']) ?>" id="formTokenBaru">
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-broadcast-tower"></i>Aktifkan layar publik</button>
+                    <?= csrf_field() ?>
+                </form>
+            <?php endif; ?>
+        </section>
+        </div>
     </aside>
 </div>
 
@@ -170,5 +210,28 @@ $tempat = trim(($acara['tempat'] ?? '') . ', ' . ($acara['kota'] ?? ''), ', ');
     ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
 </script>
 <script src="<?= base_url('assets/js/undian/persiapan.js') ?>"></script>
+<script>
+    // Layar publik: salin URL & konfirmasi buat ulang/nonaktifkan token
+    (function () {
+        const salin = document.getElementById('btnSalinUrl');
+        if (salin) salin.addEventListener('click', async () => {
+            const input = document.getElementById('urlLayarPublik');
+            try {
+                await navigator.clipboard.writeText(input.value);
+            } catch (e) {
+                // http://undian.test bukan "secure context" → Clipboard API tidak ada
+                input.select();
+                document.execCommand('copy');
+            }
+            showToast('URL layar publik disalin', 'success');
+        });
+
+        document.querySelectorAll('form.js-konfirmasi').forEach(form => form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const d = form.dataset;
+            if (await konfirmasi(d.pesan, { judul: d.judul, tombol: d.tombol, bahaya: !!d.bahaya })) form.submit();
+        }));
+    })();
+</script>
 
 <?= $this->endSection() ?>
