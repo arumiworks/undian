@@ -1,6 +1,6 @@
 # Dokumen 2 — Desain Perombakan
 
-> [1. Analisis](01-ANALISIS.md) · **2. Desain Perombakan** · [3. Deploy Laragon](03-DEPLOY-LARAGON.md) · [4. UI Midone](04-UI-MIDONE.md)
+> [1. Analisis](01-ANALISIS.md) · **2. Desain Perombakan** · [3. Deploy Laragon](03-DEPLOY-LARAGON.md) · [4. UI Midone](04-UI-MIDONE.md) · [5. Rencana Perubahan Layar](05-RENCANA-PERUBAHAN-LAYAR.md)
 
 Dokumen ini menjelaskan *bagaimana* sistem baru bekerja: model data multi-acara, spesifikasi layar & rasio, layar undian 3D Babylon.js, alur undian di server, perintah CLI, dan pekerjaan lanjutan.
 

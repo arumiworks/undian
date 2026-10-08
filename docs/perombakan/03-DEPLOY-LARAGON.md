@@ -1,6 +1,6 @@
 # Dokumen 3 — Deploy di Laragon (Windows) & Operasional Acara
 
-> [1. Analisis](01-ANALISIS.md) · [2. Desain Perombakan](02-DESAIN-PEROMBAKAN.md) · **3. Deploy Laragon** · [4. UI Midone](04-UI-MIDONE.md)
+> [1. Analisis](01-ANALISIS.md) · [2. Desain Perombakan](02-DESAIN-PEROMBAKAN.md) · **3. Deploy Laragon** · [4. UI Midone](04-UI-MIDONE.md) · [5. Rencana Perubahan Layar](05-RENCANA-PERUBAHAN-LAYAR.md)
 
 Target: Windows + **Laragon** (Nginx, PHP 8.3, MySQL 8.4) di alamat `http://undian.test`.
 

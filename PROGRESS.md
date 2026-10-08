@@ -29,6 +29,7 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #13).
 | 6 — Pengamanan | ✅ selesai (PR #9) *(uji di Laragon ikut Tahap 1)* |
 | 7 — Optimasi kode & performa | ✅ selesai (PR #11) |
 | 8 — Testing, QA & dokumentasi | 🟡 otomatis selesai (PR #12), **sisa UAT di Laragon** — butuh pengguna |
+| R — Perubahan layar undian & data (Dokumen 5) | 📝 rencana — belum dikerjakan |
 
 ---
 
@@ -227,6 +228,46 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 ---
 
+## Batch R — Perubahan layar undian & data (Dokumen 5) 📝
+
+Rencana lengkap, kondisi kode sekarang, dan kriteria terima per butir:
+[`docs/perombakan/05-RENCANA-PERUBAHAN-LAYAR.md`](docs/perombakan/05-RENCANA-PERUBAHAN-LAYAR.md).
+Keputusan K-19…K-27 (Dokumen 5 §8) perlu dikonfirmasi pengguna sebelum/selama pengerjaan.
+
+**PR R-A — Data & admin**
+- [ ] R-01 Pemenang berstatus dibatalkan bisa dihapus (satuan, massal, "hapus semua yang dibatalkan") + audit salinan data
+- [ ] R-02 Kode eksternal peserta dihapus dari UI, import, export, pencarian & format tampil (kolom DB disimpan dulu, K-21)
+- [ ] R-03 Uji layar: keterangan "lingkaran harus bulat… Tekan F = fullscreen" dihapus
+
+**PR R-B — Tampilan dasar layar**
+- [ ] R-04 Kotak jumlah pemenang di kanan atas dihapus
+- [ ] R-05 Teks ronde · acara · kota di atas judul hadiah dihapus
+- [ ] R-06 Teks status ("Siap diundi", dst.) pindah dari panggung ke panel operator
+- [ ] R-07 Nomor urut/nomor peserta & teks kupon kedua dihapus dari kotak
+- [ ] R-08 Kotak polos: tanpa bingkai bercahaya, kilap, border, rotasi, goyang
+- [ ] R-09 Acak = teks nama berganti di kotak yang diam (UV atlas melompat, bukan bergulir)
+- [ ] R-10 Tanpa flip; efek pemenang hanya pada teks
+- [ ] R-11 Lebar, tinggi, jarak X/Y kotak bisa diatur (unit panggung, mode otomatis/manual)
+- [ ] R-12 Latar kotak putih polos (bawaan) atau gambar khusus (`UploadService` profil `kotak`)
+- [ ] R-13 Pilihan tema warna dihapus
+- [ ] R-14 Suara putaran berhenti seketika saat stop/pemenang tampil
+- [ ] R-15 Hitung mundur 3-2-1 dengan latar gelap + blur
+
+**PR R-C — Alur layar baru**
+- [ ] R-16 Tahapan intro (hadiah besar di tengah) → siap (foto & judul kiri atas, kotak kosong) → 3-2-1 → acak
+- [ ] R-17 Animasi tanda tanya 3D di kotak kosong
+- [ ] R-18 Stop otomatis satu per satu (tombol `O`, jeda bisa diatur, preset `stopMode`)
+- [ ] R-19 Gladi/preview undian di layar sebenarnya — pemenang tampil, tidak tersimpan, tanpa lock
+
+**PR R-D — Visual panggung**
+- [ ] R-20 Gambar latar layar per acara (+ latar per hadiah yang sudah bisa diunggah tetapi belum dipakai)
+- [ ] R-21 Ukuran gambar yang disarankan + validasi rasio terhadap layar acara
+- [ ] R-22 Sinar panggung realistis: kepala lampu di tepi atas, sebagian terpotong
+- [ ] R-23 Kembang api & confetti lebih banyak dari kiri, kanan, atas, bawah
+- [ ] R-24 Bersihkan opsi lama (`external`, `scene.theme`) & perluas `PresetConfigTest`
+
+---
+
 ## Backlog di luar tahap
 
 - [x] Modul Preset dengan UI lengkap (PR #13): `Preset` controller + `preset/index|form`, pratinjau layar
@@ -254,6 +295,7 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-08 | (PR ini) | Rencana Batch R: Dokumen 5 `05-RENCANA-PERUBAHAN-LAYAR.md` (R-01…R-24, keputusan K-19…K-27), checklist Batch R |
 | 2026-10-08 | [#13](https://github.com/arumiforge/undian/pull/13) | Backlog: modul Preset Tampilan (CRUD, pratinjau, duplikat, default), preset per hadiah, kontrol tampilan bersama, config preset disaring di server; perbaikan test bergantung urutan (`security`) |
 | 2026-10-08 | [#12](https://github.com/arumiforge/undian/pull/12) | Tahap 8 (bagian otomatis): feature test HTTP login/CRUD/alur undian (`AlurAdminTest`), test DB wajib di CI (`ButuhMysql`, `UNDIAN_TEST_DB_WAJIB`), CI GitHub Actions, `CHANGELOG.md`; sisa UAT |
 | 2026-10-08 | [#11](https://github.com/arumiforge/undian/pull/11) | Tahap 7: import `insertBatch` (O-03), `bulkAction` tanpa N+1 (O-02), `initController`/`model()`/`Config\Services` (O-01), dialog SweetAlert2 menggantikan `alert/confirm/prompt`, vendor layar lewat `package.json`, cache config production + OPcache, `composer cs-fix` |
