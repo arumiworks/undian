@@ -261,6 +261,26 @@
     .modal-footer {
         @apply flex justify-end gap-2 border-t border-slate-200/70 px-5 py-3;
     }
+
+    /* ---------- Pilihan kartu & pratinjau layar (Persiapan Undian, Preset) ---------- */
+    .pick {
+        @apply cursor-pointer border-slate-200 transition hover:border-primary/40;
+        &.is-selected {
+            @apply border-primary ring-4 ring-primary/15;
+        }
+        &.is-disabled {
+            @apply cursor-not-allowed opacity-50;
+        }
+    }
+    .swatch {
+        @apply grid aspect-video w-full place-items-center rounded-lg text-[0.7rem] font-bold text-white;
+    }
+    .preview-frame {
+        @apply relative w-full overflow-hidden rounded-xl bg-black;
+        & iframe {
+            @apply absolute inset-0 h-full w-full border-0;
+        }
+    }
 }
 
 /* Pager bawaan CodeIgniter (default_full) bergaya Midone.

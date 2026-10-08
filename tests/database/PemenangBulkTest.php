@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\PesertaModel;
+use CodeIgniter\Config\Services;
 use CodeIgniter\Events\Events;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
@@ -34,6 +35,10 @@ final class PemenangBulkTest extends CIUnitTestCase
         $this->butuhMysql();
 
         parent::setUp();
+
+        // Service security bersama menyimpan hash CSRF saat dibuat — test lain
+        // (mis. login di AlurAdminTest) bisa meninggalkan hash berbeda.
+        Services::resetSingle('security');
 
         $this->db->table('admin')->insert(['username' => 'admin', 'password_hash' => 'x']);
         $this->acara = (int) $this->db->table('acara')->select('id')->get()->getRow()->id;
@@ -111,7 +116,7 @@ final class PemenangBulkTest extends CIUnitTestCase
         $this->assertSame('1', (string) $row['dibatalkan_by']);
         $this->assertNotNull($row['dibatalkan_at']);
 
-        $audit = $this->db->table('audit_log')->where('aksi', 'BULK_BATALKAN_PEMENANG')->get()->getResultArray();
+        $audit = $this->db->table('audit_log')->where('aksi', 'BULK_BATALKAN_PEMENANG')->orderBy('id')->get()->getResultArray();
         $this->assertCount(7, $audit);
         $this->assertSame('Peserta ' . $this->acara . '-1', json_decode($audit[0]['detail'], true)['peserta']);
     }

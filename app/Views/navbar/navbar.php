@@ -16,6 +16,7 @@ $menu    = [
     'pemenang'     => ['label' => 'Pemenang', 'icon' => 'fa-trophy', 'url' => base_url('pemenang')],
 ];
 $master   = [
+    ['label' => 'Preset Tampilan', 'icon' => 'fa-palette', 'url' => base_url('preset')],
     ['label' => 'Template Hadiah', 'icon' => 'fa-clone', 'url' => base_url('hadiahtemplate')],
     ['label' => 'Brand', 'icon' => 'fa-tag', 'url' => base_url('brand')],
 ];

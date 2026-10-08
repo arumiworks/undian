@@ -93,6 +93,21 @@
                 </div>
             <?php endif; ?>
 
+            <!-- Preset tampilan -->
+            <div class="box">
+                <div class="box-header"><h3 class="section-title"><i class="fas fa-display text-primary"></i>Tampilan Layar</h3></div>
+                <div class="box-body">
+                    <label for="preset_id" class="form-label">Preset tampilan undian</label>
+                    <select name="preset_id" id="preset_id" class="form-select">
+                        <option value="">— Ikut preset acara / default —</option>
+                        <?php foreach ($presets as $p): ?>
+                            <option value="<?= $p['id'] ?>" <?= (string) old('preset_id', $hadiah['preset_id'] ?? '') === (string) $p['id'] ? 'selected' : '' ?>><?= esc($p['name']) ?><?= $p['is_default'] ? ' (default)' : '' ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <p class="form-help">Tema & tata letak layar saat hadiah ini diundi. Kelola di <a class="text-primary underline" href="<?= base_url('preset') ?>">Preset Tampilan</a>.</p>
+                </div>
+            </div>
+
             <!-- Pengaturan undian -->
             <div class="box">
                 <div class="box-header"><h3 class="section-title"><i class="fas fa-cog text-primary"></i>Pengaturan Undian</h3></div>

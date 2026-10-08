@@ -102,8 +102,18 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->get('mulai/(:num)/(:num)', 'Undian::layar/$1/$2');
     });
 
-    // Modul Preset belum punya view (B-16) — preset dibuat/dipilih dari
-    // halaman Persiapan Undian (undian/save-preset).
+    // Preset tampilan layar undian (data master global)
+    $routes->group('preset', static function ($routes) {
+        $routes->get('/', 'Preset::index');
+        $routes->get('tambah', 'Preset::tambah');
+        $routes->post('simpan', 'Preset::simpan');
+        $routes->get('edit/(:num)', 'Preset::edit/$1');
+        $routes->post('update/(:num)', 'Preset::update/$1');
+        $routes->delete('hapus/(:num)', 'Preset::hapus/$1');
+        $routes->post('default/(:num)', 'Preset::jadikanDefault/$1');
+        $routes->post('duplikat/(:num)', 'Preset::duplikat/$1');
+        $routes->get('pratinjau', 'Preset::pratinjau');
+    });
 
     // Pemenang
     $routes->group('pemenang', function ($routes) {

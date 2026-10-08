@@ -7,73 +7,17 @@
 
     const P = window.PERSIAPAN;
     const $ = id => document.getElementById(id);
-    const state = { hadiah: null, ronde: null, preset: '', tema: 'galaxy', loadedSrc: null };
-
-    const deepMerge = (target, src) => {
-        Object.keys(src || {}).forEach(k => {
-            const v = src[k];
-            if (v && typeof v === 'object' && !Array.isArray(v)) target[k] = deepMerge(target[k] && typeof target[k] === 'object' ? target[k] : {}, v);
-            else target[k] = v;
-        });
-        return target;
-    };
+    const state = { hadiah: null, ronde: null, preset: '', loadedSrc: null };
 
     // ------------------------------------------------------------------
-    // Tema
+    // Opsi tampilan (kontrol bersama dengan form Preset — opsi-tampilan.js)
     // ------------------------------------------------------------------
-    const temaBox = $('optTema');
-    Object.entries(UndianTema.TEMA).forEach(([key, t]) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'pick border-2 rounded-lg p-1';
-        b.dataset.tema = key;
-        b.innerHTML = `<div class="swatch" style="background:linear-gradient(135deg,${t.bg[0]},${t.bg[1]})"><span style="background:linear-gradient(${t.winner[0]},${t.winner[1]});color:${t.winnerText};padding:2px 6px;border-radius:4px">Aa</span></div><div class="text-[11px] mt-1 text-gray-600 text-center">${t.nama}</div>`;
-        b.onclick = () => { state.tema = key; markTema(); changed(); };
-        temaBox.appendChild(b);
-    });
-    const markTema = () => temaBox.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('is-selected', b.dataset.tema === state.tema));
+    const opsi = OpsiTampilan(changed);
+    const override = () => opsi.ambil();
 
-    // ------------------------------------------------------------------
-    // Opsi tampilan ↔ konfigurasi
-    // ------------------------------------------------------------------
     function presetConfig() {
         const p = P.presets.find(x => String(x.id) === String(state.preset));
         return (p && p.config) || {};
-    }
-
-    function loadControls(config) {
-        const o = UndianTema.opsi(config);
-        state.tema = UndianTema.TEMA[o.tema] ? o.tema : 'galaxy';
-        $('optFormat').value = ['nama', 'kupon', 'both', 'external'].includes(o.formatTampil) ? o.formatTampil : 'nama';
-        $('optFont').value = UndianTema.FONT_LOKAL.includes(o.fontNama) ? o.fontNama : 'Montserrat';
-        $('optEfek').value = o.efek;
-        $('optKolom').value = o.autoKolom ? '0' : String(o.kolom || 0);
-        $('optAspect').value = o.rasioKotak;
-        $('optCountdown').checked = o.countdown;
-        $('optSound').checked = o.suara;
-        $('optRays').checked = o.sinar;
-        $('optStars').checked = o.bintang;
-        $('optImage').checked = o.tampilGambar;
-        $('optIntensity').value = o.intensitas;
-        markTema();
-        $('lblAspect').textContent = '(' + Number($('optAspect').value).toFixed(1) + ':1)';
-    }
-
-    function override() {
-        const kolom = parseInt($('optKolom').value, 10) || 0;
-        return {
-            scene: {
-                theme: state.tema,
-                rays: $('optRays').checked,
-                stars: $('optStars').checked,
-                intensity: parseFloat($('optIntensity').value),
-                showPrizeImage: $('optImage').checked,
-            },
-            typography: { slotFont: $('optFont').value, displayFormat: $('optFormat').value },
-            animation: { particleEffect: $('optEfek').value, countdownEnabled: $('optCountdown').checked },
-            layout: { autoGrid: kolom === 0, gridCols: kolom || 3, boxAspect: parseFloat($('optAspect').value) },
-            sound: { enabled: $('optSound').checked },
-        };
     }
 
     function layarUrl(preview) {
@@ -89,7 +33,6 @@
     // ------------------------------------------------------------------
     let debounce;
     function changed() {
-        $('lblAspect').textContent = '(' + Number($('optAspect').value).toFixed(1) + ':1)';
         clearTimeout(debounce);
         debounce = setTimeout(refreshPreview, 250);
     }
@@ -144,11 +87,9 @@
 
     $('optPreset').addEventListener('change', e => {
         state.preset = e.target.value;
-        loadControls(presetConfig());
+        opsi.muat(presetConfig());
         refreshPreview(true);
     });
-    ['optFormat', 'optFont', 'optEfek', 'optKolom', 'optAspect', 'optCountdown', 'optSound', 'optRays', 'optStars', 'optImage', 'optIntensity']
-        .forEach(id => $(id).addEventListener('input', changed));
 
     $('btnStart').onclick = () => { location.href = layarUrl(false); };
     $('btnStartWindow').onclick = () => {
@@ -161,7 +102,8 @@
         if (!name) { $('presetName').focus(); return; }
         const body = new FormData();
         body.append('name', name);
-        body.append('config', JSON.stringify(deepMerge(JSON.parse(JSON.stringify(presetConfig())), override())));
+        body.append('preset_id', state.preset);
+        body.append('config', JSON.stringify(override()));
         body.append(P.csrf.name, P.csrf.hash);
         const res = await fetch(`${P.api}/save-preset`, { method: 'POST', body, headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(r => r.json()).catch(() => ({}));
         showToast(res.message || 'Gagal menyimpan preset', res.success ? 'success' : 'error');
@@ -178,7 +120,7 @@
         location.reload();
     };
 
-    loadControls({});
+    opsi.muat({});
     // Pilih otomatis bila hanya ada satu ronde
     const rondes = document.querySelectorAll('[data-ronde]');
     if (rondes.length === 1) rondes[0].click();

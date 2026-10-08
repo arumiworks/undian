@@ -20,7 +20,7 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | Lokasi | Isi |
 |---|---|
 | `app/Config/Routes.php` | semua route ditulis eksplisit (`autoRoute` mati); halaman admin di grup `['filter' => 'auth']` (`app/Filters/AuthFilter.php`) |
-| `app/Controllers/` | `Auth`, `Dashboard`, `Acara`, `Peserta`, `Hadiah`, `Ronde`, `PraPemenang`, `Pemenang`, `Undian`, `Brand`, `HadiahTemplate`, `Api/Stats` |
+| `app/Controllers/` | `Auth`, `Dashboard`, `Acara`, `Peserta`, `Hadiah`, `Ronde`, `PraPemenang`, `Pemenang`, `Undian`, `Preset`, `Brand`, `HadiahTemplate`, `Api/Stats` |
 | `app/Services/UndianService.php` | inti undian: lock per acara, `draw()` dalam satu transaksi, CSPRNG + Fisher–Yates |
 | `app/Config/Services.php` | service aplikasi: `service('undian')`, `upload`, `importPeserta`, `resetData`, `loginThrottle` — pakai ini di controller, bukan `new ...Service()` |
 | `app/Services/ResetService.php` | reset data (scope `hasil`/`data`/`semua`, per acara) |
@@ -35,7 +35,8 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `app/Commands/` | `undian:install`, `admin:password`, `undian:reset`, `undian:backup`, `undian:fix-urls` |
 | `app/Database/Migrations/` | 4 migrasi idempoten (base tables, acara, pembatalan pemenang + index, URL upload relatif) |
 | `app/Views/` | halaman admin `extend('layout/admin')`; partial bersama di `layout/` (`admin`, `head_assets`, `flash`) & `navbar/` |
-| `public/assets/js/undian/` | layar undian 3D: `scene3d.js`, `layar.js`, `stage.js`, `tema.js`, `persiapan.js` |
+| `public/assets/js/undian/` | layar undian 3D: `scene3d.js`, `layar.js`, `stage.js`, `tema.js`, `persiapan.js`, `opsi-tampilan.js` (kontrol tampilan bersama Persiapan & Preset, markup `undian/_opsi_tampilan.php`) |
+| `app/Models/PresetModel.php` | preset tampilan (global): `getDefaultConfig()`, `rapikanConfig()` — **semua** config preset yang disimpan lewat sini (hanya kunci `OPSI_UI`), `jadikanDefault()` (satu default), urutan pakai di `UndianService::resolvePreset()` |
 | `resources/midone/` | sumber CSS admin (turunan Midone yang dibersihkan) + skrip salin vendor |
 | `deploy/laragon/` | `install.bat`, `update.bat`, `menu.bat` |
 | `public/assets/sounds/*.mp3` | suara layar; nama file dirangkai di `layar.js` (`CFG.sounds + n + '.mp3'`) — grep nama file tidak akan menemukannya |
@@ -158,6 +159,10 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-08 — Modul Preset** (PR #13, backlog): halaman `/preset` (CRUD, pratinjau layar dengan hadiah
+  contoh lewat `undian/layar` + `preview => true`, duplikat, default tunggal); preset per hadiah di form
+  hadiah; kontrol tampilan bersama Persiapan/Preset; config preset disaring `PresetModel::rapikanConfig()`.
+  Test DB yang memakai CSRF wajib `Services::resetSingle('security')` di `setUp()` (hash CSRF ditahan service).
 - **2026-10-08 — Tahap 8 bagian otomatis** (PR #12): feature test HTTP `AlurAdminTest` (login, 18 halaman,
   CRUD peserta/hadiah/ronde, isolasi acara, alur undian start → stop → batal → undi ulang → export, lock);
   test DB tidak lagi di-skip diam-diam (`ButuhMysql`, `UNDIAN_TEST_DB_WAJIB=1` di CI); CI GitHub Actions

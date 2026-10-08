@@ -9,13 +9,6 @@
 <?= $this->section('styles') ?>
 <style>
     .step-num { width: 1.75rem; height: 1.75rem; border-radius: 9999px; display: inline-grid; place-items: center; font-size: .8rem; font-weight: 600; background: rgb(var(--color-primary)); color: #fff; flex: none; }
-    .pick { cursor: pointer; border-color: rgb(226 232 240); transition: border-color .15s, box-shadow .15s, transform .1s; }
-    .pick:hover { border-color: rgb(var(--color-primary) / .4); }
-    .pick.is-selected { border-color: rgb(var(--color-primary)); box-shadow: 0 0 0 4px rgb(var(--color-primary) / .15); }
-    .pick.is-disabled { opacity: .5; cursor: not-allowed; }
-    .swatch { width: 100%; aspect-ratio: 16 / 9; border-radius: .5rem; display: grid; place-items: center; font-size: .7rem; font-weight: 700; color: #fff; }
-    .preview-frame { position: relative; width: 100%; background: #000; border-radius: .75rem; overflow: hidden; }
-    .preview-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 </style>
 <?= $this->endSection() ?>
 
@@ -120,49 +113,16 @@ $tempat = trim(($acara['tempat'] ?? '') . ', ' . ($acara['kota'] ?? ''), ', ');
         <section class="box p-5">
             <h3 class="section-title mb-4"><span class="step-num">4</span>Tampilan Layar</h3>
 
-            <div class="grid md:grid-cols-2 gap-4">
-                <div>
-                    <label class="form-label">Preset dasar</label>
-                    <select id="optPreset" class="form-select">
-                        <option value="">Otomatis (preset hadiah → acara → default)</option>
-                        <?php foreach ($presets as $p): ?><option value="<?= $p['id'] ?>"><?= esc($p['name']) ?><?= $p['is_default'] ? ' (default)' : '' ?></option><?php endforeach; ?>
-                    </select>
-                </div>
-                <div>
-                    <label class="form-label">Format nama di kartu</label>
-                    <select id="optFormat" class="form-select">
-                        <option value="nama">Nama (kupon kecil di bawah)</option>
-                        <option value="kupon">Nomor kupon</option>
-                        <option value="both">Nama (kupon)</option>
-                        <option value="external">Kode eksternal</option>
-                    </select>
-                </div>
+            <div class="mb-4">
+                <label for="optPreset" class="form-label">Preset dasar</label>
+                <select id="optPreset" class="form-select">
+                    <option value="">Otomatis (preset hadiah → acara → default)</option>
+                    <?php foreach ($presets as $p): ?><option value="<?= $p['id'] ?>"><?= esc($p['name']) ?><?= $p['is_default'] ? ' (default)' : '' ?></option><?php endforeach; ?>
+                </select>
+                <p class="form-help">Perubahan di bawah hanya untuk undian ini. Kelola preset di <a class="text-primary underline" href="<?= base_url('preset') ?>">Preset Tampilan</a>.</p>
             </div>
 
-            <div class="mt-4">
-                <label class="form-label">Tema warna</label>
-                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-1" id="optTema"></div>
-            </div>
-
-            <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-                <div><label class="form-label">Font nama</label>
-                    <select id="optFont" class="form-select"><option>Montserrat</option><option>Inter</option><option>Orbitron</option><option>Bebas Neue</option></select></div>
-                <div><label class="form-label">Efek perayaan</label>
-                    <select id="optEfek" class="form-select"><option value="both">Confetti + kembang api</option><option value="confetti">Confetti 3D</option><option value="fireworks">Kembang api</option><option value="none">Tanpa efek</option></select></div>
-                <div><label class="form-label">Kolom kartu</label>
-                    <select id="optKolom" class="form-select"><option value="0">Otomatis (ikut rasio)</option><?php for ($i = 1; $i <= 12; $i++): ?><option value="<?= $i ?>"><?= $i ?> kolom</option><?php endfor; ?></select></div>
-                <div><label class="form-label">Bentuk kartu <span id="lblAspect" class="text-slate-400"></span></label>
-                    <input type="range" id="optAspect" min="1.6" max="5" step="0.1" value="3.2" class="mt-2 w-full accent-primary"></div>
-            </div>
-
-            <div class="flex flex-wrap gap-x-6 gap-y-2 mt-4 text-sm">
-                <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" id="optCountdown" class="form-check" checked> Hitung mundur 3-2-1</label>
-                <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" id="optSound" class="form-check" checked> Suara</label>
-                <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" id="optRays" class="form-check" checked> Sinar panggung</label>
-                <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" id="optStars" class="form-check" checked> Partikel bintang</label>
-                <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" id="optImage" class="form-check" checked> Gambar hadiah</label>
-                <label class="flex items-center gap-2 text-slate-600">Intensitas efek <input type="range" id="optIntensity" min="0.3" max="1.5" step="0.1" value="1" class="accent-primary"></label>
-            </div>
+            <?= view('undian/_opsi_tampilan') ?>
 
             <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-200/60 pt-4">
                 <input id="presetName" class="form-control min-w-[12rem] flex-1" placeholder="Nama preset baru (opsional)">
@@ -200,6 +160,7 @@ $tempat = trim(($acara['tempat'] ?? '') . ', ' . ($acara['kota'] ?? ''), ', ');
 
 <?= $this->section('scripts') ?>
 <script src="<?= base_url('assets/js/undian/tema.js') ?>"></script>
+<script src="<?= base_url('assets/js/undian/opsi-tampilan.js') ?>"></script>
 <script>
     window.PERSIAPAN = <?= json_encode([
         'api'      => rtrim(base_url('undian'), '/'),

@@ -3,6 +3,7 @@
 use App\Models\PesertaModel;
 use App\Services\ImportPesertaService;
 use App\Services\UploadService;
+use CodeIgniter\Config\Services;
 use CodeIgniter\Events\Events;
 use CodeIgniter\HTTP\DownloadResponse;
 use CodeIgniter\Test\CIUnitTestCase;
@@ -39,6 +40,10 @@ final class PesertaCrudTest extends CIUnitTestCase
         $this->butuhMysql();
 
         parent::setUp();
+
+        // Service security bersama menyimpan hash CSRF saat dibuat — test lain
+        // (mis. login di AlurAdminTest) bisa meninggalkan hash berbeda.
+        Services::resetSingle('security');
 
         $this->db->table('admin')->insert(['username' => 'admin', 'password_hash' => 'x']);
         $this->acara = (int) $this->db->table('acara')->select('id')->get()->getRow()->id;
@@ -161,7 +166,7 @@ final class PesertaCrudTest extends CIUnitTestCase
         $this->assertLessThan(10, $durasi, 'Kriteria Tahap 7: import 5.000 baris < 10 detik');
         $this->assertSame(10, $insert, '5.000 baris = 10 query INSERT @500');
 
-        $rows = $this->db->table('peserta')->where('acara_id', $this->acara)->get()->getResultArray();
+        $rows = $this->db->table('peserta')->where('acara_id', $this->acara)->orderBy('id')->get()->getResultArray();
         $this->assertCount(5001, $rows);
         $this->assertCount(5001, array_unique(array_map('strtoupper', array_column($rows, 'kupon_undian'))));
 
