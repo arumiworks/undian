@@ -39,7 +39,7 @@
             </div>
             <!-- Miniatur rasio layar -->
             <div class="flex h-20 w-32 shrink-0 items-center justify-center rounded-md bg-slate-900" title="Rasio layar">
-                <div class="flex items-center justify-center rounded-sm bg-gradient-to-br from-theme-1 to-blue-500 text-xs font-bold text-white"
+                <div class="flex items-center justify-center rounded-xs bg-linear-to-br from-theme-1 to-blue-500 text-xs font-bold text-white"
                      style="aspect-ratio: <?= $stage['ratioW'] ?> / <?= $stage['ratioH'] ?>; <?= $stage['ratio'] >= 1.6 ? 'width:90%' : 'height:85%' ?>">
                     <?= esc($stage['label']) ?>
                 </div>

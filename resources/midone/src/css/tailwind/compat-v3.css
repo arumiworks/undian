@@ -1,0 +1,26 @@
+/*
+ | Gaya dasar Tailwind 3 yang diubah di Tailwind 4 — dikembalikan agar tampilan
+ | panel sama dengan build v3 (lihat panduan upgrade Tailwind v4,
+ | "Changes from v3"). Ditaruh tepat setelah preflight.
+ */
+
+/* v4: warna border bawaan = currentColor; v3: gray-200. */
+*,
+::after,
+::before,
+::backdrop,
+::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+}
+
+/* v4: placeholder = currentColor 50%; v3: gray-400. */
+input::placeholder,
+textarea::placeholder {
+    color: var(--color-gray-400);
+}
+
+/* v4: tombol memakai kursor default; v3: pointer. */
+button:not(:disabled),
+[role="button"]:not(:disabled) {
+    cursor: pointer;
+}

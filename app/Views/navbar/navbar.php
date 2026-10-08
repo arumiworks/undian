@@ -27,7 +27,7 @@ $inisial  = mb_strtoupper(mb_substr(trim($nama) !== '' ? trim($nama) : 'A', 0, 1
 ?>
 <!-- Menu mobile -->
 <div class="md:hidden" data-mobile-menu>
-    <div class="fixed inset-x-0 top-0 z-[60] flex h-16 items-center justify-between border-b border-white/10 bg-theme-1/95 px-4 backdrop-blur">
+    <div class="fixed inset-x-0 top-0 z-[60] flex h-16 items-center justify-between border-b border-white/10 bg-theme-1/95 px-4 backdrop-blur-sm">
         <a href="<?= base_url('dashboard') ?>" class="flex items-center gap-2 text-white">
             <img src="<?= base_url('assets/logo/logo.png') ?>" alt="" class="h-8 w-8 rounded-md bg-white/90 object-contain p-0.5">
             <span class="font-semibold">Sistem Undian</span>

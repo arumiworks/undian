@@ -54,7 +54,7 @@ $efek   = ['both' => 'Confetti + kembang api', 'confetti' => 'Confetti', 'firewo
             ?>
             <div class="box flex flex-col">
                 <div class="swatch aspect-auto h-28 rounded-b-none text-sm" data-tema="<?= esc($c['scene']['theme'] ?? '', 'attr') ?>" style="background:#1e293b">
-                    <span class="rounded px-2 py-0.5" data-tema-kartu><?= esc($p['name']) ?></span>
+                    <span class="rounded-sm px-2 py-0.5" data-tema-kartu><?= esc($p['name']) ?></span>
                 </div>
                 <div class="flex-1 p-5">
                     <div class="flex items-start justify-between gap-2">

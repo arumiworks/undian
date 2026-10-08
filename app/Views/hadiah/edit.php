@@ -84,8 +84,8 @@
                         <div id="templatePreview" class="mt-4 hidden rounded-md bg-slate-50 p-4">
                             <h4 class="mb-2 text-sm font-medium text-slate-700">Pratinjau Template</h4>
                             <div class="grid grid-cols-2 gap-4 text-sm text-slate-500">
-                                <div>Gambar hadiah<img id="templateImagePreview" class="mt-2 h-32 w-full rounded border border-slate-200 bg-white object-contain" alt=""></div>
-                                <div>Background<img id="templateBgPreview" class="mt-2 h-32 w-full rounded border border-slate-200 bg-white object-contain" alt=""></div>
+                                <div>Gambar hadiah<img id="templateImagePreview" class="mt-2 h-32 w-full rounded-sm border border-slate-200 bg-white object-contain" alt=""></div>
+                                <div>Background<img id="templateBgPreview" class="mt-2 h-32 w-full rounded-sm border border-slate-200 bg-white object-contain" alt=""></div>
                             </div>
                             <p class="mt-3 text-sm">Jumlah default: <span id="templateJumlahPreview" class="font-medium text-slate-800"></span></p>
                         </div>
@@ -178,7 +178,7 @@
             <div class="box p-5">
                 <h3 class="section-title mb-3">Pratinjau Kartu</h3>
                 <div class="overflow-hidden rounded-md border border-slate-200">
-                    <div class="h-28 bg-gradient-to-br from-theme-1 to-theme-2">
+                    <div class="h-28 bg-linear-to-br from-theme-1 to-theme-2">
                         <?php if ($hadiah['gambar_url']): ?>
                             <img src="<?= esc(upload_url($hadiah['gambar_url']), 'attr') ?>?t=<?= time() ?>" alt="Pratinjau" id="cardPreviewImage" class="h-full w-full bg-white object-contain">
                         <?php else: ?>

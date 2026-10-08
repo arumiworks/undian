@@ -14,7 +14,7 @@ $daftarAcara = model(\App\Models\AcaraModel::class)->orderBy('status', 'ASC')->o
             <span class="hidden 2xl:inline text-white/70">· <?= esc($acaraAktif['kota']) ?></span>
         <?php endif; ?>
         <?php if ($acaraAktif): ?>
-            <span class="hidden xl:inline text-xs px-1.5 py-0.5 rounded bg-white/15 border border-white/20"><?= esc(\App\Models\AcaraModel::labelRasio((float) $acaraAktif['layar_rasio_w'], (float) $acaraAktif['layar_rasio_h'])) ?></span>
+            <span class="hidden xl:inline text-xs px-1.5 py-0.5 rounded-sm bg-white/15 border border-white/20"><?= esc(\App\Models\AcaraModel::labelRasio((float) $acaraAktif['layar_rasio_w'], (float) $acaraAktif['layar_rasio_h'])) ?></span>
         <?php endif; ?>
         <i class="fas fa-chevron-down text-xs"></i>
     </summary>

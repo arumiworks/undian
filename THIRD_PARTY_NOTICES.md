@@ -37,7 +37,8 @@ Turunannya tidak boleh dipublikasikan atau dibagikan di luar ketentuan lisensi t
 | HTML5 (`masterminds/html5`, dependensi dompdf) | 2.11.0 | MIT |
 | PHP CSS Parser (`sabberworm/php-css-parser`, dependensi dompdf) | 9.5.0 | MIT |
 | Font DejaVu (dibawa dompdf, `vendor/dompdf/dompdf/lib/fonts/`) | — | Bitstream Vera / DejaVu (bebas pakai & sebar) |
-| Tailwind CSS (build saja) | 3.4.19 | MIT |
+| Tailwind CSS + `@tailwindcss/postcss` (build saja) | 4.3.3 | MIT |
+| `@tailwindcss/forms` (build saja) | 0.5.11 | MIT |
 
 Catatan dompdf & pustakanya (LGPL): dipakai sebagai pustaka **tanpa diubah**, dipasang terpisah
 lewat Composer di `vendor/` (tidak digabung ke kode proyek), sehingga dapat diganti/diperbarui

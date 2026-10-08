@@ -7,8 +7,8 @@
     <?= view('layout/head_assets') ?>
 </head>
 <!-- Tata letak login Midone "Enigma": panel ilustrasi + formulir. -->
-<body class="min-h-screen bg-gradient-to-b from-theme-1 to-theme-2 xl:bg-white xl:bg-none">
-    <div class="pointer-events-none fixed inset-y-0 left-0 hidden w-[57%] rounded-r-[2.5rem] bg-gradient-to-b from-theme-1 to-theme-2 xl:block"></div>
+<body class="min-h-screen bg-linear-to-b from-theme-1 to-theme-2 xl:bg-white xl:bg-none">
+    <div class="pointer-events-none fixed inset-y-0 left-0 hidden w-[57%] rounded-r-[2.5rem] bg-linear-to-b from-theme-1 to-theme-2 xl:block"></div>
 
     <div class="relative z-10 mx-auto grid min-h-screen max-w-6xl grid-cols-1 px-5 sm:px-10 xl:grid-cols-2">
         <!-- Panel kiri (desktop) -->
@@ -57,14 +57,14 @@
                         <label for="username" class="sr-only">Username</label>
                         <input type="text" name="username" id="username" required autofocus autocomplete="username"
                                value="<?= old('username') ?>"
-                               class="form-input block w-full rounded-lg border-slate-200 px-4 py-3 shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20 xl:min-w-[350px]"
+                               class="form-input block w-full rounded-lg border-slate-200 px-4 py-3 shadow-xs focus:border-primary focus:ring-4 focus:ring-primary/20 xl:min-w-[350px]"
                                placeholder="Username">
                     </div>
 
                     <div class="relative">
                         <label for="password" class="sr-only">Password</label>
                         <input type="password" name="password" id="password" required autocomplete="current-password"
-                               class="form-input block w-full rounded-lg border-slate-200 px-4 py-3 pr-11 shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20 xl:min-w-[350px]"
+                               class="form-input block w-full rounded-lg border-slate-200 px-4 py-3 pr-11 shadow-xs focus:border-primary focus:ring-4 focus:ring-primary/20 xl:min-w-[350px]"
                                placeholder="Password">
                         <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600" aria-label="Tampilkan password">
                             <i class="fas fa-eye"></i>
@@ -72,11 +72,11 @@
                     </div>
 
                     <label for="remember" class="flex items-center gap-2 text-sm text-slate-500">
-                        <input type="checkbox" id="remember" name="remember" class="form-checkbox rounded border-slate-300 text-primary focus:ring-primary/30">
+                        <input type="checkbox" id="remember" name="remember" class="form-checkbox rounded-sm border-slate-300 text-primary focus:ring-primary/30">
                         Ingat saya
                     </label>
 
-                    <button type="submit" class="w-full rounded-lg bg-primary px-4 py-3 font-medium text-white shadow-md transition hover:bg-primary/90 focus:outline-none focus:ring-4 focus:ring-primary/30 xl:w-40">
+                    <button type="submit" class="w-full rounded-lg bg-primary px-4 py-3 font-medium text-white shadow-md transition hover:bg-primary/90 focus:outline-hidden focus:ring-4 focus:ring-primary/30 xl:w-40">
                         Masuk
                     </button>
                 </form>

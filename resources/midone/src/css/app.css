@@ -1,14 +1,24 @@
 /*
- | Panel admin Sistem Undian — entry CSS.
+ | Panel admin Sistem Undian — entry CSS (Tailwind CSS 4).
  |
  | Komponen & tema diturunkan dari template Midone (tema Enigma) lalu
  | dibersihkan. Font dimuat terpisah dari public/assets/fonts/fonts.css
  | (lokal, tanpa Google Fonts) sehingga panel tetap jalan tanpa internet.
+ |
+ | Urutan sengaja sama dengan build Tailwind 3: preflight → base → komponen →
+ | utilitas, dan TANPA cascade layer CSS (`@layer`). Dengan layer, CSS tanpa
+ | layer (Font Awesome, Select2, Flatpickr, SweetAlert2, <style> di view) akan
+ | selalu mengalahkan utilitas Tailwind, apa pun spesifisitasnya. Konsekuensi:
+ | kelas komponen di bawah selalu ikut terbangun (tidak di-purge seperti v3).
  */
-@import "tailwindcss/base";
+@import "tailwindcss/theme.css";
+@import "./tailwind/theme.css";
+@import "tailwindcss/preflight.css";
+@import "./tailwind/compat-v3.css";
+
+@import "./base/_tema.css";
 @import "./base/_global.css";
 
-@import "tailwindcss/components";
 @import "./base/_box.css";
 @import "./base/_image-fit.css";
 @import "./base/_scrollbar-hidden.css";
@@ -17,4 +27,23 @@
 @import "./components/mobile-menu.css";
 @import "./components/ui.css";
 
-@import "tailwindcss/utilities";
+@import "tailwindcss/utilities.css" source(none);
+@import "./tailwind/compat-v3-akhir.css";
+
+/* Plugin forms: hanya kelas eksplisit (form-input, form-checkbox, …). */
+@plugin "@tailwindcss/forms" {
+    strategy: "class";
+}
+
+/*
+ | Berkas yang dipindai untuk mencari kelas (pengganti `content` v3).
+ | Kelas yang dirangkai di JavaScript (`bg-${x}-100`) tidak terdeteksi —
+ | daftarkan lengkap di sini (pengganti `safelist` v3), mis.
+ | @source inline("bg-red-100 bg-lime-100");
+ */
+@source "../../../../app/Views";
+@source "../../../../app/Helpers";
+@source "../../../../public/assets/js";
+/* `form-select` plugin forms sudah dirangkai di komponen .form-select (ui.css);
+   jangan dibangun lagi sebagai utilitas yang menimpa komponen itu. */
+@source not inline("form-select");
