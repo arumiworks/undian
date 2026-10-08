@@ -1,211 +1,94 @@
-<!-- Location view/peserta/edit.php -->
+<?= $this->extend('layout/admin') ?>
+<?php $this->setVar('activePage', 'peserta') ?>
+<?php $this->setVar('breadcrumb', [
+    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Peserta', 'url' => base_url('peserta')],
+    ['label' => 'Edit', 'url' => null],
+]) ?>
 
+<?= $this->section('content') ?>
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Edit Peserta</h2>
+        <p class="page-subtitle">Edit data peserta <?= esc($peserta['nama']) ?></p>
+    </div>
+    <div class="page-actions">
+        <a href="<?= base_url('peserta') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i>Kembali</a>
+    </div>
+</div>
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= esc($title) ?> - Sistem Undian Rucika</title>
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .avatar-preview {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid #e5e7eb;
-        }
-    </style>
-    <?= view('layout/head_assets') ?>
-</head>
-<body class="bg-gray-50">
-   <!-- Navbar -->
-    <?= view('navbar/navbar', ['activePage' => $activePage ?? '']) ?>
-
-    <!-- Main Content -->
-    <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-        <?php
-        $breadcrumb = [
-            ['label' => 'Dashboard', 'url' => base_url('dashboard')],
-            ['label' => 'Peserta', 'url' => base_url('peserta')],
-            ['label' => 'Edit', 'url' => null]
-        ];
-        ?>
-        <?= view('navbar/breadcrumb', ['items' => $breadcrumb ?? []]) ?>
-    
-    <!-- Main Content -->
-    <main class="max-w-4xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-        <!-- Header Section -->
-        <div class="mb-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h1 class="text-3xl font-bold text-gray-900">Edit Peserta</h1>
-                    <p class="mt-1 text-gray-600">Edit data peserta <?= esc($peserta['nama']) ?></p>
-                </div>
-                <a href="<?= base_url('peserta') ?>" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300">
-                    <i class="fas fa-arrow-left mr-2"></i>Kembali
-                </a>
+<div class="box max-w-3xl p-5">
+    <form action="<?= base_url('peserta/update/' . $peserta['id']) ?>" method="post" enctype="multipart/form-data" class="space-y-5">
+        <div class="flex flex-col items-center gap-3 sm:flex-row sm:gap-5">
+            <div class="image-fit h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-slate-100 shadow">
+                <img id="avatar-preview" src="<?= esc($peserta['avatar_url'] ?: base_url('assets/img/default-avatar.png'), 'attr') ?>" alt="Foto <?= esc($peserta['nama']) ?>">
+            </div>
+            <div class="text-center sm:text-left">
+                <label class="btn btn-outline-primary">
+                    <i class="fas fa-upload"></i>Ubah Foto
+                    <input type="file" name="avatar" id="avatar" class="hidden" accept="image/*" onchange="previewImage(this)">
+                </label>
+                <p class="form-help">Format: JPG, JPEG, PNG (maks. 2 MB)</p>
             </div>
         </div>
-        
-        <!-- Alert Messages -->
-        <?php if(session()->getFlashdata('errors')): ?>
-        <div class="mb-4 bg-red-50 border-l-4 border-red-500 p-4 rounded-lg">
-            <div class="flex">
-                <i class="fas fa-exclamation-circle text-red-500 mt-0.5"></i>
-                <div class="ml-3">
-                    <p class="text-red-700 font-medium">Terdapat kesalahan dalam pengisian form:</p>
-                    <ul class="mt-2 text-red-600 text-sm list-disc list-inside">
-                        <?php foreach(session()->getFlashdata('errors') as $error): ?>
-                        <li><?= esc($error) ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
+
+        <div>
+            <label for="nama" class="form-label">Nama Peserta <span class="text-danger">*</span></label>
+            <input type="text" id="nama" name="nama" value="<?= old('nama', $peserta['nama']) ?>" class="form-control" placeholder="Masukkan nama lengkap" required>
+        </div>
+
+        <div>
+            <label for="kontak" class="form-label">Kontak</label>
+            <input type="text" id="kontak" name="kontak" value="<?= old('kontak', $peserta['kontak']) ?>" class="form-control" placeholder="Email atau nomor telepon">
+        </div>
+
+        <div>
+            <label for="kupon_undian" class="form-label">Kupon Undian</label>
+            <input type="text" id="kupon_undian" name="kupon_undian" value="<?= old('kupon_undian', $peserta['kupon_undian']) ?>" class="form-control" placeholder="Kosongkan untuk generate otomatis">
+            <p class="form-help">Format: RCK-XXXXX (5 karakter alfanumerik)</p>
+        </div>
+
+        <div>
+            <span class="form-label">Status</span>
+            <div class="flex items-center gap-5 text-sm">
+                <label class="inline-flex items-center gap-2">
+                    <input type="radio" name="aktif" value="1" class="form-radio h-4 w-4 border-slate-300 text-primary focus:ring-primary/20" <?= $peserta['aktif'] == 1 ? 'checked' : '' ?>>
+                    Aktif
+                </label>
+                <label class="inline-flex items-center gap-2">
+                    <input type="radio" name="aktif" value="0" class="form-radio h-4 w-4 border-slate-300 text-primary focus:ring-primary/20" <?= $peserta['aktif'] == 0 ? 'checked' : '' ?>>
+                    Nonaktif
+                </label>
             </div>
         </div>
-        <?php endif; ?>
-        
-        <!-- Form Section -->
-        <div class="bg-white rounded-xl shadow-md p-6">
-            <form action="<?= base_url('peserta/update/' . $peserta['id']) ?>" method="post" enctype="multipart/form-data">
-                <?= csrf_field() ?>
-                
-                <div class="grid grid-cols-1 gap-6">
-                    <!-- Avatar Upload -->
-                    <div class="flex flex-col items-center mb-4">
-                        <div class="mb-4">
-                            <img id="avatar-preview" src="<?= $peserta['avatar_url'] ? $peserta['avatar_url'] : base_url('assets/img/default-avatar.png') ?>" alt="Preview Avatar" class="avatar-preview">
-                        </div>
-                        <label class="cursor-pointer bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">
-                            <i class="fas fa-upload mr-2"></i>Ubah Foto
-                            <input type="file" name="avatar" id="avatar" class="hidden" accept="image/*" onchange="previewImage(this)">
-                        </label>
-                        <p class="mt-2 text-xs text-gray-500">Format: JPG, JPEG, PNG (Maks. 2MB)</p>
-                    </div>
-                    
-                    <!-- Nama -->
-                    <div>
-                        <label for="nama" class="block text-sm font-medium text-gray-700 mb-1">Nama Peserta *</label>
-                        <input 
-                            type="text" 
-                            id="nama" 
-                            name="nama" 
-                            value="<?= old('nama', $peserta['nama']) ?>"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                            placeholder="Masukkan nama lengkap"
-                            required
-                        >
-                    </div>
-                    
-                    <!-- Kontak -->
-                    <div>
-                        <label for="kontak" class="block text-sm font-medium text-gray-700 mb-1">Kontak</label>
-                        <input 
-                            type="text" 
-                            id="kontak" 
-                            name="kontak" 
-                            value="<?= old('kontak', $peserta['kontak']) ?>"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                            placeholder="Email atau nomor telepon"
-                        >
-                    </div>
-                    
-                    <!-- Kupon Undian -->
-                    <div>
-                        <label for="kupon_undian" class="block text-sm font-medium text-gray-700 mb-1">Kupon Undian</label>
-                        <input 
-                            type="text" 
-                            id="kupon_undian" 
-                            name="kupon_undian" 
-                            value="<?= old('kupon_undian', $peserta['kupon_undian']) ?>"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                            placeholder="Kosongkan untuk generate otomatis"
-                        >
-                        <p class="mt-1 text-xs text-gray-500">Format: RCK-XXXXX (5 karakter alfanumerik)</p>
-                    </div>
-                    
-                    <!-- Status -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                        <div class="flex items-center">
-                            <label class="inline-flex items-center mr-4">
-                                <input 
-                                    type="radio" 
-                                    name="aktif" 
-                                    value="1" 
-                                    class="form-radio h-4 w-4 text-indigo-600"
-                                    <?= $peserta['aktif'] == 1 ? 'checked' : '' ?>
-                                >
-                                <span class="ml-2">Aktif</span>
-                            </label>
-                            <label class="inline-flex items-center">
-                                <input 
-                                    type="radio" 
-                                    name="aktif" 
-                                    value="0" 
-                                    class="form-radio h-4 w-4 text-indigo-600"
-                                    <?= $peserta['aktif'] == 0 ? 'checked' : '' ?>
-                                >
-                                <span class="ml-2">Nonaktif</span>
-                            </label>
-                        </div>
-                    </div>
-                    
-                    <!-- Info Tambahan -->
-                    <div class="bg-gray-50 p-4 rounded-lg">
-                        <h3 class="text-sm font-medium text-gray-700 mb-2">Informasi Tambahan</h3>
-                        <div class="grid grid-cols-2 gap-4 text-sm">
-                            <div>
-                                <span class="text-gray-500">ID Peserta:</span>
-                                <span class="ml-2 font-mono"><?= str_pad($peserta['id'], 6, '0', STR_PAD_LEFT) ?></span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">External Code:</span>
-                                <span class="ml-2 font-mono"><?= esc($peserta['external_code']) ?></span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Dibuat pada:</span>
-                                <span class="ml-2"><?= date('d/m/Y H:i', strtotime($peserta['created_at'])) ?></span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Diupdate pada:</span>
-                                <span class="ml-2"><?= date('d/m/Y H:i', strtotime($peserta['updated_at'])) ?></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Action Buttons -->
-                <div class="mt-8 flex justify-end space-x-3">
-                    <a href="<?= base_url('peserta') ?>" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300">
-                        Batal
-                    </a>
-                    <button type="submit" class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-2 rounded-lg hover:from-indigo-600 hover:to-purple-700">
-                        <i class="fas fa-save mr-2"></i>Simpan Perubahan
-                    </button>
-                </div>
-            </form>
+
+        <div class="rounded-md bg-slate-50 p-4">
+            <h3 class="mb-2 text-sm font-medium text-slate-700">Informasi Tambahan</h3>
+            <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                <div><dt class="inline text-slate-500">ID Peserta:</dt> <dd class="ml-1 inline font-mono"><?= str_pad((string) $peserta['id'], 6, '0', STR_PAD_LEFT) ?></dd></div>
+                <div><dt class="inline text-slate-500">External Code:</dt> <dd class="ml-1 inline font-mono"><?= esc($peserta['external_code']) ?></dd></div>
+                <div><dt class="inline text-slate-500">Dibuat pada:</dt> <dd class="ml-1 inline"><?= $peserta['created_at'] ? date('d/m/Y H:i', strtotime($peserta['created_at'])) : '-' ?></dd></div>
+                <div><dt class="inline text-slate-500">Diupdate pada:</dt> <dd class="ml-1 inline"><?= $peserta['updated_at'] ? date('d/m/Y H:i', strtotime($peserta['updated_at'])) : '-' ?></dd></div>
+            </dl>
         </div>
-    </main>
-    
-            <!-- Mobile Navbar -->
-<?= view('navbar/mobile', ['activePage' => $activePage ?? '']) ?>
-    <script>
-        function previewImage(input) {
-            const preview = document.getElementById('avatar-preview');
-            const file = input.files[0];
-            
-            if (file) {
-                const reader = new FileReader();
-                
-                reader.onload = function(e) {
-                    preview.src = e.target.result;
-                }
-                
-                reader.readAsDataURL(file);
-            }
-        }
-    </script>
-</body>
-</html>
+
+        <div class="form-actions">
+            <a href="<?= base_url('peserta') ?>" class="btn btn-outline-secondary">Batal</a>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i>Simpan Perubahan</button>
+        </div>
+        <?= csrf_field() ?>
+    </form>
+</div>
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<script>
+    function previewImage(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => document.getElementById('avatar-preview').src = e.target.result;
+        reader.readAsDataURL(file);
+    }
+</script>
+<?= $this->endSection() ?>

@@ -150,7 +150,7 @@ class Hadiah extends BaseController
             'bolehMenangLebihDariSatu' => $this->request->getPost('bolehMenangLebihDariSatu') ? 1 : 0,
             'bolehMenangLagiSamaPrize' => $this->request->getPost('bolehMenangLagiSamaPrize') ? 1 : 0,
             'urutan_display' => $this->request->getPost('urutan_display'),
-            'template_id' => $this->request->getPost('template_id'),
+            'template_id' => $this->request->getPost('template_id') ?: null,
             'preset_id' => $this->request->getPost('preset_id')
         ];
 
@@ -222,7 +222,7 @@ class Hadiah extends BaseController
             'bolehMenangLebihDariSatu' => $this->request->getPost('bolehMenangLebihDariSatu') ? 1 : 0,
             'bolehMenangLagiSamaPrize' => $this->request->getPost('bolehMenangLagiSamaPrize') ? 1 : 0,
             'urutan_display' => $this->request->getPost('urutan_display'),
-            'template_id' => $this->request->getPost('template_id'),
+            'template_id' => $this->request->getPost('template_id') ?: null,
             'preset_id' => $this->request->getPost('preset_id')
         ];
 

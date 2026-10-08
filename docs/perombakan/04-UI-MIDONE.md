@@ -110,8 +110,7 @@ perlu diganti.
 - Urutan cascade dijaga sama dengan CDN (CSS dimuat sebelum `</head>`, setelah `<style>` halaman).
   Selisih kecil tetap mungkin karena Play CDN memakai Tailwind versi terbaru saat dimuat,
   sedangkan build dipin ke 3.4.19.
-- Halaman lama tetap memakai gaya masing-masing di dalam konten; yang seragam baru navigasi,
-  footer, dan login. Penyeragaman isi halaman (kartu `.box`, tabel, form) bisa bertahap.
+- ~~Halaman lama tetap memakai gaya masing-masing di dalam konten.~~ Sudah diseragamkan — lihat §7.
 - Tidak ada perubahan controller, route, model, atau layar undian 3D.
 
 ---
@@ -135,3 +134,57 @@ Belum diuji: Laragon/Nginx di Windows, MySQL 8.4, browser selain Chromium, alur 
 tiap form (hanya tampilan yang diuji), dan layar undian 3D (tidak diubah). Perbandingan
 piksel-per-piksel dengan tampilan lama (CDN) tidak dilakukan — selisih kecil di isi
 halaman mungkin ada.
+
+---
+
+## 7. Tahap 2 — penyeragaman semua halaman
+
+Semua halaman admin kini memakai **satu layout** (`app/Views/layout/admin.php`) dan komponen
+gaya Midone di `resources/midone/src/css/components/ui.css`. Aturan pakai ada di
+[`CLAUDE.md`](../../CLAUDE.md#aturan-ui-panel-admin).
+
+### 7.1 Yang diseragamkan
+
+| Unsur | Sebelum | Sesudah |
+|---|---|---|
+| Kerangka halaman | 22 view HTML mandiri, tiap halaman memuat `<head>`, navbar, footer, CSS sendiri | `extend('layout/admin')` + section `styles` / `content` / `scripts` |
+| Navbar Brand & Template Hadiah | navbar lama "Sistem Undian Rucika" sendiri | navbar bersama; tautan di menu akun → **Data master** (juga di menu mobile) |
+| Header halaman | `text-3xl`/`text-4xl`, ikon & hero gradien berbeda-beda | `.page-header` (judul, keterangan, tombol aksi kanan) + breadcrumb seragam |
+| Tombol utama | gradien indigo→ungu, hijau, biru acak | `.btn-primary` (biru Enigma) + varian `outline`, `danger`, dll. |
+| Kartu statistik | gradien warna-warni, pil kecil, kotak putih — beda tiap halaman | `.report-box` (ikon bulat, angka, label) |
+| Form | border/padding/fokus berbeda, toggle kustom | `.form-label` / `.form-control` / `.form-select` / `.form-switch`, `.form-actions` |
+| Tabel | header gradien ungu, padding berbeda | `.table` (header slate, hover) dalam `.box` |
+| Status | warna bebas per halaman | `.badge-*` (success, danger, warning, primary, secondary) |
+| Pesan flash | 6 gaya berbeda, sebagian tanpa escape | satu partial `layout/flash` (di-escape) |
+| Toast & modal | 3 implementasi toast, overlay modal berbeda | `showToast()` global + `.modal-*` |
+| Pager | CSS pager disalin di halaman | gaya global untuk pager CodeIgniter |
+
+### 7.2 Bug yang ikut diperbaiki (ditemukan saat uji fungsi)
+
+| Bug | Dampak | Perbaikan |
+|---|---|---|
+| `template_id` kosong disimpan sebagai `''` | **tambah/ubah hadiah tanpa template selalu gagal** (foreign key / integer kosong di MySQL/MariaDB) | `Hadiah::simpan/update`: kosong → `NULL` |
+| Upload gambar/background di halaman edit hadiah memanggil `hadiah/uploadGambar/…` | selalu 404 (route sebenarnya `upload-gambar` / `upload-bg`) | URL diperbaiki |
+| Skrip validasi memakai `document.querySelector('form')` | sejak navbar memuat form pemilih acara, validasi klien menempel ke form yang salah (hadiah, brand, template) | form diberi `id` |
+| Batas ukuran file di klien `2*10240*10240` | cek "20 MB" sebenarnya ±200 MB | `20*1024*1024` / `50*1024*1024`, sama dengan server |
+| `<script>` pembuka gambar di dalam loop dashboard | listener dipasang berulang per hadiah | dipasang sekali |
+| Gambar hadiah kosong di dashboard | ikon gambar rusak | placeholder ikon |
+| `updated_at` kosong | tampil "01/01/1970" | tampil "-" |
+| Breadcrumb Ronde/Edit didefinisikan tapi tak tampil | — | tampil lewat layout |
+
+### 7.3 Verifikasi tahap 2
+
+Lingkungan sama dengan §6 (PHP 8.3, MariaDB 10.11, Chromium/Playwright).
+
+- 23 halaman admin × lebar 1440 px dan 6 halaman × 390 px: HTTP 200, **0 request eksternal,
+  0 error JS**, tanpa scroll horizontal di ponsel.
+- Uji fungsi otomatis (29 cek, semua lulus setelah perbaikan §7.2): tambah/edit ronde & ubah status
+  (AJAX); tambah/edit/cari peserta, bar aksi massal, modal import; validasi klien, tambah/edit
+  hadiah, saklar & badge pratinjau, upload gambar, bar hapus massal; tambah pra-pemenang (Select2),
+  modal statistik; modal verifikasi & menu export pemenang; tambah brand, slug & tambah template;
+  simpan acara, dropdown reset; persiapan undian (pilih hadiah+ronde → pratinjau iframe & tombol
+  mulai aktif); menu akun → Data master.
+- Uji hapus: ronde (modal konfirmasi; ronde *dibuka* ditolak server sesuai aturan, setelah ditutup
+  terhapus), peserta (hapus massal SweetAlert2), hadiah (`confirm()`).
+- Belum diuji: Laragon/Windows & MySQL 8.4, import Excel, export PDF/Excel, layar undian 3D
+  (tidak diubah).

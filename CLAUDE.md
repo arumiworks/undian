@@ -24,7 +24,7 @@ Repo **private** (`arumiforge/undian`), branch utama `main`.
 | `app/Helpers/acara_helper.php` | `acara_aktif()`, `acara_aktif_id()`, `set_acara_aktif()`, `pastikan_acara_aktif()`, `filter_acara($builder)` |
 | `app/Commands/` | `undian:install`, `admin:password`, `undian:reset`, `undian:backup`, `undian:fix-urls` |
 | `app/Database/Migrations/` | 3 migrasi idempoten (base tables, acara, pembatalan pemenang + index) |
-| `app/Views/` | view PHP mandiri per halaman (belum memakai `extend()`); partial bersama di `layout/` & `navbar/` |
+| `app/Views/` | halaman admin `extend('layout/admin')`; partial bersama di `layout/` (`admin`, `head_assets`, `flash`) & `navbar/` |
 | `public/assets/js/undian/` | layar undian 3D: `scene3d.js`, `layar.js`, `stage.js`, `tema.js`, `persiapan.js` |
 | `resources/midone/` | sumber CSS admin (turunan Midone yang dibersihkan) + skrip salin vendor |
 | `deploy/laragon/` | `install.bat`, `update.bat`, `menu.bat` |
@@ -45,17 +45,47 @@ Repo **private** (`arumiforge/undian`), branch utama `main`.
 
 ## Aturan UI panel admin
 
-- Setiap halaman admin: `<?= view('layout/head_assets', ['libs' => [...]]) ?>` tepat sebelum
-  `</head>`, `<?= view('navbar/navbar', ['activePage' => '...']) ?>` di awal `<body>`,
-  `<?= view('navbar/mobile') ?>` (footer) di akhir. `libs`: `jquery`, `select2`, `sweetalert2`,
-  `flatpickr`, `alpine`, `gsap`.
+Semua halaman admin memakai layout bersama `app/Views/layout/admin.php` (navbar, breadcrumb,
+flash, footer, toast). Kerangka halaman baru:
+
+```php
+<?= $this->extend('layout/admin') ?>
+<?php $this->setVar('activePage', 'peserta') ?>                 // kunci menu aktif
+<?php $this->setVar('libs', ['sweetalert2']) ?>                 // opsional: jquery, select2, sweetalert2, flatpickr, alpine, gsap
+<?php $this->setVar('breadcrumb', [['label' => 'Dashboard', 'url' => base_url('dashboard')], ['label' => 'Peserta', 'url' => null]]) ?>
+
+<?= $this->section('styles') ?> … <?= $this->endSection() ?>   // opsional, masuk <head>
+<?= $this->section('content') ?>
+<div class="page-header">
+    <div><h2 class="page-title">Judul</h2><p class="page-subtitle">Keterangan</p></div>
+    <div class="page-actions"><a class="btn btn-primary" …>Aksi</a></div>
+</div>
+<div class="box"> <div class="box-header">…</div> <div class="box-body">…</div> </div>
+<?= $this->endSection() ?>
+<?= $this->section('scripts') ?> <script>…</script> <?= $this->endSection() ?>
+```
+
+- **Jangan** menulis `<html>`, navbar, footer, atau blok flash sendiri — layout sudah
+  menampilkan flash `success`/`error`/`warning`/`info`/`errors` dan `toast`.
+- Komponen (didefinisikan di `resources/midone/src/css/components/ui.css`):
+  `.box` `.box-header` `.box-body` `.section-title` · `.btn` + `btn-primary|secondary|success|warning|pending|danger|light|outline-primary|outline-secondary|outline-danger`, `btn-sm|lg` ·
+  `.form-label` `.form-control` `.form-select` `.form-check` `.form-switch` `.form-help` `.form-error` `.form-actions` `.upload-zone` ·
+  `.table` `.table-hover` `.table-wrap` · `.badge` + `badge-primary|secondary|success|warning|pending|danger` ·
+  `.alert` + `alert-primary|success|warning|danger|info` · `.report-box` (+ `__icon|__value|__label`) ·
+  `.empty-state` · `.modal-backdrop` `.modal-box` `.modal-header|body|footer` · `.action-link`.
+- Warna: `primary`, `theme-1/2`, `success`, `warning`, `pending`, `danger`, `info`; netral pakai
+  `slate-*` (bukan `gray-*`). Hindari gradien ungu/indigo lama.
+- Notifikasi JS: `showToast(pesan, 'success'|'error'|'warning'|'info')` (global dari `admin.js`).
+- Jangan pakai `document.querySelector('form')` — navbar berisi form pemilih acara; beri `id` pada form.
+- Taruh `<?= csrf_field() ?>` di akhir form yang memakai `space-y-*`.
+- Form berbagi markup tambah/edit → partial `_form.php` (contoh: `brand/_form.php`).
 - **Setelah menambah/mengubah kelas Tailwind di view atau JS: `cd resources/midone && npm run build:css`**
   lalu commit `public/assets/css/admin.css`. Tanpa build, kelas baru tidak berlaku.
   Kelas yang dirangkai dinamis (`` `bg-${x}-100` ``) → tambahkan ke `safelist`.
-- Komponen gaya Midone: `.box`, `.top-bar`, `.top-menu`, `.top-dropdown`, `.mobile-menu__*`;
-  warna `primary`, `theme-1`, `theme-2`, `success`, `warning`, `danger`, dll.
-- Escape semua output (`esc()`); jangan echo flashdata/input mentah.
+- Escape semua output (`esc()`, konteks `'attr'`/`'js'` bila perlu); jangan echo flashdata/input mentah.
 - Ikon: Font Awesome 6 (lokal). Font: Inter lokal (`public/assets/fonts/fonts.css`).
+- Halaman di luar layout: `auth/login.php` (layout login sendiri), `undian/layar.php` &
+  `acara/uji_layar.php` (layar panggung penuh).
 
 ## Perintah
 
@@ -75,6 +105,12 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-08 — Penyeragaman halaman.** Semua halaman admin (dashboard, acara, peserta, hadiah,
+  ronde, pra-pemenang, pemenang, brand, template hadiah, persiapan undian) memakai layout bersama
+  & komponen Midone; navbar lama di brand/template dihapus (keduanya kini di menu akun → Data
+  master). Ikut diperbaiki: form hadiah tanpa template gagal simpan (`template_id` kosong),
+  upload gambar di edit hadiah 404, validasi klien yang menempel ke form navbar, dashboard tanpa
+  gambar, tanggal "01/01/1970".
 - **2026-10-08 — UI Midone.** Panel admin pindah dari Tailwind Play CDN ke build lokal bertema
   Midone Enigma: navbar top-bar/top-menu, menu mobile geser, footer ringkas, login baru; semua
   CDN (Tailwind, Google Fonts, Font Awesome, SweetAlert2, jQuery, Select2, Flatpickr, Alpine)
@@ -88,8 +124,10 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 ## Pekerjaan lanjutan yang diketahui
 
 - CSRF global belum aktif (`app/Config/Filters.php`), throttle login, logout via POST.
-- View admin masih HTML mandiri berisi `<style>` sendiri; penyeragaman ke komponen Midone
-  (`.box`, form, tabel) dan layout `extend()` bisa bertahap.
+- Beberapa halaman masih memuat query DB langsung di view (`hadiah/edit`, `hadiahtemplate/edit`);
+  sebaiknya dipindah ke controller.
+- JS halaman lama memakai `alert()`/`confirm()` bawaan browser di beberapa aksi; bisa diganti
+  `showToast()`/SweetAlert2 agar seragam.
 - Controller merujuk view yang belum ada: `dashboard/ringkasan`, `preset/*`.
 - Dev deps Tailwind 3 punya advisory `braces`/`postcss-selector-parser` (build-time saja);
   solusi penuh = migrasi Tailwind 4.

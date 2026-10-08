@@ -15,5 +15,6 @@
 @import "./base/_zoom-in.css";
 @import "./themes/enigma/top-nav.css";
 @import "./components/mobile-menu.css";
+@import "./components/ui.css";
 
 @import "tailwindcss/utilities";

@@ -1,102 +1,59 @@
-<!-- location view/ronde/edit.php -->
+<?= $this->extend('layout/admin') ?>
+<?php $this->setVar('activePage', 'ronde') ?>
+<?php $this->setVar('breadcrumb', [
+    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Ronde', 'url' => base_url('ronde')],
+    ['label' => 'Edit', 'url' => null],
+]) ?>
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= esc($title) ?> - Sistem Undian Rucika</title>
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-    </style>
-    <?= view('layout/head_assets') ?>
-</head>
-<body class="bg-gray-50">
-    <!-- Navbar -->
-    <?= view('navbar/navbar', ['activePage' => $activePage ?? '']) ?>
+<?= $this->section('content') ?>
+<?php
+[$statusClass, $statusText] = [
+    'draft'  => ['badge-secondary', 'Draft'],
+    'open'   => ['badge-success', 'Dibuka'],
+    'closed' => ['badge-danger', 'Ditutup'],
+][$ronde['status']] ?? ['badge-secondary', $ronde['status']];
+?>
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Edit Ronde</h2>
+        <p class="page-subtitle">Edit informasi ronde undian</p>
+    </div>
+    <div class="page-actions">
+        <a href="<?= base_url('ronde') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i>Kembali</a>
+    </div>
+</div>
 
-    
-    <!-- Main Content -->
-    <main class="max-w-3xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-        <?php
-        $breadcrumb = [
-            ['label' => 'Dashboard', 'url' => base_url('')],
-            ['label' => 'Ronde', 'url' => base_url('ronde')],
-            ['label' => 'Edit', 'url' => null],
-        ];
-        ?>
-        <!-- Header Section -->
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">Edit Ronde</h1>
-            <p class="mt-1 text-gray-600">Edit informasi ronde undian</p>
+<div class="box max-w-3xl p-5">
+    <form action="<?= base_url('ronde/update/' . $ronde['id']) ?>" method="POST" class="space-y-5">
+        <div>
+            <label for="nama" class="form-label">Nama Ronde</label>
+            <input type="text" id="nama" name="nama" class="form-control" value="<?= old('nama', $ronde['nama']) ?>" placeholder="Contoh: Ronde 1 - Doorprize" required>
+            <?php if (isset($validation) && $validation->hasError('nama')): ?>
+                <p class="form-error"><?= esc($validation->getError('nama')) ?></p>
+            <?php endif; ?>
         </div>
-        
-        <!-- Form Section -->
-        <div class="bg-white rounded-xl shadow-md p-6">
-            <form action="<?= base_url('ronde/update/' . $ronde['id']) ?>" method="POST">
-                <?= csrf_field() ?>
-                
-                <!-- Nama Ronde -->
-                <div class="mb-6">
-                    <label for="nama" class="block text-sm font-medium text-gray-700 mb-2">Nama Ronde</label>
-                    <input type="text" id="nama" name="nama" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" 
-                           value="<?= old('nama', $ronde['nama']) ?>" placeholder="Contoh: Ronde 1 - Doorprize" required>
-                    <?php if (isset($validation) && $validation->hasError('nama')): ?>
-                    <p class="mt-1 text-sm text-red-600"><?= $validation->getError('nama') ?></p>
-                    <?php endif; ?>
-                </div>
-                
-                <!-- Urutan -->
-                <div class="mb-6">
-                    <label for="urutan" class="block text-sm font-medium text-gray-700 mb-2">Urutan</label>
-                    <input type="number" id="urutan" name="urutan" min="1" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" 
-                           value="<?= old('urutan', $ronde['urutan']) ?>" required>
-                    <?php if (isset($validation) && $validation->hasError('urutan')): ?>
-                    <p class="mt-1 text-sm text-red-600"><?= $validation->getError('urutan') ?></p>
-                    <?php endif; ?>
-                    <p class="mt-1 text-sm text-gray-500">Urutan untuk menampilkan ronde (angka lebih kecil ditampilkan lebih awal)</p>
-                </div>
-                
-                <!-- Status Display (Read-only) -->
-                <div class="mb-6">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Status Saat Ini</label>
-                    <?php
-                    $statusClass = '';
-                    $statusText = '';
-                    switch ($ronde['status']) {
-                        case 'draft':
-                            $statusClass = 'bg-gray-100 text-gray-800';
-                            $statusText = 'Draft';
-                            break;
-                        case 'open':
-                            $statusClass = 'bg-green-100 text-green-800';
-                            $statusText = 'Dibuka';
-                            break;
-                        case 'closed':
-                            $statusClass = 'bg-red-100 text-red-800';
-                            $statusText = 'Ditutup';
-                            break;
-                    }
-                    ?>
-                    <div class="px-4 py-2 rounded-lg <?= $statusClass ?> inline-block">
-                        <?= $statusText ?>
-                    </div>
-                    <p class="mt-1 text-sm text-gray-500">Status dapat diubah melalui tombol aksi di halaman daftar ronde</p>
-                </div>
-                
-                <!-- Buttons -->
-                <div class="flex justify-end space-x-3">
-                    <a href="<?= base_url('ronde') ?>" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
-                        Batal
-                    </a>
-                    <button type="submit" class="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700">
-                        Perbarui Ronde
-                    </button>
-                </div>
-            </form>
+
+        <div>
+            <label for="urutan" class="form-label">Urutan</label>
+            <input type="number" id="urutan" name="urutan" min="1" class="form-control" value="<?= old('urutan', $ronde['urutan']) ?>" required>
+            <?php if (isset($validation) && $validation->hasError('urutan')): ?>
+                <p class="form-error"><?= esc($validation->getError('urutan')) ?></p>
+            <?php endif; ?>
+            <p class="form-help">Urutan untuk menampilkan ronde (angka lebih kecil ditampilkan lebih awal)</p>
         </div>
-    </main>
-      <!-- Mobile Navbar -->
-<?= view('navbar/mobile', ['activePage' => $activePage ?? '']) ?>
-</body>
-</html>
+
+        <div>
+            <span class="form-label">Status Saat Ini</span>
+            <div><span class="badge <?= $statusClass ?> px-3 py-1 text-sm"><?= esc($statusText) ?></span></div>
+            <p class="form-help">Status dapat diubah melalui tombol aksi di halaman daftar ronde</p>
+        </div>
+
+        <div class="form-actions">
+            <a href="<?= base_url('ronde') ?>" class="btn btn-outline-secondary">Batal</a>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i>Perbarui Ronde</button>
+        </div>
+        <?= csrf_field() ?>
+    </form>
+</div>
+<?= $this->endSection() ?>

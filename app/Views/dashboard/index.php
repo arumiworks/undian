@@ -1,416 +1,235 @@
+<?= $this->extend('layout/admin') ?>
+<?php $this->setVar('activePage', 'dashboard') ?>
+<?php $this->setVar('libs', ['alpine']) ?>
 
-<!-- location view/dashboard/index.php -->
+<?= $this->section('styles') ?>
+<style>[x-cloak] { display: none !important; }</style>
+<?= $this->endSection() ?>
 
-<!DOCTYPE html>
-<html lang="id">
+<?= $this->section('content') ?>
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Dashboard</h2>
+        <p class="page-subtitle">Ringkasan acara aktif — peserta, hadiah, ronde, dan pemenang</p>
+    </div>
+    <div class="page-actions">
+        <a href="<?= base_url('undian') ?>" class="btn btn-primary"><i class="fas fa-play"></i>Mulai Undian</a>
+    </div>
+</div>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= esc($title) ?> - Arumi Forge Studios</title>
-    <style>
-        [x-cloak] {
-            display: none !important
-        }
-    </style>
+<!-- Statistik -->
+<div class="mb-5 grid grid-cols-2 gap-5 lg:grid-cols-4">
+    <div class="report-box">
+        <div class="report-box__icon bg-primary/10 text-primary"><i class="fas fa-users"></i></div>
+        <div class="report-box__value"><?= number_format($statistik['total_peserta']) ?></div>
+        <div class="report-box__label">Total Peserta · <?= number_format($statistik['peserta_aktif']) ?> aktif</div>
+    </div>
+    <div class="report-box">
+        <div class="report-box__icon bg-pending/15 text-orange-700"><i class="fas fa-gift"></i></div>
+        <div class="report-box__value"><?= number_format($statistik['total_hadiah']) ?></div>
+        <div class="report-box__label">Total Hadiah · kuota <?= number_format($statistik['total_kuota']) ?></div>
+    </div>
+    <div class="report-box">
+        <div class="report-box__icon bg-success/20 text-lime-700"><i class="fas fa-trophy"></i></div>
+        <div class="report-box__value"><?= number_format($statistik['sudah_diundi']) ?></div>
+        <div class="report-box__label">Sudah Diundi · sisa <?= number_format($statistik['sisa_kuota']) ?></div>
+    </div>
+    <div class="report-box">
+        <div class="report-box__icon bg-info/10 text-cyan-700"><i class="fas fa-sync"></i></div>
+        <div class="report-box__value"><?= number_format($statistik['ronde_aktif']) ?></div>
+        <div class="report-box__label">Ronde Aktif · <?= number_format($statistik['preselected_aktif']) ?> preselected</div>
+    </div>
+</div>
 
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-
-        .stat-card {
-            background: linear-gradient(135deg, var(--tw-gradient-from) 0%, var(--tw-gradient-to) 100%);
-        }
-
-        .glass-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-        }
-    </style>
-    <?= view('layout/head_assets', ['libs' => ['alpine']]) ?>
-</head>
-
-<body class="bg-gray-50">
-    <!-- Navbar -->
-    <?= view('navbar/navbar', ['activePage' => $activePage ?? '']) ?>
-
-    <!-- Main Content -->
-    <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-        <!-- Welcome Section -->
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
-            <p class="mt-1 text-gray-600">Selamat datang di Sistem Undian ArumiFroge</p>
-        </div>
-
-        <!-- Statistics Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <!-- Total Peserta -->
-            <div class="stat-card rounded-xl shadow-lg p-6 text-white" style="--tw-gradient-from: #6366f1; --tw-gradient-to: #8b5cf6;">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-white/80 text-sm font-medium">Total Peserta</p>
-                        <p class="text-3xl font-bold mt-2"><?= number_format($statistik['total_peserta']) ?></p>
-                        <p class="text-white/60 text-xs mt-1"><?= $statistik['peserta_aktif'] ?> aktif</p>
-                    </div>
-                    <div class="bg-white/20 p-3 rounded-lg">
-                        <i class="fas fa-users text-2xl"></i>
-                    </div>
-                </div>
+<div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+    <div class="space-y-5 lg:col-span-2">
+        <!-- Status hadiah -->
+        <div class="box">
+            <div class="box-header">
+                <h3 class="section-title mr-auto">Status Hadiah</h3>
+                <a href="<?= base_url('hadiah') ?>" class="action-link text-primary">Lihat semua <i class="fas fa-arrow-right"></i></a>
             </div>
-
-            <!-- Total Hadiah -->
-            <div class="stat-card rounded-xl shadow-lg p-6 text-white" style="--tw-gradient-from: #ec4899; --tw-gradient-to: #f43f5e;">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-white/80 text-sm font-medium">Total Hadiah</p>
-                        <p class="text-3xl font-bold mt-2"><?= number_format($statistik['total_hadiah']) ?></p>
-                        <p class="text-white/60 text-xs mt-1">Kuota: <?= $statistik['total_kuota'] ?></p>
-                    </div>
-                    <div class="bg-white/20 p-3 rounded-lg">
-                        <i class="fas fa-gift text-2xl"></i>
-                    </div>
+            <?php if (empty($hadiah_list)): ?>
+                <div class="empty-state">
+                    <i class="fas fa-gift"></i>
+                    <p class="empty-state__title">Belum ada hadiah</p>
+                    <a href="<?= base_url('hadiah/tambah') ?>" class="btn btn-primary mt-4"><i class="fas fa-plus"></i>Tambah Hadiah</a>
                 </div>
-            </div>
-
-            <!-- Sudah Diundi -->
-            <div class="stat-card rounded-xl shadow-lg p-6 text-white" style="--tw-gradient-from: #10b981; --tw-gradient-to: #059669;">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-white/80 text-sm font-medium">Sudah Diundi</p>
-                        <p class="text-3xl font-bold mt-2"><?= number_format($statistik['sudah_diundi']) ?></p>
-                        <p class="text-white/60 text-xs mt-1">Sisa: <?= $statistik['sisa_kuota'] ?></p>
-                    </div>
-                    <div class="bg-white/20 p-3 rounded-lg">
-                        <i class="fas fa-trophy text-2xl"></i>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Ronde Aktif -->
-            <div class="stat-card rounded-xl shadow-lg p-6 text-white" style="--tw-gradient-from: #f59e0b; --tw-gradient-to: #ea580c;">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-white/80 text-sm font-medium">Ronde Aktif</p>
-                        <p class="text-3xl font-bold mt-2"><?= number_format($statistik['ronde_aktif']) ?></p>
-                        <p class="text-white/60 text-xs mt-1">Preselected: <?= $statistik['preselected_aktif'] ?></p>
-                    </div>
-                    <div class="bg-white/20 p-3 rounded-lg">
-                        <i class="fas fa-sync text-2xl"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Left Column - Hadiah List -->
-            <?php
-            // hadiah-status-view.php
-            // View untuk menampilkan daftar hadiah dengan background image blur, overlay, dan gambar hadiah "pop-out" tanpa latar putih.
-            // Pastikan TailwindCSS yang kamu pakai sudah mendukung backdrop-filter (backdrop-blur) dan utilities modern.
-            // Cara pakai: panggil view ini dari controller dengan variabel $hadiah_list (array) dan $pemenang_terbaru.
-            ?>
-
-            <div class="lg:col-span-2 space-y-6">
-                <!-- Hadiah Status -->
-                <div class="bg-white rounded-2xl shadow-xl p-6">
-                    <div class="flex items-center justify-between mb-6">
-                        <h2 class="text-xl font-semibold text-gray-800">Status Hadiah</h2>
-                        <a href="<?= base_url('hadiah') ?>" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium">
-                            Lihat Semua <i class="fas fa-arrow-right ml-1"></i>
-                        </a>
-                    </div>
-
-                    <div class="space-y-5">
-                        <?php foreach ($hadiah_list as $hadiah): ?>
-                            <div class="group relative rounded-xl overflow-hidden border border-gray-100 hover:shadow-2xl transition-shadow duration-300">
-
-                                <!-- Background image (full card) - perbaikan -->
-                                <?php if (!empty($hadiah['bg_image_url'])): ?>
-                                    <!-- background image (di bawah) -->
-                                    <div class="absolute inset-0">
-                                        <img
-                                            src="<?= esc($hadiah['bg_image_url']) ?>"
-                                            alt="Background <?= esc($hadiah['nama']) ?>"
-                                            class="w-full h-full object-cover object-center block"
-                                            loading="lazy"
-                                            decoding="async"
-                                            style="min-height: 120px;">
-                                    </div>
-
-                                    <!-- overlay gelap ringan + blur (LETakkan di atas gambar tapi di bawah konten) -->
-                                    <div class="absolute inset-0"
-                                        style="background: linear-gradient(rgba(0,0,0,0.08), rgba(0,0,0,0.26)); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);">
-                                    </div>
+            <?php else: ?>
+                <ul class="divide-y divide-slate-200/60">
+                    <?php foreach ($hadiah_list as $hadiah): ?>
+                        <?php
+                        $terpilih = (int) ($hadiah['total_pemenang'] ?? 0);
+                        $pct      = $hadiah['jumlah_default'] > 0 ? min(100, round($terpilih / $hadiah['jumlah_default'] * 100)) : 0;
+                        ?>
+                        <li class="flex items-center gap-4 px-5 py-4">
+                            <button type="button"
+                                class="open-image-btn image-fit h-14 w-14 shrink-0 overflow-hidden rounded-md bg-gradient-to-br from-theme-1 to-theme-2"
+                                data-src="<?= esc($hadiah['gambar_url'] ?? '', 'attr') ?>"
+                                data-title="<?= esc($hadiah['nama'], 'attr') ?>"
+                                <?= empty($hadiah['gambar_url']) ? 'disabled' : '' ?>
+                                aria-label="Lihat gambar <?= esc($hadiah['nama'], 'attr') ?>">
+                                <?php if (! empty($hadiah['gambar_url'])): ?>
+                                    <img src="<?= esc($hadiah['gambar_url'], 'attr') ?>" alt="" loading="lazy">
                                 <?php else: ?>
-                                    <div class="absolute inset-0 bg-gradient-to-br from-indigo-100 to-purple-100"></div>
+                                    <span class="flex h-full items-center justify-center"><i class="fas fa-gift text-white/50"></i></span>
                                 <?php endif; ?>
-
-                                <div class="relative p-5 md:p-6 flex items-center md:items-start md:gap-6">
-                                    <div class="relative w-28 h-28 md:w-32 md:h-32 rounded-xl overflow-hidden shadow-xl mx-auto">
-                                        <img src="<?= esc($hadiah['gambar_url']) ?>"
-                                            alt="<?= esc($hadiah['nama']) ?>"
-                                            class="w-full h-full object-cover object-center block">
-
-                                        <!-- Ikon floating di bawah gambar -->
-                                        <div class="absolute left-1/2 transform -translate-x-1/2 -bottom-3 flex space-x-2">
-                                            <button
-                                                type="button"
-                                                class="open-image-btn bg-black/70 hover:bg-black/90 text-white p-2 rounded-full shadow-lg transition-colors"
-                                                data-src="<?= esc($hadiah['gambar_url'] ?? '') ?>"
-                                                data-title="<?= esc($hadiah['nama'] ?? '') ?>"
-                                                aria-label="Lihat gambar hadiah"
-                                                title="Lihat gambar hadiah">
-                                                <i class="fas fa-image"></i>
-                                            </button>
-
-                                            <script>
-                                                document.addEventListener('click', function(e) {
-                                                    const btn = e.target.closest('.open-image-btn');
-                                                    if (!btn) return;
-                                                    const src = btn.dataset.src || '';
-                                                    const title = btn.dataset.title || '';
-                                                    window.dispatchEvent(new CustomEvent('open-image-modal', {
-                                                        detail: {
-                                                            src,
-                                                            title
-                                                        }
-                                                    }));
-                                                });
-                                            </script>
-
-
-                                            <?php if (!empty($hadiah['bg_image_url'])): ?>
-                                                <button
-                                                    type="button"
-                                                    aria-label="Lihat background"
-                                                    onclick='window.dispatchEvent(new CustomEvent("open-image-modal", { detail: { src: <?= json_encode($hadiah['bg_image_url']) ?>, title: <?= json_encode("Background {$hadiah['nama']}") ?> } }))'
-                                                    class="bg-black/70 hover:bg-black/90 text-white p-2 rounded-full shadow-lg transition-colors"
-                                                    title="Lihat background">
-                                                    <i class="fas fa-photo-video"></i>
-                                                </button>
-                                            <?php endif; ?>
-
-                                        </div>
-                                    </div>
-
-                                    <!-- end foreach item -->
-
-
-
-
-                                    <!-- Info -->
-                                    <div class="flex-1 text-left">
-                                        <div class="flex items-center justify-between gap-4">
-                                            <div>
-                                                <h3 class="text-lg md:text-xl font-semibold text-white drop-shadow-md"><?= esc($hadiah['nama']) ?></h3>
-                                                <p class="text-sm text-white/90 mt-1 drop-shadow-sm">Kuota: <span class="font-medium"><?= esc($hadiah['jumlah_default']) ?></span></p>
-                                            </div>
-
-                                            <div class="text-right">
-                                                <div class="text-2xl md:text-3xl font-bold text-white drop-shadow-md"><?= $hadiah['total_pemenang'] ?? 0 ?></div>
-                                                <div class="text-xs text-white/80">Terpilih</div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Progress bar -->
-                                        <?php
-                                        $percentage = ($hadiah['jumlah_default'] > 0) ? ((($hadiah['total_pemenang'] ?? 0) / $hadiah['jumlah_default']) * 100) : 0;
-                                        $pct = min(max(round($percentage, 2), 0), 100);
-                                        ?>
-                                        <div class="mt-4">
-                                            <div class="w-full bg-white/20 rounded-full h-2">
-                                                <div class="h-2 rounded-full" style="width: <?= $pct ?>%; background: linear-gradient(90deg, #6366f1, #7c3aed);"></div>
-                                            </div>
-                                            <div class="mt-2 text-xs text-white/80"><?= $pct ?>% terpakai</div>
-                                        </div>
-
-                                    </div>
-                                </div>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-
-                <!-- Pemenang Terbaru -->
-                <div class="bg-white rounded-2xl shadow-xl p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-lg font-semibold text-gray-800">Pemenang Terbaru</h2>
-                        <a href="<?= base_url('pemenang') ?>" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium">Lihat Semua <i class="fas fa-arrow-right ml-1"></i></a>
-                    </div>
-
-                    <?php if (empty($pemenang_terbaru)): ?>
-                        <div class="text-center py-8 text-gray-500">
-                            <i class="fas fa-trophy text-4xl mb-3"></i>
-                            <p>Belum ada pemenang</p>
-                        </div>
-                    <?php else: ?>
-                        <div class="overflow-x-auto">
-                            <table class="w-full table-auto">
-                                <thead>
-                                    <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        <th class="pb-3">Peserta</th>
-                                        <th class="pb-3">Hadiah</th>
-                                        <th class="pb-3">Ronde</th>
-                                        <th class="pb-3">Waktu</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-gray-200">
-                                    <?php foreach ($pemenang_terbaru as $pemenang): ?>
-                                        <tr class="hover:bg-gray-50">
-                                            <td class="py-3">
-                                                <div class="font-medium text-gray-900"><?= esc($pemenang['peserta_nama']) ?></div>
-                                                <div class="text-xs text-gray-500"><?= esc($pemenang['kontak']) ?></div>
-                                            </td>
-                                            <td class="py-3">
-                                                <span class="px-2 py-1 text-xs font-medium bg-indigo-100 text-indigo-700 rounded-full"><?= esc($pemenang['hadiah_nama']) ?></span>
-                                            </td>
-                                            <td class="py-3 text-sm text-gray-600"><?= esc($pemenang['ronde_nama'] ?? '-') ?></td>
-                                            <td class="py-3 text-xs text-gray-500"><?= date('d/m H:i', strtotime($pemenang['created_at'])) ?></td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    <?php endif; ?>
-                </div>
-            </div>
-
-            <!-- Catatan integrasi:
-- Pastikan Tailwind punya utilities backdrop-blur (Tailwind v2.2+ atau plugin backdrop-filter). Jika belum ada, tambahkan plugin atau update.
-- Jika ingin efek hover zoom pada background, tambahkan class group-hover:scale-105 pada img background (ingat akan mempengaruhi perf).
-- Untuk performa, pertimbangkan menyajikan versi webp/size-reduced dari gambar di kolom bg_image_url dan gambar_url.
-- Jika background terlalu gelap/terang, sesuaikan opacity overlay (bg-black/30) atau ubah ke gradient (bg-gradient-to-b ...).
--->
-
-
-            <!-- Right Column -->
-            <div class="space-y-6">
-                <!-- Quick Actions -->
-                <div class="bg-white rounded-xl shadow-md p-6">
-                    <h2 class="text-lg font-semibold text-gray-800 mb-4">Aksi Cepat</h2>
-                    <div class="space-y-2">
-                        <a href="<?= base_url('undian') ?>" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 px-4 rounded-lg hover:from-green-600 hover:to-emerald-700 flex items-center justify-center font-medium">
-                            <i class="fas fa-play mr-2"></i> Mulai Undian
-                        </a>
-                        <a href="<?= base_url('peserta/tambah') ?>" class="w-full bg-white border border-gray-300 text-gray-700 py-3 px-4 rounded-lg hover:bg-gray-50 flex items-center justify-center">
-                            <i class="fas fa-user-plus mr-2"></i> Tambah Peserta
-                        </a>
-                        <a href="<?= base_url('hadiah/tambah') ?>" class="w-full bg-white border border-gray-300 text-gray-700 py-3 px-4 rounded-lg hover:bg-gray-50 flex items-center justify-center">
-                            <i class="fas fa-gift mr-2"></i> Tambah Hadiah
-                        </a>
-                        <a href="<?= base_url('pra-pemenang') ?>" class="w-full bg-white border border-gray-300 text-gray-700 py-3 px-4 rounded-lg hover:bg-gray-50 flex items-center justify-center">
-                            <i class="fas fa-star mr-2"></i> Atur Preselected
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Active Rounds -->
-                <div class="bg-white rounded-xl shadow-md p-6">
-                    <h2 class="text-lg font-semibold text-gray-800 mb-4">Ronde Aktif</h2>
-                    <?php if (empty($ronde_aktif)): ?>
-                        <div class="text-center py-4 text-gray-500">
-                            <i class="fas fa-clock text-3xl mb-2"></i>
-                            <p class="text-sm">Tidak ada ronde aktif</p>
-                            <a href="<?= base_url('ronde') ?>" class="text-indigo-600 hover:text-indigo-700 text-sm mt-2 inline-block">
-                                Kelola Ronde
-                            </a>
-                        </div>
-                    <?php else: ?>
-                        <div class="space-y-2">
-                            <?php foreach ($ronde_aktif as $ronde): ?>
-                                <div class="p-3 bg-green-50 border border-green-200 rounded-lg">
-                                    <div class="flex items-center justify-between">
-                                        <span class="font-medium text-green-800"><?= esc($ronde['nama']) ?></span>
-                                        <span class="px-2 py-1 bg-green-600 text-white text-xs rounded-full">Aktif</span>
-                                    </div>
-                                    <?php if ($ronde['started_at']): ?>
-                                        <p class="text-xs text-green-600 mt-1">
-                                            Dimulai: <?= date('d/m H:i', strtotime($ronde['started_at'])) ?>
-                                        </p>
+                            </button>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="truncate font-medium text-slate-800"><?= esc($hadiah['nama']) ?></span>
+                                    <?php if (! empty($hadiah['bg_image_url'])): ?>
+                                        <button type="button" class="open-image-btn badge badge-secondary" data-src="<?= esc($hadiah['bg_image_url'], 'attr') ?>" data-title="<?= esc('Background ' . $hadiah['nama'], 'attr') ?>"><i class="fas fa-image"></i>BG</button>
                                     <?php endif; ?>
                                 </div>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-                </div>
-
-                <!-- Recent Activity -->
-                <div class="bg-white rounded-xl shadow-md p-6">
-                    <h2 class="text-lg font-semibold text-gray-800 mb-4">Aktivitas Terbaru</h2>
-                    <?php if (empty($audit_terbaru)): ?>
-                        <p class="text-gray-500 text-sm">Belum ada aktivitas</p>
-                    <?php else: ?>
-                        <div class="space-y-3">
-                            <?php foreach ($audit_terbaru as $audit): ?>
-                                <div class="text-sm">
-                                    <div class="flex items-start space-x-2">
-                                        <?php
-                                        $iconClass = 'fas fa-circle';
-                                        $colorClass = 'text-gray-400';
-                                        if (strpos($audit['aksi'], 'LOGIN') !== false) {
-                                            $iconClass = 'fas fa-sign-in-alt';
-                                            $colorClass = 'text-blue-500';
-                                        } elseif (strpos($audit['aksi'], 'UNDIAN') !== false) {
-                                            $iconClass = 'fas fa-dice';
-                                            $colorClass = 'text-green-500';
-                                        } elseif (strpos($audit['aksi'], 'HAPUS') !== false) {
-                                            $iconClass = 'fas fa-trash';
-                                            $colorClass = 'text-red-500';
-                                        }
-                                        ?>
-                                        <i class="<?= $iconClass ?> <?= $colorClass ?> mt-1"></i>
-                                        <div class="flex-1">
-                                            <p class="text-gray-800">
-                                                <span class="font-medium"><?= esc($audit['admin_nama'] ?? 'System') ?></span>
-                                                <span class="text-gray-600"><?= esc($audit['aksi']) ?></span>
-                                            </p>
-                                            <p class="text-xs text-gray-500"><?= date('d/m H:i', strtotime($audit['created_at'])) ?></p>
-                                        </div>
+                                <div class="mt-2 flex items-center gap-3">
+                                    <div class="h-1.5 flex-1 rounded-full bg-slate-100">
+                                        <div class="h-1.5 rounded-full <?= $pct >= 100 ? 'bg-success' : 'bg-primary' ?>" style="width: <?= $pct ?>%"></div>
                                     </div>
+                                    <span class="w-10 text-right text-xs text-slate-500"><?= $pct ?>%</span>
                                 </div>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-                </div>
-            </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-lg font-medium text-slate-800"><?= $terpilih ?><span class="text-sm font-normal text-slate-400">/<?= esc($hadiah['jumlah_default']) ?></span></div>
+                                <div class="text-xs text-slate-500">terpilih</div>
+                            </div>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
         </div>
-    </main>
-    <!-- GLOBAL IMAGE MODAL - paste ONCE before closing </body> -->
-    <div x-data="{ open:false, src:'', title:'' }"
-        @open-image-modal.window="src = $event?.detail?.src || ''; title = $event?.detail?.title || ''; open = !!src"
-        @keydown.escape.window="open = false"
-        x-cloak>
 
-        <!-- overlay -->
-        <div x-show="open"
-            x-transition.opacity
-            class="fixed inset-0 z-50 flex items-center justify-center p-4"
-            style="background: rgba(0,0,0,0.6);">
-            <!-- kotak modal (kotak rapi, seragam) -->
-            <div x-show="open"
-                x-transition.scale.origin.center
-                @click.stop
-                class="bg-white rounded-md shadow-xl max-w-4xl w-full overflow-hidden">
-
-                <!-- header -->
-                <div class="flex items-center justify-between px-4 py-3 border-b">
-                    <div class="text-sm font-medium text-gray-700" x-text="title || 'Preview'"></div>
-                    <button @click="open = false" class="text-gray-500 hover:text-gray-800 px-2 py-1" aria-label="Close modal">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-
-                <!-- content -->
-                <div class="p-4 bg-gray-50 flex justify-center">
-                    <img :src="src" alt="" class="max-h-[70vh] object-contain w-full">
-                </div>
+        <!-- Pemenang terbaru -->
+        <div class="box">
+            <div class="box-header">
+                <h3 class="section-title mr-auto">Pemenang Terbaru</h3>
+                <a href="<?= base_url('pemenang') ?>" class="action-link text-primary">Lihat semua <i class="fas fa-arrow-right"></i></a>
             </div>
+            <?php if (empty($pemenang_terbaru)): ?>
+                <div class="empty-state">
+                    <i class="fas fa-trophy"></i>
+                    <p class="empty-state__title">Belum ada pemenang</p>
+                </div>
+            <?php else: ?>
+                <div class="table-wrap">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr><th>Peserta</th><th>Hadiah</th><th>Ronde</th><th>Waktu</th></tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($pemenang_terbaru as $pemenang): ?>
+                                <tr>
+                                    <td>
+                                        <div class="font-medium text-slate-800"><?= esc($pemenang['peserta_nama']) ?></div>
+                                        <div class="text-xs text-slate-500"><?= esc($pemenang['kontak']) ?></div>
+                                    </td>
+                                    <td><span class="badge badge-primary"><?= esc($pemenang['hadiah_nama']) ?></span></td>
+                                    <td class="text-slate-600"><?= esc($pemenang['ronde_nama'] ?? '-') ?></td>
+                                    <td class="whitespace-nowrap text-slate-500"><?= date('d/m H:i', strtotime($pemenang['created_at'])) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 
-   <!-- Mobile Navbar -->
-    <?= view('navbar/mobile', ['activePage' => $activePage ?? '']) ?>
-</body>
+    <div class="space-y-5">
+        <!-- Aksi cepat -->
+        <div class="box p-5">
+            <h3 class="section-title mb-4">Aksi Cepat</h3>
+            <div class="flex flex-col gap-2">
+                <a href="<?= base_url('undian') ?>" class="btn btn-primary w-full"><i class="fas fa-play"></i>Mulai Undian</a>
+                <a href="<?= base_url('peserta/tambah') ?>" class="btn btn-outline-secondary w-full"><i class="fas fa-user-plus"></i>Tambah Peserta</a>
+                <a href="<?= base_url('hadiah/tambah') ?>" class="btn btn-outline-secondary w-full"><i class="fas fa-gift"></i>Tambah Hadiah</a>
+                <a href="<?= base_url('pra-pemenang') ?>" class="btn btn-outline-secondary w-full"><i class="fas fa-star"></i>Atur Pra-Pemenang</a>
+            </div>
+        </div>
 
-</html>
+        <!-- Ronde aktif -->
+        <div class="box p-5">
+            <h3 class="section-title mb-4">Ronde Aktif</h3>
+            <?php if (empty($ronde_aktif)): ?>
+                <div class="py-4 text-center text-sm text-slate-500">
+                    <i class="fas fa-clock mb-2 text-3xl text-slate-300"></i>
+                    <p>Tidak ada ronde aktif</p>
+                    <a href="<?= base_url('ronde') ?>" class="action-link mt-2 text-primary">Kelola Ronde</a>
+                </div>
+            <?php else: ?>
+                <ul class="space-y-2">
+                    <?php foreach ($ronde_aktif as $ronde): ?>
+                        <li class="flex items-center justify-between rounded-md border border-slate-200/70 px-3 py-2">
+                            <div>
+                                <div class="font-medium text-slate-800"><?= esc($ronde['nama']) ?></div>
+                                <?php if ($ronde['started_at']): ?>
+                                    <div class="text-xs text-slate-500">Dimulai <?= date('d/m H:i', strtotime($ronde['started_at'])) ?></div>
+                                <?php endif; ?>
+                            </div>
+                            <span class="badge badge-success">Aktif</span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </div>
+
+        <!-- Aktivitas terbaru -->
+        <div class="box p-5">
+            <h3 class="section-title mb-4">Aktivitas Terbaru</h3>
+            <?php if (empty($audit_terbaru)): ?>
+                <p class="text-sm text-slate-500">Belum ada aktivitas</p>
+            <?php else: ?>
+                <ul class="space-y-3 text-sm">
+                    <?php foreach ($audit_terbaru as $audit): ?>
+                        <?php
+                        [$icon, $warna] = match (true) {
+                            str_contains($audit['aksi'], 'LOGIN')  => ['fa-sign-in-alt', 'bg-primary/10 text-primary'],
+                            str_contains($audit['aksi'], 'UNDIAN') => ['fa-dice', 'bg-success/20 text-lime-700'],
+                            str_contains($audit['aksi'], 'HAPUS')  => ['fa-trash', 'bg-danger/10 text-danger'],
+                            default                                 => ['fa-circle', 'bg-slate-100 text-slate-400'],
+                        };
+                        ?>
+                        <li class="flex items-start gap-3">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs <?= $warna ?>"><i class="fas <?= $icon ?>"></i></span>
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-slate-700"><span class="font-medium"><?= esc($audit['admin_nama'] ?? 'Sistem') ?></span> <span class="text-slate-500"><?= esc($audit['aksi']) ?></span></p>
+                                <p class="text-xs text-slate-400"><?= date('d/m H:i', strtotime($audit['created_at'])) ?></p>
+                            </div>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pratinjau gambar (Alpine) -->
+<div x-data="{ open: false, src: '', title: '' }"
+    @open-image-modal.window="src = $event?.detail?.src || ''; title = $event?.detail?.title || ''; open = !!src"
+    @keydown.escape.window="open = false"
+    x-cloak>
+    <div x-show="open" x-transition.opacity class="modal-backdrop" @click="open = false">
+        <div class="modal-box max-w-4xl" @click.stop>
+            <div class="modal-header">
+                <h3 class="section-title" x-text="title || 'Pratinjau'"></h3>
+                <button @click="open = false" class="text-slate-400 hover:text-slate-600" aria-label="Tutup"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="flex justify-center bg-slate-50 p-4">
+                <img :src="src" alt="" class="max-h-[70vh] w-full object-contain">
+            </div>
+        </div>
+    </div>
+</div>
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<script>
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.open-image-btn');
+        if (!btn || btn.disabled || !btn.dataset.src) return;
+        window.dispatchEvent(new CustomEvent('open-image-modal', {
+            detail: { src: btn.dataset.src, title: btn.dataset.title || '' }
+        }));
+    });
+</script>
+<?= $this->endSection() ?>
