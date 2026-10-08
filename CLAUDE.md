@@ -12,7 +12,8 @@ operator (Laragon, Windows) yang tersambung ke layar acara.
 
 Stack: CodeIgniter 4.7 · PHP 8.2+ · MySQL 8.4 (MariaDB 10.11 juga jalan) · Tailwind 3.4
 (build lokal, tema Midone *Enigma*) · Babylon.js 9.27.0 · GSAP 3.13.0 · Howler 2.2.4.
-Repo **private** (`arumiforge/undian`), branch utama `main`.
+Repo **private** (`arumiforge/undian`), branch utama `main`. Lisensi **proprietary** ([`LICENSE`](LICENSE));
+lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — perbarui saat menambah/naik versi library.
 
 ## Peta kode
 
@@ -31,7 +32,7 @@ Repo **private** (`arumiforge/undian`), branch utama `main`.
 | `resources/midone/` | sumber CSS admin (turunan Midone yang dibersihkan) + skrip salin vendor |
 | `deploy/laragon/` | `install.bat`, `update.bat`, `menu.bat` |
 | `public/assets/sounds/*.mp3` | suara layar; nama file dirangkai di `layar.js` (`CFG.sounds + n + '.mp3'`) — grep nama file tidak akan menemukannya |
-| `public/uploads/` | unggahan runtime (hadiah, template, avatar); isi lama dari server asal masih ter-commit (lihat *Pekerjaan lanjutan*) |
+| `public/uploads/` | unggahan runtime (hadiah, template, avatar); isi lama dari server asal **sengaja tetap di-commit** — jangan dihapus (keputusan pengguna, K-03b) |
 | `tests/unit`, `tests/database` | PHPUnit (DB test butuh MySQL, lihat *Perintah*) |
 
 ## Aturan domain (jangan dilanggar)
@@ -126,6 +127,9 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-08 — Lisensi** (PR #8): `LICENSE` diganti proprietary (sebelumnya MIT bawaan appstarter),
+  `composer.json` `"license": "proprietary"`, `THIRD_PARTY_NOTICES.md` (catatan: GSAP memakai
+  *GSAP Standard License*, bukan MIT). Berkas lama `public/uploads/` diputuskan tetap disimpan.
 - **2026-10-08 — Pembersihan repo** (PR #7): hapus berkas tak terpakai (controller `Home` &
   `Preset`, `welcome_message`, `tokenHelper`, `Dashboard::lihatRingkasan`, `custom.css`, vendor
   `confetti`/`howler.spatial`, `docs/catatan-desain/`, test contoh bawaan CI); `CLAUDE.md` &
@@ -162,9 +166,6 @@ Daftar lengkap & status per butir: [`PROGRESS.md`](PROGRESS.md). Yang paling pen
   absolut (B-24); timeout sesi hardcode `1800` di `AuthFilter` (B-27).
 - Query DB langsung di view `hadiah/edit` & `hadiahtemplate/edit` → pindah ke controller.
 - `alert()`/`confirm()` bawaan browser masih ada di beberapa aksi → `showToast()`/SweetAlert2.
-- **Keputusan tertunda:** ±17 MB gambar/suara lama di `public/uploads/` (tidak dipakai kode
-  maupun `DemoSeeder`; 10 berkas latar 958 KB identik isinya). Disimpan berdasar K-03b; menghapusnya
-  dari git akan ikut menghapusnya di laptop operator saat `update.bat` (`git pull`).
 - DB hasil upgrade dari server lama masih menyimpan tabel tak terpakai (D-02/K-12).
 - Belum ada CI GitHub Actions, feature test, `CHANGELOG.md`; uji nyata di Laragon & UAT belum.
 - Dev deps Tailwind 3 punya advisory `braces`/`postcss-selector-parser` (build-time saja);

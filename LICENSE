@@ -1,22 +1,21 @@
-The MIT License (MIT)
+Hak Cipta (c) 2025-2026 arumiforge. Seluruh hak dilindungi.
 
-Copyright (c) 2014-2019 British Columbia Institute of Technology
-Copyright (c) 2019-present CodeIgniter Foundation
+Perangkat lunak ini ("Sistem Undian"), termasuk kode sumber, dokumentasi, desain
+tampilan, dan aset di repositori ini, bersifat RAHASIA dan PROPRIETARY.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Tanpa izin tertulis dari pemegang hak cipta, siapa pun DILARANG:
+  1. menyalin, mengubah, menggabungkan, menerbitkan, mendistribusikan,
+     mensublisensikan, atau menjual perangkat lunak ini, sebagian atau seluruhnya;
+  2. membuka akses repositori ini atau salinannya kepada pihak lain.
 
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
+Penggunaan hanya diizinkan bagi pemegang hak cipta dan pihak yang diberi izin
+tertulis, untuk menyelenggarakan acara undian yang menjadi tujuan perangkat
+lunak ini.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
+PERANGKAT LUNAK INI DISEDIAKAN "SEBAGAIMANA ADANYA", TANPA JAMINAN APA PUN, BAIK
+TERSURAT MAUPUN TERSIRAT. PEMEGANG HAK CIPTA TIDAK BERTANGGUNG JAWAB ATAS KLAIM,
+KERUSAKAN, ATAU KERUGIAN YANG TIMBUL DARI PENGGUNAAN PERANGKAT LUNAK INI.
+
+Komponen pihak ketiga (CodeIgniter, Babylon.js, GSAP, Font Awesome, template
+Midone, font, dan lainnya) TIDAK tercakup oleh lisensi ini dan tetap tunduk pada
+lisensinya masing-masing. Lihat THIRD_PARTY_NOTICES.md.

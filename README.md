@@ -50,8 +50,13 @@ vendor/bin/phpunit
 
 Test integrasi undian butuh MySQL — lihat Dokumen 2 §9.
 
-## Lisensi pihak ketiga
+## Lisensi
 
-Babylon.js (Apache-2.0) di `public/assets/vendor/babylon/`, font Bebas Neue / Montserrat / Inter / Orbitron (SIL OFL 1.1) di `public/assets/fonts/`.
-Font Awesome Free (ikon CC BY 4.0, font SIL OFL 1.1, kode MIT), SweetAlert2, jQuery, Select2, Flatpickr, Alpine.js (MIT) di `public/assets/vendor/`.
-Tampilan panel admin diturunkan dari template komersial Midone (LEFT4CODE, lisensi ThemeForest) — jangan publikasikan repo ini.
+Proprietary — hak cipta pemilik proyek, seluruh hak dilindungi (lihat [`LICENSE`](LICENSE)).
+Repo ini **private**; jangan dipublikasikan, antara lain karena memuat turunan template
+komersial Midone (lisensi ThemeForest).
+
+Komponen pihak ketiga (CodeIgniter MIT, Babylon.js Apache-2.0, GSAP Standard License,
+Font Awesome Free, font SIL OFL, dll.) tetap tunduk pada lisensinya masing-masing — daftar
+lengkap dengan versi di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
