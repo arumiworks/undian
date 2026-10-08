@@ -1,160 +1,121 @@
+<?php
+/**
+ * Navigasi utama panel admin — gaya Midone "Enigma" (top bar + top menu).
+ *
+ * Variabel: $activePage (kunci menu aktif, mis. 'peserta').
+ * Butuh layout/head_assets (admin.css + admin.js) di <head>.
+ */
+$current = $activePage ?? '';
+$menu    = [
+    'dashboard'    => ['label' => 'Dashboard', 'icon' => 'fa-gauge-high', 'url' => base_url('dashboard')],
+    'acara'        => ['label' => 'Acara', 'icon' => 'fa-map-location-dot', 'url' => base_url('acara')],
+    'peserta'      => ['label' => 'Peserta', 'icon' => 'fa-users', 'url' => base_url('peserta')],
+    'hadiah'       => ['label' => 'Hadiah', 'icon' => 'fa-gift', 'url' => base_url('hadiah')],
+    'ronde'        => ['label' => 'Ronde', 'icon' => 'fa-clock', 'url' => base_url('ronde')],
+    'pra-pemenang' => ['label' => 'Pra-Pemenang', 'icon' => 'fa-star', 'url' => base_url('pra-pemenang')],
+    'pemenang'     => ['label' => 'Pemenang', 'icon' => 'fa-trophy', 'url' => base_url('pemenang')],
+];
+$cta      = ['key' => 'undian', 'label' => 'Mulai Undian', 'icon' => 'fa-play', 'url' => base_url('undian')];
+$nama     = (string) (session()->get('nama') ?? 'Admin');
+$username = (string) (session()->get('username') ?? '');
+$inisial  = mb_strtoupper(mb_substr(trim($nama) !== '' ? trim($nama) : 'A', 0, 1));
+?>
+<!-- Menu mobile -->
+<div class="md:hidden" data-mobile-menu>
+    <div class="fixed inset-x-0 top-0 z-[60] flex h-16 items-center justify-between border-b border-white/10 bg-theme-1/95 px-4 backdrop-blur">
+        <a href="<?= base_url('dashboard') ?>" class="flex items-center gap-2 text-white">
+            <img src="<?= base_url('assets/logo/logo.png') ?>" alt="" class="h-8 w-8 rounded-md bg-white/90 object-contain p-0.5">
+            <span class="font-semibold">Sistem Undian</span>
+        </a>
+        <button type="button" class="rounded-lg p-2 text-white hover:bg-white/10" data-mobile-menu-toggle aria-expanded="false" aria-label="Buka menu">
+            <i class="fas fa-bars text-xl"></i>
+        </button>
+    </div>
+    <div class="h-16"></div>
 
-<!-- Location view/navbar -->
-
-<!-- navbar.php -->
-
-<nav class="bg-white shadow-lg border-b border-gray-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16 items-center">
-            <!-- Logo -->
-            <div class="flex items-center">
-                <!-- di tempat logo (ganti sesuai view kamu) -->
-<div class="w-12 h-12 flex items-center justify-center p-0 relative">
-  <img
-    id="logoRucika"
-    src="<?= base_url('assets/logo/logo.png') ?>"
-    alt="Logo Sistem Undian"
-    class="logo-anim w-10 h-10 object-contain"
-    loading="lazy"
-    style="display:block; z-index:10;"
-  />
-  <!-- optional: trail clone -->
-  <div id="logoTrail" class="absolute top-0 left-0 w-full h-full pointer-events-none"></div>
+    <div class="mobile-menu__overlay" data-mobile-menu-close></div>
+    <nav class="mobile-menu__panel" aria-label="Menu utama">
+        <div class="flex items-center justify-between border-b border-white/10 px-5 py-4 text-white">
+            <span class="font-semibold">Menu</span>
+            <button type="button" class="rounded-lg p-1.5 hover:bg-white/10" data-mobile-menu-close aria-label="Tutup menu">
+                <i class="fas fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <ul class="py-2">
+            <?php foreach ($menu as $key => $item): ?>
+                <li>
+                    <a href="<?= $item['url'] ?>" class="mobile-menu__link <?= $current === $key ? 'mobile-menu__link--active' : '' ?>">
+                        <i class="fas <?= $item['icon'] ?> w-5 text-center"></i><?= esc($item['label']) ?>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+            <li class="px-5 pt-3">
+                <a href="<?= $cta['url'] ?>" class="flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 font-semibold text-theme-1">
+                    <i class="fas <?= $cta['icon'] ?>"></i><?= esc($cta['label']) ?>
+                </a>
+            </li>
+        </ul>
+        <div class="mt-2 border-t border-white/10 px-5 py-4 text-sm text-white/80">
+            <p class="font-medium text-white"><?= esc($nama) ?></p>
+            <a href="<?= base_url('logout') ?>" class="mt-2 inline-flex items-center gap-2 text-red-200 hover:text-white">
+                <i class="fas fa-right-from-bracket"></i>Logout
+            </a>
+        </div>
+    </nav>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const logo = document.getElementById('logoRucika');
+<!-- Top bar + top menu (desktop) -->
+<header class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+    <div class="top-bar flex h-[65px] items-center gap-3 px-4 text-white sm:px-6">
+        <a href="<?= base_url('dashboard') ?>" class="hidden items-center gap-3 md:flex">
+            <img src="<?= base_url('assets/logo/logo.png') ?>" alt="Logo Sistem Undian" class="h-9 w-9 rounded-lg bg-white/90 object-contain p-0.5">
+            <span class="hidden text-lg font-semibold lg:inline">Sistem Undian</span>
+        </a>
+        <span class="mx-2 hidden h-8 w-px bg-white/20 md:block"></span>
 
-    // GSAP timeline for idle looping animation
-    gsap.to(logo, {
-        scale: 1.3,
-        y: -8,
-        rotation: 10,
-        filter: "drop-shadow(0 0 10px #4f46e5)",
-        duration: 2,
-        yoyo: true,
-        repeat: -1,
-        ease: "sine.inOut",
-        transformOrigin: "50% 50%"
-    });
-
-    // create trail clone
-    const trail = document.getElementById('logoTrail');
-    const trailCount = 3;
-    let clones = [];
-    for(let i=0;i<trailCount;i++){
-        let clone = logo.cloneNode(true);
-        clone.style.position = "absolute";
-        clone.style.top = "0";
-        clone.style.left = "0";
-        clone.style.opacity = 0.3 - i*0.1;
-        clone.style.filter = `drop-shadow(0 0 ${6+i*4}px #4f46e5)`;
-        trail.appendChild(clone);
-        clones.push(clone);
-    }
-
-    // idle trail movement
-    gsap.to(clones, {
-        x: "+=5",
-        y: "+=5",
-        rotation: "+=5",
-        repeat: -1,
-        yoyo: true,
-        duration: 2,
-        stagger: 0.1,
-        ease: "sine.inOut"
-    });
-
-    // click: spin 720deg + bounce + pulse
-    logo.addEventListener('click', () => {
-        gsap.to(logo, {
-            rotation: "+=720",
-            scale: 1.7,
-            duration: 1,
-            ease: "back.out(1.7)",
-            yoyo: true,
-            repeat: 1
-        });
-    });
-
-    // hover: shake + pop + glow bright
-    logo.addEventListener('mouseenter', () => {
-        gsap.to(logo, {
-            scale: 1.5,
-            rotation: "+=15",
-            x: "+=4",
-            y: "-=4",
-            filter: "drop-shadow(0 0 20px #3b82f6) drop-shadow(0 0 10px #6366f1)",
-            duration: 0.2,
-            repeat: -1,
-            yoyo: true,
-            ease: "power1.inOut"
-        });
-    });
-
-    logo.addEventListener('mouseleave', () => {
-        gsap.to(logo, {
-            scale: 1.3,
-            rotation: 10,
-            x:0,
-            y:0,
-            filter: "drop-shadow(0 0 10px #4f46e5)",
-            duration: 0.4,
-            ease: "power1.out",
-            clearProps: "repeat"
-        });
-    });
-});
-</script>
-
-                <span class="ml-3 text-xl font-bold text-gray-800">ArumiForge</span>
-            </div>
-
-            <!-- Navigation Links -->
-            <div class="hidden md:flex md:ml-10 md:space-x-4">
-                <?php
-                $links = [
-                    'dashboard' => ['label' => 'Home', 'icon' => 'fas fa-tachometer-alt', 'url' => base_url('dashboard')],
-                    'acara' => ['label' => 'Acara', 'icon' => 'fas fa-map-marker-alt', 'url' => base_url('acara')],
-                    'peserta' => ['label' => 'Peserta', 'icon' => 'fas fa-users', 'url' => base_url('peserta')],
-                    'hadiah' => ['label' => 'Hadiah', 'icon' => 'fas fa-gift', 'url' => base_url('hadiah')],
-                    'ronde' => ['label' => 'Ronde', 'icon' => 'fas fa-clock', 'url' => base_url('ronde')],
-                    'pra-pemenang' => ['label' => 'W', 'icon' => 'fas fa-star', 'url' => base_url('pra-pemenang')],
-                    'pemenang' => ['label' => 'Win', 'icon' => 'fas fa-trophy', 'url' => base_url('pemenang')],
-                    'undian' => ['label' => 'Mulai Undian', 'icon' => 'fas fa-play', 'url' => base_url('undian'), 'gradient' => true],
-
-
-                ];
-                $current = $activePage ?? '';
-                ?>
-                <?php foreach ($links as $key => $link): ?>
-                    <?php if (isset($link['gradient']) && $link['gradient']): ?>
-                        <a href="<?= $link['url'] ?>" class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium hover:from-blue-800  hover:to-indigo-900">
-                            <i class="<?= $link['icon'] ?> mr-2"></i><?= $link['label'] ?>
-                        </a>
-                    <?php else: ?>
-                        <a href="<?= $link['url'] ?>" class="<?= ($current == $key) ? 'bg-indigo-100 text-indigo-700' : 'text-gray-600 hover:text-gray-900' ?> px-3 py-2 rounded-md text-sm font-medium flex items-center">
-                            <i class="<?= $link['icon'] ?> mr-2"></i>
-                            <?= $link['label'] ?>
-                        </a>
-                    <?php endif; ?>
-                <?php endforeach; ?>
-            </div>
-
-            <!-- Acara aktif -->
+        <div class="flex min-w-0 flex-1 items-center">
             <?= view('navbar/acara_switcher') ?>
+        </div>
 
-            <!-- User info -->
-            <div class="flex items-center space-x-4">
-                <span class="text-gray-600 text-sm hidden 2xl:inline-flex">
-                    <i class="fas fa-user-circle mr-1"></i>
-                    <?= session()->get('nama') ?>
-                </span>
-                <a href="<?= base_url('logout') ?>" class="text-red-600 hover:text-red-700 text-sm font-medium">
-                    <i class="fas fa-sign-out-alt mr-1"></i>Logout
+        <details class="top-dropdown">
+            <summary class="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 hover:bg-white/10" aria-label="Menu akun">
+                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 font-semibold"><?= esc($inisial) ?></span>
+                <span class="hidden max-w-[10rem] truncate text-sm font-medium xl:inline"><?= esc($nama) ?></span>
+                <i class="fas fa-chevron-down text-xs text-white/70"></i>
+            </summary>
+            <div class="top-dropdown__content w-56 p-2 text-slate-700">
+                <div class="border-b border-slate-100 px-3 py-2">
+                    <p class="truncate font-medium text-slate-800"><?= esc($nama) ?></p>
+                    <?php if ($username !== ''): ?>
+                        <p class="truncate text-xs text-slate-500">@<?= esc($username) ?></p>
+                    <?php endif; ?>
+                </div>
+                <a href="<?= base_url('acara') ?>" class="mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-100">
+                    <i class="fas fa-gear w-4 text-slate-400"></i>Kelola acara &amp; layar
+                </a>
+                <a href="<?= base_url('logout') ?>" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50">
+                    <i class="fas fa-right-from-bracket w-4"></i>Logout
                 </a>
             </div>
-        </div>
+        </details>
     </div>
-</nav>
+
+    <nav class="top-nav mt-5 hidden md:block" aria-label="Menu utama">
+        <ul>
+            <?php foreach ($menu as $key => $item): ?>
+                <li>
+                    <a href="<?= $item['url'] ?>" class="top-menu <?= $current === $key ? 'top-menu--active' : '' ?>" <?= $current === $key ? 'aria-current="page"' : '' ?>>
+                        <i class="fas <?= $item['icon'] ?> top-menu__icon"></i>
+                        <span class="top-menu__title"><?= esc($item['label']) ?></span>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+            <li class="ml-auto">
+                <a href="<?= $cta['url'] ?>" class="top-menu top-menu--cta <?= $current === $cta['key'] ? 'top-menu--active' : '' ?>">
+                    <i class="fas <?= $cta['icon'] ?> top-menu__icon"></i>
+                    <span class="top-menu__title"><?= esc($cta['label']) ?></span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>

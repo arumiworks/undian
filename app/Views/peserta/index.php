@@ -7,12 +7,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($title) ?> - ArumiForge</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
-
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -72,6 +66,7 @@
             cursor: not-allowed;
         }
     </style>
+    <?= view('layout/head_assets', ['libs' => ['sweetalert2', 'gsap']]) ?>
 </head>
 
 <body class="bg-gray-50">
