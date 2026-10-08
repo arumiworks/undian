@@ -34,13 +34,27 @@ class PraPemenangUnik extends Migration
 
         $tabel = $this->tabel('pra_pemenang');
 
-        $this->db->query(
-            "DELETE b FROM {$tabel} b JOIN {$tabel} a
-               ON a.`peserta_id` = b.`peserta_id` AND a.`hadiah_id` = b.`hadiah_id`
-              AND a.`ronde_id` <=> b.`ronde_id` AND a.`id` < b.`id`",
-        );
+        // Baris kembar dicari di PHP dari data terurut, bukan lewat self-join
+        // `a.ronde_id <=> b.ronde_id`: di MySQL 8.4 join itu (DELETE maupun SELECT)
+        // melewatkan sebagian baris kembar (3 baris sama → hanya 1 yang ditemukan).
+        $kembar = [];
+        $kunci  = null;
+        $hasil  = $this->db->query("SELECT `id`, `peserta_id`, `hadiah_id`, `ronde_id` FROM {$tabel} ORDER BY `peserta_id`, `hadiah_id`, `ronde_id`, `id`");
 
-        if (($hapus = $this->db->affectedRows()) > 0) {
+        while ($row = $hasil->getUnbufferedRow('array')) {
+            $k = $row['peserta_id'] . '-' . $row['hadiah_id'] . '-' . ($row['ronde_id'] ?? 'null');
+            if ($k === $kunci) {
+                $kembar[] = (int) $row['id'];
+            }
+            $kunci = $k;
+        }
+        $hasil->freeResult();
+
+        foreach (array_chunk($kembar, 1000) as $potong) {
+            $this->db->query("DELETE FROM {$tabel} WHERE `id` IN (" . implode(',', $potong) . ')');
+        }
+
+        if (($hapus = count($kembar)) > 0) {
             log_message('notice', 'D-05: {n} baris pra_pemenang kembar dihapus sebelum menambah unique index.', ['n' => $hapus]);
         }
 
