@@ -2,103 +2,59 @@
 
 namespace App\Commands;
 
+use App\Services\UploadService;
 use CodeIgniter\CLI\BaseCommand;
 use CodeIgniter\CLI\CLI;
 use Config\Database;
+use Throwable;
 
 /**
- * Mengganti prefix URL lama (mis. dari XAMPP) pada kolom gambar/upload
- * dengan baseURL baru, agar gambar tetap tampil setelah pindah server.
+ * Mengubah URL gambar/upload absolut lama (mis. `http://localhost/undian/public/uploads/...`)
+ * menjadi path relatif `uploads/...` (B-24), sehingga gambar tetap tampil di host mana pun.
+ *
+ * Migrasi `UrlUploadRelatif` sudah menjalankan hal yang sama sekali; perintah ini
+ * untuk data yang di-restore dari backup lama setelah migrasi.
  *
  * Contoh:
  *   php spark undian:fix-urls --dry-run
- *   php spark undian:fix-urls --from http://localhost/undian/public/ --to http://undian.test/
+ *   php spark undian:fix-urls
  */
 class FixUploadUrls extends BaseCommand
 {
     protected $group       = 'Undian';
     protected $name        = 'undian:fix-urls';
-    protected $description = 'Ganti prefix URL lama pada kolom gambar/upload di database dengan baseURL baru.';
+    protected $description = 'Ubah URL gambar/upload absolut di database menjadi path relatif (uploads/...).';
     protected $usage       = 'undian:fix-urls [options]';
     protected $options     = [
-        '--from'    => 'Prefix URL lama (default: http://localhost/undian/public/)',
-        '--to'      => 'Prefix URL baru (default: baseURL aplikasi saat ini)',
         '--dry-run' => 'Hanya tampilkan jumlah baris yang akan diubah, tanpa mengubah data',
-    ];
-
-    /**
-     * Tabel => kolom yang menyimpan URL upload.
-     */
-    private const COLUMNS = [
-        'hadiah'           => ['gambar_url', 'bg_image_url'],
-        'hadiah_templates' => ['image_url', 'bg_image_url'],
-        'peserta'          => ['avatar_url'],
-        'preset_assets'    => ['url'],
     ];
 
     public function run(array $params)
     {
-        $from   = rtrim($params['from'] ?? CLI::getOption('from') ?? 'http://localhost/undian/public/', '/') . '/';
-        $to     = rtrim($params['to'] ?? CLI::getOption('to') ?? base_url(), '/') . '/';
         $dryRun = array_key_exists('dry-run', $params) || CLI::getOption('dry-run') !== null;
 
-        if ($from === $to) {
-            CLI::error('Prefix lama dan baru sama, tidak ada yang perlu diubah.');
+        CLI::write('Mode : ' . ($dryRun ? 'dry-run (tanpa perubahan)' : 'update'));
+        CLI::newLine();
+
+        try {
+            $hasil = UploadService::relatifkanDatabase(Database::connect(), $dryRun);
+        } catch (Throwable $e) {
+            CLI::error($e->getMessage());
 
             return EXIT_ERROR;
         }
 
-        CLI::write('Dari : ' . CLI::color($from, 'yellow'));
-        CLI::write('Ke   : ' . CLI::color($to, 'green'));
-        CLI::write('Mode : ' . ($dryRun ? 'dry-run (tanpa perubahan)' : 'update'));
-        CLI::newLine();
-
-        $db    = Database::connect();
-        $like  = $db->escapeLikeString($from) . '%';
         $total = 0;
 
-        $db->transStart();
-
-        foreach (self::COLUMNS as $table => $columns) {
-            if (! $db->tableExists($table)) {
-                CLI::write("Lewati {$table}: tabel tidak ada", 'light_gray');
+        foreach ($hasil as $kolom => $jumlah) {
+            if ($jumlah === null) {
+                CLI::write("Lewati {$kolom}: tabel/kolom tidak ada", 'light_gray');
 
                 continue;
             }
 
-            foreach ($columns as $column) {
-                if (! $db->fieldExists($column, $table)) {
-                    CLI::write("Lewati {$table}.{$column}: kolom tidak ada", 'light_gray');
-
-                    continue;
-                }
-
-                $t = $db->protectIdentifiers($table, true);
-                $c = $db->protectIdentifiers($column);
-
-                $count = (int) $db->query(
-                    "SELECT COUNT(*) AS jumlah FROM {$t} WHERE {$c} LIKE ? ESCAPE '{$db->likeEscapeChar}'",
-                    [$like],
-                )->getRow()->jumlah;
-
-                if ($count > 0 && ! $dryRun) {
-                    $db->query(
-                        "UPDATE {$t} SET {$c} = CONCAT(?, SUBSTRING({$c}, ?)) WHERE {$c} LIKE ? ESCAPE '{$db->likeEscapeChar}'",
-                        [$to, strlen($from) + 1, $like],
-                    );
-                }
-
-                CLI::write(str_pad("{$table}.{$column}", 32) . $count . ' baris');
-                $total += $count;
-            }
-        }
-
-        $db->transComplete();
-
-        if ($db->transStatus() === false) {
-            CLI::error('Gagal memperbarui data, semua perubahan dibatalkan.');
-
-            return EXIT_ERROR;
+            CLI::write(str_pad($kolom, 32) . $jumlah . ' baris');
+            $total += $jumlah;
         }
 
         CLI::newLine();

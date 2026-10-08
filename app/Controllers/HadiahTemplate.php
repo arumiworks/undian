@@ -109,7 +109,11 @@ class HadiahTemplate extends BaseController
             'title' => 'Edit Template Hadiah',
             'template' => $template,
             'brands' => $this->brandModel->findAll(),
-            'validation' => \Config\Services::validation()
+            'validation' => \Config\Services::validation(),
+            // Template bersifat global → hitung pemakaian di semua acara
+            'usedCount' => \Config\Database::connect()->table('hadiah')
+                ->where('template_id', $template['id'])
+                ->countAllResults(),
         ];
         
         return view('hadiahtemplate/edit', $data);
@@ -227,7 +231,7 @@ class HadiahTemplate extends BaseController
         return $this->response->setJSON([
             'success' => true,
             'message' => 'Gambar berhasil diupload',
-            'url' => $gambarUrl
+            'url' => upload_url($gambarUrl)
         ]);
     }
     
@@ -267,7 +271,7 @@ class HadiahTemplate extends BaseController
         return $this->response->setJSON([
             'success' => true,
             'message' => 'Background berhasil diupload',
-            'url' => $bgUrl
+            'url' => upload_url($bgUrl)
         ]);
     }
 }

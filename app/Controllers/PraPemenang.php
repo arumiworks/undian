@@ -9,7 +9,6 @@ use App\Models\RondeModel;
 use App\Models\AuditLogModel;
 
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -701,21 +700,7 @@ class PraPemenang extends BaseController
             ])
         ]);
 
-        // Create writer and output
-        $writer = new Xlsx($spreadsheet);
-
-        $filename = 'RAHASIA_pra_pemenang_' . date('YmdHis') . '.xlsx';
-
-        // Set headers for download
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="' . $filename . '"');
-        header('Cache-Control: max-age=0');
-        header('Cache-Control: max-age=1'); // For IE 9
-        header('Pragma: no-cache'); // For security
-        header('Expires: 0');
-
-        $writer->save('php://output');
-        exit;
+        return $this->unduhSpreadsheet($spreadsheet, 'RAHASIA_pra_pemenang_' . date('YmdHis') . '.xlsx');
     }
 
     /**

@@ -106,16 +106,16 @@ class Hadiah extends BaseController
             return redirect()->to('/hadiah')->with('error', 'Hadiah tidak ditemukan');
         }
 
-        // Ambil data template hadiah dari database
-        $db = \Config\Database::connect();
-        $templates = $db->table('hadiah_templates')->get()->getResultArray();
-
-
         $data = [
             'title' => 'Edit Hadiah',
             'hadiah' => $hadiah,
             'validation' => \Config\Services::validation(),
-            'templates' => $templates // Teruskan data template ke view
+            'templates' => (new \App\Models\HadiahTemplateModel())->findAll(),
+            // Pemenang aktif hadiah ini (peringatan & tombol hapus di view)
+            'winnerCount' => filter_acara(\Config\Database::connect()->table('pemenang'))
+                ->where('hadiah_id', $hadiah['id'])
+                ->where('dibatalkan', 0)
+                ->countAllResults(),
         ];
 
         return view('hadiah/edit', $data);
@@ -234,7 +234,7 @@ class Hadiah extends BaseController
         return $this->response->setJSON([
             'success' => true,
             'message' => 'Gambar berhasil diupload',
-            'url' => $gambarUrl
+            'url' => upload_url($gambarUrl)
         ]);
     }
 
@@ -274,7 +274,7 @@ class Hadiah extends BaseController
         return $this->response->setJSON([
             'success' => true,
             'message' => 'Background berhasil diupload',
-            'url' => $bgUrl
+            'url' => upload_url($bgUrl)
         ]);
     }
 
@@ -301,27 +301,59 @@ class Hadiah extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'ID tidak valid']);
         }
 
-        try {
-            // gunakan model (anda punya HadiahModel)
-            $this->hadiahModel->transStart();
-            // delete menerima array pada CI4
-            $deleted = $this->hadiahModel->delete($ids);
-            $this->hadiahModel->transComplete();
+        // Hanya hadiah di acara aktif; yang sudah punya pemenang aktif dilewati (sama dengan hapus())
+        $hadiah = $this->hadiahModel->whereIn('id', array_map('intval', $ids))->findAll();
+        $rows   = $hadiah === [] ? [] : filter_acara(\Config\Database::connect()->table('pemenang'))
+            ->distinct()
+            ->select('hadiah_id')
+            ->whereIn('hadiah_id', array_column($hadiah, 'id'))
+            ->where('dibatalkan', 0)
+            ->get()
+            ->getResultArray();
+        $menang = array_fill_keys(array_map('intval', array_column($rows, 'hadiah_id')), true);
+        $hapus  = array_values(array_filter($hadiah, static fn (array $h): bool => ! isset($menang[(int) $h['id']])));
 
-            if ($this->hadiahModel->transStatus() === false) {
-                return $this->response->setJSON(['success' => false, 'message' => 'Gagal menghapus hadiah. Silakan coba lagi.']);
-            }
-
-            // $deleted mungkin true/false atau jumlah tergantung implementasi model.
+        if ($hapus === []) {
             return $this->response->setJSON([
-                'success' => true,
-                'message' => 'Berhasil menghapus ' . count($ids) . ' hadiah.',
-                'deleted_count' => count($ids)
+                'success' => false,
+                'message' => $menang !== []
+                    ? 'Hadiah terpilih tidak dapat dihapus karena sudah memiliki pemenang'
+                    : 'Hadiah tidak ditemukan',
             ]);
-        } catch (\Exception $e) {
-            // log error kalau perlu
+        }
+
+        try {
+            $this->hadiahModel->whereIn('id', array_column($hapus, 'id'))->delete();
+        } catch (\Throwable $e) {
             log_message('error', 'Bulk delete hadiah error: ' . $e->getMessage());
+
             return $this->response->setJSON(['success' => false, 'message' => 'Terjadi kesalahan server saat menghapus.']);
         }
+
+        $upload = new UploadService();
+        foreach ($hapus as $h) {
+            $upload->hapus($h['gambar_url']);
+            $upload->hapus($h['bg_image_url']);
+        }
+
+        $this->auditModel->insert([
+            'admin_id' => session()->get('admin_id'),
+            'aksi'     => 'HAPUS_HADIAH_MASSAL',
+            'detail'   => json_encode([
+                'hadiah'   => array_map(static fn (array $h): array => ['id' => (int) $h['id'], 'nama' => $h['nama']], $hapus),
+                'dilewati' => array_keys($menang),
+            ]),
+        ]);
+
+        $pesan = 'Berhasil menghapus ' . count($hapus) . ' hadiah.';
+        if ($menang !== []) {
+            $pesan .= ' ' . count($menang) . ' dilewati karena sudah memiliki pemenang.';
+        }
+
+        return $this->response->setJSON([
+            'success'       => true,
+            'message'       => $pesan,
+            'deleted_count' => count($hapus),
+        ]);
     }
 }

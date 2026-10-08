@@ -39,7 +39,6 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->get('edit/(:num)', 'Peserta::edit/$1');
         $routes->post('update/(:num)', 'Peserta::update/$1');
         $routes->delete('hapus/(:num)', 'Peserta::hapus/$1');
-        $routes->post('import-csv', 'Peserta::importCsv');
         $routes->post('import', 'Peserta::import');
 
         $routes->get('export-template', 'Peserta::exportTemplate');

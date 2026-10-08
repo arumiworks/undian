@@ -32,7 +32,7 @@
             <div class="box overflow-hidden">
                 <div class="h-44 bg-gradient-to-br from-theme-1 to-theme-2">
                     <?php if (! empty($template['image_url'])): ?>
-                        <div class="image-fit h-full"><img src="<?= esc($template['image_url'], 'attr') ?>" alt="<?= esc($template['name']) ?>"></div>
+                        <div class="image-fit h-full"><img src="<?= esc(upload_url($template['image_url']), 'attr') ?>" alt="<?= esc($template['name']) ?>"></div>
                     <?php else: ?>
                         <div class="flex h-full items-center justify-center"><i class="fas fa-clone text-6xl text-white/40"></i></div>
                     <?php endif; ?>

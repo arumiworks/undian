@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\HTTP\IncomingRequest;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 use InvalidArgumentException;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -20,15 +22,18 @@ use Throwable;
  *   $rules += $upload->aturanOpsional($this->request, 'gambar', 'hadiah');  // field boleh kosong
  *   $rules += $upload->aturan('gambar', 'hadiah');                          // field wajib
  *   …validate…
- *   $url = $upload->simpan($this->request->getFile('gambar'), 'hadiah');
+ *   $path = $upload->simpan($this->request->getFile('gambar'), 'hadiah');  // 'uploads/hadiah/…'
  *   $upload->hapus($lama['gambar_url']);
+ *
+ * Di view/JSON: `upload_url($row['gambar_url'])` (helper `upload`).
  *
  * Catatan: `permit_empty`/`if_exist` TIDAK boleh dipakai untuk field berkas —
  * keduanya memeriksa data POST (bukan `$_FILES`) sehingga seluruh aturan
  * berkas ikut terlewati. Untuk field opsional pakai `aturanOpsional()`.
  *
- * URL yang dikembalikan masih absolut (`base_url(...)`), sama seperti data
- * lama; penyimpanan path relatif menyusul di B-24.
+ * DB menyimpan path relatif terhadap `public/` (B-24), mis. `uploads/hadiah/abc.jpg`,
+ * agar aplikasi bisa pindah host/folder tanpa merusak gambar. URL absolut lama
+ * diubah oleh migrasi `UrlUploadRelatif` / `php spark undian:fix-urls`.
  */
 class UploadService
 {
@@ -60,6 +65,14 @@ class UploadService
         'avatar' => [
             'folder' => 'avatars', 'label' => 'Foto', 'max_kb' => 2048, 'max_px' => 4000, 'lebar' => 400, 'kualitas' => 90,
         ],
+    ];
+
+    /** Tabel => kolom DB yang menyimpan path unggahan. */
+    public const KOLOM_DB = [
+        'hadiah'           => ['gambar_url', 'bg_image_url'],
+        'hadiah_templates' => ['image_url', 'bg_image_url'],
+        'peserta'          => ['avatar_url'],
+        'preset_assets'    => ['url'],
     ];
 
     private string $uploadRoot;
@@ -121,7 +134,8 @@ class UploadService
 
     /**
      * Pindahkan berkas yang SUDAH lolos validasi ke folder profil, perkecil
-     * bila perlu, lalu kembalikan URL-nya.
+     * bila perlu, lalu kembalikan path relatifnya (`uploads/<folder>/<nama>`)
+     * untuk disimpan di DB.
      */
     public function simpan(UploadedFile $file, string $profil): string
     {
@@ -149,7 +163,7 @@ class UploadService
             log_message('error', 'Gagal memperkecil gambar {file}: {msg}', ['file' => $nama, 'msg' => $e->getMessage()]);
         }
 
-        return base_url('uploads/' . $p['folder'] . '/' . $nama);
+        return 'uploads/' . $p['folder'] . '/' . $nama;
     }
 
     /**
@@ -161,6 +175,84 @@ class UploadService
         $path = $this->pathDariUrl($url);
 
         return $path !== null && @unlink($path);
+    }
+
+    /**
+     * Ubah nilai tersimpan menjadi path relatif `uploads/...` bila menunjuk ke
+     * folder upload (URL absolut dari host mana pun, `/folder/public/uploads/...`,
+     * atau sudah relatif). Nilai lain (URL luar) dikembalikan apa adanya; kosong → null.
+     */
+    public static function relatifkan(?string $url): ?string
+    {
+        $url = trim((string) $url);
+        if ($url === '') {
+            return null;
+        }
+
+        if (str_starts_with($url, 'uploads/')) {
+            return $url;
+        }
+
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        $pos  = strpos($path, '/uploads/');
+
+        return $pos === false ? $url : substr($path, $pos + 1);
+    }
+
+    /**
+     * Ubah semua URL upload absolut di DB (KOLOM_DB) menjadi path relatif `uploads/...`.
+     * Aman dijalankan berulang. Dipakai migrasi `UrlUploadRelatif` & `undian:fix-urls`.
+     *
+     * @return array<string, int|null> "tabel.kolom" => jumlah baris (null = tabel/kolom tidak ada)
+     */
+    public static function relatifkanDatabase(BaseConnection $db, bool $dryRun = false): array
+    {
+        $hasil = [];
+
+        $db->transStart();
+
+        foreach (self::KOLOM_DB as $table => $columns) {
+            foreach ($columns as $column) {
+                $kunci = "{$table}.{$column}";
+
+                if (! $db->tableExists($table) || ! $db->fieldExists($column, $table)) {
+                    $hasil[$kunci] = null;
+
+                    continue;
+                }
+
+                $rows = $db->table($table)
+                    ->select("id, {$column}")
+                    ->like($column, '/uploads/', 'both', null, true)
+                    ->notLike($column, 'uploads/', 'after', null, true)
+                    ->get()
+                    ->getResultArray();
+
+                $jumlah = 0;
+
+                foreach ($rows as $row) {
+                    $baru = self::relatifkan($row[$column]);
+                    if ($baru === null || $baru === $row[$column]) {
+                        continue;
+                    }
+
+                    $jumlah++;
+                    if (! $dryRun) {
+                        $db->table($table)->where('id', $row['id'])->update([$column => $baru]);
+                    }
+                }
+
+                $hasil[$kunci] = $jumlah;
+            }
+        }
+
+        $db->transComplete();
+
+        if ($db->transStatus() === false) {
+            throw new RuntimeException('Gagal mengubah URL upload, semua perubahan dibatalkan.');
+        }
+
+        return $hasil;
     }
 
     /**

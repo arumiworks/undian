@@ -23,9 +23,10 @@ class AuthFilter implements FilterInterface
             return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu');
         }
         
-        // Cek session timeout (30 menit)
+        // Cek batas waktu tidak aktif (Config\Undian::$sessionTimeout, default 30 menit)
+        $timeout      = (int) config('Undian')->sessionTimeout;
         $lastActivity = $session->get('last_activity');
-        if ($lastActivity && (time() - $lastActivity > 1800)) {
+        if ($timeout > 0 && $lastActivity && (time() - $lastActivity > $timeout)) {
             $session->destroy();
             return redirect()->to('/login')->with('error', 'Sesi telah berakhir, silakan login kembali');
         }

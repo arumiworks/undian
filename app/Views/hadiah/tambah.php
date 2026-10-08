@@ -107,8 +107,8 @@
                     <option value="">— Tidak memakai template —</option>
                     <?php foreach ($templates as $template): ?>
                         <option value="<?= $template['id'] ?>" <?= old('template_id') == $template['id'] ? 'selected' : '' ?>
-                            data-image="<?= esc($template['image_url'] ?? '', 'attr') ?>"
-                            data-bg-image="<?= esc($template['bg_image_url'] ?? '', 'attr') ?>"
+                            data-image="<?= esc(upload_url($template['image_url'] ?? null), 'attr') ?>"
+                            data-bg-image="<?= esc(upload_url($template['bg_image_url'] ?? null), 'attr') ?>"
                             data-jumlah="<?= esc($template['jumlah_default'] ?? 1, 'attr') ?>">
                             <?= esc($template['name'] ?? $template['nama'] ?? 'Unknown') ?>
                         </option>

@@ -5,7 +5,7 @@ Satu tempat untuk melihat **apa yang sudah selesai dan apa berikutnya**. Rincian
 §2; rincian desain di [`docs/perombakan/`](docs/perombakan/01-ANALISIS.md).
 
 Legenda: `[x]` selesai & terverifikasi di kode · `[ ]` belum · *(catatan)* = sebagian / perlu uji.
-Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #9).
+Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #10).
 
 > **Aturan:** setiap PR yang menyelesaikan butir di bawah ikut mencentang butirnya di file ini
 > dan menambah satu baris di [Riwayat](#riwayat). Jangan mencentang tanpa memeriksa kode.
@@ -25,9 +25,9 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #9).
 | UI-1 — Panel admin Midone, tanpa CDN | ✅ selesai (PR #4) |
 | UI-2 — Penyeragaman semua halaman | ✅ selesai (PR #5) |
 | C — Pembersihan repo & koreksi dokumen | ✅ selesai (PR #7) |
-| 5 — Bug modul CRUD & routing | 🟡 sebagian (sisa 6 butir) — **tahap berikutnya yang disarankan** |
+| 5 — Bug modul CRUD & routing | ✅ selesai (PR #10) |
 | 6 — Pengamanan | ✅ selesai (PR #9) *(uji di Laragon ikut Tahap 1)* |
-| 7 — Optimasi kode & performa | 🟡 sebagian (sisa 7 butir) |
+| 7 — Optimasi kode & performa | 🟡 sebagian (sisa 6 butir) — **tahap berikutnya yang disarankan** |
 | 8 — Testing, QA & dokumentasi | 🟡 sebagian (sisa 5 butir) |
 
 ---
@@ -101,20 +101,35 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #9).
 
 ---
 
-## Tahap 5 — Bug modul CRUD & routing 🟡
+## Tahap 5 — Bug modul CRUD & routing ✅ (PR #10)
 
-Sudah: B-12…B-20 *(B-16: modul Preset lama dihapus, UI baru di backlog)*, B-25, B-26, B-28, B-29.
+Sudah sebelumnya: B-12…B-20 *(B-16: modul Preset lama dihapus, UI baru di backlog)*, B-25, B-26, B-28, B-29.
 
-- [ ] **B-21** Import peserta: `.xls` dibaca reader Xlsx → pakai `IOFactory::createReaderForFile`; validasi baris sama dengan form (`Peserta::import`)
-- [ ] **B-22** `Peserta::bulkDelete`: tolak peserta yang sudah menang, hapus avatar, catat audit (sekarang langsung `delete()`)
-- [ ] **B-23** Export memakai `header()` + `exit` (5 tempat: `Pemenang` ×2, `Peserta` ×2, `PraPemenang` ×1) → `$this->response->download()`
-- [ ] **B-24** URL upload disimpan absolut → simpan path relatif (`UploadService::simpan()` sudah jadi satu-satunya tempat; `hapus()` sudah mengenali URL dari base URL mana pun)
-- [ ] **B-27** Timeout sesi di-hardcode `1800` di `AuthFilter` → ambil dari config
+- [x] **B-21** Import peserta → `App\Services\ImportPesertaService`: jenis berkas dikenali dari isi lewat
+      `IOFactory::createReaderForFile` (dibatasi XLSX/XLS/CSV; `.xls` kini terbaca), CSV koma/titik koma
+      otomatis + tebak encoding, baris divalidasi dengan `PesertaModel::aturanForm()` (sama dengan form
+      tambah), kupon kembar di DB **atau** di berkas yang sama ditolak per baris, baris kosong dilewati.
+      **Bug ikut ditemukan:** catatan di template import (baris 5–7) ikut terimpor sebagai peserta → kini
+      di sheet `Petunjuk`; aturan kupon form `alpha_numeric` menolak format `RCK-XXXXX` miliknya sendiri →
+      `alpha_dash`, maks. 20. Route mati `peserta/import-csv` (method tidak ada) dihapus.
+- [x] **B-22** `Peserta::bulkDelete`: hanya acara aktif, peserta yang sudah menang dilewati (dilaporkan),
+      avatar dihapus, audit `HAPUS_PESERTA_MASSAL`. Sama untuk `Hadiah::bulkDelete` (dulu menghapus hadiah
+      berpemenang & membiarkan gambarnya) → audit `HAPUS_HADIAH_MASSAL`
+- [x] **B-23** 5 export (`Pemenang` ×2, `Peserta` ×2, `PraPemenang` ×1) → `BaseController::unduhSpreadsheet()`
+      (`$this->response->download()`); filter `after` (secureheaders) kini ikut berjalan
+- [x] **B-24** DB menyimpan path relatif `uploads/<folder>/<nama>`; view/JSON memakai helper `upload_url()`
+      (autoload) yang juga mengarahkan URL absolut lama ke baseURL sekarang. Migrasi `UrlUploadRelatif`
+      mengubah data lama; `undian:fix-urls` kini melakukan hal yang sama (tanpa `--from/--to`)
+- [x] **B-27** Timeout sesi dari `Config\Undian::$sessionTimeout` (`.env`: `undian.sessionTimeout`, 0 = ikut `session.expiration`)
 - [x] **B-29** `app/Helpers/tokenHelper.php` dihapus (PR #7)
-- [ ] *(UI)* Pindahkan query DB dari view `hadiah/edit` & `hadiahtemplate/edit` ke controller
+- [x] *(UI)* Query DB di view `hadiah/edit` (`$winnerCount`) & `hadiahtemplate/edit` (`$usedCount`) pindah ke controller
 - [x] Kode mati `Dashboard::lihatRingkasan` & controller `Preset` dihapus (PR #7)
 
 Kriteria selesai: semua tombol aksi di navbar & halaman lolos smoke test, log bebas `CRITICAL`.
+Diuji 2026-10-08 (MariaDB 10.11, `php spark serve`): 14 halaman admin 200, 5 export (header keamanan ada),
+import `.xls`/CSV titik koma, upload gambar hadiah/template/avatar (DB relatif, tampil), bulk delete
+peserta & hadiah, `undian:fix-urls`, layar undian; tanpa error JS/request eksternal di 1440 & 390 px.
+Test: `tests/database/PesertaCrudTest.php` (8), tambahan di `UploadServiceTest` & `KeamananTest` — 50/50 lulus.
 
 ## Tahap 6 — Pengamanan ✅ (PR #9)
 
@@ -149,12 +164,12 @@ di production form tanpa token diarahkan balik dengan flash `error`.
 
 ## Tahap 7 — Optimasi kode & performa 🟡
 
-Sudah: O-04 (query eligibility `NOT EXISTS`), O-05 (index), O-07 (JS layar dipecah), O-08 (aset lokal), O-09.
+Sudah: O-04 (query eligibility `NOT EXISTS`), O-05 (index), O-06 (UploadService), O-07 (JS layar dipecah), O-08 (aset lokal), O-09.
 
 - [ ] **O-01** Model di `initController()` / `model()`; `UndianService` di `Config\Services`
 - [ ] **O-02** Sisa N+1: `Pemenang::bulkAction` (N+1 di Dashboard hilang bersama `lihatRingkasan`)
-- [ ] **O-03** Import peserta `insertBatch` per 500 baris dalam transaksi; generator kupon tanpa query per percobaan
-- [ ] **O-06** `UploadService` tunggal untuk Hadiah/HadiahTemplate/Peserta *(dibuat di PR #9 untuk S-07; sisa: path relatif B-24)*
+- [ ] **O-03** Import peserta `insertBatch` per 500 baris dalam transaksi (`ImportPesertaService` masih `insert()` per baris; cek kupon kembar sudah tanpa query per baris); generator kupon tanpa query per percobaan
+- [x] **O-06** `UploadService` tunggal untuk Hadiah/HadiahTemplate/Peserta (PR #9) + path relatif (B-24, PR #10)
 - [ ] `php spark optimize` + OPcache untuk produksi; rapikan gaya kode (`composer cs-fix`)
 - [ ] *(UI)* Ganti `alert()`/`confirm()` bawaan browser dengan `showToast()` / SweetAlert2
 - [ ] Babylon.js 9.27.0, GSAP 3.13.0, Howler 2.2.4 masuk `package.json` + `copy-vendor.mjs` (sekarang disalin manual, versi hanya tercatat di `CLAUDE.md`)
@@ -166,7 +181,7 @@ Kriteria selesai: query dashboard/undian berkurang (Debug Toolbar), import 5.000
 Sudah: unit test pengacakan & rasio, test integrasi `UndianService` (MySQL), README aplikasi,
 dokumen 01–04, `CLAUDE.md`, file ini.
 
-- [ ] Feature test (`FeatureTestTrait`): login, CRUD peserta/hadiah/ronde, alur undian *(awal: `tests/feature/KeamananTest.php` — CSRF, logout POST, throttle, header; tanpa DB)*
+- [ ] Feature test (`FeatureTestTrait`): login, CRUD peserta/hadiah/ronde, alur undian *(awal: `tests/feature/KeamananTest.php` — CSRF, logout POST, throttle, header, timeout sesi; `tests/database/PesertaCrudTest.php` — import, bulk delete, export, URL relatif)*
 - [ ] Test DB (`tests/database`) di-skip tanpa pesan jelas bila env `database.tests.*` tidak diisi (blok di `phpunit.dist.xml` dikomentari) → wajibkan di CI. Per 2026-10-08: 23/23 lulus dengan MariaDB 10.11
 - [ ] CI GitHub Actions: `php -l`, PHPUnit, build CSS (cek `admin.css` sudah ter-build)
 - [ ] `CHANGELOG.md`
@@ -200,6 +215,7 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-08 | [#10](https://github.com/arumiforge/undian/pull/10) | Tahap 5: import peserta XLS/CSV + validasi baris (B-21), bulk delete peserta & hadiah aman (B-22), export lewat Response (B-23), path upload relatif + `upload_url()` + migrasi (B-24), timeout sesi dari config (B-27), query view → controller |
 | 2026-10-08 | [#9](https://github.com/arumiforge/undian/pull/9) | Tahap 6 pengamanan: CSRF global + `csrf.js`, regenerate sesi & throttle login, `UploadService` (validasi upload yang selama ini terlewati), logout POST, `secureheaders`, audit dependensi |
 | 2026-10-08 | [#8](https://github.com/arumiforge/undian/pull/8) | Lisensi proprietary + `THIRD_PARTY_NOTICES.md`; keputusan `public/uploads/` lama |
 | 2026-10-08 | [#7](https://github.com/arumiforge/undian/pull/7) | Pembersihan repo, koreksi `CLAUDE.md`/`PROGRESS.md` |

@@ -7,12 +7,6 @@
 ]) ?>
 
 <?= $this->section('content') ?>
-<?php
-// Jumlah hadiah yang memakai template ini
-$usedCount = \Config\Database::connect()->table('hadiah')
-    ->where('template_id', $template['id'])
-    ->countAllResults();
-?>
 <div class="page-header">
     <div>
         <h2 class="page-title">Edit Template Hadiah</h2>
@@ -76,8 +70,8 @@ $usedCount = \Config\Database::connect()->table('hadiah')
                 <div class="box-header"><h3 class="section-title"><i class="fas fa-image text-primary"></i>Media Saat Ini</h3></div>
                 <div class="box-body grid grid-cols-1 gap-5 md:grid-cols-2">
                     <?php foreach ([
-                        ['Gambar Template', $template['image_url'] ?? '', 'uploadImage', 'fa-camera', 'Ganti Gambar', 'Upload Gambar', 'Belum ada gambar'],
-                        ['Background Layar', $template['bg_image_url'] ?? '', 'uploadBackground', 'fa-image', 'Ganti Background', 'Upload Background', 'Belum ada background'],
+                        ['Gambar Template', upload_url($template['image_url'] ?? null), 'uploadImage', 'fa-camera', 'Ganti Gambar', 'Upload Gambar', 'Belum ada gambar'],
+                        ['Background Layar', upload_url($template['bg_image_url'] ?? null), 'uploadBackground', 'fa-image', 'Ganti Background', 'Upload Background', 'Belum ada background'],
                     ] as [$label, $url, $fn, $icon, $ganti, $upload, $kosong]): ?>
                         <div>
                             <span class="form-label"><?= $label ?></span>
@@ -126,7 +120,7 @@ $usedCount = \Config\Database::connect()->table('hadiah')
                 <div class="overflow-hidden rounded-md border border-slate-200">
                     <div class="h-28 bg-gradient-to-br from-theme-1 to-theme-2">
                         <?php if (! empty($template['image_url'])): ?>
-                            <img src="<?= esc($template['image_url'], 'attr') ?>" alt="Pratinjau" class="h-full w-full object-cover">
+                            <img src="<?= esc(upload_url($template['image_url']), 'attr') ?>" alt="Pratinjau" class="h-full w-full object-cover">
                         <?php else: ?>
                             <div class="flex h-full items-center justify-center"><i class="fas fa-clone text-3xl text-white/40"></i></div>
                         <?php endif; ?>

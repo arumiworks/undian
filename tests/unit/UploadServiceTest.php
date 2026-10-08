@@ -85,4 +85,27 @@ final class UploadServiceTest extends CIUnitTestCase
         $this->assertFileDoesNotExist($this->root . '/hadiah/a.jpg');
         $this->assertFalse($svc->hapus('http://undian.test/uploads/hadiah/a.jpg'));
     }
+
+    public function testRelatifkan(): void
+    {
+        $this->assertSame('uploads/hadiah/a.jpg', UploadService::relatifkan('uploads/hadiah/a.jpg'));
+        $this->assertSame('uploads/hadiah/a.jpg', UploadService::relatifkan('http://localhost/undian/public/uploads/hadiah/a.jpg'));
+        $this->assertSame('uploads/avatars/b.png', UploadService::relatifkan('https://192.168.1.5/uploads/avatars/b.png?t=1'));
+        $this->assertSame('uploads/hadiah/a.jpg', UploadService::relatifkan('/undian/public/uploads/hadiah/a.jpg'));
+        // Bukan berkas upload → apa adanya
+        $this->assertSame('http://undian.test/assets/logo.png', UploadService::relatifkan('http://undian.test/assets/logo.png'));
+        $this->assertNull(UploadService::relatifkan(null));
+        $this->assertNull(UploadService::relatifkan('  '));
+    }
+
+    public function testUploadUrlMemakaiBaseUrlSaatIni(): void
+    {
+        helper('upload');
+
+        $this->assertSame(base_url('uploads/hadiah/a.jpg'), upload_url('uploads/hadiah/a.jpg'));
+        // URL absolut lama dari host lain ikut diarahkan ke host sekarang
+        $this->assertSame(base_url('uploads/hadiah/a.jpg'), upload_url('http://localhost/undian/public/uploads/hadiah/a.jpg'));
+        $this->assertSame('', upload_url(null));
+        $this->assertSame('', upload_url(''));
+    }
 }

@@ -324,7 +324,7 @@ Jendela browser 16:9 pada semua contoh — pita hitam adalah letterbox karena ra
 | `php spark undian:reset --fresh [--uploads]` | hapus SEMUA tabel (termasuk admin) lalu migrasi ulang |
 | `php spark undian:backup` | `mysqldump` → `writable/backups/*.sql` (fallback JSON) |
 | `php spark db:seed DemoSeeder` | 250 peserta, 4 hadiah, 2 ronde contoh di acara pertama |
-| `php spark undian:fix-urls` | ganti prefix URL gambar lama (XAMPP) |
+| `php spark undian:fix-urls [--dry-run]` | ubah URL gambar absolut lama menjadi path relatif `uploads/...` (B-24) |
 
 Scope reset:
 

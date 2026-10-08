@@ -32,6 +32,42 @@ class PesertaModel extends Model
     protected $beforeFind       = ['scopeAcara'];
     protected $beforeUpdate     = ['setUpdatedAt'];
 
+    /**
+     * Aturan validasi data peserta — dipakai form tambah peserta dan
+     * ImportPesertaService (B-21). Sengaja bukan `$validationRules` model agar
+     * insert/update lain (seeder, ganti avatar) tidak ikut divalidasi.
+     *
+     * @return array<string, array{label: string, rules: string, errors: array<string, string>}>
+     */
+    public static function aturanForm(): array
+    {
+        return [
+            'nama' => [
+                'label'  => 'Nama',
+                'rules'  => 'required|min_length[3]|max_length[191]',
+                'errors' => [
+                    'required'   => 'Nama wajib diisi.',
+                    'min_length' => 'Nama minimal 3 karakter.',
+                    'max_length' => 'Nama maksimal 191 karakter.',
+                ],
+            ],
+            'kontak' => [
+                'label'  => 'Kontak',
+                'rules'  => 'permit_empty|max_length[150]',
+                'errors' => ['max_length' => 'Kontak maksimal 150 karakter.'],
+            ],
+            // Format otomatis RCK-XXXXX memakai tanda hubung → alpha_dash, bukan alpha_numeric
+            'kupon_undian' => [
+                'label'  => 'Kupon undian',
+                'rules'  => 'permit_empty|max_length[20]|alpha_dash',
+                'errors' => [
+                    'max_length' => 'Kupon undian maksimal 20 karakter.',
+                    'alpha_dash' => 'Kupon undian hanya boleh berisi huruf, angka, tanda - atau _.',
+                ],
+            ],
+        ];
+    }
+
     /** 
      * Generate kode external dan kupon undian unik
      */

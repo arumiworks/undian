@@ -23,12 +23,15 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `app/Controllers/` | `Auth`, `Dashboard`, `Acara`, `Peserta`, `Hadiah`, `Ronde`, `PraPemenang`, `Pemenang`, `Undian`, `Brand`, `HadiahTemplate`, `Api/Stats` |
 | `app/Services/UndianService.php` | inti undian: lock per acara, `draw()` dalam satu transaksi, CSPRNG + Fisher–Yates |
 | `app/Services/ResetService.php` | reset data (scope `hasil`/`data`/`semua`, per acara) |
-| `app/Services/UploadService.php` | **semua** unggahan gambar: aturan validasi (`aturan()`/`aturanOpsional()`), `simpan()`, `hapus()` |
+| `app/Services/UploadService.php` | **semua** unggahan gambar: aturan validasi (`aturan()`/`aturanOpsional()`), `simpan()` (→ path relatif `uploads/...`), `hapus()`, `relatifkanDatabase()` |
+| `app/Services/ImportPesertaService.php` | import peserta XLSX/XLS/CSV (jenis dari isi berkas), validasi baris = `PesertaModel::aturanForm()` |
+| `app/Config/Undian.php` | pengaturan aplikasi (`sessionTimeout`); timpa lewat `.env` `undian.*` |
 | `app/Services/LoginThrottle.php` | batas login gagal (5×/10 menit per IP, cache) — buka kunci: `php spark cache:clear` |
 | `app/Models/Traits/AcaraScoped.php` | filter otomatis `acara_id` = acara aktif (find/update/delete/insert); `->semuaAcara()` untuk melewati |
 | `app/Helpers/acara_helper.php` | `acara_aktif()`, `acara_aktif_id()`, `set_acara_aktif()`, `pastikan_acara_aktif()`, `filter_acara($builder)` |
+| `app/Helpers/upload_helper.php` | `upload_url($path)` — URL lengkap berkas unggahan dari nilai DB (autoload bersama `acara`) |
 | `app/Commands/` | `undian:install`, `admin:password`, `undian:reset`, `undian:backup`, `undian:fix-urls` |
-| `app/Database/Migrations/` | 3 migrasi idempoten (base tables, acara, pembatalan pemenang + index) |
+| `app/Database/Migrations/` | 4 migrasi idempoten (base tables, acara, pembatalan pemenang + index, URL upload relatif) |
 | `app/Views/` | halaman admin `extend('layout/admin')`; partial bersama di `layout/` (`admin`, `head_assets`, `flash`) & `navbar/` |
 | `public/assets/js/undian/` | layar undian 3D: `scene3d.js`, `layar.js`, `stage.js`, `tema.js`, `persiapan.js` |
 | `resources/midone/` | sumber CSS admin (turunan Midone yang dibersihkan) + skrip salin vendor |
@@ -60,6 +63,10 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
    Route yang mengubah data **tidak boleh** `GET`.
 7. **Upload gambar hanya lewat `UploadService`.** Jangan pakai `permit_empty`/`if_exist` untuk
    field berkas — keduanya membaca POST, bukan `$_FILES`, sehingga seluruh aturan berkas terlewati.
+   DB menyimpan **path relatif** (`uploads/hadiah/x.jpg`); tampilkan selalu lewat `upload_url()`
+   (view, JSON, layar) — jangan `base_url()` saat menyimpan, jangan echo kolom `*_url` mentah.
+8. **Unduhan (export Excel/CSV) lewat Response**: `return $this->unduhSpreadsheet($ss, $nama[, 'Csv'])`
+   (`BaseController`). Jangan `header()` + `exit`.
 
 ## Aturan UI panel admin
 
@@ -127,7 +134,7 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Cara kerja (alur PR)
 
-1. Ambil butir dari [`PROGRESS.md`](PROGRESS.md) — urutan disarankan: Tahap 5 → 7 → 8 (Tahap 6 selesai).
+1. Ambil butir dari [`PROGRESS.md`](PROGRESS.md) — urutan disarankan: Tahap 7 → 8 (Tahap 5 & 6 selesai).
 2. Periksa kodenya dulu; status di dokumen bisa tertinggal dari kode.
 3. Kerjakan di branch fitur, PR ke `main`. Pesan commit berbahasa Indonesia (`feat:`, `fix:`,
    `docs:`, `chore:`).
@@ -138,6 +145,12 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-08 — Tahap 5 Bug CRUD** (PR #10): `ImportPesertaService` (XLS terbaca, CSV `;`, validasi
+  baris sama dengan form, kupon kembar dalam berkas; catatan template tidak lagi ikut terimpor; kupon
+  `RCK-XXXXX` kini lolos validasi form). Bulk delete peserta & hadiah melewati yang sudah menang +
+  hapus berkas + audit. Export lewat `unduhSpreadsheet()`. Path upload relatif + `upload_url()` +
+  migrasi `UrlUploadRelatif`; `undian:fix-urls` kini mengubah URL absolut → relatif. Timeout sesi dari
+  `Config\Undian`. Query di view `hadiah/edit` & `hadiahtemplate/edit` pindah ke controller.
 - **2026-10-08 — Tahap 6 Pengamanan** (PR #9): filter `csrf` (mode `session`, tanpa regenerate per
   request) & `secureheaders` aktif global; `csrf.js` + meta token di layout; cek palsu
   `csrf_test_name` di `Pemenang` dihapus. Login: `session()->regenerate(true)`, token CSRF baru,
@@ -175,10 +188,8 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 Daftar lengkap & status per butir: [`PROGRESS.md`](PROGRESS.md). Yang paling penting:
 
-- **Bug CRUD (Tahap 5, berikutnya):** import `.xls` dibaca reader Xlsx (B-21); `Peserta::bulkDelete` tanpa
-  cek pemenang/avatar (B-22); export memakai `header()` + `exit` (B-23); URL upload disimpan
-  absolut (B-24); timeout sesi hardcode `1800` di `AuthFilter` (B-27).
-- Query DB langsung di view `hadiah/edit` & `hadiahtemplate/edit` → pindah ke controller.
+- **Optimasi (Tahap 7, berikutnya):** import `insertBatch` (O-03), model/service lewat `Config\Services`
+  (O-01), N+1 `Pemenang::bulkAction` (O-02), vendor layar masuk `package.json`.
 - `alert()`/`confirm()` bawaan browser masih ada di beberapa aksi → `showToast()`/SweetAlert2.
 - DB hasil upgrade dari server lama masih menyimpan tabel tak terpakai (D-02/K-12).
 - Belum ada CI GitHub Actions & `CHANGELOG.md`; feature test baru `KeamananTest`; uji nyata di Laragon & UAT belum.
