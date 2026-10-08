@@ -10,6 +10,14 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 ## [Belum dirilis]
 
 ### Ditambahkan
+- **Modul Preset Tampilan** (`/preset`, menu akun → Data master): daftar preset dengan warna tema &
+  jumlah pemakaian (hadiah, acara, kali mengundi), tambah/edit dengan pratinjau layar 3D langsung
+  (hadiah contoh, rasio layar acara aktif), duplikat, jadikan/lepas default (selalu hanya satu),
+  hapus (hadiah/acara pemakainya kembali otomatis). Audit `TAMBAH_/EDIT_/HAPUS_/DUPLIKAT_PRESET`,
+  `DEFAULT_PRESET`, `LEPAS_DEFAULT_PRESET`.
+- Pilihan **preset tampilan per hadiah** di form tambah/edit hadiah (kolom `hadiah.preset_id` sudah ada,
+  tetapi tidak punya isian).
+- Pengaturan **volume suara** di kontrol tampilan (Persiapan Undian & form Preset).
 - CI GitHub Actions (`.github/workflows/ci.yml`): `php -l`, `composer audit`, `composer cs`,
   PHPUnit dengan MySQL 8.4 di PHP 8.2 & 8.3, build CSS + vendor lokal harus sama dengan yang
   di-commit, `npm audit` dependensi runtime.
@@ -20,7 +28,20 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
   env `UNDIAN_TEST_DB_WAJIB=1` mengubah skip menjadi gagal (dipakai CI).
 - `CHANGELOG.md` ini.
 
+### Diubah
+- Kontrol tampilan Persiapan Undian & form Preset memakai komponen bersama
+  (`undian/_opsi_tampilan.php` + `assets/js/undian/opsi-tampilan.js`); kelas `.pick`, `.swatch`,
+  `.preview-frame` pindah ke `ui.css`.
+- Config preset yang disimpan (form Preset & "Simpan sebagai preset") disaring di server lewat
+  `PresetModel::rapikanConfig()` — hanya opsi UI yang sah (`PresetModel::OPSI_UI`); nama preset unik.
+
 ### Diperbaiki
+- Menyimpan form edit hadiah selalu mengosongkan `hadiah.preset_id` (controller membaca isian yang
+  tidak ada di form) — preset per hadiah tidak pernah bisa bertahan.
+- "Simpan sebagai preset" di Persiapan kini memakai preset dasar yang dipilih dari server, bukan
+  salinan config di browser.
+- Test `PemenangBulkTest` & `PesertaCrudTest` gagal pada sebagian urutan acak (`--order-by=random`)
+  karena service `security` bersama masih memegang hash CSRF dari test login — kini dibuat ulang per test.
 - `composer install` gagal di PHP 8.2 (padahal `composer.json` mensyaratkan `^8.2`): lock memuat
   `maennchen/zipstream-php` 3.2.2 yang butuh PHP 8.3. Kini `config.platform.php = 8.2.0` sehingga lock
   diresolusi untuk PHP 8.2 (zipstream 3.1.2) — ditemukan CI.

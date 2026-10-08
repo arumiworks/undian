@@ -5,7 +5,7 @@ Satu tempat untuk melihat **apa yang sudah selesai dan apa berikutnya**. Rincian
 §2; rincian desain di [`docs/perombakan/`](docs/perombakan/01-ANALISIS.md).
 
 Legenda: `[x]` selesai & terverifikasi di kode · `[ ]` belum · *(catatan)* = sebagian / perlu uji.
-Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #12).
+Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #13).
 
 > **Aturan:** setiap PR yang menyelesaikan butir di bawah ikut mencentang butirnya di file ini
 > dan menambah satu baris di [Riwayat](#riwayat). Jangan mencentang tanpa memeriksa kode.
@@ -229,7 +229,10 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 ## Backlog di luar tahap
 
-- [ ] Modul Preset dengan UI lengkap (sekarang preset dibuat dari Persiapan; controller lama ada di riwayat git sebelum PR #7)
+- [x] Modul Preset dengan UI lengkap (PR #13): `Preset` controller + `preset/index|form`, pratinjau layar
+      (`preset/pratinjau`, hadiah contoh), duplikat, default tunggal, hapus; preset per hadiah di form hadiah
+      (dulu `preset_id` hilang setiap edit); kontrol tampilan bersama dengan Persiapan; config disaring
+      `PresetModel::rapikanConfig()`. Test: `tests/database/PresetTest.php`, `tests/unit/PresetConfigTest.php`
 - [ ] D-02 DB hasil upgrade masih menyimpan `animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view `v_winner_statistics` (instal baru tidak membuatnya) → hapus setelah backup (K-12)
 - [ ] D-04 `pemenang.verified_by` int + FK ronde · D-05 unique `pra_pemenang(peserta_id, hadiah_id, ronde_id)` · D-06 kolom `admin.role`
 - [ ] Layar publik read-only untuk layar kedua (polling/SSE)
@@ -251,6 +254,7 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-08 | [#13](https://github.com/arumiforge/undian/pull/13) | Backlog: modul Preset Tampilan (CRUD, pratinjau, duplikat, default), preset per hadiah, kontrol tampilan bersama, config preset disaring di server; perbaikan test bergantung urutan (`security`) |
 | 2026-10-08 | [#12](https://github.com/arumiforge/undian/pull/12) | Tahap 8 (bagian otomatis): feature test HTTP login/CRUD/alur undian (`AlurAdminTest`), test DB wajib di CI (`ButuhMysql`, `UNDIAN_TEST_DB_WAJIB`), CI GitHub Actions, `CHANGELOG.md`; sisa UAT |
 | 2026-10-08 | [#11](https://github.com/arumiforge/undian/pull/11) | Tahap 7: import `insertBatch` (O-03), `bulkAction` tanpa N+1 (O-02), `initController`/`model()`/`Config\Services` (O-01), dialog SweetAlert2 menggantikan `alert/confirm/prompt`, vendor layar lewat `package.json`, cache config production + OPcache, `composer cs-fix` |
 | 2026-10-08 | [#10](https://github.com/arumiforge/undian/pull/10) | Tahap 5: import peserta XLS/CSV + validasi baris (B-21), bulk delete peserta & hadiah aman (B-22), export lewat Response (B-23), path upload relatif + `upload_url()` + migrasi (B-24), timeout sesi dari config (B-27), query view → controller |

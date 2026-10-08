@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Models\AuditLogModel;
 use App\Models\HadiahModel;
 use App\Models\HadiahTemplateModel;
+use App\Models\PresetModel;
 use App\Services\UploadService;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -47,6 +48,7 @@ class Hadiah extends BaseController
             'title'      => 'Tambah Hadiah',
             'validation' => Services::validation(),
             'templates'  => $templates, // Teruskan data template ke view
+            'presets'    => $this->daftarPreset(),
         ];
 
         return view('hadiah/tambah', $data);
@@ -62,6 +64,7 @@ class Hadiah extends BaseController
             'deskripsi'      => 'permit_empty|max_length[500]',
             'jumlah_default' => 'required|integer|greater_than[0]',
             'urutan_display' => 'required|integer',
+            'preset_id'      => 'permit_empty|is_natural_no_zero|is_not_unique[presets.id]',
         ];
         $rules += $upload->aturanOpsional($this->request, 'gambar', 'hadiah');
         $rules += $upload->aturanOpsional($this->request, 'background', 'hadiah_bg');
@@ -85,7 +88,7 @@ class Hadiah extends BaseController
             'bolehMenangLagiSamaPrize' => $this->request->getPost('bolehMenangLagiSamaPrize') ? 1 : 0,
             'urutan_display'           => $this->request->getPost('urutan_display'),
             'template_id'              => $this->request->getPost('template_id') ?: null,
-            'preset_id'                => $this->request->getPost('preset_id'),
+            'preset_id'                => $this->request->getPost('preset_id') ?: null,
         ];
 
         $this->hadiahModel->insert($data);
@@ -118,6 +121,7 @@ class Hadiah extends BaseController
             'hadiah'     => $hadiah,
             'validation' => Services::validation(),
             'templates'  => model(HadiahTemplateModel::class)->findAll(),
+            'presets'    => $this->daftarPreset(),
             // Pemenang aktif hadiah ini (peringatan & tombol hapus di view)
             'winnerCount' => filter_acara($this->db->table('pemenang'))
                 ->where('hadiah_id', $hadiah['id'])
@@ -143,6 +147,7 @@ class Hadiah extends BaseController
             'deskripsi'      => 'permit_empty|max_length[500]',
             'jumlah_default' => 'required|integer|greater_than[0]',
             'urutan_display' => 'required|integer',
+            'preset_id'      => 'permit_empty|is_natural_no_zero|is_not_unique[presets.id]',
         ];
 
         if (! $this->validate($rules)) {
@@ -157,7 +162,7 @@ class Hadiah extends BaseController
             'bolehMenangLagiSamaPrize' => $this->request->getPost('bolehMenangLagiSamaPrize') ? 1 : 0,
             'urutan_display'           => $this->request->getPost('urutan_display'),
             'template_id'              => $this->request->getPost('template_id') ?: null,
-            'preset_id'                => $this->request->getPost('preset_id'),
+            'preset_id'                => $this->request->getPost('preset_id') ?: null,
         ];
 
         $this->hadiahModel->update($id, $data);
@@ -173,6 +178,14 @@ class Hadiah extends BaseController
         ]);
 
         return redirect()->to('/hadiah')->with('success', 'Hadiah berhasil diperbarui');
+    }
+
+    /**
+     * Pilihan preset tampilan untuk form tambah/edit.
+     */
+    private function daftarPreset(): array
+    {
+        return model(PresetModel::class)->select('id, name, is_default')->orderBy('is_default', 'DESC')->orderBy('name')->findAll();
     }
 
     public function hapus($id)

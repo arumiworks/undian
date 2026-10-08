@@ -3,10 +3,32 @@
 namespace App\Models;
 
 use CodeIgniter\Model;
-use Config\Database;
 
 class PresetModel extends Model
 {
+    /**
+     * Nilai yang boleh diubah dari UI (halaman Preset & Persiapan Undian):
+     * path config => jenis/daftar nilai. Kunci lain di config dibiarkan apa adanya.
+     *
+     * @var array<string, list<string>|string>
+     */
+    public const OPSI_UI = [
+        'scene.theme'                => ['galaxy', 'gold', 'festive', 'ocean', 'corporate', 'neon'],
+        'scene.rays'                 => 'bool',
+        'scene.stars'                => 'bool',
+        'scene.showPrizeImage'       => 'bool',
+        'scene.intensity'            => 'float:0.3:1.5',
+        'typography.slotFont'        => ['Montserrat', 'Inter', 'Orbitron', 'Bebas Neue'],
+        'typography.displayFormat'   => ['nama', 'kupon', 'both', 'external'],
+        'animation.particleEffect'   => ['both', 'confetti', 'fireworks', 'none'],
+        'animation.countdownEnabled' => 'bool',
+        'layout.autoGrid'            => 'bool',
+        'layout.gridCols'            => 'int:1:12',
+        'layout.boxAspect'           => 'float:1.6:5',
+        'sound.enabled'              => 'bool',
+        'sound.volume'               => 'int:0:100',
+    ];
+
     protected $table         = 'presets';
     protected $primaryKey    = 'id';
     protected $allowedFields = [
@@ -118,77 +140,120 @@ class PresetModel extends Model
     }
 
     /**
-     * Get all public presets with author info
+     * Terapkan pilihan tampilan dari UI ke config dasar. Hanya kunci di OPSI_UI
+     * yang diambil; nilai di luar daftar/rentang diabaikan (nilai dasar tetap).
+     *
+     * @param array<string, mixed> $input config/override dari browser
+     * @param array<string, mixed> $dasar config preset yang sedang diedit atau getDefaultConfig()
+     *
+     * @return array<string, mixed>
      */
-    public function getPublicPresets()
+    public static function rapikanConfig(array $input, array $dasar): array
     {
-        return $this->select('presets.*, admin.nama as author_name, brands.name as brand_name')
+        foreach (self::OPSI_UI as $path => $aturan) {
+            [$grup, $kunci] = explode('.', $path);
+            if (! is_array($input[$grup] ?? null) || ! array_key_exists($kunci, $input[$grup])) {
+                continue;
+            }
+
+            $nilai = self::nilaiSah($input[$grup][$kunci], $aturan);
+            if ($nilai !== null) {
+                $dasar[$grup]         = is_array($dasar[$grup] ?? null) ? $dasar[$grup] : [];
+                $dasar[$grup][$kunci] = $nilai;
+            }
+        }
+
+        return $dasar;
+    }
+
+    /**
+     * @param list<string>|string $aturan
+     */
+    private static function nilaiSah(mixed $nilai, array|string $aturan): bool|float|int|string|null
+    {
+        if (is_array($aturan)) {
+            return is_string($nilai) && in_array($nilai, $aturan, true) ? $nilai : null;
+        }
+        if ($aturan === 'bool') {
+            return is_bool($nilai) ? $nilai : (in_array($nilai, [0, 1, '0', '1'], true) ? (bool) $nilai : null);
+        }
+        if (! is_numeric($nilai)) {
+            return null;
+        }
+
+        [$jenis, $min, $maks] = explode(':', $aturan);
+        $angka                = $jenis === 'int' ? (int) round((float) $nilai) : round((float) $nilai, 2);
+
+        return $angka >= (float) $min && $angka <= (float) $maks ? $angka : null;
+    }
+
+    /**
+     * Config preset (array) — config rusak/kosong diganti bawaan.
+     *
+     * @return array<string, mixed>
+     */
+    public function configDari(?array $preset): array
+    {
+        $config = $preset ? json_decode((string) $preset['config'], true) : null;
+
+        return is_array($config) && $config !== [] ? $config : $this->getDefaultConfig();
+    }
+
+    /**
+     * Semua preset + jumlah pemakaian (hadiah & acara dari semua acara — preset
+     * adalah data master global — serta berapa kali dipakai mengundi).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function daftarDenganPemakaian(): array
+    {
+        $hadiah = $this->db->prefixTable('hadiah');
+        $acara  = $this->db->prefixTable('acara');
+        $usage  = $this->db->prefixTable('preset_usage');
+        $tabel  = $this->db->prefixTable('presets');
+
+        return $this->select('presets.*, admin.nama AS author_nama')
+            ->select("(SELECT COUNT(*) FROM {$hadiah} h WHERE h.preset_id = {$tabel}.id) AS jumlah_hadiah", false)
+            ->select("(SELECT COUNT(*) FROM {$acara} a WHERE a.preset_id = {$tabel}.id) AS jumlah_acara", false)
+            ->select("(SELECT COUNT(*) FROM {$usage} u WHERE u.preset_id = {$tabel}.id) AS jumlah_undian", false)
             ->join('admin', 'admin.id = presets.author_id', 'left')
-            ->join('brands', 'brands.id = presets.brand_id', 'left')
-            ->where('presets.is_public', 1)
-            ->orderBy('presets.created_at', 'DESC')
+            ->orderBy('presets.is_default', 'DESC')
+            ->orderBy('presets.name', 'ASC')
             ->findAll();
     }
 
     /**
-     * Get presets by brand
-     *
-     * @param mixed $brandId
+     * Jadikan satu preset default (yang lain dilepas); null = tanpa default.
      */
-    public function getByBrand($brandId)
+    public function jadikanDefault(?int $id): void
     {
-        return $this->where('brand_id', $brandId)
-            ->orderBy('is_default', 'DESC')
-            ->orderBy('created_at', 'DESC')
-            ->findAll();
+        $this->db->transStart();
+        $this->builder()->where('is_default', 1)->update(['is_default' => 0]);
+        if ($id !== null) {
+            $this->builder()->where('id', $id)->update(['is_default' => 1]);
+        }
+        $this->db->transComplete();
     }
 
     /**
-     * Clone a preset
+     * Salin preset dengan nama baru (bukan default).
      *
-     * @param mixed $presetId
-     * @param mixed $newName
-     * @param mixed $authorId
+     * @return false|int id preset baru
      */
-    public function clonePreset($presetId, $newName, $authorId)
+    public function duplikat(int $presetId, string $namaBaru, ?int $authorId)
     {
-        $original = $this->find($presetId);
-        if (! $original) {
+        $asal = $this->find($presetId);
+        if (! $asal) {
             return false;
         }
 
-        unset($original['id']);
-        $original['name']       = $newName;
-        $original['slug']       = $this->createSlug($newName);
-        $original['author_id']  = $authorId;
-        $original['is_default'] = 0;
-        $original['is_public']  = 0;
-        $original['version']    = 1;
-        $original['created_at'] = date('Y-m-d H:i:s');
-        $original['updated_at'] = null;
+        unset($asal['id'], $asal['slug'], $asal['created_at'], $asal['updated_at']);
+        $asal['name']       = $namaBaru;
+        $asal['author_id']  = $authorId;
+        $asal['is_default'] = 0;
+        $asal['version']    = 1;
 
-        return $this->insert($original);
-    }
-
-    /**
-     * Apply preset to hadiah
-     *
-     * @param mixed $presetId
-     * @param mixed $hadiahId
-     */
-    public function applyToHadiah($presetId, $hadiahId)
-    {
-        $preset = $this->find($presetId);
-        if (! $preset) {
-            return false;
-        }
-
-        $hadiahModel = new HadiahModel();
-
-        return $hadiahModel->update($hadiahId, [
-            'preset_id'  => $presetId,
-            'updated_at' => date('Y-m-d H:i:s'),
-        ]);
+        return $this->insert($asal);
     }
 
     /**
@@ -205,14 +270,12 @@ class PresetModel extends Model
 
         // Decode JSON configs
         $preset['config']             = json_decode($preset['config'], true) ?? $this->getDefaultConfig();
-        $preset['animation_config']   = json_decode($preset['animation_config'], true) ?? [];
-        $preset['sound_config']       = json_decode($preset['sound_config'], true) ?? [];
-        $preset['ui_config']          = json_decode($preset['ui_config'], true) ?? [];
-        $preset['keyboard_shortcuts'] = json_decode($preset['keyboard_shortcuts'], true) ?? $this->getDefaultKeyboardShortcuts();
+        $preset['animation_config']   = json_decode($preset['animation_config'] ?? '', true) ?? [];
+        $preset['sound_config']       = json_decode($preset['sound_config'] ?? '', true) ?? [];
+        $preset['ui_config']          = json_decode($preset['ui_config'] ?? '', true) ?? [];
+        $preset['keyboard_shortcuts'] = json_decode($preset['keyboard_shortcuts'] ?? '', true) ?? $this->getDefaultKeyboardShortcuts();
 
-        // Get assets
-        $db               = Database::connect();
-        $preset['assets'] = $db->table('preset_assets')
+        $preset['assets'] = $this->db->table('preset_assets')
             ->where('preset_id', $presetId)
             ->get()
             ->getResultArray();
@@ -228,20 +291,10 @@ class PresetModel extends Model
     public function saveWithConfigs($data)
     {
         // Ensure JSON fields are encoded
-        if (isset($data['config']) && is_array($data['config'])) {
-            $data['config'] = json_encode($data['config']);
-        }
-        if (isset($data['animation_config']) && is_array($data['animation_config'])) {
-            $data['animation_config'] = json_encode($data['animation_config']);
-        }
-        if (isset($data['sound_config']) && is_array($data['sound_config'])) {
-            $data['sound_config'] = json_encode($data['sound_config']);
-        }
-        if (isset($data['ui_config']) && is_array($data['ui_config'])) {
-            $data['ui_config'] = json_encode($data['ui_config']);
-        }
-        if (isset($data['keyboard_shortcuts']) && is_array($data['keyboard_shortcuts'])) {
-            $data['keyboard_shortcuts'] = json_encode($data['keyboard_shortcuts']);
+        foreach (['config', 'animation_config', 'sound_config', 'ui_config', 'keyboard_shortcuts'] as $kolom) {
+            if (isset($data[$kolom]) && is_array($data[$kolom])) {
+                $data[$kolom] = json_encode($data[$kolom], JSON_UNESCAPED_UNICODE);
+            }
         }
 
         if (isset($data['id'])) {
@@ -266,18 +319,6 @@ class PresetModel extends Model
             'toggleUI'    => 'h',
             'back'        => 'escape',
         ];
-    }
-
-    /**
-     * Generate thumbnail for preset
-     *
-     * @param mixed $presetId
-     */
-    public function generateThumbnail($presetId)
-    {
-        // This would generate a preview image of the preset
-        // For now, return a placeholder
-        return '/assets/images/preset-thumb-default.png';
     }
 
     /**
@@ -322,33 +363,12 @@ class PresetModel extends Model
         $slug = preg_replace('/-+/', '-', $slug);
         $slug = trim($slug, '-');
 
-        // Ensure uniqueness
-        $count = $this->where('slug', $slug)->countAllResults();
+        // Ensure uniqueness (builder terpisah: callback ini berjalan di tengah insert)
+        $count = $this->db->table($this->table)->where('slug', $slug)->countAllResults();
         if ($count > 0) {
             $slug .= '-' . ($count + 1);
         }
 
         return $slug;
-    }
-
-    /**
-     * Get popular presets
-     *
-     * @param mixed $limit
-     */
-    public function getPopular($limit = 10)
-    {
-        $db = Database::connect();
-
-        return $db->table('presets p')
-            ->select('p.*, COUNT(pu.id) as usage_count, admin.nama as author_name')
-            ->join('preset_usage pu', 'pu.preset_id = p.id', 'left')
-            ->join('admin', 'admin.id = p.author_id', 'left')
-            ->where('p.is_public', 1)
-            ->groupBy('p.id')
-            ->orderBy('usage_count', 'DESC')
-            ->limit($limit)
-            ->get()
-            ->getResultArray();
     }
 }

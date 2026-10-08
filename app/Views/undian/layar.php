@@ -9,8 +9,9 @@
  * @var array $preset
  * @var int   $eligible
  * @var int   $praPemenang
+ * @var bool  $preview     opsional — true dari halaman Preset (hadiah contoh, tanpa API)
  */
-$preview  = (bool) service('request')->getGet('preview');
+$preview  = ($preview ?? false) || (bool) service('request')->getGet('preview');
 $jsonFlag = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE;
 $config   = [
     'preview'  => $preview,

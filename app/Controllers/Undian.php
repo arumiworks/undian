@@ -195,7 +195,8 @@ class Undian extends BaseController
     }
 
     /**
-     * Simpan tampilan sebagai preset baru (dari halaman persiapan).
+     * Simpan tampilan sebagai preset baru (dari halaman persiapan): pilihan
+     * tampilan di atas preset dasar yang dipilih (kosong = konfigurasi bawaan).
      */
     public function savePreset()
     {
@@ -205,11 +206,14 @@ class Undian extends BaseController
         if ($name === '' || ! is_array($config)) {
             return $this->response->setJSON(['success' => false, 'message' => 'Nama dan konfigurasi wajib diisi']);
         }
+        if ($this->presetModel->where('name', $name)->countAllResults() > 0) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Nama preset sudah dipakai']);
+        }
 
-        $base = $this->presetModel->getDefaultConfig();
-        $id   = $this->presetModel->saveWithConfigs([
+        $dasar = $this->presetModel->find((int) $this->request->getPost('preset_id'));
+        $id    = $this->presetModel->saveWithConfigs([
             'name'      => mb_substr($name, 0, 191),
-            'config'    => array_replace_recursive($base, $config),
+            'config'    => PresetModel::rapikanConfig($config, $this->presetModel->configDari($dasar)),
             'author_id' => session('admin_id'),
             'is_public' => 1,
         ]);

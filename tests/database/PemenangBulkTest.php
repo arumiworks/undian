@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\PesertaModel;
+use CodeIgniter\Config\Services;
 use CodeIgniter\Events\Events;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
@@ -34,6 +35,10 @@ final class PemenangBulkTest extends CIUnitTestCase
         $this->butuhMysql();
 
         parent::setUp();
+
+        // Service security bersama menyimpan hash CSRF saat dibuat — test lain
+        // (mis. login di AlurAdminTest) bisa meninggalkan hash berbeda.
+        Services::resetSingle('security');
 
         $this->db->table('admin')->insert(['username' => 'admin', 'password_hash' => 'x']);
         $this->acara = (int) $this->db->table('acara')->select('id')->get()->getRow()->id;

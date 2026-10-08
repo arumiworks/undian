@@ -3,6 +3,7 @@
 use App\Models\PesertaModel;
 use App\Services\ImportPesertaService;
 use App\Services\UploadService;
+use CodeIgniter\Config\Services;
 use CodeIgniter\Events\Events;
 use CodeIgniter\HTTP\DownloadResponse;
 use CodeIgniter\Test\CIUnitTestCase;
@@ -39,6 +40,10 @@ final class PesertaCrudTest extends CIUnitTestCase
         $this->butuhMysql();
 
         parent::setUp();
+
+        // Service security bersama menyimpan hash CSRF saat dibuat — test lain
+        // (mis. login di AlurAdminTest) bisa meninggalkan hash berbeda.
+        Services::resetSingle('security');
 
         $this->db->table('admin')->insert(['username' => 'admin', 'password_hash' => 'x']);
         $this->acara = (int) $this->db->table('acara')->select('id')->get()->getRow()->id;
