@@ -24,10 +24,11 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #5).
 | P — Perombakan multi-acara & layar 3D | ✅ selesai (PR #3) |
 | UI-1 — Panel admin Midone, tanpa CDN | ✅ selesai (PR #4) |
 | UI-2 — Penyeragaman semua halaman | ✅ selesai (PR #5) |
-| 5 — Bug modul CRUD & routing | 🟡 sebagian (sisa 8 butir) |
-| 6 — Pengamanan | 🟡 sebagian (sisa 7 butir) — **tahap berikutnya yang disarankan** |
-| 7 — Optimasi kode & performa | 🟡 sebagian (sisa 6 butir) |
-| 8 — Testing, QA & dokumentasi | 🟡 sebagian (sisa 4 butir) |
+| C — Pembersihan repo & koreksi dokumen | ✅ selesai (PR #7) |
+| 5 — Bug modul CRUD & routing | 🟡 sebagian (sisa 6 butir) |
+| 6 — Pengamanan | 🟡 sebagian (sisa 6 butir) — **tahap berikutnya yang disarankan** |
+| 7 — Optimasi kode & performa | 🟡 sebagian (sisa 7 butir) |
+| 8 — Testing, QA & dokumentasi | 🟡 sebagian (sisa 5 butir) |
 
 ---
 
@@ -87,31 +88,42 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #5).
 - [x] Upload di edit hadiah memakai route yang benar (B-17)
 - [x] Validasi klien tidak lagi menempel ke form navbar
 
+## C — Pembersihan repo & koreksi dokumen ✅ (PR #7)
+
+- [x] Hapus kode mati: `Home` + `welcome_message`, controller `Preset` (tanpa route & view, B-16),
+      `Dashboard::lihatRingkasan` + `getHadiahDetail/getRondeDetail` (B-19), `tokenHelper.php` (B-29)
+- [x] Hapus aset tak dimuat: `custom.css`, `vendor/confetti.browser.min.js`, `vendor/plugins/howler.spatial.js`
+- [x] Hapus `docs/catatan-desain/` (catatan CSS layar lama, K-14) & `docs/SETUP_LARAGON.md` (rujukan ke Dokumen 3)
+- [x] Hapus test contoh bawaan CodeIgniter (`Example*`, `tests/README.md`)
+- [x] `CLAUDE.md`: tabel per acara vs global, vendor manual, cara menjalankan test DB
+- [ ] *(keputusan pengguna)* Gambar/suara lama di `public/uploads/` (±17 MB, tidak dirujuk kode) — lihat [Keputusan tertunda](#keputusan-tertunda)
+
 ---
 
 ## Tahap 5 — Bug modul CRUD & routing 🟡
 
-Sudah: B-13, B-14, B-15, B-16 *(sementara: route preset dihapus)*, B-17, B-18, B-19, B-20, B-25, B-26, B-28.
+Sudah: B-12…B-20 *(B-16: modul Preset lama dihapus, UI baru di backlog)*, B-25, B-26, B-28, B-29.
 
 - [ ] **B-21** Import peserta: `.xls` dibaca reader Xlsx → pakai `IOFactory::createReaderForFile`; validasi baris sama dengan form (`Peserta::import`)
 - [ ] **B-22** `Peserta::bulkDelete`: tolak peserta yang sudah menang, hapus avatar, catat audit (sekarang langsung `delete()`)
 - [ ] **B-23** Export memakai `header()` + `exit` (5 tempat: `Pemenang` ×2, `Peserta` ×2, `PraPemenang` ×1) → `$this->response->download()`
 - [ ] **B-24** URL upload disimpan absolut → simpan path relatif + `UploadService` (ikut O-06)
 - [ ] **B-27** Timeout sesi di-hardcode `1800` di `AuthFilter` → ambil dari config
-- [ ] **B-29** `app/Helpers/tokenHelper.php` tidak dimuat & duplikat → hapus
+- [x] **B-29** `app/Helpers/tokenHelper.php` dihapus (PR #7)
 - [ ] *(UI)* Pindahkan query DB dari view `hadiah/edit` & `hadiahtemplate/edit` ke controller
-- [ ] Kode mati: `Dashboard::ringkasan` & `Preset::*` me-render view yang tidak ada (tanpa route) → hapus atau buat modul
+- [x] Kode mati `Dashboard::lihatRingkasan` & controller `Preset` dihapus (PR #7)
 
 Kriteria selesai: semua tombol aksi di navbar & halaman lolos smoke test, log bebas `CRITICAL`.
 
 ## Tahap 6 — Pengamanan 🟡 ← berikutnya
 
 Sudah: S-02 (sesi/log keluar dari git), S-03 (`api/stats` di dalam filter `auth`),
-S-06 untuk layar baru (`json_encode` dengan `JSON_HEX_*`), S-08 (`DBDebug` mati di production).
+S-05 (`env` tanpa kunci contoh; `install.bat` menjalankan `key:generate`), S-06 (`json_encode`
+di view memakai `JSON_HEX_*`; tidak ada echo mentah di dalam `<script>`), S-08 (`DBDebug` mati
+di production).
 
 - [ ] **S-01** Aktifkan filter `csrf` global; satu helper JS untuk header `X-CSRF-TOKEN` di semua `fetch()`; uji semua AJAX (ronde, peserta, hadiah, pemenang, pra-pemenang)
 - [ ] **S-04** `session()->regenerate(true)` setelah login + throttle percobaan login
-- [ ] **S-05** `php spark key:generate` saat instalasi (`encryption.key` di `.env` masih kosong) — bisa masuk `undian:install`
 - [ ] **S-07** Validasi upload seragam (`is_image`, `mime_in`, `max_size`, `max_dims`) lewat `UploadService`
 - [ ] **S-09** Logout lewat `POST` (sekarang `GET /logout`)
 - [ ] Aktifkan filter `secureheaders`; cookie `httponly` + `samesite=Lax`
@@ -124,11 +136,12 @@ Kriteria selesai: semua form & AJAX tetap jalan dengan CSRF aktif; POST tanpa to
 Sudah: O-04 (query eligibility `NOT EXISTS`), O-05 (index), O-07 (JS layar dipecah), O-08 (aset lokal), O-09.
 
 - [ ] **O-01** Model di `initController()` / `model()`; `UndianService` di `Config\Services`
-- [ ] **O-02** Sisa N+1: `Dashboard::getHadiahDetail/getRondeDetail`, `Pemenang::bulkAction`
+- [ ] **O-02** Sisa N+1: `Pemenang::bulkAction` (N+1 di Dashboard hilang bersama `lihatRingkasan`)
 - [ ] **O-03** Import peserta `insertBatch` per 500 baris dalam transaksi; generator kupon tanpa query per percobaan
 - [ ] **O-06** `UploadService` tunggal untuk Hadiah/HadiahTemplate/Peserta
 - [ ] `php spark optimize` + OPcache untuk produksi; rapikan gaya kode (`composer cs-fix`)
 - [ ] *(UI)* Ganti `alert()`/`confirm()` bawaan browser dengan `showToast()` / SweetAlert2
+- [ ] Babylon.js 9.27.0, GSAP 3.13.0, Howler 2.2.4 masuk `package.json` + `copy-vendor.mjs` (sekarang disalin manual, versi hanya tercatat di `CLAUDE.md`)
 
 Kriteria selesai: query dashboard/undian berkurang (Debug Toolbar), import 5.000 baris < 10 detik.
 
@@ -138,6 +151,7 @@ Sudah: unit test pengacakan & rasio, test integrasi `UndianService` (MySQL), REA
 dokumen 01–04, `CLAUDE.md`, file ini.
 
 - [ ] Feature test (`FeatureTestTrait`): login, CRUD peserta/hadiah/ronde, alur undian
+- [ ] Test DB (`tests/database`) di-skip tanpa pesan jelas bila env `database.tests.*` tidak diisi (blok di `phpunit.dist.xml` dikomentari) → wajibkan di CI. Per 2026-10-08: 23/23 lulus dengan MariaDB 10.11
 - [ ] CI GitHub Actions: `php -l`, PHPUnit, build CSS (cek `admin.css` sudah ter-build)
 - [ ] `CHANGELOG.md`
 - [ ] **UAT** satu acara penuh di Laragon: import peserta → hadiah/ronde → pra-pemenang → undian di layar acara → batal & undi ulang → export pemenang
@@ -148,7 +162,8 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 ## Backlog di luar tahap
 
-- [ ] Modul Preset dengan UI lengkap (B-16 permanen; sekarang preset dibuat dari Persiapan)
+- [ ] Modul Preset dengan UI lengkap (sekarang preset dibuat dari Persiapan; controller lama ada di riwayat git sebelum PR #7)
+- [ ] D-02 DB hasil upgrade masih menyimpan `animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view `v_winner_statistics` (instal baru tidak membuatnya) → hapus setelah backup (K-12)
 - [ ] D-04 `pemenang.verified_by` int + FK ronde · D-05 unique `pra_pemenang(peserta_id, hadiah_id, ronde_id)` · D-06 kolom `admin.role`
 - [ ] Layar publik read-only untuk layar kedua (polling/SSE)
 - [ ] Rekaman hasil (PNG per hadiah) & export PDF pemenang per acara
@@ -156,10 +171,19 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 ---
 
+## Keputusan tertunda
+
+| Topik | Fakta | Pilihan |
+|---|---|---|
+| `public/uploads/` lama (30 berkas, ±17 MB) | Tidak dirujuk kode maupun `DemoSeeder`; 10 berkas latar 958 KB identik isinya. Disimpan berdasar K-03b. | (a) biarkan; (b) hapus dari git — **ikut terhapus di laptop operator saat `update.bat`**, gambar hadiah lama di DB jadi rusak; (c) pindah ke `docs/contoh-media/` & isi `DemoSeeder` |
+
+---
+
 ## Riwayat
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-08 | [#7](https://github.com/arumiforge/undian/pull/7) | Pembersihan repo, koreksi `CLAUDE.md`/`PROGRESS.md` |
 | 2026-10-08 | [#6](https://github.com/arumiforge/undian/pull/6) | `PROGRESS.md` (checklist tahap), `CLAUDE.md` diperbarui |
 | 2026-10-08 | [#5](https://github.com/arumiforge/undian/pull/5) | UI-2 penyeragaman halaman, B-17, fix `template_id` |
 | 2026-10-08 | [#4](https://github.com/arumiforge/undian/pull/4) | UI-1 Midone lokal + audit template, `CLAUDE.md` |
