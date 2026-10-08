@@ -5,6 +5,7 @@ use CodeIgniter\Events\Events;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
+use Tests\Support\ButuhMysql;
 
 /**
  * Tahap 7: `Pemenang::bulkAction` tanpa N+1 (O-02) dan model bersama lewat
@@ -14,6 +15,7 @@ use CodeIgniter\Test\FeatureTestTrait;
  */
 final class PemenangBulkTest extends CIUnitTestCase
 {
+    use ButuhMysql;
     use DatabaseTestTrait;
     use FeatureTestTrait;
 
@@ -29,9 +31,7 @@ final class PemenangBulkTest extends CIUnitTestCase
 
     protected function setUp(): void
     {
-        if (config('Database')->tests['DBDriver'] !== 'MySQLi') {
-            $this->markTestSkipped('Butuh MySQL untuk grup database tests.');
-        }
+        $this->butuhMysql();
 
         parent::setUp();
 

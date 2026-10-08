@@ -41,7 +41,9 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `public/assets/sounds/*.mp3` | suara layar; nama file dirangkai di `layar.js` (`CFG.sounds + n + '.mp3'`) — grep nama file tidak akan menemukannya |
 | `public/uploads/` | unggahan runtime (hadiah, template, avatar); isi lama dari server asal **sengaja tetap di-commit** — jangan dihapus (keputusan pengguna, K-03b) |
 | `public/assets/js/csrf.js` | menambah header `X-CSRF-TOKEN` ke setiap `fetch()` non-GET (dimuat `layout/head_assets`) |
-| `tests/unit`, `tests/feature`, `tests/database` | PHPUnit (DB test butuh MySQL, lihat *Perintah*) |
+| `tests/unit`, `tests/feature`, `tests/database` | PHPUnit (DB test butuh MySQL, lihat *Perintah*); feature test HTTP alur admin di `tests/database/AlurAdminTest.php`; test DB panggil `$this->butuhMysql()` (`tests/_support/ButuhMysql.php`) |
+| `.github/workflows/ci.yml` | CI: `php -l`, `composer audit`, `composer cs`, PHPUnit + MySQL 8.4 (PHP 8.2/8.3), `public/assets` harus sama dengan hasil `npm run build` |
+| `CHANGELOG.md` | riwayat perubahan — PR yang mengubah perilaku menambah baris di *Belum dirilis* |
 
 ## Aturan domain (jangan dilanggar)
 
@@ -122,14 +124,16 @@ flash, footer, toast). Kerangka halaman baru:
 ## Perintah
 
 ```bash
-composer install                     # (pakai --no-dev bila hanya menjalankan app)
+composer install                     # (pakai --no-dev bila hanya menjalankan app; lock diresolusi untuk PHP 8.2 lewat config.platform)
 php spark undian:install --demo      # DB + migrasi + admin + data contoh
 php spark serve                      # dev server http://localhost:8080
 composer test                        # PHPUnit (butuh dev deps: composer install tanpa --no-dev)
 composer cs-fix                      # rapikan gaya kode (php-cs-fixer, CodeIgniter4 standard; `composer cs` = cek saja)
-# Test DB (tests/database) DI-SKIP diam-diam kecuali koneksi MySQL diberikan:
+# Test DB (tests/database) di-skip (dengan pesan) kecuali koneksi MySQL diberikan;
+# UNDIAN_TEST_DB_WAJIB=1 → skip jadi gagal (CI memakainya):
 env database.tests.DBDriver=MySQLi database.tests.hostname=localhost database.tests.database=tests \
-    database.tests.username=tests_user database.tests.password= database.tests.DBPrefix= vendor/bin/phpunit
+    database.tests.username=tests_user database.tests.password= database.tests.DBPrefix= \
+    UNDIAN_TEST_DB_WAJIB=1 vendor/bin/phpunit
 cd resources/midone && npm ci && npm run build   # CSS admin + vendor lokal
 ```
 
@@ -141,17 +145,25 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Cara kerja (alur PR)
 
-1. Ambil butir dari [`PROGRESS.md`](PROGRESS.md) — berikutnya: Tahap 8 (Tahap 5–7 selesai).
+1. Ambil butir dari [`PROGRESS.md`](PROGRESS.md) — Tahap 0–7 selesai, bagian otomatis Tahap 8 selesai;
+   sisa: UAT & uji nyata di Laragon (butuh pengguna), lalu backlog.
 2. Periksa kodenya dulu; status di dokumen bisa tertinggal dari kode.
 3. Kerjakan di branch fitur, PR ke `main`. Pesan commit berbahasa Indonesia (`feat:`, `fix:`,
    `docs:`, `chore:`).
-4. Di PR yang sama: centang butir di `PROGRESS.md`, tambah baris *Riwayat*, dan perbarui bagian
-   *Status* di bawah bila ada perubahan arsitektur/aturan.
-5. Uji minimal: `vendor/bin/phpunit` (unit), `php -l` berkas yang diubah, `composer cs`; untuk UI cek halaman di
-   1440 px & 390 px tanpa request eksternal dan tanpa error JS.
+4. Di PR yang sama: centang butir di `PROGRESS.md`, tambah baris *Riwayat*, tambah baris di
+   `CHANGELOG.md` (*Belum dirilis*), dan perbarui bagian *Status* di bawah bila ada perubahan arsitektur/aturan.
+5. Uji minimal: `vendor/bin/phpunit` (lengkap dengan MySQL bila menyentuh controller/model/DB), `php -l`
+   berkas yang diubah, `composer cs`; untuk UI cek halaman di 1440 px & 390 px tanpa request eksternal dan
+   tanpa error JS. CI (GitHub Actions) harus hijau sebelum merge.
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-08 — Tahap 8 bagian otomatis** (PR #12): feature test HTTP `AlurAdminTest` (login, 18 halaman,
+  CRUD peserta/hadiah/ronde, isolasi acara, alur undian start → stop → batal → undi ulang → export, lock);
+  test DB tidak lagi di-skip diam-diam (`ButuhMysql`, `UNDIAN_TEST_DB_WAJIB=1` di CI); CI GitHub Actions
+  (lint, audit, cs, PHPUnit + MySQL 8.4, cek aset ter-build); `CHANGELOG.md`. Service bersama
+  (`loginThrottle`, `security`) memegang dependensi saat dibuat → di test, `Services::resetSingle()` setelah
+  `injectMock()`. Sisa Tahap 8: UAT di Laragon.
 - **2026-10-08 — Tahap 7 Optimasi** (PR #11): import `insertBatch` per 500 dalam transaksi + kupon di
   memori (O-03); `Pemenang::bulkAction` 3 query tetap, batal massal mengisi kolom pembatalan (O-02);
   controller `initController()` + `model()` + `$this->db`, service di `Config\Services`, `semuaAcara()`
@@ -203,8 +215,7 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 Daftar lengkap & status per butir: [`PROGRESS.md`](PROGRESS.md). Yang paling penting:
 
 - DB hasil upgrade dari server lama masih menyimpan tabel tak terpakai (D-02/K-12).
-- **Tahap 8 (berikutnya):** CI GitHub Actions (`php -l`, PHPUnit + MySQL, `composer cs`, build CSS) & `CHANGELOG.md`;
-  feature test CRUD/alur undian; uji nyata di Laragon & UAT belum.
+- **Uji nyata di Laragon & UAT** (Tahap 1 & 8) belum — butuh pengguna di laptop operator.
 - AJAX setelah sesi habis menerima redirect 302 ke `/login` (bukan 401 JSON) → pesan galat generik di halaman.
 - Dev deps Tailwind 3 punya advisory `braces`/`postcss-selector-parser` (build-time saja);
   solusi penuh = migrasi Tailwind 4.

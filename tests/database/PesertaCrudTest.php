@@ -10,6 +10,7 @@ use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use Tests\Support\ButuhMysql;
 
 /**
  * Tahap 5: import peserta (B-21), hapus massal (B-22), export (B-23),
@@ -19,6 +20,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
  */
 final class PesertaCrudTest extends CIUnitTestCase
 {
+    use ButuhMysql;
     use DatabaseTestTrait;
     use FeatureTestTrait;
 
@@ -34,9 +36,7 @@ final class PesertaCrudTest extends CIUnitTestCase
 
     protected function setUp(): void
     {
-        if (config('Database')->tests['DBDriver'] !== 'MySQLi') {
-            $this->markTestSkipped('Butuh MySQL untuk grup database tests.');
-        }
+        $this->butuhMysql();
 
         parent::setUp();
 

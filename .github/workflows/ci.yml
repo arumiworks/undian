@@ -1,0 +1,111 @@
+# CI Sistem Undian (Tahap 8): sintaks PHP, gaya kode, PHPUnit + MySQL,
+# dan memastikan admin.css & vendor lokal yang ter-commit sama dengan hasil build.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: PHP ${{ matrix.php }} · MySQL 8.4
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3']
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: tests
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    env:
+      # Test DB (tests/database) wajib jalan di CI — tanpa ini di-skip (lihat tests/_support/ButuhMysql.php)
+      UNDIAN_TEST_DB_WAJIB: '1'
+      database_tests_DBDriver: MySQLi
+      database_tests_hostname: 127.0.0.1
+      database_tests_port: '3306'
+      database_tests_database: tests
+      database_tests_username: root
+      database_tests_password: ''
+      database_tests_DBPrefix: ''
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: fileinfo, gd, intl, mbstring, mysqli, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ matrix.php }}-
+
+      - run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Sintaks PHP (php -l)
+        run: |
+          { find app tests public -name '*.php'; echo spark; } \
+            | xargs -n 1 -P 4 php -l > /tmp/lint.txt || { grep -v '^No syntax errors' /tmp/lint.txt; exit 1; }
+
+      - name: Audit dependensi Composer
+        run: composer audit --no-dev
+
+      - name: Gaya kode (composer cs)
+        if: matrix.php == '8.3'
+        run: composer cs
+
+      - name: PHPUnit (unit, feature, database)
+        run: vendor/bin/phpunit --no-coverage
+
+  aset:
+    name: Build CSS & vendor lokal
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: resources/midone
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: resources/midone/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: admin.css & public/assets/vendor sudah ter-build
+        run: |
+          if ! git diff --quiet -- ../../public/assets || [ -n "$(git status --porcelain -- ../../public/assets)" ]; then
+            git status --short -- ../../public/assets
+            echo "::error::Aset hasil build berbeda dari yang di-commit. Jalankan 'cd resources/midone && npm run build' lalu commit public/assets."
+            exit 1
+          fi
+
+      - name: Audit dependensi runtime
+        run: npm audit --omit=dev --audit-level=high

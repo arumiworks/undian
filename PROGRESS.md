@@ -5,7 +5,7 @@ Satu tempat untuk melihat **apa yang sudah selesai dan apa berikutnya**. Rincian
 §2; rincian desain di [`docs/perombakan/`](docs/perombakan/01-ANALISIS.md).
 
 Legenda: `[x]` selesai & terverifikasi di kode · `[ ]` belum · *(catatan)* = sebagian / perlu uji.
-Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #11).
+Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #12).
 
 > **Aturan:** setiap PR yang menyelesaikan butir di bawah ikut mencentang butirnya di file ini
 > dan menambah satu baris di [Riwayat](#riwayat). Jangan mencentang tanpa memeriksa kode.
@@ -28,7 +28,7 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #11).
 | 5 — Bug modul CRUD & routing | ✅ selesai (PR #10) |
 | 6 — Pengamanan | ✅ selesai (PR #9) *(uji di Laragon ikut Tahap 1)* |
 | 7 — Optimasi kode & performa | ✅ selesai (PR #11) |
-| 8 — Testing, QA & dokumentasi | 🟡 sebagian (sisa 5 butir) — **tahap berikutnya yang disarankan** |
+| 8 — Testing, QA & dokumentasi | 🟡 otomatis selesai (PR #12), **sisa UAT di Laragon** — butuh pengguna |
 
 ---
 
@@ -202,10 +202,25 @@ di 1440 & 390 px tanpa error JS/request eksternal/dialog bawaan browser; dialog 
 Sudah: unit test pengacakan & rasio, test integrasi `UndianService` (MySQL), README aplikasi,
 dokumen 01–04, `CLAUDE.md`, file ini.
 
-- [ ] Feature test (`FeatureTestTrait`): login, CRUD peserta/hadiah/ronde, alur undian *(awal: `tests/feature/KeamananTest.php` — CSRF, logout POST, throttle, header, timeout sesi; `tests/database/PesertaCrudTest.php` — import, bulk delete, export, URL relatif)*
-- [ ] Test DB (`tests/database`) di-skip tanpa pesan jelas bila env `database.tests.*` tidak diisi (blok di `phpunit.dist.xml` dikomentari) → wajibkan di CI. Per 2026-10-08: 23/23 lulus dengan MariaDB 10.11
-- [ ] CI GitHub Actions: `php -l`, PHPUnit, build CSS (cek `admin.css` sudah ter-build)
-- [ ] `CHANGELOG.md`
+- [x] Feature test (`FeatureTestTrait`) lewat HTTP — `tests/database/AlurAdminTest.php` (9 test):
+      login gagal (audit `LOGIN_GAGAL`) lalu berhasil (`redirect_url`, token CSRF baru, acara aktif
+      otomatis), redirect ke login tanpa sesi, 18 halaman admin 200, CRUD peserta (validasi, kupon
+      kembar, edit, toggle, hapus) + isolasi acara lain, CRUD hadiah (hadiah berpemenang tak bisa
+      dihapus), CRUD ronde (ubah status lewat JSON seperti `fetch` halaman, ronde terbuka tak bisa
+      dihapus), alur undian persiapan → info → layar → start → stop (token salah ditolak) → kuota
+      penuh → batal (kolom pembatalan) → undi ulang 1 slot → daftar & export pemenang, kunci undian
+      per acara + lepas paksa. Ditambah `KeamananTest` & `PesertaCrudTest` yang sudah ada.
+- [x] Test DB tidak lagi di-skip diam-diam: `Tests\Support\ButuhMysql` menampilkan perintah untuk
+      menjalankannya, dan env `UNDIAN_TEST_DB_WAJIB=1` mengubah skip menjadi **gagal** (dipakai CI).
+      **Ikut diperbaiki:** `KeamananTest` gagal bila test lain lebih dulu membuat service bersama
+      `loginThrottle` (memegang cache lama) → dibuat ulang per test. 69/69 lulus (MariaDB 10.11,
+      juga `--order-by=random`)
+- [x] CI GitHub Actions `.github/workflows/ci.yml`: job `php` (PHP 8.2 & 8.3, MySQL 8.4 service) —
+      `php -l` semua berkas, `composer audit`, `composer cs`, PHPUnit lengkap; job `aset` — `npm ci`,
+      `npm run build`, gagal bila `public/assets` (admin.css + vendor) berbeda dari yang di-commit,
+      `npm audit --omit=dev --audit-level=high`. **Run pertama menemukan:** `composer.lock` tidak bisa
+      dipasang di PHP 8.2 (zipstream 3.2.2 butuh 8.3) → `config.platform.php = 8.2.0`, zipstream 3.1.2
+- [x] `CHANGELOG.md` (Keep a Changelog, per tanggal & PR; PR baru menambah baris di *Belum dirilis*)
 - [ ] **UAT** satu acara penuh di Laragon: import peserta → hadiah/ronde → pra-pemenang → undian di layar acara → batal & undi ulang → export pemenang
 
 Kriteria selesai: semua test hijau, UAT disetujui pengguna.
@@ -236,6 +251,7 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-08 | [#12](https://github.com/arumiforge/undian/pull/12) | Tahap 8 (bagian otomatis): feature test HTTP login/CRUD/alur undian (`AlurAdminTest`), test DB wajib di CI (`ButuhMysql`, `UNDIAN_TEST_DB_WAJIB`), CI GitHub Actions, `CHANGELOG.md`; sisa UAT |
 | 2026-10-08 | [#11](https://github.com/arumiforge/undian/pull/11) | Tahap 7: import `insertBatch` (O-03), `bulkAction` tanpa N+1 (O-02), `initController`/`model()`/`Config\Services` (O-01), dialog SweetAlert2 menggantikan `alert/confirm/prompt`, vendor layar lewat `package.json`, cache config production + OPcache, `composer cs-fix` |
 | 2026-10-08 | [#10](https://github.com/arumiforge/undian/pull/10) | Tahap 5: import peserta XLS/CSV + validasi baris (B-21), bulk delete peserta & hadiah aman (B-22), export lewat Response (B-23), path upload relatif + `upload_url()` + migrasi (B-24), timeout sesi dari config (B-27), query view → controller |
 | 2026-10-08 | [#9](https://github.com/arumiforge/undian/pull/9) | Tahap 6 pengamanan: CSRF global + `csrf.js`, regenerate sesi & throttle login, `UploadService` (validasi upload yang selama ini terlewati), logout POST, `secureheaders`, audit dependensi |
