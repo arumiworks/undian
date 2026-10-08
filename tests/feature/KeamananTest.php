@@ -24,6 +24,8 @@ final class KeamananTest extends CIUnitTestCase
     {
         parent::setUp();
         Services::injectMock('cache', new MockCache());
+        // LoginThrottle bersama memegang cache saat dibuat; buat ulang agar memakai mock ini.
+        Services::resetSingle('loginThrottle');
         // Security membaca token dari sesi saat dibuat; buat ulang per test.
         Services::resetSingle('security');
     }

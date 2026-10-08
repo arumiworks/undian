@@ -4,6 +4,7 @@ use App\Services\ResetService;
 use App\Services\UndianService;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
+use Tests\Support\ButuhMysql;
 
 /**
  * Test integrasi alur undian. Membutuhkan MySQL/MariaDB untuk grup
@@ -19,6 +20,7 @@ use CodeIgniter\Test\DatabaseTestTrait;
  */
 final class UndianServiceTest extends CIUnitTestCase
 {
+    use ButuhMysql;
     use DatabaseTestTrait;
 
     protected $migrate     = true;
@@ -33,9 +35,7 @@ final class UndianServiceTest extends CIUnitTestCase
 
     protected function setUp(): void
     {
-        if (config('Database')->tests['DBDriver'] !== 'MySQLi') {
-            $this->markTestSkipped('Butuh MySQL untuk grup database tests.');
-        }
+        $this->butuhMysql();
 
         parent::setUp();
 

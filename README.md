@@ -45,10 +45,20 @@ Rencana tahapan perbaikan: [docs/TAHAPAN_PERBAIKAN.md](docs/TAHAPAN_PERBAIKAN.md
 ## Test
 
 ```bash
-vendor/bin/phpunit
+composer test                 # unit + feature; test DB di-skip (dengan pesan) tanpa MySQL
+composer cs                   # gaya kode (php-cs-fixer, CodeIgniter4 standard)
+
+# Lengkap, termasuk tests/database (login, CRUD, alur undian lewat HTTP) — butuh MySQL/MariaDB:
+env database.tests.DBDriver=MySQLi database.tests.hostname=localhost database.tests.database=tests \
+    database.tests.username=tests_user database.tests.password= database.tests.DBPrefix= \
+    UNDIAN_TEST_DB_WAJIB=1 vendor/bin/phpunit
 ```
 
-Test integrasi undian butuh MySQL — lihat Dokumen 2 §9.
+`UNDIAN_TEST_DB_WAJIB=1` mengubah test DB yang di-skip menjadi gagal (dipakai CI).
+CI GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) menjalankan `php -l`,
+`composer audit`, `composer cs`, PHPUnit dengan MySQL 8.4 (PHP 8.2 & 8.3), serta memastikan
+`public/assets` (CSS admin & vendor lokal) sama dengan hasil `npm run build`.
+Riwayat perubahan: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Lisensi
 

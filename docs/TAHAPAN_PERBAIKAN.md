@@ -440,4 +440,4 @@ Tidak ada — semua keputusan mengikuti jawaban pengguna atau usulan default.
 - [x] Tahap 5 — Perbaikan Bug Modul CRUD & Routing *(B-12–B-29 selesai; status rinci di `PROGRESS.md`)*
 - [x] Tahap 6 — Pengamanan *(selesai PR #9; status rinci di `PROGRESS.md`)*
 - [x] Tahap 7 — Optimasi Kode & Performa *(selesai PR #11; status rinci di `PROGRESS.md`)*
-- [ ] Tahap 8 — Testing, QA & Dokumentasi *(sebagian: unit test, test `UndianService`, dokumen 01–04)*
+- [ ] Tahap 8 — Testing, QA & Dokumentasi *(bagian otomatis selesai PR #12: feature test, CI GitHub Actions, `CHANGELOG.md`; sisa UAT)*
