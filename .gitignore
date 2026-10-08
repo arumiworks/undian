@@ -61,3 +61,6 @@ desktop.ini
 *~
 nbproject/
 .vagrant/
+
+/writable/backups/*
+!/writable/backups/index.html
