@@ -6,6 +6,7 @@ use App\Models\PesertaModel;
 use Config\Services;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Reader\Csv as CsvReader;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -18,14 +19,20 @@ use Throwable;
  * - Setiap baris divalidasi dengan aturan form (`PesertaModel::aturanForm()`).
  * - Baris kosong dilewati; kupon kembar (di DB acara aktif atau di berkas yang
  *   sama, tanpa beda huruf besar/kecil) ditolak per baris.
+ * - Baris yang lolos disimpan dengan `insertBatch` per 500 baris dalam satu
+ *   transaksi (O-03): galat database membatalkan seluruh import, bukan
+ *   menyisakan sebagian. Kupon kosong dibuat di memori tanpa query.
  */
 class ImportPesertaService
 {
+    /** Jumlah baris per query INSERT. */
+    public const UKURAN_BATCH = 500;
+
     private PesertaModel $model;
 
     public function __construct(?PesertaModel $model = null)
     {
-        $this->model = $model ?? new PesertaModel();
+        $this->model = $model ?? model(PesertaModel::class);
     }
 
     /**
@@ -44,7 +51,6 @@ class ImportPesertaService
 
         $validasi = Services::validation(null, false);
         $aturan   = PesertaModel::aturanForm();
-        $imported = 0;
         $failed   = 0;
         $errors   = [];
         $meta     = json_encode([
@@ -52,6 +58,8 @@ class ImportPesertaService
             'imported_by' => $adminId,
             'imported_at' => date('Y-m-d H:i:s'),
         ]);
+
+        $baru = [];
 
         foreach ($rows as $index => $row) {
             // Baris pertama = judul kolom
@@ -87,29 +95,59 @@ class ImportPesertaService
                 continue;
             }
 
-            try {
-                $this->model->insert([
-                    'nama'         => $data['nama'],
-                    'kontak'       => $data['kontak'] !== '' ? $data['kontak'] : null,
-                    'kupon_undian' => $data['kupon_undian'] !== '' ? $data['kupon_undian'] : null,
-                    'meta'         => $meta,
-                    'aktif'        => 1,
-                ]);
-            } catch (Throwable $e) {
-                log_message('error', 'Import peserta baris {n}: {msg}', ['n' => $nomor, 'msg' => $e->getMessage()]);
-                $failed++;
-                $errors[] = "Baris {$nomor}: gagal disimpan";
-
-                continue;
-            }
-
             if ($kunci !== '') {
                 $kuponTerpakai[$kunci] = true;
             }
-            $imported++;
+
+            $baru[] = [
+                'nama'          => $data['nama'],
+                'kontak'        => $data['kontak'] !== '' ? $data['kontak'] : null,
+                'kupon_undian'  => $kunci !== '' ? $data['kupon_undian'] : PesertaModel::kuponUnik($kuponTerpakai),
+                'external_code' => PesertaModel::kodeEksternal(),
+                'meta'          => $meta,
+                'aktif'         => 1,
+            ];
         }
 
-        return ['imported' => $imported, 'failed' => $failed, 'errors' => $errors];
+        if ($baru !== []) {
+            try {
+                $this->simpan($baru);
+            } catch (Throwable $e) {
+                log_message('error', 'Import peserta gagal disimpan: {msg}', ['msg' => $e->getMessage()]);
+
+                return [
+                    'imported' => 0,
+                    'failed'   => $failed + count($baru),
+                    'errors'   => [...$errors, 'Gagal menyimpan ke database — tidak ada peserta yang diimpor.'],
+                ];
+            }
+        }
+
+        return ['imported' => count($baru), 'failed' => $failed, 'errors' => $errors];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $baris
+     *
+     * @throws Throwable seluruh baris dibatalkan bila satu batch gagal
+     */
+    private function simpan(array $baris): void
+    {
+        $db = $this->model->db;
+        $db->transBegin();
+
+        try {
+            // DBDebug mati (production) → insertBatch mengembalikan false, bukan exception
+            if ($this->model->insertBatch($baris, null, self::UKURAN_BATCH) === false) {
+                throw new RuntimeException('insertBatch gagal: ' . json_encode($db->error()));
+            }
+        } catch (Throwable $e) {
+            $db->transRollback();
+
+            throw $e;
+        }
+
+        $db->transCommit();
     }
 
     /**

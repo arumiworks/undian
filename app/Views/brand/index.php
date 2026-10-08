@@ -1,5 +1,6 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'hadiah') ?>
+<?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
     ['label' => 'Dashboard', 'url' => base_url('dashboard')],
     ['label' => 'Brand', 'url' => null],
@@ -58,8 +59,8 @@
 <script>
     const baseUrl = '<?= rtrim(base_url(), "/") ?>';
 
-    function hapusBrand(id, nama) {
-        if (!confirm(`Apakah Anda yakin ingin menghapus brand \"${nama}\"?`)) {
+    async function hapusBrand(id, nama) {
+        if (!(await konfirmasi(`Hapus brand "${nama}"?`, { judul: 'Hapus brand', tombol: 'Hapus', bahaya: true }))) {
             return;
         }
         
@@ -76,12 +77,12 @@
             if (data.success) {
                 location.reload();
             } else {
-                alert(data.message || 'Gagal menghapus brand');
+                showToast(data.message || 'Gagal menghapus brand', 'error');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Terjadi kesalahan');
+            showToast('Terjadi kesalahan', 'error');
         });
     }
 </script>

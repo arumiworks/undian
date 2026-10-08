@@ -2,31 +2,67 @@
 
 namespace Config;
 
+use App\Services\ImportPesertaService;
+use App\Services\LoginThrottle;
+use App\Services\ResetService;
+use App\Services\UndianService;
+use App\Services\UploadService;
 use CodeIgniter\Config\BaseService;
 
 /**
  * Services Configuration file.
  *
- * Services are simply other classes/libraries that the system uses
- * to do its job. This is used by CodeIgniter to allow the core of the
- * framework to be swapped out easily without affecting the usage within
- * the rest of your application.
+ * Layanan aplikasi (O-01): pakai `service('undian')`, `service('upload')`, dst.
+ * di controller — bukan `new ...Service()` — agar satu instance per request
+ * dan mudah diganti tiruan di test (`Services::injectMock('undian', $tiruan)`).
  *
- * This file holds any application-specific services, or service overrides
- * that you might need. An example has been included with the general
- * method format you should use for your service methods. For more examples,
- * see the core Services file at system/Config/Services.php.
+ * `resetData` sengaja bukan `reset`: nama itu sudah dipakai
+ * `BaseService::reset()`.
  */
 class Services extends BaseService
 {
-    /*
-     * public static function example($getShared = true)
-     * {
-     *     if ($getShared) {
-     *         return static::getSharedInstance('example');
-     *     }
-     *
-     *     return new \CodeIgniter\Example();
-     * }
-     */
+    public static function undian(bool $getShared = true): UndianService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('undian');
+        }
+
+        return new UndianService();
+    }
+
+    public static function upload(bool $getShared = true): UploadService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('upload');
+        }
+
+        return new UploadService();
+    }
+
+    public static function importPeserta(bool $getShared = true): ImportPesertaService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('importPeserta');
+        }
+
+        return new ImportPesertaService(model(\App\Models\PesertaModel::class));
+    }
+
+    public static function resetData(bool $getShared = true): ResetService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('resetData');
+        }
+
+        return new ResetService();
+    }
+
+    public static function loginThrottle(bool $getShared = true): LoginThrottle
+    {
+        if ($getShared) {
+            return static::getSharedInstance('loginThrottle');
+        }
+
+        return new LoginThrottle();
+    }
 }

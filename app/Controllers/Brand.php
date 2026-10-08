@@ -4,16 +4,21 @@ namespace App\Controllers;
 
 use App\Models\BrandModel;
 use App\Models\AuditLogModel;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+use Psr\Log\LoggerInterface;
 
 class Brand extends BaseController
 {
     protected $brandModel;
     protected $auditModel;
     
-    public function __construct()
+    public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
-        $this->brandModel = new BrandModel();
-        $this->auditModel = new AuditLogModel();
+        parent::initController($request, $response, $logger);
+
+        $this->brandModel = model(BrandModel::class);
+        $this->auditModel = model(AuditLogModel::class);
     }
     
     public function index()
@@ -142,8 +147,7 @@ class Brand extends BaseController
         }
         
         // Check if brand is used by any template
-        $db = \Config\Database::connect();
-        $isUsed = $db->table('hadiah_templates')
+        $isUsed = $this->db->table('hadiah_templates')
             ->where('brand_id', $id)
             ->countAllResults() > 0;
         

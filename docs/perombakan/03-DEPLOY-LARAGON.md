@@ -133,7 +133,7 @@ Dari web: **Acara → Reset / Hapus** (pilih "Hasil undian saja" atau "Semua dat
 
 ```bat
 php spark undian:backup                          :: mysqldump → writable\backups\db-rucika_undian-YYYYMMDD-HHMMSS.sql
-deploy\laragon\update.bat                        :: backup → git pull → composer install → migrate --all
+deploy\laragon\update.bat                        :: backup → git pull → composer install --no-dev → migrate --all → cache:clear
 ```
 
 Restore backup SQL: `mysql -u root rucika_undian < writable\backups\db-....sql`.
@@ -141,6 +141,33 @@ Restore backup SQL: `mysql -u root rucika_undian < writable\backups\db-....sql`.
 ### 5.4 Menu operator
 
 `deploy\laragon\menu.bat` — menu angka untuk: instal/migrasi, atur password admin, daftar admin, backup, reset hasil (semua/satu acara), reset data satu acara, reset semua, instal ulang total.
+
+### 5.5 Optimasi produksi (OPcache & cache config)
+
+Untuk laptop acara (`CI_ENVIRONMENT = production`):
+
+1. **OPcache** — Laragon: *Menu → PHP → php.ini*, pastikan baris berikut aktif (tanpa `;` di depan), lalu *Reload*:
+
+   ```ini
+   zend_extension=opcache
+   opcache.enable=1
+   opcache.memory_consumption=128
+   opcache.interned_strings_buffer=16
+   opcache.max_accelerated_files=20000
+   opcache.validate_timestamps=1   ; tetap 1: update.bat mengganti kode lewat git pull
+   opcache.revalidate_freq=2
+   ```
+
+   Cek di browser: `phpinfo()` bagian *Zend OPcache* → *Opcode Caching: Up and Running*
+   (`php -i` di terminal memeriksa PHP CLI, bukan PHP yang dipakai web).
+2. **Cache config & FileLocator CodeIgniter** aktif otomatis untuk request web bila
+   `CI_ENVIRONMENT = production` (`app/Config/Optimize.php`, setara `php spark optimize`
+   tanpa mengubah berkas yang di-commit). Jangan jalankan `php spark optimize` di laptop
+   operator — perintah itu menulis ulang `app/Config/Optimize.php` sehingga `git pull` bentrok.
+   **Setelah mengubah `.env` di production jalankan `php spark cache:clear`**; `update.bat`
+   sudah menjalankannya.
+3. `install.bat` / `update.bat` memasang dependency dengan `composer install --no-dev
+   --optimize-autoloader`. Pengembang yang perlu menjalankan test cukup `composer install`.
 
 ---
 
@@ -206,6 +233,7 @@ Setiap acara punya kunci undian sendiri. Operator Semarang dan Surabaya (login d
 | `502 Bad Gateway` | PHP belum jalan → Laragon Stop / Start All |
 | `404` dari Nginx | `root` vhost tidak ke folder `public/`, atau `auto.undian.test.conf` bentrok → jalankan ulang `install.bat` |
 | Lupa password admin | `php spark admin:password admin` |
+| Perubahan `.env` tidak berlaku (production) | Cache config masih lama → `php spark cache:clear` (§5.5) |
 | Layar undian "tidak dapat dimuat" / hitam | WebGL mati: Chrome → Settings → System → **Use graphics acceleration** ON, cek `chrome://gpu`; update driver GPU |
 | Tampilan terpotong / ada pita hitam di videotron | Rasio acara ≠ rasio sebenarnya. Periksa resolusi Windows & processor LED, perbaiki spesifikasi layar, cek **Uji layar** |
 | Teks kartu terlalu kecil | Kurangi kolom (Persiapan → Kolom kartu) atau naikkan bentuk kartu; terlalu banyak pemenang per layar → pecah hadiah menjadi beberapa ronde |

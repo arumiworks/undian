@@ -8,6 +8,9 @@ use App\Models\RondeModel;
 use App\Models\PemenangModel;
 use App\Models\PraPemenangModel;
 use App\Models\AuditLogModel;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+use Psr\Log\LoggerInterface;
 
 class Dashboard extends BaseController
 {
@@ -18,14 +21,16 @@ class Dashboard extends BaseController
     protected $praPemenangModel;
     protected $auditModel;
     
-    public function __construct()
+    public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
-        $this->pesertaModel = new PesertaModel();
-        $this->hadiahModel = new HadiahModel();
-        $this->rondeModel = new RondeModel();
-        $this->pemenangModel = new PemenangModel();
-        $this->praPemenangModel = new PraPemenangModel();
-        $this->auditModel = new AuditLogModel();
+        parent::initController($request, $response, $logger);
+
+        $this->pesertaModel = model(PesertaModel::class);
+        $this->hadiahModel = model(HadiahModel::class);
+        $this->rondeModel = model(RondeModel::class);
+        $this->pemenangModel = model(PemenangModel::class);
+        $this->praPemenangModel = model(PraPemenangModel::class);
+        $this->auditModel = model(AuditLogModel::class);
     }
     
     public function index()
@@ -44,10 +49,8 @@ class Dashboard extends BaseController
     
     private function getStatistik()
     {
-        $db = \Config\Database::connect();
-        
         // Hitung total kuota hadiah
-        $totalKuota = filter_acara($db->table('hadiah'))
+        $totalKuota = filter_acara($this->db->table('hadiah'))
             ->selectSum('jumlah_default', 'total')
             ->get()
             ->getRow()
@@ -59,7 +62,7 @@ class Dashboard extends BaseController
             ->countAllResults();
         
         // Hitung preselected aktif
-        $preselectedAktif = filter_acara($db->table('pra_pemenang pp'), 'pp.acara_id')
+        $preselectedAktif = filter_acara($this->db->table('pra_pemenang pp'), 'pp.acara_id')
             ->join('ronde r', 'r.id = pp.ronde_id')
             ->where('r.status', 'open')
             ->countAllResults();

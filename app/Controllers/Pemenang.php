@@ -7,6 +7,9 @@ use App\Models\HadiahModel;
 use App\Models\RondeModel;
 use App\Models\AuditLogModel;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+use Psr\Log\LoggerInterface;
 
 class Pemenang extends BaseController
 {
@@ -15,12 +18,14 @@ class Pemenang extends BaseController
     protected $rondeModel;
     protected $auditModel;
     
-    public function __construct()
+    public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
-        $this->pemenangModel = new PemenangModel();
-        $this->hadiahModel = new HadiahModel();
-        $this->rondeModel = new RondeModel();
-        $this->auditModel = new AuditLogModel();
+        parent::initController($request, $response, $logger);
+
+        $this->pemenangModel = model(PemenangModel::class);
+        $this->hadiahModel = model(HadiahModel::class);
+        $this->rondeModel = model(RondeModel::class);
+        $this->auditModel = model(AuditLogModel::class);
     }
     
     public function index()
@@ -36,8 +41,7 @@ class Pemenang extends BaseController
         $perPage = 50;
         
         // Build query manually since buildFilterQuery doesn't exist
-        $db = \Config\Database::connect();
-        $builder = filter_acara($db->table('pemenang p'), 'p.acara_id')
+        $builder = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, 
                      hadiah.nama as hadiah_nama, ronde.nama as ronde_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
@@ -106,8 +110,7 @@ class Pemenang extends BaseController
             return redirect()->to('/pemenang')->with('error', 'Hadiah tidak ditemukan');
         }
         
-        $db = \Config\Database::connect();
-        $pemenang = filter_acara($db->table('pemenang p'), 'p.acara_id')
+        $pemenang = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, ronde.nama as ronde_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
             ->join('ronde', 'ronde.id = p.ronde_id', 'left')
@@ -136,8 +139,7 @@ class Pemenang extends BaseController
             return redirect()->to('/pemenang')->with('error', 'Ronde tidak ditemukan');
         }
         
-        $db = \Config\Database::connect();
-        $pemenang = filter_acara($db->table('pemenang p'), 'p.acara_id')
+        $pemenang = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, hadiah.nama as hadiah_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
             ->join('hadiah', 'hadiah.id = p.hadiah_id')
@@ -176,8 +178,7 @@ class Pemenang extends BaseController
             ]);
         }
         
-        $db = \Config\Database::connect();
-        $detail = filter_acara($db->table('pemenang p'), 'p.acara_id')
+        $detail = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, hadiah.nama as hadiah_nama')
             ->join('peserta', 'peserta.id = p.peserta_id')
             ->join('hadiah', 'hadiah.id = p.hadiah_id')
@@ -223,10 +224,9 @@ class Pemenang extends BaseController
             ]);
         }
         
-        $db = \Config\Database::connect();
         
         // Get full details
-        $detail = filter_acara($db->table('pemenang p'), 'p.acara_id')
+        $detail = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.aktif, 
                      hadiah.nama as hadiah_nama, hadiah.jumlah_default,
                      ronde.nama as ronde_nama, ronde.status as ronde_status')
@@ -238,13 +238,13 @@ class Pemenang extends BaseController
             ->getRowArray();
         
         // Check if was preselected
-        $wasPreselected = $db->table('pra_pemenang')
+        $wasPreselected = $this->db->table('pra_pemenang')
             ->where('peserta_id', $pemenang['peserta_id'])
             ->where('hadiah_id', $pemenang['hadiah_id'])
             ->countAllResults() > 0;
         
         // Get audit trail
-        $auditTrail = $db->table('audit_log')
+        $auditTrail = $this->db->table('audit_log')
             ->like('detail', '"pemenang_id":' . $id, 'both')
             ->orderBy('created_at', 'DESC')
             ->limit(10)
@@ -264,99 +264,106 @@ class Pemenang extends BaseController
         ]);
     }
     
+    /**
+     * Batalkan / verifikasi banyak pemenang sekaligus.
+     *
+     * O-02: satu SELECT untuk semua id (dulu find + join per id), satu UPDATE
+     * `whereIn`, dan audit lewat satu `insertBatch` — total 3 query berapa pun
+     * jumlah yang dipilih. Token CSRF diverifikasi filter global `csrf` (S-01).
+     */
     public function bulkAction()
     {
-        // Token CSRF diverifikasi filter global `csrf` (S-01).
-        $ids = $this->request->getPost('ids');
+        $ids    = array_values(array_unique(array_filter(array_map('intval', (array) $this->request->getPost('ids')))));
         $action = $this->request->getPost('action');
-        
-        if (empty($ids) || !is_array($ids)) {
+
+        if ($ids === []) {
             return $this->response->setJSON([
-                'success' => false, 
+                'success' => false,
                 'message' => 'Tidak ada data yang dipilih'
             ]);
         }
-        
-        $db = \Config\Database::connect();
-        $results = ['success' => 0, 'failed' => 0, 'messages' => []];
-        
-        $db->transStart();
-        
-        foreach ($ids as $id) {
-            $pemenang = $this->pemenangModel->find($id);
-            if (!$pemenang) {
-                $results['failed']++;
-                $results['messages'][] = "ID $id tidak ditemukan";
-                continue;
-            }
-            
-            if ($action === 'batalkan') {
-                if ($pemenang['dibatalkan']) {
-                    $results['failed']++;
-                    $results['messages'][] = "ID $id sudah dibatalkan";
-                    continue;
-                }
-                
-                // Get detail for audit
-                $detail = filter_acara($db->table('pemenang p'), 'p.acara_id')
-                    ->select('peserta.nama as peserta_nama, hadiah.nama as hadiah_nama')
-                    ->join('peserta', 'peserta.id = p.peserta_id')
-                    ->join('hadiah', 'hadiah.id = p.hadiah_id')
-                    ->where('p.id', $id)
-                    ->get()
-                    ->getRowArray();
-                
-                $this->pemenangModel->update($id, [
-                    'dibatalkan' => 1,
-                    'updated_at' => date('Y-m-d H:i:s')
-                ]);
-                
-                $this->auditModel->insert([
-                    'admin_id' => session()->get('admin_id'),
-                    'aksi' => 'BULK_BATALKAN_PEMENANG',
-                    'detail' => json_encode([
-                        'pemenang_id' => $id,
-                        'peserta' => $detail['peserta_nama'],
-                        'hadiah' => $detail['hadiah_nama']
-                    ])
-                ]);
-                
-                $results['success']++;
-            }
-            
-            if ($action === 'verifikasi') {
-                // Mark as verified (you may need to add verified column)
-                $this->pemenangModel->update($id, [
-                    'verified_at' => date('Y-m-d H:i:s'),
-                    'verified_by' => session()->get('admin_id')
-                ]);
-                
-                $this->auditModel->insert([
-                    'admin_id' => session()->get('admin_id'),
-                    'aksi' => 'BULK_VERIFIKASI_PEMENANG',
-                    'detail' => json_encode(['pemenang_id' => $id])
-                ]);
-                
-                $results['success']++;
-            }
-        }
-        
-        $db->transComplete();
-        
-        if ($db->transStatus() === false) {
+
+        if (! in_array($action, ['batalkan', 'verifikasi'], true)) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Terjadi kesalahan dalam pemrosesan data'
+                'message' => 'Aksi tidak dikenal'
             ]);
         }
-        
+
+        $rows = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
+            ->select('p.id, p.dibatalkan, peserta.nama AS peserta_nama, hadiah.nama AS hadiah_nama')
+            ->join('peserta', 'peserta.id = p.peserta_id')
+            ->join('hadiah', 'hadiah.id = p.hadiah_id')
+            ->whereIn('p.id', $ids)
+            ->get()
+            ->getResultArray();
+        $rows = array_column($rows, null, 'id');
+
+        $messages = [];
+        $proses   = [];
+        foreach ($ids as $id) {
+            if (! isset($rows[$id])) {
+                $messages[] = "ID $id tidak ditemukan";
+            } elseif ($action === 'batalkan' && (int) $rows[$id]['dibatalkan'] === 1) {
+                $messages[] = "ID $id sudah dibatalkan";
+            } else {
+                $proses[] = $id;
+            }
+        }
+
+        if ($proses !== []) {
+            $adminId = session()->get('admin_id');
+            $now     = date('Y-m-d H:i:s');
+
+            if ($action === 'batalkan') {
+                $alasan = mb_substr(trim((string) $this->request->getPost('alasan')) ?: 'Pembatalan massal', 0, 255);
+                $set    = [
+                    'dibatalkan'    => 1,
+                    'alasan_batal'  => $alasan,
+                    'dibatalkan_at' => $now,
+                    'dibatalkan_by' => $adminId,
+                    'updated_at'    => $now,
+                ];
+                $audit = static fn (int $id): array => [
+                    'pemenang_id' => $id,
+                    'peserta'     => $rows[$id]['peserta_nama'],
+                    'hadiah'      => $rows[$id]['hadiah_nama'],
+                    'alasan'      => $alasan,
+                ];
+            } else {
+                $set   = ['verified_at' => $now, 'verified_by' => $adminId];
+                $audit = static fn (int $id): array => ['pemenang_id' => $id];
+            }
+
+            $aksi = $action === 'batalkan' ? 'BULK_BATALKAN_PEMENANG' : 'BULK_VERIFIKASI_PEMENANG';
+
+            $this->db->transStart();
+            filter_acara($this->db->table('pemenang'))->whereIn('id', $proses)->update($set);
+            $this->auditModel->insertBatch(array_map(static fn (int $id): array => [
+                'admin_id' => $adminId,
+                'aksi'     => $aksi,
+                'detail'   => json_encode($audit($id)),
+            ], $proses));
+            $this->db->transComplete();
+
+            if ($this->db->transStatus() === false) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Terjadi kesalahan dalam pemrosesan data'
+                ]);
+            }
+        }
+
+        $berhasil = count($proses);
+        $gagal    = count($messages);
+
         return $this->response->setJSON([
             'success' => true,
-            'message' => "{$results['success']} data berhasil diproses, {$results['failed']} gagal",
-            'details' => $results
+            'message' => "{$berhasil} data berhasil diproses, {$gagal} gagal",
+            'details' => ['success' => $berhasil, 'failed' => $gagal, 'messages' => $messages],
         ]);
     }
-    
+
     public function exportCsv()
     {
         $filter = $this->getExportFilters();
@@ -455,8 +462,7 @@ class Pemenang extends BaseController
     
     private function getFilteredPemenang($filter)
     {
-        $db = \Config\Database::connect();
-        $builder = filter_acara($db->table('pemenang p'), 'p.acara_id')
+        $builder = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
             ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, peserta.external_code,
                      hadiah.nama as hadiah_nama, hadiah.deskripsi as hadiah_deskripsi,
                      ronde.nama as ronde_nama')

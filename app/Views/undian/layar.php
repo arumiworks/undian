@@ -93,8 +93,8 @@ $config   = [
 <div class="fatal" id="fatal" hidden></div>
 
 <script>window.UNDIAN = <?= json_encode($config, $jsonFlag) ?>;</script>
-<script src="<?= base_url('assets/vendor/gsap.min.js') ?>"></script>
-<script src="<?= base_url('assets/vendor/howler.min.js') ?>"></script>
+<script src="<?= base_url('assets/vendor/gsap/gsap.min.js') ?>"></script>
+<script src="<?= base_url('assets/vendor/howler/howler.min.js') ?>"></script>
 <script src="<?= base_url('assets/vendor/babylon/babylon.js') ?>"></script>
 <script src="<?= base_url('assets/js/undian/stage.js') ?>"></script>
 <script src="<?= base_url('assets/js/undian/tema.js') ?>"></script>

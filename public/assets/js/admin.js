@@ -5,6 +5,11 @@
  *   saat klik di luar atau tekan Escape
  * - window.showToast(pesan, tipe) — notifikasi kecil gaya Midone;
  *   tipe: 'success' | 'error' | 'warning' | 'info' (boolean true = 'error')
+ * - window.konfirmasi(pesan, opsi) → Promise<boolean> — pengganti confirm()
+ *   opsi: { judul, tombol, bahaya } (bahaya = tombol merah)
+ * - window.mintaTeks(judul, opsi) → Promise<string|null> — pengganti prompt();
+ *   null = dibatalkan. opsi: { pesan, placeholder, wajib, tombol, bahaya }
+ *   Keduanya memakai SweetAlert2 → halaman wajib memuat lib 'sweetalert2'.
  */
 (function () {
     'use strict';
@@ -79,5 +84,56 @@
         el.querySelector('button').addEventListener('click', remove);
         stack.appendChild(el);
         setTimeout(remove, type === 'error' ? 6000 : 3500);
+    };
+
+    function swal() {
+        if (window.Swal) return window.Swal;
+        console.error("SweetAlert2 belum dimuat: tambahkan 'sweetalert2' ke \$libs halaman ini.");
+        return null;
+    }
+
+    function dialog(opsi) {
+        return {
+            buttonsStyling: false,
+            reverseButtons: true,
+            focusCancel: !!opsi.bahaya,
+            showCancelButton: true,
+            cancelButtonText: 'Batal',
+            confirmButtonText: opsi.tombol || 'Ya, lanjutkan',
+            customClass: {
+                confirmButton: 'btn ' + (opsi.bahaya ? 'btn-danger' : 'btn-primary'),
+                cancelButton: 'btn btn-outline-secondary',
+                actions: 'gap-2',
+            },
+        };
+    }
+
+    window.konfirmasi = function (pesan, opsi) {
+        opsi = opsi || {};
+        var S = swal();
+        if (!S) return Promise.resolve(window.confirm(pesan));
+
+        return S.fire(Object.assign(dialog(opsi), {
+            icon: opsi.bahaya ? 'warning' : 'question',
+            title: opsi.judul || 'Konfirmasi',
+            text: pesan,
+        })).then(function (r) { return r.isConfirmed; });
+    };
+
+    window.mintaTeks = function (judul, opsi) {
+        opsi = opsi || {};
+        var S = swal();
+        if (!S) return Promise.resolve(window.prompt(judul));
+
+        return S.fire(Object.assign(dialog(opsi), {
+            title: judul,
+            text: opsi.pesan || undefined,
+            input: 'text',
+            inputPlaceholder: opsi.placeholder || '',
+            inputAttributes: { maxlength: '255' },
+            inputValidator: function (v) {
+                if (opsi.wajib && !String(v || '').trim()) return opsi.wajib === true ? 'Wajib diisi' : opsi.wajib;
+            },
+        })).then(function (r) { return r.isConfirmed ? String(r.value || '').trim() : null; });
     };
 })();

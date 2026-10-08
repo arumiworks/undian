@@ -5,7 +5,9 @@ namespace App\Controllers;
 use App\Models\AcaraModel;
 use App\Models\AuditLogModel;
 use App\Models\PresetModel;
-use App\Services\ResetService;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Kelola acara (tempat + spesifikasi layar) dan acara aktif.
@@ -15,8 +17,10 @@ class Acara extends BaseController
     private AcaraModel $acaraModel;
     private AuditLogModel $auditModel;
 
-    public function __construct()
+    public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
+        parent::initController($request, $response, $logger);
+
         $this->acaraModel = model(AcaraModel::class);
         $this->auditModel = model(AuditLogModel::class);
     }
@@ -112,7 +116,7 @@ class Acara extends BaseController
             return redirect()->to('/acara')->with('error', 'Konfirmasi tidak cocok. Ketik nama acara persis untuk mereset.');
         }
 
-        $service = new ResetService();
+        $service = service('resetData');
         $backup  = $service->backup($scope, $id);
         $counts  = $service->run($scope, $id);
 
@@ -145,7 +149,7 @@ class Acara extends BaseController
             return redirect()->to('/acara')->with('error', 'Konfirmasi tidak cocok. Ketik nama acara persis untuk menghapus.');
         }
 
-        $backup = (new ResetService())->backup('data', $id);
+        $backup = service('resetData')->backup('data', $id);
         $this->acaraModel->delete($id);
         $this->audit('ACARA_HAPUS', ['acara_id' => $id, 'nama' => $acara['nama'], 'backup' => basename($backup)]);
 

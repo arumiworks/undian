@@ -4,11 +4,13 @@ namespace App\Controllers;
 
 use App\Models\PesertaModel;
 use App\Models\AuditLogModel;
-use App\Services\ImportPesertaService;
 use App\Services\UploadService;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Throwable;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+use Psr\Log\LoggerInterface;
 
 class Peserta extends BaseController
 {
@@ -18,10 +20,12 @@ class Peserta extends BaseController
     protected $pesertaModel;
     protected $auditModel;
 
-    public function __construct()
+    public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
-        $this->pesertaModel = new PesertaModel();
-        $this->auditModel = new AuditLogModel();
+        parent::initController($request, $response, $logger);
+
+        $this->pesertaModel = model(PesertaModel::class);
+        $this->auditModel = model(AuditLogModel::class);
     }
 
     public function index()
@@ -70,7 +74,7 @@ class Peserta extends BaseController
     public function simpan()
     {
         $validation = \Config\Services::validation();
-        $upload     = new UploadService();
+        $upload     = service('upload');
 
         $rules  = PesertaModel::aturanForm();
         $rules += $upload->aturanOpsional($this->request, 'avatar', 'avatar');
@@ -164,7 +168,7 @@ class Peserta extends BaseController
 
         $this->pesertaModel->whereIn('id', array_column($hapus, 'id'))->delete();
 
-        $upload = new UploadService();
+        $upload = service('upload');
         foreach ($hapus as $p) {
             $upload->hapus($p['avatar_url']);
         }
@@ -232,7 +236,7 @@ class Peserta extends BaseController
         }
 
         $validation = \Config\Services::validation();
-        $upload     = new UploadService();
+        $upload     = service('upload');
 
         $rules = [
             'nama' => 'required|min_length[3]|max_length[191]',
@@ -285,7 +289,7 @@ class Peserta extends BaseController
             ]);
         }
 
-        (new UploadService())->hapus($peserta['avatar_url']);
+        (service('upload'))->hapus($peserta['avatar_url']);
 
         $this->pesertaModel->delete($id);
 
@@ -355,7 +359,7 @@ class Peserta extends BaseController
         $file = $this->request->getFile('import_file');
 
         try {
-            $hasil = (new ImportPesertaService())->import($file->getTempName(), (int) session()->get('admin_id'));
+            $hasil = service('importPeserta')->import($file->getTempName(), (int) session()->get('admin_id'));
         } catch (Throwable $e) {
             log_message('error', 'Import peserta gagal dibaca: {msg}', ['msg' => $e->getMessage()]);
 
@@ -496,7 +500,7 @@ class Peserta extends BaseController
             return [];
         }
 
-        $rows = filter_acara(\Config\Database::connect()->table('pemenang'))
+        $rows = filter_acara($this->db->table('pemenang'))
             ->distinct()
             ->select('peserta_id')
             ->whereIn('peserta_id', $ids)

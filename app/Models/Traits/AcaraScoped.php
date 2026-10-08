@@ -10,7 +10,9 @@ namespace App\Models\Traits;
  * - insert otomatis mengisi `acara_id` bila belum diisi.
  * - Tanpa acara aktif (CLI, belum login) tidak ada filter.
  *
- * Pakai `->semuaAcara()` untuk melewati filter pada instance tersebut.
+ * Pakai `->semuaAcara()` untuk melewati filter pada **satu query berikutnya**.
+ * Model dibagikan lewat `model()` (O-01), jadi pengecualian tidak boleh
+ * menempel ke instance: begitu query berjalan, filter aktif kembali.
  *
  * Model wajib mendaftarkan callback:
  *   protected $beforeFind        = ['scopeAcara'];
@@ -35,7 +37,9 @@ trait AcaraScoped
 
     protected function applyAcaraScope(): void
     {
-        $id = $this->acaraScopeId();
+        $id               = $this->acaraScopeId();
+        $this->acaraScope = true; // semuaAcara() hanya untuk satu query
+
         if ($id !== null) {
             $this->builder()->where($this->table . '.acara_id', $id);
         }
@@ -97,6 +101,8 @@ trait AcaraScoped
     public function countAll(bool $reset = true): int
     {
         if ($this->acaraScopeId() === null) {
+            $this->acaraScope = true;
+
             return $this->builder()->countAll($reset);
         }
 

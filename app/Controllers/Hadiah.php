@@ -6,16 +6,21 @@ namespace App\Controllers;
 use App\Models\HadiahModel;
 use App\Models\AuditLogModel;
 use App\Services\UploadService;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+use Psr\Log\LoggerInterface;
 
 class Hadiah extends BaseController
 {
     protected $hadiahModel;
     protected $auditModel;
 
-    public function __construct()
+    public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
-        $this->hadiahModel = new HadiahModel();
-        $this->auditModel = new AuditLogModel();
+        parent::initController($request, $response, $logger);
+
+        $this->hadiahModel = model(HadiahModel::class);
+        $this->auditModel = model(AuditLogModel::class);
     }
 
     public function index()
@@ -31,7 +36,7 @@ class Hadiah extends BaseController
     public function tambah()
     {
         // Ambil data template hadiah dari database
-        $templateModel = new \App\Models\HadiahTemplateModel();
+        $templateModel = model(\App\Models\HadiahTemplateModel::class);
         $templates = $templateModel->findAll();
 
 
@@ -48,7 +53,7 @@ class Hadiah extends BaseController
     public function simpan()
     {
         $validation = \Config\Services::validation();
-        $upload     = new UploadService();
+        $upload     = service('upload');
 
         $rules = [
             'nama' => 'required|min_length[3]|max_length[191]',
@@ -110,9 +115,9 @@ class Hadiah extends BaseController
             'title' => 'Edit Hadiah',
             'hadiah' => $hadiah,
             'validation' => \Config\Services::validation(),
-            'templates' => (new \App\Models\HadiahTemplateModel())->findAll(),
+            'templates' => model(\App\Models\HadiahTemplateModel::class)->findAll(),
             // Pemenang aktif hadiah ini (peringatan & tombol hapus di view)
-            'winnerCount' => filter_acara(\Config\Database::connect()->table('pemenang'))
+            'winnerCount' => filter_acara($this->db->table('pemenang'))
                 ->where('hadiah_id', $hadiah['id'])
                 ->where('dibatalkan', 0)
                 ->countAllResults(),
@@ -177,8 +182,7 @@ class Hadiah extends BaseController
         }
 
         // Check if prize has winners
-        $db = \Config\Database::connect();
-        $hasWinners = $db->table('pemenang')
+        $hasWinners = $this->db->table('pemenang')
             ->where('hadiah_id', $id)
             ->where('dibatalkan', 0)
             ->countAllResults() > 0;
@@ -190,7 +194,7 @@ class Hadiah extends BaseController
             ]);
         }
 
-        $upload = new UploadService();
+        $upload = service('upload');
         $upload->hapus($hadiah['gambar_url']);
         $upload->hapus($hadiah['bg_image_url']);
 
@@ -217,7 +221,7 @@ class Hadiah extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Hadiah tidak ditemukan']);
         }
 
-        $upload = new UploadService();
+        $upload = service('upload');
 
         if (!$this->validate($upload->aturan('gambar', 'hadiah'))) {
             return $this->response->setJSON([
@@ -246,7 +250,7 @@ class Hadiah extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Hadiah tidak ditemukan']);
         }
 
-        $upload = new UploadService();
+        $upload = service('upload');
 
         if (!$this->validate($upload->aturan('background', 'hadiah_bg'))) {
             return $this->response->setJSON([
@@ -303,7 +307,7 @@ class Hadiah extends BaseController
 
         // Hanya hadiah di acara aktif; yang sudah punya pemenang aktif dilewati (sama dengan hapus())
         $hadiah = $this->hadiahModel->whereIn('id', array_map('intval', $ids))->findAll();
-        $rows   = $hadiah === [] ? [] : filter_acara(\Config\Database::connect()->table('pemenang'))
+        $rows   = $hadiah === [] ? [] : filter_acara($this->db->table('pemenang'))
             ->distinct()
             ->select('hadiah_id')
             ->whereIn('hadiah_id', array_column($hadiah, 'id'))
@@ -330,7 +334,7 @@ class Hadiah extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Terjadi kesalahan server saat menghapus.']);
         }
 
-        $upload = new UploadService();
+        $upload = service('upload');
         foreach ($hapus as $h) {
             $upload->hapus($h['gambar_url']);
             $upload->hapus($h['bg_image_url']);
@@ -354,6 +358,7 @@ class Hadiah extends BaseController
             'success'       => true,
             'message'       => $pesan,
             'deleted_count' => count($hapus),
+            'deleted_ids'   => array_map(static fn (array $h): int => (int) $h['id'], $hapus),
         ]);
     }
 }

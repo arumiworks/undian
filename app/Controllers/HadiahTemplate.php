@@ -6,6 +6,9 @@ use App\Models\HadiahTemplateModel;
 use App\Models\BrandModel;
 use App\Models\AuditLogModel;
 use App\Services\UploadService;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+use Psr\Log\LoggerInterface;
 
 class HadiahTemplate extends BaseController
 {
@@ -13,11 +16,13 @@ class HadiahTemplate extends BaseController
     protected $brandModel;
     protected $auditModel;
     
-    public function __construct()
+    public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
-        $this->templateModel = new HadiahTemplateModel();
-        $this->brandModel = new BrandModel();
-        $this->auditModel = new AuditLogModel();
+        parent::initController($request, $response, $logger);
+
+        $this->templateModel = model(HadiahTemplateModel::class);
+        $this->brandModel = model(BrandModel::class);
+        $this->auditModel = model(AuditLogModel::class);
     }
     
     public function index()
@@ -44,7 +49,7 @@ class HadiahTemplate extends BaseController
     public function simpan()
     {
         $validation = \Config\Services::validation();
-        $upload     = new UploadService();
+        $upload     = service('upload');
 
         $rules = [
             'name' => 'required|min_length[3]|max_length[191]',
@@ -111,7 +116,7 @@ class HadiahTemplate extends BaseController
             'brands' => $this->brandModel->findAll(),
             'validation' => \Config\Services::validation(),
             // Template bersifat global → hitung pemakaian di semua acara
-            'usedCount' => \Config\Database::connect()->table('hadiah')
+            'usedCount' => $this->db->table('hadiah')
                 ->where('template_id', $template['id'])
                 ->countAllResults(),
         ];
@@ -175,8 +180,7 @@ class HadiahTemplate extends BaseController
         }
         
         // Check if template is used by any hadiah
-        $db = \Config\Database::connect();
-        $isUsed = $db->table('hadiah')
+        $isUsed = $this->db->table('hadiah')
             ->where('template_id', $id)
             ->countAllResults() > 0;
         
@@ -187,7 +191,7 @@ class HadiahTemplate extends BaseController
             ]);
         }
         
-        $upload = new UploadService();
+        $upload = service('upload');
         $upload->hapus($template['image_url']);
         $upload->hapus($template['bg_image_url']);
 
@@ -214,7 +218,7 @@ class HadiahTemplate extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Template hadiah tidak ditemukan']);
         }
         
-        $upload = new UploadService();
+        $upload = service('upload');
 
         if (!$this->validate($upload->aturan('image', 'template'))) {
             return $this->response->setJSON([
@@ -243,7 +247,7 @@ class HadiahTemplate extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Template hadiah tidak ditemukan']);
         }
         
-        $upload = new UploadService();
+        $upload = service('upload');
 
         if (!$this->validate($upload->aturan('background', 'template_bg'))) {
             return $this->response->setJSON([

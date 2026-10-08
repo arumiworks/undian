@@ -4,7 +4,9 @@ namespace App\Controllers;
 
 use App\Models\AdminModel;
 use App\Models\AuditLogModel;
-use App\Services\LoginThrottle;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+use Psr\Log\LoggerInterface;
 
 class Auth extends BaseController
 {
@@ -14,10 +16,12 @@ class Auth extends BaseController
     protected $adminModel;
     protected $auditModel;
     
-    public function __construct()
+    public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
-        $this->adminModel = new AdminModel();
-        $this->auditModel = new AuditLogModel();
+        parent::initController($request, $response, $logger);
+
+        $this->adminModel = model(AdminModel::class);
+        $this->auditModel = model(AuditLogModel::class);
     }
     
     public function login()
@@ -32,7 +36,7 @@ class Auth extends BaseController
     
     public function prosesLogin()
     {
-        $throttle = new LoginThrottle();
+        $throttle = service('loginThrottle');
         $ip       = $this->request->getIPAddress();
 
         if (($sisa = $throttle->sisaKunci($ip)) > 0) {

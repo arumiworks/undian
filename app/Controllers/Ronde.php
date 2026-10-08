@@ -6,6 +6,9 @@ use App\Models\RondeModel;
 use App\Models\PemenangModel;
 use App\Models\PraPemenangModel;
 use App\Models\AuditLogModel;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+use Psr\Log\LoggerInterface;
 
 class Ronde extends BaseController
 {
@@ -14,12 +17,14 @@ class Ronde extends BaseController
     protected $praPemenangModel;
     protected $auditModel;
     
-    public function __construct()
+    public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
-        $this->rondeModel = new RondeModel();
-        $this->pemenangModel = new PemenangModel();
-        $this->praPemenangModel = new PraPemenangModel();
-        $this->auditModel = new AuditLogModel();
+        parent::initController($request, $response, $logger);
+
+        $this->rondeModel = model(RondeModel::class);
+        $this->pemenangModel = model(PemenangModel::class);
+        $this->praPemenangModel = model(PraPemenangModel::class);
+        $this->auditModel = model(AuditLogModel::class);
     }
     
     public function index()
@@ -236,8 +241,7 @@ class Ronde extends BaseController
     $currentStatus = $ronde['status'];
 
     // Start transaction to reduce race window
-    $db = \Config\Database::connect();
-    $db->transStart();
+    $this->db->transStart();
 
     if ($newStatus === 'open' && $currentStatus !== 'open') {
         // Hitung open rounds saat ini
@@ -245,7 +249,7 @@ class Ronde extends BaseController
 
         // Jika openCount sudah >= 3, tolak
         if ($openCount >= 3) {
-            $db->transComplete();
+            $this->db->transComplete();
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Maksimal 3 ronde dapat dibuka bersamaan'
@@ -266,7 +270,7 @@ class Ronde extends BaseController
         // cek pemenang sebelum revert ke draft
         $hasWinners = $this->pemenangModel->where('ronde_id', $id)->countAllResults() > 0;
         if ($hasWinners) {
-            $db->transComplete();
+            $this->db->transComplete();
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Tidak dapat mengubah ke draft karena sudah ada pemenang'
@@ -283,9 +287,9 @@ class Ronde extends BaseController
 
     // lakukan update dan cek hasil
     $updated = $this->rondeModel->update($id, $updateData);
-    $db->transComplete();
+    $this->db->transComplete();
 
-    if ($db->transStatus() === false || $updated === false) {
+    if ($this->db->transStatus() === false || $updated === false) {
         return $this->response->setJSON(['success' => false, 'message' => 'Gagal memperbarui status ronde']);
     }
 
@@ -331,8 +335,7 @@ public function batchStatus()
         return $this->response->setJSON(['success' => false, 'message' => 'Tidak ada ID ronde valid']);
     }
 
-    $db = \Config\Database::connect();
-    $db->transStart();
+    $this->db->transStart();
 
     $errors = [];
     $updated = 0;
@@ -352,7 +355,7 @@ public function batchStatus()
 
         $available = 3 - $currentOpen;
         if ($toOpenCount > $available) {
-            $db->transComplete();
+            $this->db->transComplete();
             return $this->response->setJSON([
                 'success' => false,
                 'message' => "Tidak cukup slot untuk membuka semua ronde. Slot tersisa: $available, yang diminta buka: $toOpenCount",
@@ -411,7 +414,7 @@ public function batchStatus()
         }
     }
 
-    $db->transComplete();
+    $this->db->transComplete();
 
     // audit
     $this->auditModel->insert([
@@ -447,8 +450,7 @@ public function batchStatus()
         }
         
         // Get winners by prize in this round
-        $db = \Config\Database::connect();
-        $winnersByPrize = $db->table('pemenang p')
+        $winnersByPrize = $this->db->table('pemenang p')
             ->select('h.nama as hadiah_nama, COUNT(p.id) as total')
             ->join('hadiah h', 'h.id = p.hadiah_id')
             ->where('p.ronde_id', $id)
@@ -463,7 +465,7 @@ public function batchStatus()
             ->countAllResults();
         
         // Get total participants who won in this round
-        $uniqueWinners = $db->table('pemenang')
+        $uniqueWinners = $this->db->table('pemenang')
             ->select('COUNT(DISTINCT peserta_id) as total')
             ->where('ronde_id', $id)
             ->where('dibatalkan', 0)

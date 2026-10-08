@@ -12,6 +12,9 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+use Psr\Log\LoggerInterface;
 
 class PraPemenang extends BaseController
 {
@@ -21,13 +24,15 @@ class PraPemenang extends BaseController
     protected $rondeModel;
     protected $auditModel;
 
-    public function __construct()
+    public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
-        $this->praPemenangModel = new PraPemenangModel();
-        $this->pesertaModel = new PesertaModel();
-        $this->hadiahModel = new HadiahModel();
-        $this->rondeModel = new RondeModel();
-        $this->auditModel = new AuditLogModel();
+        parent::initController($request, $response, $logger);
+
+        $this->praPemenangModel = model(PraPemenangModel::class);
+        $this->pesertaModel = model(PesertaModel::class);
+        $this->hadiahModel = model(HadiahModel::class);
+        $this->rondeModel = model(RondeModel::class);
+        $this->auditModel = model(AuditLogModel::class);
     }
 
     public function index()
@@ -100,8 +105,7 @@ class PraPemenang extends BaseController
         }
 
         // Check if participant already won this prize (pemenang table)
-        $db = \Config\Database::connect();
-        $alreadyWon = $db->table('pemenang')
+        $alreadyWon = $this->db->table('pemenang')
             ->where('peserta_id', $pesertaId)
             ->where('hadiah_id', $hadiahId)
             ->where('dibatalkan', 0)
@@ -181,8 +185,7 @@ class PraPemenang extends BaseController
         }
 
         // Check if draw already executed
-        $db = \Config\Database::connect();
-        $drawExecuted = $db->table('pemenang')
+        $drawExecuted = $this->db->table('pemenang')
             ->where('hadiah_id', $praPemenang['hadiah_id'])
             ->where('ronde_id', $praPemenang['ronde_id'])
             ->countAllResults() > 0;
@@ -348,8 +351,7 @@ class PraPemenang extends BaseController
             $filter['search']
         );
 
-        $db = \Config\Database::connect();
-        $builder = filter_acara($db->table('pra_pemenang pp'), 'pp.acara_id')
+        $builder = filter_acara($this->db->table('pra_pemenang pp'), 'pp.acara_id')
             ->select('pp.*, peserta.nama as peserta_nama, peserta.kontak, peserta.external_code,
                  hadiah.nama as hadiah_nama, hadiah.deskripsi as hadiah_deskripsi, hadiah.jumlah_default,
                  ronde.nama as ronde_nama, ronde.status as ronde_status')
@@ -712,7 +714,6 @@ class PraPemenang extends BaseController
             return $this->response->setStatusCode(403);
         }
 
-        $db = \Config\Database::connect();
 
         // Get overall statistics
         $stats = [
@@ -723,7 +724,7 @@ class PraPemenang extends BaseController
         ];
 
         // Group by hadiah
-        $byHadiah = filter_acara($db->table('pra_pemenang pp'), 'pp.acara_id')
+        $byHadiah = filter_acara($this->db->table('pra_pemenang pp'), 'pp.acara_id')
             ->select('hadiah.nama, COUNT(pp.id) as total')
             ->join('hadiah', 'hadiah.id = pp.hadiah_id')
             ->groupBy('pp.hadiah_id')
@@ -735,7 +736,7 @@ class PraPemenang extends BaseController
         }
 
         // Group by ronde
-        $byRonde = filter_acara($db->table('pra_pemenang pp'), 'pp.acara_id')
+        $byRonde = filter_acara($this->db->table('pra_pemenang pp'), 'pp.acara_id')
             ->select('ronde.nama, COUNT(pp.id) as total')
             ->join('ronde', 'ronde.id = pp.ronde_id', 'left')
             ->groupBy('pp.ronde_id')
@@ -780,8 +781,7 @@ class PraPemenang extends BaseController
             ]);
         }
 
-        $db = \Config\Database::connect();
-        $db->transStart();
+        $this->db->transStart();
 
         $deleted = 0;
         $failed = 0;
@@ -796,7 +796,7 @@ class PraPemenang extends BaseController
             }
 
             // Check if draw has been executed for this hadiah/ronde
-            $drawExecuted = $db->table('pemenang')
+            $drawExecuted = $this->db->table('pemenang')
                 ->where('hadiah_id', $praPemenang['hadiah_id'])
                 ->where('ronde_id', $praPemenang['ronde_id'])
                 ->countAllResults() > 0;
@@ -814,7 +814,7 @@ class PraPemenang extends BaseController
             }
         }
 
-        $db->transComplete();
+        $this->db->transComplete();
 
         // Log audit
         $this->auditModel->insert([

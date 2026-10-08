@@ -44,7 +44,7 @@ $libs ??= [];
     <script src="<?= $asset('assets/vendor/flatpickr/flatpickr.min.js') ?>"></script>
 <?php endif; ?>
 <?php if (in_array('gsap', $libs, true)): ?>
-    <script src="<?= $asset('assets/vendor/gsap.min.js') ?>"></script>
+    <script src="<?= $asset('assets/vendor/gsap/gsap.min.js') ?>"></script>
 <?php endif; ?>
 <?php if (in_array('alpine', $libs, true)): ?>
     <script defer src="<?= $asset('assets/vendor/alpinejs/alpine.min.js') ?>"></script>
