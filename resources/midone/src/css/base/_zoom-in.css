@@ -1,0 +1,12 @@
+@layer components {
+    .zoom-in {
+        cursor: pointer;
+        transition-property: transform, box-shadow;
+        transition-duration: 300ms;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        &:hover {
+            transform: scale(1.05);
+            box-shadow: theme("boxShadow.xl");
+        }
+    }
+}
