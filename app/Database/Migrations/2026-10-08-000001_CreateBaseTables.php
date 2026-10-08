@@ -14,7 +14,8 @@ use CodeIgniter\Database\RawSql;
  *
  * Tabel lama yang tidak dipakai kode (animation_presets, background_presets,
  * sound_effects, undian_presets, view v_winner_statistics) sengaja tidak
- * dibuat (keputusan K-12).
+ * dibuat (keputusan K-12); di DB hasil upgrade dihapus migrasi 000005.
+ * verified_by (D-04), unique pra_pemenang (D-05), admin.role (D-06): 000006–000008.
  */
 class CreateBaseTables extends Migration
 {

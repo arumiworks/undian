@@ -116,6 +116,7 @@ class Auth extends BaseController
             'username'      => $admin['username'],
             'nama'          => $admin['nama'],
             'email'         => $admin['email'],
+            'role'          => $admin['role'] ?? AdminModel::ROLE_ADMIN, // D-06
             'isLoggedIn'    => true,
             'last_activity' => time(),
         ];

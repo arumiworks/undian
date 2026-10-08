@@ -316,7 +316,8 @@ class Pemenang extends BaseController
         }
 
         if ($proses !== []) {
-            $adminId = session()->get('admin_id');
+            // verified_by / dibatalkan_by = admin.id (INT + FK, D-04)
+            $adminId = session('admin_id') ? (int) session('admin_id') : null;
             $now     = date('Y-m-d H:i:s');
 
             if ($action === 'batalkan') {
