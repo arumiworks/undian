@@ -109,7 +109,6 @@ class PresetModel extends Model
                 'bgDim'          => 30,           // penggelap gambar latar layar, % (R-20)
             ],
             'styling' => [
-                'theme'         => 'modern',
                 'boxBgColor'    => '#ffffff',
                 'boxOpacity'    => 90,
                 'borderColor'   => '#3b82f6',
@@ -235,7 +234,8 @@ class PresetModel extends Model
 
     /**
      * Rapikan kunci format lama (tanpa migrasi DB — config preset tersimpan tetap terbaca):
-     *  - `scene.theme` (tema warna, dihapus R-13) dibuang;
+     *  - `scene.theme` (tema warna, dihapus R-13) & `styling.theme` (sisa tema lama,
+     *    tidak pernah dibaca layar) dibuang;
      *  - `layout.autoGrid` digabung ke `layout.gridCols` (0 = otomatis).
      *
      * @param array<string, mixed> $config
@@ -244,8 +244,10 @@ class PresetModel extends Model
      */
     public static function tanpaKunciLama(array $config): array
     {
-        if (is_array($config['scene'] ?? null)) {
-            unset($config['scene']['theme']);
+        foreach (['scene', 'styling'] as $grup) {
+            if (is_array($config[$grup] ?? null)) {
+                unset($config[$grup]['theme']);
+            }
         }
         if (is_array($config['layout'] ?? null) && array_key_exists('autoGrid', $config['layout'])) {
             if (! in_array($config['layout']['autoGrid'], [false, 0, '0', 'false'], true)) {

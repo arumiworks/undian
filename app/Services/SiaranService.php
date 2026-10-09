@@ -254,7 +254,7 @@ class SiaranService
     /**
      * Opsi tampilan ringkas untuk layar publik, dinormalkan di server dari
      * config preset (+ override operator). Layar publik tidak membaca config
-     * preset/tema langsung, jadi perubahan format preset cukup disesuaikan di sini.
+     * preset langsung, jadi perubahan format preset cukup disesuaikan di sini.
      *
      * @param array<string, mixed> $config
      *

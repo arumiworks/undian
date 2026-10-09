@@ -89,6 +89,7 @@ final class PresetConfigTest extends CIUnitTestCase
         $this->assertSame([600, 140, 24, 24], [$dasar['layout']['boxW'], $dasar['layout']['boxH'], $dasar['layout']['gapX'], $dasar['layout']['gapY']]);
         $this->assertSame('punch', $dasar['animation']['textEffect'], 'efek teks bawaan (K-23)');
         $this->assertArrayNotHasKey('theme', $dasar['scene']);
+        $this->assertArrayNotHasKey('theme', $dasar['styling'], 'sisa tema lama (R-24)');
         $this->assertArrayNotHasKey('autoGrid', $dasar['layout']);
         $this->assertArrayNotHasKey('scene.theme', PresetModel::OPSI_UI);
         $this->assertArrayNotHasKey('layout.autoGrid', PresetModel::OPSI_UI);
@@ -167,11 +168,14 @@ final class PresetConfigTest extends CIUnitTestCase
         $lama = $this->dasar();
         unset($lama['layout']['sizeMode']);
         $lama['scene']['theme']     = 'galaxy';
+        $lama['styling']['theme']   = 'modern';
         $lama['layout']['autoGrid'] = true;
         $lama['layout']['gridCols'] = 3;
 
         $hasil = PresetModel::rapikanConfig([], $lama);
         $this->assertArrayNotHasKey('theme', $hasil['scene'], 'scene.theme lama dibuang (R-13)');
+        $this->assertArrayNotHasKey('theme', $hasil['styling'], 'styling.theme lama dibuang (R-24)');
+        $this->assertSame($this->dasar()['styling'], $hasil['styling'], 'kunci styling lain tetap');
         $this->assertArrayNotHasKey('autoGrid', $hasil['layout']);
         $this->assertSame(0, $hasil['layout']['gridCols'], 'autoGrid true → gridCols 0 (otomatis)');
 
