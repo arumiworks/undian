@@ -2,25 +2,35 @@
  * UndianScene3D — layar undian 3D berbasis Babylon.js.
  *
  * - Kamera perspektif dikalibrasi sehingga bidang z=0 tepat sebesar
- *   panggung (1 unit dunia = 100 unit panggung). Tata letak kartu dihitung
- *   dalam unit panggung (UndianStage.bestGrid) lalu dipetakan ke dunia 3D,
- *   jadi hasilnya identik di layar mana pun dengan rasio yang sama.
- * - Kartu = TransformNode berisi: bingkai bercahaya (GlowLayer), muka
- *   placeholder, muka "reel" (atlas nama yang di-scroll lewat UV — efek
- *   mesin slot), dan muka belakang berisi nama pemenang (dibuka dengan flip).
+ *   panggung (1 unit dunia = 100 unit panggung). Tata letak kotak dihitung
+ *   dalam unit panggung (UndianStage.bestGrid / manualGrid) lalu dipetakan ke
+ *   dunia 3D, jadi hasilnya identik di layar mana pun dengan rasio yang sama.
+ * - Kotak nama = TransformNode DIAM berisi dua bidang (Batch R, R-08…R-10):
+ *     `box`   latar polos/gambar bersudut membulat (satu tekstur dipakai bersama),
+ *             tanpa bingkai, kilap, border, rotasi, atau goyang;
+ *     `label` teks transparan di depannya: placeholder → atlas nama yang UV-nya
+ *             MELOMPAT per baris saat mengacak (nama berganti di tempat) → nama
+ *             pemenang dengan efek pada teks saja (punch/shine/fade + glow sesaat).
  * - Efek: latar gradien, sinar panggung, partikel bintang, ledakan partikel
- *   saat kartu terbuka, kembang api, confetti 3D (SolidParticleSystem).
+ *   saat nama pemenang tampil, kembang api, confetti 3D (SolidParticleSystem).
+ *   Warna dari satu palet bawaan (UndianOpsi.PALET) — tema warna dihapus (R-13).
+ *
+ * Titik sambung untuk alur layar (R-C) & visual panggung (R-D):
+ *   buildCards(n, area) → layout · tampilkanKotak() · spinAll(names) ·
+ *   reveal(i, winner, {onStop}) · kosongkan(i) · resetCards() · celebrate() ·
+ *   buildBackground() (latar/sinar/bintang) · confetti() · fireworksShow() · burst().
  */
 (function (global) {
     'use strict';
 
     const B = global.BABYLON;
     const PX = 100;          // unit panggung per unit dunia
-    const CAM_DIST = 20;     // jarak kamera ke bidang kartu (unit dunia)
+    const CAM_DIST = 20;     // jarak kamera ke bidang kotak (unit dunia)
     const MAX_CANVAS = 4096; // batas resolusi canvas (performa GPU)
 
     const hexToColor3 = hex => B.Color3.FromHexString(normalizeHex(hex));
     const hexToColor4 = (hex, a = 1) => { const c = hexToColor3(hex); return new B.Color4(c.r, c.g, c.b, a); };
+    const acak = arr => arr[Math.floor(Math.random() * arr.length)];
 
     function normalizeHex(hex) {
         hex = String(hex || '#ffffff').trim();
@@ -29,7 +39,7 @@
     }
 
     function roundRect(ctx, x, y, w, h, r) {
-        r = Math.min(r, w / 2, h / 2);
+        r = Math.max(0, Math.min(r, w / 2, h / 2));
         ctx.beginPath();
         ctx.moveTo(x + r, y);
         ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -61,7 +71,7 @@
         /**
          * @param {HTMLCanvasElement} canvas
          * @param {UndianStage.Stage} stage
-         * @param {object} opsi hasil UndianTema.opsi()
+         * @param {object} opsi hasil UndianOpsi.baca()
          */
         constructor(canvas, stage, opsi) {
             if (!B) throw new Error('Babylon.js tidak termuat');
@@ -72,6 +82,7 @@
             this.H = stage.spec.baseHeight;
             this.cards = [];
             this.disposables = [];
+            this.atlasMats = [];
             this.layout = null;
             this.time = 0;
 
@@ -96,8 +107,14 @@
 
             new B.HemisphericLight('hemi', new B.Vector3(0, 1, -1), this.scene).intensity = 0.8;
 
+            // Glow hanya untuk teks pemenang sesaat setelah tampil (label.metadata.glow 0…1);
+            // kotak, latar & sinar tidak pernah bercahaya (R-08).
             this.glow = new B.GlowLayer('glow', this.scene, { mainTextureSamples: 2, blurKernelSize: 48 });
             this.glow.intensity = 0.9 * opsi.intensitas;
+            this.glow.customEmissiveColorSelector = (mesh, subMesh, material, result) => {
+                const k = (mesh.metadata && mesh.metadata.glow) || 0;
+                result.set(k, k, k, k);
+            };
 
             this.sparkleTex = this.makeSparkleTexture();
             this.buildBackground();
@@ -131,7 +148,7 @@
          * Material tanpa pencahayaan. Warna = emissiveColor + emissiveTexture,
          * alfa dari opacityTexture. (Di Babylon 9 `disableLighting` saja
          * membuat diffuseTexture gelap, jadi tekstur dipasang sebagai emisif.)
-         * - Tekstur berwarna (muka kartu): emissiveColor hitam.
+         * - Tekstur berwarna (kotak, teks): emissiveColor hitam.
          * - Tekstur bentuk berwarna hitam + opts.tint: warna dari tint.
          */
         unlitMaterial(name, texture, opts = {}) {
@@ -187,7 +204,7 @@
             c.fillStyle = lg;
             c.fillRect(0, 0, texW, texH);
             const rg = c.createRadialGradient(texW / 2, texH * 0.15, 0, texW / 2, texH * 0.15, Math.max(texW, texH) * 0.7);
-            rg.addColorStop(0, 'rgba(255,255,255,0.18)');
+            rg.addColorStop(0, 'rgba(255,240,210,0.16)');
             rg.addColorStop(1, 'rgba(0,0,0,0)');
             c.fillStyle = rg;
             c.fillRect(0, 0, texW, texH);
@@ -201,11 +218,10 @@
             const bg = B.MeshBuilder.CreatePlane('bg', { width: w, height: h }, this.scene);
             bg.position.z = depth;
             bg.material = this.unlitMaterial('bgMat', bgTex, { opaque: true });
-            this.disposables.pop(); // latar tidak ikut dibuang saat kartu dibangun ulang
+            this.disposables.pop(); // latar tidak ikut dibuang saat kotak dibangun ulang
             bg.isPickable = false;
-            this.glow.addExcludedMesh(bg);
 
-            // Sinar panggung dari atas
+            // Sinar panggung dari atas (putih-hangat)
             this.rays = [];
             if (this.opsi.sinar) {
                 const rayTex = new B.DynamicTexture('rayTex', { width: 64, height: 512 }, this.scene, false);
@@ -222,7 +238,7 @@
                 rayTex.hasAlpha = true;
                 rayTex.update();
 
-                const colors = [pal.accent, pal.accent2, pal.gold];
+                const colors = pal.sinar;
                 const count = this.W / this.H > 2 ? 9 : 6;
                 const rayLen = this.H / PX * 1.6;
                 for (let i = 0; i < count; i++) {
@@ -233,10 +249,9 @@
                     ray.position.y = -rayLen / 2;
                     const m = this.unlitMaterial('rayMat' + i, rayTex, { tint: colors[i % colors.length], additive: true });
                     this.disposables.pop();
-                    m.alpha = 0.35 * this.opsi.intensitas;
+                    m.alpha = 0.3 * this.opsi.intensitas;
                     ray.material = m;
                     ray.isPickable = false;
-                    this.glow.addExcludedMesh(ray);
                     pivot.rotation.z = (Math.random() - 0.5) * 0.6;
                     this.rays.push({ pivot, base: pivot.rotation.z, phase: Math.random() * Math.PI * 2, speed: 0.25 + Math.random() * 0.35 });
                 }
@@ -250,8 +265,8 @@
                 ps.emitter = new B.Vector3(0, 0, depth * 0.5);
                 ps.minEmitBox = new B.Vector3(-area / 2, -this.H / PX * 0.7, -depth * 0.4);
                 ps.maxEmitBox = new B.Vector3(area / 2, this.H / PX * 0.7, depth * 0.4);
-                ps.color1 = hexToColor4(pal.accent2, 0.9);
-                ps.color2 = hexToColor4(pal.gold, 0.7);
+                ps.color1 = hexToColor4(pal.bintang[0], 0.9);
+                ps.color2 = hexToColor4(pal.bintang[1], 0.7);
                 ps.colorDead = new B.Color4(0, 0, 0, 0);
                 ps.minSize = 0.03; ps.maxSize = 0.14;
                 ps.minLifeTime = 3; ps.maxLifeTime = 7;
@@ -269,58 +284,54 @@
         }
 
         // ------------------------------------------------------------------
-        // Kartu
+        // Kotak nama
         // ------------------------------------------------------------------
 
         /**
-         * Hitung tata letak n kartu di area (unit panggung) lalu bangun kartu.
+         * Hitung tata letak n kotak di area (unit panggung) lalu bangun kotaknya.
          * @param {number} n
          * @param {{x:number,y:number,width:number,height:number}} area
+         * @returns {object} layout: cols, rows, boxW, boxH, gapX, gapY, skala (< 1 = diperkecil agar muat)
          */
         buildCards(n, area) {
             this.clearCards();
             n = Math.max(1, n | 0);
 
-            const aspect = this.opsi.rasioKotak;
-            const cols = this.opsi.autoKolom ? 0 : this.opsi.kolom;
-            const g = UndianStage.bestGrid(n, area.width, area.height, aspect, { cols });
-            const gw = g.cols * g.boxW + (g.cols - 1) * g.gap;
-            const gh = g.rows * g.boxH + (g.rows - 1) * g.gap;
+            const tl = this.opsi.tataLetak;
+            const g = tl.mode === 'manual'
+                ? UndianStage.manualGrid(n, area.width, area.height, { boxW: tl.lebar, boxH: tl.tinggi, gapX: tl.jarakX, gapY: tl.jarakY, cols: tl.kolom })
+                : UndianStage.bestGrid(n, area.width, area.height, tl.rasioKotak, { cols: tl.kolom, gapX: tl.jarakX, gapY: tl.jarakY });
+            const gw = g.cols * g.boxW + (g.cols - 1) * g.gapX;
+            const gh = g.rows * g.boxH + (g.rows - 1) * g.gapY;
             const x0 = area.x + (area.width - gw) / 2;
             const y0 = area.y + (area.height - gh) / 2;
             this.layout = Object.assign({ n, area }, g);
 
-            const pal = this.opsi.palet;
-            this.cardAspect = g.boxW / g.boxH; // rasio kotak sebenarnya (bisa < rasio ideal)
-            const texW = Math.min(2048, nextPow2(g.boxW * this.pxScale));
+            this.cardAspect = g.boxW / g.boxH;
+            const texW = Math.min(n > 16 ? 1024 : 2048, nextPow2(g.boxW * this.pxScale));
             const texH = Math.max(32, Math.round(texW / this.cardAspect));
-            this.texSize = { w: texW, h: texH };
+            this.texSize = { w: texW, h: texH, perUnit: texW / g.boxW };
 
-            // Bingkai bercahaya (dipakai bersama)
-            const fw = 512, fh = Math.round(512 / this.cardAspect), r = Math.min(fh, fw / 3.2) * 0.22;
-            const frameTex = new B.DynamicTexture('frameTex', { width: fw, height: fh }, this.scene, true);
-            const fc = frameTex.getContext();
-            fc.clearRect(0, 0, fw, fh);
-            fc.strokeStyle = '#000000'; // warna dari emissiveColor, bentuk dari alfa
-            fc.lineWidth = Math.min(fh, fw / 3.2) * 0.06;
-            roundRect(fc, fc.lineWidth, fc.lineWidth, fw - fc.lineWidth * 2, fh - fc.lineWidth * 2, r);
-            fc.stroke();
-            frameTex.hasAlpha = true;
-            frameTex.update();
-            this.frameMat = this.unlitMaterial('frameMat', frameTex, { tint: pal.accent, backFaceCulling: false });
-            this.disposables.push(frameTex);
+            this.boxTex = this.drawBoxTexture();
+            this.disposables.push(this.boxTex);
+            this.boxMat = this.unlitMaterial('boxMat', this.boxTex);
+            this.loadBoxImage();
+
+            const phTex = this.drawPlaceholder();
+            this.disposables.push(phTex);
+            this.placeholderMat = this.unlitMaterial('phMat', phTex);
 
             for (let i = 0; i < n; i++) {
                 const row = Math.floor(i / g.cols);
-                let col = i % g.cols;
+                const col = i % g.cols;
                 const inRow = row === g.rows - 1 ? n - row * g.cols : g.cols;
                 const offset = (g.cols - inRow) / 2;
-                const cx = x0 + (col + offset) * (g.boxW + g.gap) + g.boxW / 2;
-                const cy = y0 + row * (g.boxH + g.gap) + g.boxH / 2;
+                const cx = x0 + (col + offset) * (g.boxW + g.gapX) + g.boxW / 2;
+                const cy = y0 + row * (g.boxH + g.gapY) + g.boxH / 2;
                 this.cards.push(this.createCard(i, cx, cy, g.boxW, g.boxH));
             }
 
-            this.introCards();
+            this.tampilkanKotak();
             return this.layout;
         }
 
@@ -329,273 +340,278 @@
             const node = new B.TransformNode('card' + i, this.scene);
             node.position = this.toWorld(cx, cy);
 
-            const frame = B.MeshBuilder.CreatePlane('frame' + i, { width: w * 1.06, height: h * 1.12, sideOrientation: B.Mesh.DOUBLESIDE }, this.scene);
-            frame.parent = node;
-            frame.position.z = 0.02;
-            frame.material = this.frameMat;
+            const box = B.MeshBuilder.CreatePlane('box' + i, { width: w, height: h }, this.scene);
+            box.parent = node;
+            box.material = this.boxMat;
+            box.isPickable = false;
 
-            const phTex = this.drawPlaceholder(i + 1);
-            const front = B.MeshBuilder.CreatePlane('front' + i, { width: w, height: h }, this.scene);
-            front.parent = node;
-            front.material = this.unlitMaterial('frontMat' + i, phTex);
-            this.disposables.push(phTex);
-
-            const reel = B.MeshBuilder.CreatePlane('reel' + i, { width: w, height: h, updatable: true }, this.scene);
-            reel.parent = node;
-            reel.position.z = -0.005;
-            reel.setEnabled(false);
-
-            const back = B.MeshBuilder.CreatePlane('back' + i, { width: w, height: h }, this.scene);
-            back.parent = node;
-            back.rotation.y = Math.PI;
-            back.setEnabled(false);
-
-            [front, reel, back].forEach(m => { this.glow.addExcludedMesh(m); m.isPickable = false; });
-            frame.isPickable = false;
+            const label = B.MeshBuilder.CreatePlane('label' + i, { width: w, height: h, updatable: true }, this.scene);
+            label.parent = node;
+            label.position.z = -0.01; // sedikit di depan latar kotak (kamera di z negatif)
+            label.material = this.placeholderMat;
+            label.metadata = { glow: 0 };
+            label.isPickable = false;
 
             return {
-                index: i, slot: i + 1, node, frame, front, reel, back, w, h,
-                home: node.position.clone(),
-                reelOffset: Math.random() * 12, reelSpeed: 0, reelRows: 12,
-                wobble: Math.random() * Math.PI * 2,
-                state: 'idle',
+                index: i, slot: i + 1, node, box, label, w, h,
+                state: 'idle', // idle | spinning | revealed
+                swapIn: 0,     // detik sampai nama berikutnya saat mengacak
+                row: -1,       // indeks nama atlas yang sedang tampil
             };
         }
 
-        drawCardBase(ctx, w, h, colors, borderColor) {
-            ctx.clearRect(0, 0, w, h);
-            const r = Math.min(h, w / 3.2) * 0.2;
-            const g = ctx.createLinearGradient(0, 0, 0, h);
-            g.addColorStop(0, colors[0]);
-            g.addColorStop(1, colors[1] || colors[0]);
-            roundRect(ctx, 2, 2, w - 4, h - 4, r);
-            ctx.fillStyle = g;
-            ctx.fill();
-            // kilap kaca di separuh atas
-            const s = ctx.createLinearGradient(0, 0, 0, h * 0.55);
-            s.addColorStop(0, 'rgba(255,255,255,0.35)');
-            s.addColorStop(1, 'rgba(255,255,255,0)');
-            roundRect(ctx, 2, 2, w - 4, h * 0.55, r);
-            ctx.fillStyle = s;
-            ctx.fill();
-            if (borderColor) {
-                ctx.lineWidth = Math.max(2, h * 0.025);
-                ctx.strokeStyle = borderColor;
-                roundRect(ctx, 2, 2, w - 4, h - 4, r);
-                ctx.stroke();
-            }
-        }
-
-        drawBadge(ctx, slot, w, h, bg, fg) {
-            const u = Math.min(h, w / 3.2);
-            const bs = u * 0.26;
-            ctx.fillStyle = bg;
-            roundRect(ctx, u * 0.06, u * 0.08, bs * 1.35, bs, bs * 0.3);
-            ctx.fill();
-            ctx.fillStyle = fg;
-            fitText(ctx, String(slot), u * 0.06 + bs * 0.675, u * 0.08 + bs / 2, bs * 1.2, bs * 0.7, 'Montserrat', 800);
-        }
-
-        drawPlaceholder(slot) {
-            const { w, h } = this.texSize;
-            const t = new B.DynamicTexture('ph' + slot, { width: w, height: h }, this.scene, true);
+        /** Latar kotak: warna polos atau gambar (cover, dipotong tengah) dengan sudut membulat. */
+        drawBoxTexture(img) {
+            const { w, h, perUnit } = this.texSize;
+            const k = this.opsi.kotak;
+            const t = this.boxTex || new B.DynamicTexture('boxTex', { width: w, height: h }, this.scene, true);
             const c = t.getContext();
-            const pal = this.opsi.palet;
-            this.drawCardBase(c, w, h, pal.card, null);
-            c.globalAlpha = 0.35;
-            c.fillStyle = pal.cardText;
-            fitText(c, this.opsi.placeholder || '?', w / 2, h / 2, w * 0.8, Math.min(h, w / 3.2) * 0.62, this.opsi.fontNama, 800);
-            c.globalAlpha = 1;
-            this.drawBadge(c, slot, w, h, pal.accent, '#ffffff');
+            c.clearRect(0, 0, w, h);
+            c.save();
+            roundRect(c, 0, 0, w, h, k.radius * perUnit);
+            c.clip();
+            c.fillStyle = k.warna;
+            c.fillRect(0, 0, w, h);
+            if (img && img.naturalWidth) {
+                const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+                const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+                c.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+            }
+            c.restore();
             t.hasAlpha = true;
             t.update();
             return t;
         }
 
-        drawWinner(card, winner) {
+        /** Muat gambar latar kotak (berkas lokal) lalu gambar ulang tekstur; gagal → tetap polos. */
+        loadBoxImage() {
+            const url = this.opsi.kotak.gambarUrl;
+            if (!url) return;
+            const tex = this.boxTex;
+            const img = new Image();
+            img.onload = () => { if (this.boxTex === tex) this.drawBoxTexture(img); };
+            img.onerror = () => console.warn('Gambar kotak tidak dapat dimuat:', url);
+            img.src = url;
+        }
+
+        /** Teks satu baris di tengah, hampir selebar kotak (tanpa nomor & teks kedua, R-07). */
+        drawLabelText(ctx, text, w, h, color, alpha = 1) {
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            // Tinggi huruf dibatasi juga oleh lebar: kotak tinggi (portrait/sedikit pemenang) tidak membuat nama raksasa
+            fitText(ctx, String(text), w / 2, h / 2, w * 0.88, Math.min(h * 0.44, w * 0.13), this.opsi.fontNama, 800);
+            ctx.globalAlpha = 1;
+        }
+
+        drawPlaceholder() {
             const { w, h } = this.texSize;
-            const t = new B.DynamicTexture('win' + card.index, { width: w, height: h }, this.scene, true);
+            const t = new B.DynamicTexture('ph', { width: w, height: h }, this.scene, true);
             const c = t.getContext();
-            const pal = this.opsi.palet;
-            this.drawCardBase(c, w, h, pal.winner, pal.gold);
-            c.fillStyle = pal.winnerText;
-            const main = String(winner.display || winner.nama || '');
-            const sub = winner.sub || '';
-            // Area teks di kanan badge nomor agar tidak bertumpuk
-            const u = Math.min(h, w / 3.2);
-            const left = u * 0.06 + u * 0.26 * 1.35 + u * 0.06;
-            const cx = (left + (w - left * 0.6)) / 2;
-            const maxW = w - left - left * 0.6;
-            if (sub) {
-                fitText(c, main, cx, h * 0.44, maxW, h * 0.36, this.opsi.fontNama, 800);
-                c.globalAlpha = 0.75;
-                fitText(c, sub, cx, h * 0.77, maxW * 0.85, Math.min(h * 0.15, u * 0.2), 'Inter', 600);
-                c.globalAlpha = 1;
-            } else {
-                fitText(c, main, cx, h * 0.52, maxW, h * 0.42, this.opsi.fontNama, 800);
-            }
-            this.drawBadge(c, winner.urutan || card.slot, w, h, pal.winnerText, pal.winner[0]);
+            c.clearRect(0, 0, w, h);
+            this.drawLabelText(c, this.opsi.placeholder || '?', w, h, this.opsi.kotak.warnaTeks, 0.35);
             t.hasAlpha = true;
             t.update();
-            this.disposables.push(t);
             return t;
         }
 
-        /** Atlas nama acak untuk reel (beberapa atlas agar bervariasi). */
+        /**
+         * Gambar nama pemenang ke tekstur. shine (0…1) = posisi sapuan cahaya
+         * yang hanya mengenai piksel teks (source-atop); null = tanpa sapuan.
+         */
+        drawWinnerText(t, text, shine = null) {
+            const { w, h } = this.texSize;
+            const c = t.getContext();
+            c.clearRect(0, 0, w, h);
+            this.drawLabelText(c, text, w, h, this.opsi.kotak.warnaPemenang);
+            if (shine !== null) {
+                const x = -w * 0.3 + shine * w * 1.6;
+                const g = c.createLinearGradient(x - w * 0.12, 0, x + w * 0.12, h);
+                g.addColorStop(0, 'rgba(255,255,255,0)');
+                g.addColorStop(0.5, 'rgba(255,255,255,0.9)');
+                g.addColorStop(1, 'rgba(255,255,255,0)');
+                c.save();
+                c.globalCompositeOperation = 'source-atop';
+                c.fillStyle = g;
+                c.fillRect(0, 0, w, h);
+                c.restore();
+            }
+            t.update();
+        }
+
+        /** Atlas nama acak (teks saja, latar transparan) untuk fase mengacak. */
         buildReelAtlases(names) {
-            (this.atlasMats || []).forEach(m => { m.emissiveTexture && m.emissiveTexture.dispose(); m.dispose(); });
+            this.atlasMats.forEach(m => { m.emissiveTexture && m.emissiveTexture.dispose(); m.dispose(); });
             this.atlasMats = [];
             if (!names || !names.length) names = ['???'];
 
             const w = Math.min(1024, this.texSize.w);
-            const rowH = Math.round(w / this.cardAspect);
+            const rowH = Math.max(16, Math.round(w / this.cardAspect));
             const rows = Math.max(4, Math.min(16, Math.floor(4096 / rowH)));
-            const pal = this.opsi.palet;
             const atlasCount = Math.min(4, Math.max(1, Math.ceil(names.length / rows)));
 
             for (let a = 0; a < atlasCount; a++) {
                 const t = new B.DynamicTexture('atlas' + a, { width: w, height: rowH * rows }, this.scene, true);
-                t.wrapV = B.Texture.WRAP_ADDRESSMODE;
                 const c = t.getContext();
+                c.clearRect(0, 0, w, rowH * rows);
                 for (let r = 0; r < rows; r++) {
-                    const name = names[(a * rows + r) % names.length];
                     c.save();
                     c.translate(0, r * rowH);
-                    this.drawCardBase(c, w, rowH, pal.card, null);
-                    c.fillStyle = pal.cardText;
-                    fitText(c, String(name), w / 2, rowH / 2, w * 0.7, rowH * 0.36, this.opsi.fontNama, 800);
+                    this.drawLabelText(c, names[(a * rows + r) % names.length], w, rowH, this.opsi.kotak.warnaTeks);
                     c.restore();
                 }
                 t.hasAlpha = true;
                 t.update();
                 const m = this.unlitMaterial('atlasMat' + a, t);
+                this.disposables.pop(); // dibuang lewat atlasMats
+                m.alpha = 0.9;          // sedikit transparan = terasa "mengacak"
                 this.atlasMats.push(m);
             }
             this.reelRows = rows;
-            this.cards.forEach((card, i) => {
-                card.reel.material = this.atlasMats[i % this.atlasMats.length];
-                card.reelRows = rows;
-                this.updateReelUV(card);
-            });
         }
 
-        updateReelUV(card) {
-            const n = card.reelRows;
-            const o = card.reelOffset % n;
-            const top = 1 - o / n;
-            const bottom = top - 1 / n;
+        /** UV label: baris `row` dari atlas berisi `rows` baris, atau seluruh tekstur (row < 0). */
+        setLabelUV(card, row, rows) {
+            let top = 1, bottom = 0;
+            if (row >= 0) {
+                top = 1 - row / rows;
+                bottom = top - 1 / rows;
+            }
             // Urutan verteks CreatePlane: kiri-bawah, kanan-bawah, kanan-atas, kiri-atas
-            card.reel.updateVerticesData(B.VertexBuffer.UVKind, [0, bottom, 1, bottom, 1, top, 0, top]);
+            card.label.updateVerticesData(B.VertexBuffer.UVKind, [0, bottom, 1, bottom, 1, top, 0, top]);
         }
 
-        introCards() {
+        /** Ganti nama di kotak yang sedang mengacak — melompat, bukan bergulir (R-09). */
+        lompatNama(card) {
+            const mats = this.atlasMats;
+            if (!mats.length) return;
+            const total = mats.length * this.reelRows;
+            let idx = Math.floor(Math.random() * total);
+            if (total > 1 && idx === card.row) idx = (idx + 1) % total;
+            card.row = idx;
+            const mat = mats[Math.floor(idx / this.reelRows)];
+            if (card.label.material !== mat) card.label.material = mat;
+            this.setLabelUV(card, idx % this.reelRows, this.reelRows);
+        }
+
+        /** Kotak muncul dengan fade (tanpa rotasi/gerak, R-08). */
+        tampilkanKotak(durasi = 0.5) {
             const gsap = global.gsap;
-            this.cards.forEach((card, i) => {
-                const n = card.node;
-                n.position.z = 6;
-                n.rotation.x = -1.2;
-                n.scaling.setAll(0.4);
-                if (gsap) {
-                    const d = i * 0.04;
-                    gsap.to(n.position, { z: 0, duration: 0.9, delay: d, ease: 'back.out(1.4)' });
-                    gsap.to(n.rotation, { x: 0, duration: 0.9, delay: d, ease: 'power3.out' });
-                    gsap.to(n.scaling, { x: 1, y: 1, z: 1, duration: 0.9, delay: d, ease: 'back.out(1.6)' });
-                } else {
-                    n.position.z = 0; n.rotation.x = 0; n.scaling.setAll(1);
-                }
-            });
+            const mats = [this.boxMat, this.placeholderMat];
+            if (!gsap || durasi <= 0) { mats.forEach(m => { m.alpha = 1; }); return; }
+            gsap.fromTo(mats, { alpha: 0 }, { alpha: 1, duration: durasi, ease: 'power1.out' });
         }
 
         // ------------------------------------------------------------------
-        // Alur: putar → buka
+        // Alur: acak → buka
         // ------------------------------------------------------------------
 
+        /** Semua kotak yang belum terbuka mulai mengacak nama (kotak tetap diam). */
         spinAll(names) {
             this.buildReelAtlases(names);
-            const gsap = global.gsap;
-            this.cards.forEach((card, i) => {
+            this.cards.forEach(card => {
                 if (card.state === 'revealed') return;
                 card.state = 'spinning';
-                card.front.setEnabled(false);
-                card.reel.setEnabled(true);
-                card.reelSpeed = 0;
-                const target = 9 + Math.random() * 5; // baris per detik
-                if (gsap) gsap.to(card, { reelSpeed: target, duration: 0.6, delay: i * 0.03, ease: 'power2.in' });
-                else card.reelSpeed = target;
+                card.swapIn = Math.random() * 0.08; // tidak serempak
+                this.lompatNama(card);
             });
         }
 
         /**
-         * Buka satu kartu: reel melambat → kartu terbang mendekat & flip.
-         * @returns {Promise<void>}
+         * Buka satu kotak. Pada frame yang sama: pergantian nama berhenti, label
+         * diganti nama pemenang, dan opts.onStop() dipanggil (mis. hentikan suara
+         * putaran, R-14). Efek hanya pada teks (R-10), tanpa flip.
+         * @returns {Promise<void>} selesai setelah efek teks
          */
         reveal(index, winner, opts = {}) {
             const card = this.cards[index];
             if (!card || card.state === 'revealed') return Promise.resolve();
-            const gsap = global.gsap;
-            card.back.material = this.unlitMaterial('backMat' + index, this.drawWinner(card, winner));
-            card.back.setEnabled(true);
-            card.state = 'revealing';
 
-            const slow = opts.fast ? 0.35 : 0.9;
-            return new Promise(resolve => {
-                if (!gsap) {
-                    card.reel.setEnabled(false);
-                    card.node.rotation.y = Math.PI;
-                    card.state = 'revealed';
-                    this.burst(card);
-                    resolve();
-                    return;
-                }
-                const tl = gsap.timeline({ onComplete: () => { card.state = 'revealed'; resolve(); } });
-                tl.to(card, { reelSpeed: 0, duration: slow, ease: 'power3.out' })
-                  .to(card.node.position, { z: -1.6, duration: 0.35, ease: 'power2.out' }, '>-0.1')
-                  .to(card.node.rotation, { y: Math.PI, duration: 0.7, ease: 'back.inOut(1.3)' }, '<')
-                  .add(() => { card.reel.setEnabled(false); card.front.setEnabled(false); this.burst(card); opts.onFlip && opts.onFlip(); }, '-=0.35')
-                  .to(card.node.position, { z: 0, duration: 0.6, ease: 'elastic.out(1, 0.5)' })
-                  .fromTo(card.node.scaling, { x: 1.12, y: 1.12 }, { x: 1, y: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)' }, '<');
-                this.frameMat.emissiveColor = hexToColor3(this.opsi.palet.gold);
-            });
+            const { w, h } = this.texSize;
+            const tex = new B.DynamicTexture('win' + index, { width: w, height: h }, this.scene, true);
+            tex.hasAlpha = true;
+            const text = String(winner.display || winner.nama || '');
+            this.drawWinnerText(tex, text);
+            this.disposables.push(tex);
+            const mat = this.unlitMaterial('winMat' + index, tex);
+
+            card.state = 'revealed';
+            card.label.material = mat;
+            this.setLabelUV(card, -1);
+            if (opts.onStop) opts.onStop();
+
+            this.burst(card);
+            return this.efekTeks(card, mat, tex, text);
+        }
+
+        /** Efek teks pemenang (K-23): punch (bawaan), shine, fade — masing-masing + glow sesaat. */
+        efekTeks(card, mat, tex, text) {
+            const gsap = global.gsap;
+            const label = card.label;
+            if (!gsap) { mat.alpha = 1; return Promise.resolve(); }
+
+            const glow = label.metadata;
+            const tl = gsap.timeline({ paused: true });
+            if (this.opsi.efekTeks === 'fade') {
+                tl.fromTo(mat, { alpha: 0 }, { alpha: 1, duration: 0.6, ease: 'power1.out' })
+                  .fromTo(glow, { glow: 0.6 }, { glow: 0, duration: 1, ease: 'power2.out' }, 0);
+            } else if (this.opsi.efekTeks === 'shine') {
+                const sapu = { p: 0 };
+                tl.fromTo(mat, { alpha: 0 }, { alpha: 1, duration: 0.15 })
+                  .fromTo(glow, { glow: 1 }, { glow: 0, duration: 1.1, ease: 'power2.out' }, 0)
+                  .to(sapu, { p: 1, duration: 0.75, ease: 'power1.inOut', onUpdate: () => this.drawWinnerText(tex, text, sapu.p) }, 0.05)
+                  .add(() => this.drawWinnerText(tex, text));
+            } else { // punch
+                tl.fromTo(label.scaling, { x: 1.35, y: 1.35 }, { x: 1, y: 1, duration: 0.45, ease: 'back.out(2)' })
+                  .fromTo(mat, { alpha: 0 }, { alpha: 1, duration: 0.2 }, 0)
+                  .fromTo(glow, { glow: 1 }, { glow: 0, duration: 0.9, ease: 'power2.out' }, 0);
+            }
+            return new Promise(resolve => { tl.eventCallback('onComplete', resolve); tl.play(); });
+        }
+
+        /** Kotak kembali kosong (placeholder), mis. kuota yang tidak terisi. */
+        kosongkan(index) {
+            const card = this.cards[index];
+            if (!card) return;
+            if (global.gsap) global.gsap.killTweensOf([card.label.scaling, card.label.metadata]);
+            card.state = 'idle';
+            card.row = -1;
+            card.label.material = this.placeholderMat;
+            card.label.scaling.setAll(1);
+            card.label.metadata.glow = 0;
+            this.setLabelUV(card, -1);
         }
 
         resetCards() {
-            const gsap = global.gsap;
-            this.cards.forEach(card => {
-                gsap && gsap.killTweensOf([card, card.node.position, card.node.rotation, card.node.scaling]);
-                card.reelSpeed = 0;
-                card.state = 'idle';
-                card.reel.setEnabled(false);
-                card.back.setEnabled(false);
-                card.front.setEnabled(true);
-                card.node.rotation.set(0, 0, 0);
-                card.node.position.copyFrom(card.home);
-                card.node.scaling.setAll(1);
-            });
-            this.frameMat && (this.frameMat.emissiveColor = hexToColor3(this.opsi.palet.accent));
+            this.cards.forEach((card, i) => this.kosongkan(i));
         }
 
         clearCards() {
-            this.cards.forEach(c => c.node.dispose(false, true));
+            this.cards.forEach(c => {
+                if (global.gsap) global.gsap.killTweensOf([c.label.scaling, c.label.metadata]);
+                c.node.dispose(false, true);
+            });
             this.cards = [];
             this.disposables.forEach(d => { try { d.dispose(); } catch (e) { /* sudah dibuang */ } });
             this.disposables = [];
-            (this.atlasMats || []).forEach(m => { m.emissiveTexture && m.emissiveTexture.dispose(); m.dispose(); });
+            this.atlasMats.forEach(m => { m.emissiveTexture && m.emissiveTexture.dispose(); m.dispose(); });
             this.atlasMats = [];
+            this.boxTex = null;
         }
 
         // ------------------------------------------------------------------
         // Efek
         // ------------------------------------------------------------------
 
+        /** Percikan kecil dari tengah teks saat nama pemenang tampil. */
         burst(card) {
             if (this.opsi.efek === 'none') return;
             const pal = this.opsi.palet;
             const ps = new B.ParticleSystem('burst', 260, this.scene);
             ps.particleTexture = this.sparkleTex;
             ps.emitter = card.node.position.add(new B.Vector3(0, 0, -0.3));
-            ps.createBoxEmitter(new B.Vector3(-1, -0.6, -0.5), new B.Vector3(1, 1, 0.5), new B.Vector3(-card.w / 2, -card.h / 2, 0), new B.Vector3(card.w / 2, card.h / 2, 0));
-            ps.color1 = hexToColor4(pal.gold);
-            ps.color2 = hexToColor4(pal.accent2);
+            ps.createBoxEmitter(new B.Vector3(-1, -0.6, -0.5), new B.Vector3(1, 1, 0.5), new B.Vector3(-card.w * 0.35, -card.h * 0.2, 0), new B.Vector3(card.w * 0.35, card.h * 0.2, 0));
+            ps.color1 = hexToColor4(pal.emas);
+            ps.color2 = hexToColor4(pal.putih);
             ps.colorDead = new B.Color4(1, 1, 1, 0);
             ps.minSize = 0.04; ps.maxSize = 0.16;
             ps.minLifeTime = 0.5; ps.maxLifeTime = 1.3;
@@ -610,14 +626,12 @@
 
         firework(x, y) {
             const pal = this.opsi.palet;
-            const colors = pal.confetti;
             const ps = new B.ParticleSystem('fw', 600, this.scene);
             ps.particleTexture = this.sparkleTex;
             ps.emitter = this.toWorld(x, y, 2);
             ps.createSphereEmitter(0.1, 0);
-            const c = colors[Math.floor(Math.random() * colors.length)];
-            ps.color1 = hexToColor4(c);
-            ps.color2 = hexToColor4(pal.gold);
+            ps.color1 = hexToColor4(acak(pal.kembangApi));
+            ps.color2 = hexToColor4(pal.emas);
             ps.colorDead = new B.Color4(0, 0, 0, 0);
             ps.minSize = 0.05; ps.maxSize = 0.14;
             ps.minLifeTime = 0.9; ps.maxLifeTime = 1.8;
@@ -654,7 +668,6 @@
             mat.emissiveColor = B.Color3.White();
             mesh.material = mat;
             mesh.hasVertexAlpha = false;
-            this.glow.addExcludedMesh(mesh);
 
             const colors = this.opsi.palet.confetti.map(h => hexToColor4(h));
             const halfW = this.W / PX / 2 * 1.1, top = this.H / PX / 2;
@@ -702,18 +715,13 @@
             for (const r of this.rays || []) {
                 r.pivot.rotation.z = r.base + Math.sin(this.time * r.speed + r.phase) * 0.35;
             }
+            // Mengacak: tiap kotak berganti nama tiap 60–90 ms (interval acak per kotak)
             for (const card of this.cards) {
-                if (card.reelSpeed > 0.001 && card.reel.isEnabled()) {
-                    card.reelOffset += card.reelSpeed * dt;
-                    this.updateReelUV(card);
-                }
-                if (card.state === 'spinning') {
-                    card.wobble += dt * 3;
-                    card.node.rotation.x = Math.sin(card.wobble) * 0.06;
-                    card.node.rotation.y = Math.cos(card.wobble * 0.7) * 0.05;
-                } else if (card.state === 'revealed') {
-                    card.wobble += dt;
-                    card.node.position.z = Math.sin(card.wobble * 1.3) * 0.08;
+                if (card.state !== 'spinning') continue;
+                card.swapIn -= dt;
+                if (card.swapIn <= 0) {
+                    card.swapIn = 0.06 + Math.random() * 0.03;
+                    this.lompatNama(card);
                 }
             }
             if (this.sps) {

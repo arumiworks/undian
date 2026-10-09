@@ -1,7 +1,7 @@
 /*!
  * Controller layar undian.
  *
- * Status: idle → (countdown) → spinning → revealing → done
+ * Status: idle → starting → (countdown) → spinning → drawing → revealing → done
  *  - Mulai   : POST /undian/start  → token + sampel nama untuk animasi
  *  - Buka 1  : POST /undian/stop (mode=one) sekali → semua pemenang
  *              ditentukan server, layar membuka satu per satu tiap tombol S
@@ -11,8 +11,12 @@
  *    disiarkan oleh UndianService; layar ini menambah POST /undian/tayang
  *    (aksi=siap saat dibuka, aksi=buka tiap pemenang dibuka satu per satu).
  *
+ * Panggung hanya berisi hadiah + kotak nama; status ("Pemenang 2 dari 5")
+ * tampil di panel operator (#opStatus, disembunyikan bersama panel dengan H).
+ *
  * Mode pratinjau (?preview=1): tanpa panel & API, menampilkan demo dan
- * menerima konfigurasi baru via postMessage dari halaman persiapan.
+ * menerima konfigurasi baru via postMessage dari halaman persiapan/preset;
+ * hasil tata letak dikirim balik (`undian:tata-letak`) untuk saran ukuran.
  */
 (function () {
     'use strict';
@@ -21,7 +25,8 @@
     const $ = id => document.getElementById(id);
     const stageEl = $('stage');
 
-    let opsi = UndianTema.opsi(CFG.preset.config);
+    const bacaOpsi = config => UndianOpsi.baca(config, { base: CFG.base });
+    let opsi = bacaOpsi(CFG.preset.config);
     let stage, scene;
     let state = 'idle';
     let token = null;
@@ -29,6 +34,7 @@
     let revealed = 0;
     let soundOn = opsi.suara;
     let tickTimer = null;
+    let tickResumeTimer = null;
     const DEMO_NAMES = ['Budi Santoso', 'Siti Rahayu', 'Agus Pratama', 'Dewi Lestari', 'Rina Kusuma', 'Joko Nugroho', 'Ani Wijaya', 'Eko Saputra', 'Putri Halim', 'Rudi Setiawan', 'Maya Utami', 'Fajar Hidayat', 'Indah Purnama', 'Yoga Siregar', 'Sari Gunawan', 'Dimas Prakoso'];
 
     function deepMerge(target, src) {
@@ -57,16 +63,38 @@
     }
     function stopTicks() { clearInterval(tickTimer); tickTimer = null; }
 
+    /**
+     * Hentikan suara putaran SEKETIKA (R-14): tick berulang + suara start.
+     * Dipanggil pada frame yang sama dengan berhentinya pergantian nama
+     * (scene.reveal → onStop), saat batal (Esc) dan saat tab ditutup.
+     * Tidak menunggu berkas audio apa pun.
+     */
+    function hentikanSuaraPutaran() {
+        stopTicks();
+        clearTimeout(tickResumeTimer);
+        tickResumeTimer = null;
+        if (sounds.tick) sounds.tick.stop();
+        if (sounds.start) sounds.start.stop();
+    }
+
+    /** Mode 1-1 (K-24): tick berbunyi lagi untuk kotak yang masih mengacak setelah suara reveal (±0,6 s). */
+    function lanjutkanTickNanti() {
+        clearTimeout(tickResumeTimer);
+        tickResumeTimer = setTimeout(() => {
+            tickResumeTimer = null;
+            if (state === 'revealing' && scene.cards.some(c => c.state === 'spinning')) startTicks();
+        }, 600);
+    }
+
     // ------------------------------------------------------------------
     // Tata letak panggung
     // ------------------------------------------------------------------
-    function applyTheme() {
-        const pal = opsi.palet;
-        stageEl.style.setProperty('--gold', pal.gold);
-        stageEl.style.setProperty('--accent', pal.accent);
+    function applyStage() {
+        stageEl.style.setProperty('--gold', opsi.palet.emas);
         stageEl.style.setProperty('--title-font', `"${opsi.fontJudul}"`);
-        stageEl.style.background = pal.bg[2];
-        document.querySelector('.prize-image') && (document.querySelector('.prize-image').style.display = opsi.tampilGambar ? '' : 'none');
+        stageEl.style.background = opsi.palet.bg[2];
+        const img = document.querySelector('.prize-image');
+        if (img) img.style.display = opsi.tampilGambar ? '' : 'none';
     }
 
     function cardArea() {
@@ -81,7 +109,7 @@
 
         const box = stage.contentBox();
         const gapTop = Math.round(spec.baseHeight * 0.025);
-        const footer = Math.round(spec.baseHeight * 0.06);
+        const footer = Math.round(spec.baseHeight * 0.04);
         return { x: box.x, y: box.y + headerH + gapTop, width: box.width, height: box.height - headerH - gapTop - footer };
     }
 
@@ -90,7 +118,11 @@
         return Math.max(1, CFG.hadiah.sisa);
     }
 
-    function setStatus(text) { $('stageStatus').textContent = text || ''; }
+    /** Status untuk operator saja (panel), tidak tampil di panggung (R-06). */
+    function setStatus(text) {
+        const el = $('opStatus');
+        if (el) el.textContent = text || '';
+    }
 
     function toast(msg, type = 'info', ms = 4000) {
         const t = $('toast');
@@ -113,11 +145,22 @@
     // Bangun scene
     // ------------------------------------------------------------------
     function build() {
-        applyTheme();
+        applyStage();
         if (scene) scene.dispose();
         scene = new UndianScene3D($('scene3d'), stage, opsi);
-        scene.buildCards(slotCount(), cardArea());
+        const layout = scene.buildCards(slotCount(), cardArea());
         window.undianScene = scene; // untuk diagnosa via console
+        laporTataLetak(layout);
+    }
+
+    /** Pratinjau di iframe: kirim ukuran kotak sebenarnya ke kontrol tampilan (saran ukuran gambar, peringatan skala). */
+    function laporTataLetak(l) {
+        if (!CFG.preview || window.parent === window) return;
+        window.parent.postMessage({
+            type: 'undian:tata-letak',
+            boxW: l.boxW, boxH: l.boxH, cols: l.cols, rows: l.rows,
+            skala: Math.round(l.skala * 1000) / 1000, mode: opsi.tataLetak.mode,
+        }, location.origin);
     }
 
     async function boot() {
@@ -141,7 +184,7 @@
             window.addEventListener('message', e => {
                 if (e.origin !== location.origin || !e.data || e.data.type !== 'undian:tampilan') return;
                 CFG.preset.config = deepMerge(CFG.preset.config || {}, e.data.override || {});
-                opsi = UndianTema.opsi(CFG.preset.config);
+                opsi = bacaOpsi(CFG.preset.config);
                 demoRun++;
                 build();
                 runDemo();
@@ -160,18 +203,26 @@
     // Demo pratinjau
     // ------------------------------------------------------------------
     let demoRun = 0;
+    function demoTeks(i) {
+        const nama = DEMO_NAMES[i % DEMO_NAMES.length];
+        const kupon = 'KUPON-' + String(1001 + i);
+        return opsi.formatTampil === 'kupon' ? kupon : opsi.formatTampil === 'both' ? `${nama} (${kupon})` : nama;
+    }
+
     async function runDemo() {
         const run = ++demoRun;
         const wait = ms => new Promise(r => setTimeout(r, ms));
+        const nama = DEMO_NAMES.map((_, i) => demoTeks(i));
         while (run === demoRun) {
-            setStatus('Pratinjau');
-            await wait(1200);
+            await wait(1000);
             if (run !== demoRun) return;
-            scene.spinAll(DEMO_NAMES);
-            await wait(2200);
+            await countdown(() => run !== demoRun);
+            if (run !== demoRun) return;
+            scene.spinAll(nama);
+            await wait(2000);
             for (let i = 0; i < scene.cards.length && run === demoRun; i++) {
-                scene.reveal(i, { display: DEMO_NAMES[i % DEMO_NAMES.length], sub: opsi.formatTampil === 'nama' ? '' : 'KUPON-' + String(1000 + i), urutan: i + 1 }, { fast: true });
-                await wait(Math.min(250, 1800 / scene.cards.length));
+                scene.reveal(i, { display: nama[i % nama.length] });
+                await wait(Math.min(300, 1800 / scene.cards.length));
             }
             if (run !== demoRun) return;
             await wait(900);
@@ -213,17 +264,33 @@
     // ------------------------------------------------------------------
     // Alur undian
     // ------------------------------------------------------------------
-    function countdown() {
+
+    /**
+     * Hitung mundur 3-2-1 (R-15): lapisan gelap + blur memudar masuk, angka
+     * beranimasi, lalu lapisan memudar keluar — promise selesai saat lapisan
+     * mulai memudar sehingga tahap acak dimulai tanpa jeda.
+     * @param {() => boolean} [batal] untuk demo pratinjau yang dihentikan
+     */
+    function countdown(batal) {
         if (!opsi.countdown || !window.gsap) return Promise.resolve();
         const el = $('countdown');
+        const num = $('countdownNum');
+        gsap.killTweensOf([el, num]);
         el.hidden = false;
         return new Promise(resolve => {
-            const tl = gsap.timeline({ onComplete: () => { el.hidden = true; resolve(); } });
+            const tl = gsap.timeline();
+            tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power1.out' });
             ['3', '2', '1'].forEach(n => {
-                tl.add(() => { el.textContent = n; play('tick'); })
-                  .fromTo(el, { scale: 2.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(2)' })
-                  .to(el, { scale: 0.6, opacity: 0, duration: 0.4, ease: 'power2.in' }, '+=0.15');
+                tl.add(() => {
+                    if (batal && batal()) { tl.kill(); el.hidden = true; resolve(); return; }
+                    num.textContent = n;
+                    play('tick');
+                })
+                  .fromTo(num, { scale: 2.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(2)' })
+                  .to(num, { scale: 0.6, opacity: 0, duration: 0.4, ease: 'power2.in' }, '+=0.15');
             });
+            tl.add(resolve)
+              .to(el, { opacity: 0, duration: 0.25, ease: 'power1.in', onComplete: () => { el.hidden = true; } });
         });
     }
 
@@ -257,12 +324,8 @@
         try {
             const res = await api('/stop', { token, mode });
             if (!res.success) throw new Error(res.message || 'Gagal menentukan pemenang');
-            winners = res.winners.map(w => ({
-                display: w.display,
-                sub: opsi.formatTampil === 'nama' && w.kupon ? w.kupon : (w.display !== w.nama ? w.nama : ''),
-                urutan: w.urutan,
-                slot: w.slot,
-            }));
+            // Satu baris teks sesuai format tampil (R-07) — tanpa nomor & teks kedua
+            winners = res.winners.map(w => ({ display: w.display, urutan: w.urutan, slot: w.slot }));
             CFG.hadiah.sisa = res.summary ? res.summary.sisa_kuota : 0;
             $('opSisa') && ($('opSisa').textContent = CFG.hadiah.sisa);
             state = 'revealing';
@@ -280,10 +343,17 @@
         if (!(await fetchWinners('one'))) return;
         if (revealed >= winners.length) return;
         const i = revealed++;
+        const sisa = revealed < winners.length;
         siarkan({ aksi: 'buka', dibuka: revealed });
         updateButtons();
         setStatus(`Pemenang ${i + 1} dari ${winners.length}`);
-        await scene.reveal(i, winners[i], { onFlip: () => play('reveal') });
+        await scene.reveal(i, winners[i], {
+            onStop: () => {
+                hentikanSuaraPutaran();
+                play('reveal');
+                if (sisa) lanjutkanTickNanti();
+            },
+        });
         if (revealed >= winners.length) finish();
         else updateButtons();
     }
@@ -295,30 +365,26 @@
         revealed = winners.length;
         siarkan({ aksi: 'buka', dibuka: revealed }); // mode=all: server sudah mencatat semua dibuka (diabaikan)
         updateButtons();
-        setStatus('Selamat kepada para pemenang!');
+        setStatus('Membuka semua pemenang…');
         const step = Math.max(40, Math.min(opsi.jedaBuka, 2400 / Math.max(1, winners.length - start)));
         const jobs = [];
         for (let i = start; i < winners.length; i++) {
-            jobs.push(new Promise(r => setTimeout(() => scene.reveal(i, winners[i], { fast: true, onFlip: () => play('reveal') }).then(r), (i - start) * step)));
+            // Suara putaran berhenti pada frame kotak pertama berhenti
+            jobs.push(new Promise(r => setTimeout(() => scene.reveal(i, winners[i], { onStop: () => { hentikanSuaraPutaran(); play('reveal'); } }).then(r), (i - start) * step)));
         }
         await Promise.all(jobs);
         finish();
     }
 
     function finish() {
-        stopTicks();
+        hentikanSuaraPutaran();
         state = 'done';
-        // Kartu yang tidak terisi (peserta eligible < kuota) dikembalikan
-        for (let i = winners.length; i < scene.cards.length; i++) {
-            scene.cards[i].reelSpeed = 0;
-            scene.cards[i].reel.setEnabled(false);
-            scene.cards[i].front.setEnabled(true);
-            scene.cards[i].state = 'idle';
-        }
+        // Kotak yang tidak terisi (peserta eligible < kuota) dikembalikan kosong
+        for (let i = winners.length; i < scene.cards.length; i++) scene.kosongkan(i);
         play('win');
         setTimeout(() => play('fanfare'), 600);
         scene.celebrate();
-        setStatus(`Selamat kepada ${winners.length} pemenang ${CFG.hadiah.nama}!`);
+        setStatus(`Selesai — ${winners.length} pemenang ${CFG.hadiah.nama}`);
         if (winners.length < scene.cards.length) {
             toast(`Hanya ${winners.length} peserta yang memenuhi syarat dari ${scene.cards.length} kuota.`, 'error', 8000);
         }
@@ -328,7 +394,7 @@
 
     async function cancel() {
         if (state !== 'spinning' || winners) return;
-        stopTicks();
+        hentikanSuaraPutaran();
         try { await api('/release-lock', { token }); } catch (e) { /* abaikan */ }
         token = null;
         state = 'idle';
@@ -403,6 +469,7 @@
         // Lepas kunci bila tab ditutup saat putaran berjalan (belum ada pemenang)
         window.addEventListener('beforeunload', e => {
             if (state === 'spinning' && token && !winners) {
+                hentikanSuaraPutaran();
                 const fd = new FormData();
                 fd.append('token', token);
                 fd.append(CFG.csrf.name, CFG.csrf.hash);

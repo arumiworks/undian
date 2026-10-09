@@ -71,6 +71,11 @@ class UploadService
         'template_bg' => [
             'folder' => 'template_hadiah_bg', 'label' => 'Background', 'max_kb' => 51200, 'max_px' => 8000, 'lebar' => 1920, 'kualitas' => 85,
         ],
+        // Latar kotak nama layar undian (R-12) — dipilih di form Preset; path disimpan di config preset
+        // (`box.bgImage`), bukan di kolom tabel. Lebar 2400 px = 2× kotak terlebar yang lazim (tajam di 4K).
+        'kotak' => [
+            'folder' => 'kotak', 'label' => 'Gambar kotak', 'max_kb' => 5120, 'max_px' => 4000, 'lebar' => 2400, 'kualitas' => 90,
+        ],
         'avatar' => [
             'folder' => 'avatars', 'label' => 'Foto', 'max_kb' => 2048, 'max_px' => 4000, 'lebar' => 400, 'kualitas' => 90,
         ],

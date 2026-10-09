@@ -2,35 +2,82 @@
 /**
  * Kontrol opsi tampilan layar undian — dipakai undian/persiapan & preset/form.
  * Diisi & dibaca oleh public/assets/js/undian/opsi-tampilan.js (OpsiTampilan),
- * yang butuh assets/js/undian/tema.js. Nilai yang sah: PresetModel::OPSI_UI.
+ * yang butuh assets/js/undian/opsi-layar.js. Nilai yang sah: PresetModel::OPSI_UI.
+ * Ukuran kotak dalam unit panggung (sisi pendek layar = 1080), bukan piksel layar.
  */
+$rentang = static fn (string $id, int $min, int $max, int $step = 1): string => '<div class="flex items-center gap-2">'
+    . '<input type="range" id="' . $id . '" min="' . $min . '" max="' . $max . '" step="' . $step . '" class="min-w-0 flex-1 accent-primary">'
+    . '<input type="number" id="' . $id . 'Num" min="' . $min . '" max="' . $max . '" step="' . $step . '" class="form-control w-24" aria-label="Nilai">'
+    . '</div>';
 ?>
-<div>
-    <label for="optFormat" class="form-label">Format nama di kartu</label>
-    <select id="optFormat" class="form-select">
-        <option value="nama">Nama (kupon kecil di bawah)</option>
-        <option value="kupon">Nomor kupon</option>
-        <option value="both">Nama (kupon)</option>
-    </select>
-</div>
+<div id="opsiTampilan" data-upload="<?= esc(base_url('preset/upload-kotak'), 'attr') ?>" data-base="<?= esc(base_url(), 'attr') ?>">
 
-<div class="mt-4">
-    <span class="form-label">Tema warna</span>
-    <div class="mt-1 grid grid-cols-3 gap-2 sm:grid-cols-6" id="optTema"></div>
-</div>
-
-<div class="mt-4 grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+<div class="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+    <div><label for="optFormat" class="form-label">Teks di kotak</label>
+        <select id="optFormat" class="form-select">
+            <option value="nama">Nama</option>
+            <option value="kupon">Nomor kupon</option>
+            <option value="both">Nama (kupon)</option>
+        </select></div>
     <div><label for="optFont" class="form-label">Font nama</label>
         <select id="optFont" class="form-select"><option>Montserrat</option><option>Inter</option><option>Orbitron</option><option>Bebas Neue</option></select></div>
+    <div><label for="optTextEffect" class="form-label">Efek nama pemenang</label>
+        <select id="optTextEffect" class="form-select"><option value="punch">Membesar (punch)</option><option value="shine">Kilau (shine)</option><option value="fade">Muncul pelan (fade)</option></select></div>
     <div><label for="optEfek" class="form-label">Efek perayaan</label>
         <select id="optEfek" class="form-select"><option value="both">Confetti + kembang api</option><option value="confetti">Confetti 3D</option><option value="fireworks">Kembang api</option><option value="none">Tanpa efek</option></select></div>
-    <div><label for="optKolom" class="form-label">Kolom kartu</label>
-        <select id="optKolom" class="form-select"><option value="0">Otomatis (ikut rasio)</option><?php for ($i = 1; $i <= 12; $i++): ?><option value="<?= $i ?>"><?= $i ?> kolom</option><?php endfor; ?></select></div>
-    <div><label for="optAspect" class="form-label">Bentuk kartu <span id="lblAspect" class="text-slate-400"></span></label>
-        <input type="range" id="optAspect" min="1.6" max="5" step="0.1" value="3.2" class="mt-2 w-full accent-primary"></div>
 </div>
 
-<div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+<!-- Ukuran & jarak kotak (R-11) -->
+<div class="mt-5 border-t border-slate-200/60 pt-4">
+    <span class="form-label">Ukuran &amp; jarak kotak nama <span class="text-slate-400">— unit panggung (sisi pendek layar = 1080)</span></span>
+    <div class="mt-1 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
+        <label class="flex items-center gap-2"><input type="radio" name="optSizeMode" value="auto" class="form-check"> Otomatis (sebesar yang muat)</label>
+        <label class="flex items-center gap-2"><input type="radio" name="optSizeMode" value="manual" class="form-check"> Manual (lebar &amp; tinggi tetap)</label>
+    </div>
+    <div class="mt-3 grid gap-4 sm:grid-cols-2">
+        <div data-mode="auto"><label for="optAspect" class="form-label">Bentuk kotak <span id="lblAspect" class="text-slate-400"></span></label>
+            <input type="range" id="optAspect" min="1.6" max="5" step="0.1" class="mt-2 w-full accent-primary"></div>
+        <div data-mode="manual"><label for="optBoxW" class="form-label">Lebar kotak</label><?= $rentang('optBoxW', 120, 2400, 10) ?></div>
+        <div data-mode="manual"><label for="optBoxH" class="form-label">Tinggi kotak</label><?= $rentang('optBoxH', 40, 600, 5) ?></div>
+        <div><label for="optKolom" class="form-label">Kolom</label>
+            <select id="optKolom" class="form-select"><option value="0">Otomatis</option><?php for ($i = 1; $i <= 12; $i++): ?><option value="<?= $i ?>"><?= $i ?> kolom</option><?php endfor; ?></select></div>
+        <div><label for="optRadius" class="form-label">Sudut membulat</label><?= $rentang('optRadius', 0, 60) ?></div>
+        <div><label for="optGapX" class="form-label">Jarak mendatar</label><?= $rentang('optGapX', 0, 200) ?></div>
+        <div><label for="optGapY" class="form-label">Jarak menurun</label><?= $rentang('optGapY', 0, 200) ?></div>
+    </div>
+    <p id="infoSkala" class="form-help hidden text-pending"><i class="fas fa-triangle-exclamation"></i> <span></span></p>
+</div>
+
+<!-- Latar & warna kotak (R-12) -->
+<div class="mt-5 border-t border-slate-200/60 pt-4">
+    <span class="form-label">Latar kotak nama</span>
+    <div class="mt-1 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
+        <label class="flex items-center gap-2"><input type="radio" name="optBgType" value="polos" class="form-check"> Warna polos</label>
+        <label class="flex items-center gap-2"><input type="radio" name="optBgType" value="gambar" class="form-check"> Gambar</label>
+    </div>
+    <div class="mt-3 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+        <div data-latar="polos"><label for="optBgColor" class="form-label">Warna latar</label>
+            <input type="color" id="optBgColor" class="form-control h-10 p-1"></div>
+        <div><label for="optTextColor" class="form-label">Warna teks saat mengacak</label>
+            <input type="color" id="optTextColor" class="form-control h-10 p-1"></div>
+        <div><label for="optWinnerColor" class="form-label">Warna nama pemenang</label>
+            <input type="color" id="optWinnerColor" class="form-control h-10 p-1"></div>
+    </div>
+    <div data-latar="gambar" class="mt-3">
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-slate-100">
+                <img id="optKotakThumb" class="hidden h-full w-full object-cover" alt="Gambar latar kotak">
+                <i id="optKotakKosong" class="far fa-image text-slate-400"></i>
+            </div>
+            <input type="file" id="optKotakFile" accept="image/jpeg,image/png" class="hidden">
+            <button type="button" id="btnKotakPilih" class="btn btn-outline-secondary btn-sm"><i class="fas fa-upload"></i>Unggah gambar</button>
+            <button type="button" id="btnKotakHapus" class="btn btn-outline-danger btn-sm hidden"><i class="fas fa-trash"></i>Lepas gambar</button>
+        </div>
+        <p id="saranKotak" class="form-help"></p>
+    </div>
+</div>
+
+<div class="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t border-slate-200/60 pt-4 text-sm">
     <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" id="optCountdown" class="form-check" checked> Hitung mundur 3-2-1</label>
     <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" id="optSound" class="form-check" checked> Suara</label>
     <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" id="optRays" class="form-check" checked> Sinar panggung</label>
@@ -41,4 +88,7 @@
 <div class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
     <label class="flex items-center gap-2 text-slate-600">Intensitas efek <input type="range" id="optIntensity" min="0.3" max="1.5" step="0.1" value="1" class="min-w-0 flex-1 accent-primary"></label>
     <label class="flex items-center gap-2 text-slate-600">Volume suara <input type="range" id="optVolume" min="0" max="100" step="5" value="70" class="min-w-0 flex-1 accent-primary"><span id="lblVolume" class="w-10 text-right text-slate-400"></span></label>
+    <label class="flex items-center gap-2 text-slate-600">Redupkan latar <input type="range" id="optBgDim" min="0" max="80" step="5" value="30" class="min-w-0 flex-1 accent-primary"><span id="lblBgDim" class="w-10 text-right text-slate-400"></span></label>
+</div>
+
 </div>

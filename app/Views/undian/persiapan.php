@@ -199,7 +199,7 @@ $tempat = trim(($acara['tempat'] ?? '') . ', ' . ($acara['kota'] ?? ''), ', ');
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/undian/tema.js') ?>"></script>
+<script src="<?= base_url('assets/js/undian/opsi-layar.js') ?>"></script>
 <script src="<?= base_url('assets/js/undian/opsi-tampilan.js') ?>"></script>
 <script>
     window.PERSIAPAN = <?= json_encode([

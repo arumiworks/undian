@@ -10,47 +10,101 @@ use CodeIgniter\Test\CIUnitTestCase;
  */
 final class PresetConfigTest extends CIUnitTestCase
 {
+    /**
+     * @var list<string> berkas uploads/kotak/ buatan test
+     */
+    private array $berkas = [];
+
+    protected function tearDown(): void
+    {
+        foreach ($this->berkas as $path) {
+            @unlink(FCPATH . $path);
+        }
+        parent::tearDown();
+    }
+
     private function dasar(): array
     {
         return (new ReflectionClass(PresetModel::class))->newInstanceWithoutConstructor()->getDefaultConfig();
     }
 
+    /**
+     * Berkas gambar kotak tiruan di public/uploads/kotak/ (dihapus di tearDown).
+     */
+    private function berkasKotak(): string
+    {
+        $dir = FCPATH . 'uploads' . DIRECTORY_SEPARATOR . 'kotak';
+        if (! is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        $path = 'uploads/kotak/test' . bin2hex(random_bytes(6)) . '.png';
+        file_put_contents(FCPATH . $path, 'x');
+        $this->berkas[] = $path;
+
+        return $path;
+    }
+
     public function testNilaiSahDiterapkan(): void
     {
         $hasil = PresetModel::rapikanConfig([
-            'scene'      => ['theme' => 'gold', 'rays' => false, 'intensity' => 1.25],
+            'scene'      => ['rays' => false, 'intensity' => 1.25],
             'typography' => ['slotFont' => 'Orbitron', 'displayFormat' => 'kupon'],
-            'animation'  => ['particleEffect' => 'none', 'countdownEnabled' => false],
-            'layout'     => ['autoGrid' => false, 'gridCols' => '4', 'boxAspect' => 2.5],
+            'animation'  => ['particleEffect' => 'none', 'countdownEnabled' => false, 'textEffect' => 'shine'],
+            'layout'     => ['sizeMode' => 'manual', 'gridCols' => '4', 'boxAspect' => 2.5, 'boxW' => 720, 'boxH' => '160', 'gapX' => 0, 'gapY' => 40.4],
+            'box'        => ['bgType' => 'gambar', 'bgColor' => '#FFEEDD', 'textColor' => '#000000', 'winnerColor' => '#b45309', 'radius' => 0],
             'sound'      => ['enabled' => true, 'volume' => 35],
         ], $this->dasar());
 
-        $this->assertSame('gold', $hasil['scene']['theme']);
         $this->assertFalse($hasil['scene']['rays']);
         $this->assertSame(1.25, $hasil['scene']['intensity']);
         $this->assertSame('Orbitron', $hasil['typography']['slotFont']);
         $this->assertSame('kupon', $hasil['typography']['displayFormat']);
         $this->assertSame('none', $hasil['animation']['particleEffect']);
         $this->assertFalse($hasil['animation']['countdownEnabled']);
-        $this->assertFalse($hasil['layout']['autoGrid']);
+        $this->assertSame('shine', $hasil['animation']['textEffect']);
+        $this->assertSame('manual', $hasil['layout']['sizeMode']);
         $this->assertSame(4, $hasil['layout']['gridCols']);
         $this->assertSame(2.5, $hasil['layout']['boxAspect']);
+        $this->assertSame(720, $hasil['layout']['boxW']);
+        $this->assertSame(160, $hasil['layout']['boxH']);
+        $this->assertSame(0, $hasil['layout']['gapX']);
+        $this->assertSame(40, $hasil['layout']['gapY']);
+        $this->assertSame('gambar', $hasil['box']['bgType']);
+        $this->assertSame('#ffeedd', $hasil['box']['bgColor'], 'hex dinormalkan huruf kecil');
+        $this->assertSame('#000000', $hasil['box']['textColor']);
+        $this->assertSame(0, $hasil['box']['radius'], 'sudut persegi lewat preset (K-26)');
         $this->assertSame(35, $hasil['sound']['volume']);
         // Kunci yang tidak diatur UI tetap dari config dasar
         $this->assertSame('Bebas Neue', $hasil['typography']['titleFont']);
         $this->assertSame('epic', $hasil['sound']['bgMusic']);
     }
 
+    public function testBawaanKotakPolosDanUkuranOtomatis(): void
+    {
+        $dasar = $this->dasar();
+
+        $this->assertSame(['bgType' => 'polos', 'bgColor' => '#ffffff', 'bgImage' => '', 'textColor' => '#111827', 'winnerColor' => '#b45309', 'radius' => 12], $dasar['box']);
+        $this->assertSame('auto', $dasar['layout']['sizeMode']);
+        $this->assertSame(0, $dasar['layout']['gridCols']);
+        $this->assertSame([600, 140, 24, 24], [$dasar['layout']['boxW'], $dasar['layout']['boxH'], $dasar['layout']['gapX'], $dasar['layout']['gapY']]);
+        $this->assertSame('punch', $dasar['animation']['textEffect'], 'efek teks bawaan (K-23)');
+        $this->assertArrayNotHasKey('theme', $dasar['scene']);
+        $this->assertArrayNotHasKey('autoGrid', $dasar['layout']);
+        $this->assertArrayNotHasKey('scene.theme', PresetModel::OPSI_UI);
+        $this->assertArrayNotHasKey('layout.autoGrid', PresetModel::OPSI_UI);
+    }
+
     public function testNilaiTidakSahDanKunciAsingDiabaikan(): void
     {
         $dasar = $this->dasar();
         $hasil = PresetModel::rapikanConfig([
-            'scene'      => ['theme' => '<script>', 'stars' => 'ya', 'intensity' => 9],
+            'scene'      => ['theme' => 'gold', 'stars' => 'ya', 'intensity' => 9],
             'typography' => ['slotFont' => 'Comic Sans', 'displayFormat' => ['nama'], 'titleFont' => 'Papyrus'],
-            'layout'     => ['gridCols' => 40, 'boxAspect' => 'lebar'],
+            'layout'     => ['gridCols' => 40, 'boxAspect' => 'lebar', 'sizeMode' => 'besar', 'boxW' => 50, 'boxH' => 9000, 'gapX' => -1, 'gapY' => 'x'],
+            'box'        => ['bgType' => 'video', 'bgColor' => 'red', 'textColor' => '#12345', 'winnerColor' => '#gggggg', 'radius' => 99],
             'sound'      => ['volume' => -5],
             'jahat'      => ['x' => 1],
-            'animation'  => 'bukan-array',
+            'animation'  => ['textEffect' => 'flip'],
         ], $dasar);
 
         $this->assertSame($dasar, $hasil);
@@ -75,5 +129,67 @@ final class PresetConfigTest extends CIUnitTestCase
         // Pilihan baru tetap menimpa nilai lama di dasar
         $hasil = PresetModel::rapikanConfig(['typography' => ['displayFormat' => 'kupon']], $lama);
         $this->assertSame('kupon', $hasil['typography']['displayFormat']);
+    }
+
+    public function testGambarKotakHanyaDariFolderKotakYangAda(): void
+    {
+        $dasar = $this->dasar();
+        $ada   = $this->berkasKotak();
+
+        $sah = PresetModel::rapikanConfig(['box' => ['bgImage' => $ada]], $dasar);
+        $this->assertSame($ada, $sah['box']['bgImage']);
+
+        // URL absolut lama → path relatif
+        $sah = PresetModel::rapikanConfig(['box' => ['bgImage' => 'http://192.168.1.5/undian/public/' . $ada]], $dasar);
+        $this->assertSame($ada, $sah['box']['bgImage']);
+
+        // String kosong = lepas gambar
+        $kosong = PresetModel::rapikanConfig(['box' => ['bgImage' => '']], $sah);
+        $this->assertSame('', $kosong['box']['bgImage']);
+
+        foreach ([
+            'uploads/kotak/tidak-ada.png',          // berkas tidak ada
+            'uploads/hadiah/' . basename($ada),      // folder lain
+            'uploads/kotak/../hadiah/x.png',         // keluar folder
+            'uploads/kotak/' . basename($ada, '.png') . '.svg',
+            'https://contoh.com/kotak.png',          // URL luar (aturan domain 4)
+            ['uploads/kotak/a.png'],
+            123,
+        ] as $tidakSah) {
+            $hasil = PresetModel::rapikanConfig(['box' => ['bgImage' => $tidakSah]], $dasar);
+            $this->assertSame('', $hasil['box']['bgImage'], 'ditolak: ' . json_encode($tidakSah));
+        }
+    }
+
+    public function testKunciLamaDibuangDanAutoGridDigabung(): void
+    {
+        // Config preset lama (sebelum Batch R): tema warna + autoGrid
+        $lama = $this->dasar();
+        unset($lama['layout']['sizeMode']);
+        $lama['scene']['theme']     = 'galaxy';
+        $lama['layout']['autoGrid'] = true;
+        $lama['layout']['gridCols'] = 3;
+
+        $hasil = PresetModel::rapikanConfig([], $lama);
+        $this->assertArrayNotHasKey('theme', $hasil['scene'], 'scene.theme lama dibuang (R-13)');
+        $this->assertArrayNotHasKey('autoGrid', $hasil['layout']);
+        $this->assertSame(0, $hasil['layout']['gridCols'], 'autoGrid true → gridCols 0 (otomatis)');
+
+        $lama['layout']['autoGrid'] = false;
+        $this->assertSame(3, PresetModel::rapikanConfig([], $lama)['layout']['gridCols'], 'autoGrid false → kolom tetap');
+
+        // Input dari klien lama (tema + autoGrid) tetap aman
+        $hasil = PresetModel::rapikanConfig(['scene' => ['theme' => 'neon'], 'layout' => ['autoGrid' => false, 'gridCols' => 5]], $this->dasar());
+        $this->assertArrayNotHasKey('theme', $hasil['scene']);
+        $this->assertSame(5, $hasil['layout']['gridCols']);
+        $hasil = PresetModel::rapikanConfig(['layout' => ['autoGrid' => true, 'gridCols' => 5]], $this->dasar());
+        $this->assertSame(0, $hasil['layout']['gridCols']);
+    }
+
+    public function testGridColsNolBerartiOtomatis(): void
+    {
+        $hasil = PresetModel::rapikanConfig(['layout' => ['gridCols' => 0]], array_replace_recursive($this->dasar(), ['layout' => ['gridCols' => 6]]));
+        $this->assertSame(0, $hasil['layout']['gridCols']);
+        $this->assertSame(12, PresetModel::rapikanConfig(['layout' => ['gridCols' => 12]], $this->dasar())['layout']['gridCols']);
     }
 }

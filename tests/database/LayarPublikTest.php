@@ -252,7 +252,7 @@ final class LayarPublikTest extends CIUnitTestCase
         $s = $this->siaran($token);
         $this->assertCount(1, $s['pemenang']);
         $this->assertSame($stop['winners'][0]['display'], $s['pemenang'][0]['display']);
-        $this->assertSame($stop['winners'][0]['kupon'], $s['pemenang'][0]['sub']);
+        $this->assertSame('', $s['pemenang'][0]['sub'], 'layar operator tanpa teks kedua (R-07) → siaran juga tidak');
         $this->assertSame(1, $s['pemenang'][0]['slot']);
 
         // Progres tidak mundur & dibatasi jumlah pemenang
