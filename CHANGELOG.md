@@ -10,6 +10,16 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 ## [Belum dirilis]
 
 ### Ditambahkan
+- Pemenang berstatus dibatalkan bisa **dihapus permanen**: per baris, massal (bar aksi), dan "Hapus yang dibatalkan" (acara aktif,
+  mengikuti filter hadiah/ronde). Pemenang aktif ditolak; salinan data tersimpan di log audit (`HAPUS_PEMENANG_BATAL` /
+  `BULK_HAPUS_PEMENANG_BATAL`). (R-01)
+- Import peserta mengenali kolom dari judulnya (Nama/Kontak/Kupon); kolom lain diabaikan, sehingga template lama dan hasil export
+  peserta bisa diimpor. (R-02)
+- **Latar layar undian per acara** (form Acara → "Latar Layar": unggah, ganti, hapus, pratinjau sesuai rasio layar), ditimpa latar
+  per hadiah; layar publik ikut menampilkan latar dengan penggelap (opsi preset `scene.bgDim`, bawaan 30 %). (R-20 sebagian)
+- **Ukuran gambar latar yang disarankan** dari resolusi/ukuran videotron acara; unggahan dengan rasio berbeda > 3 % ditolak dengan
+  saran ukuran, gambar di bawah ukuran minimal diterima dengan peringatan; peringatan bila rasio acara diubah setelah latar
+  diunggah. (R-21)
 - **Layar publik read-only untuk layar kedua**: `/tayang/{token}` bisa dibuka tanpa login di monitor/laptop/videotron lain
   dan mengikuti undian (menunggu → siap → mengundi → pemenang/batal). URL bertoken acak per acara, diaktifkan/dibuat
   ulang/dinonaktifkan dari Persiapan Undian (audit `LAYAR_PUBLIK_*`). Pemenang hanya tampil setelah tersimpan dan dibuka
@@ -47,6 +57,12 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 - `CHANGELOG.md` ini.
 
 ### Diubah
+- Kode eksternal peserta tidak lagi dibuat, ditampilkan, dicari, atau diekspor; export pemenang & pra-pemenang menampilkan Kupon
+  Undian. Kolom DB `peserta.external_code` masih disimpan (K-21). Format tampil "Kode eksternal" dihapus — preset lama otomatis
+  memakai "Nama" (migrasi 000011). (R-02)
+- Uji layar: keterangan kalibrasi & pintasan F dihapus; layar penuh lewat F11 browser. (R-03)
+- Latar per hadiah memakai profil unggahan `latar` (tidak lagi diperkecil ke 1920 px; disimpan di `uploads/latar/`) dan divalidasi
+  terhadap layar acara aktif.
 - Build CSS panel admin pindah ke **Tailwind CSS 4.3.3** (`@tailwindcss/postcss`, Node 22+); konfigurasi di CSS
   (`resources/midone/src/css/tailwind/theme.css`), `tailwind.config.js` dihapus. Tampilan tidak berubah (diuji
   piksel). Kelas berganti nama di view: `shadow-sm`→`shadow-xs`, `shadow`→`shadow-sm`, `rounded-sm`→`rounded-xs`,
@@ -61,6 +77,9 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
   `PresetModel::rapikanConfig()` — hanya opsi UI yang sah (`PresetModel::OPSI_UI`); nama preset unik.
 
 ### Keamanan
+- **XSS tersimpan** dari nama peserta (mis. hasil import): modal verifikasi pemenang (daftar, per hadiah, per ronde) dan daftar
+  entri terbaru pra-pemenang memasukkan nama/hadiah/ronde/token mentah ke `innerHTML`, dan judul dialog `konfirmasi()`/`mintaTeks()`
+  dirender SweetAlert2 sebagai HTML. Kini di-escape (`escHtml()` global di `admin.js`, judul dialog lewat `titleText`).
 - Advisory dev `braces`/`micromatch`/`postcss-selector-parser` (build CSS) tertutup oleh migrasi Tailwind 4 —
   `npm audit` termasuk dev: 0 kerentanan.
 
@@ -70,6 +89,7 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
   yang tidak kosong dibackup ke `writable/backups/d02-tabel-lama-*.json`.
 
 ### Diperbaiki
+- Halaman Pemenang: jumlah "Menampilkan … dari N" kini menghitung semua baris terfilter (termasuk yang dibatalkan).
 - Migrasi D-05 gagal ("Duplicate entry") di MySQL 8.4 bila ada pra-pemenang kembar: self-join `<=>` untuk
   mencari baris kembar melewatkan sebagian baris di MySQL 8.4 — kini dicari di PHP dari data terurut.
 - Pra-pemenang kembar (termasuk dua permintaan bersamaan) ditolak dengan pesan rapi, bukan error database 1062.

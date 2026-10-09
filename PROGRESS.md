@@ -29,7 +29,7 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #15).
 | 6 — Pengamanan | ✅ selesai (PR #9) *(uji di Laragon ikut Tahap 1)* |
 | 7 — Optimasi kode & performa | ✅ selesai (PR #11) |
 | 8 — Testing, QA & dokumentasi | 🟡 otomatis selesai (PR #12), **sisa UAT di Laragon** — butuh pengguna |
-| R — Perubahan layar undian & data (Dokumen 5) | 📝 rencana — belum dikerjakan |
+| R — Perubahan layar undian & data (Dokumen 5) | 🟡 dikerjakan — R-A ✅, R-20 (data/admin) & R-21 ✅ (PR #17/#18); R-B…R-D berjalan |
 
 ---
 
@@ -228,16 +228,18 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 ---
 
-## Batch R — Perubahan layar undian & data (Dokumen 5) 📝
+## Batch R — Perubahan layar undian & data (Dokumen 5) 🟡
 
 Rencana lengkap, kondisi kode sekarang, dan kriteria terima per butir:
 [`docs/perombakan/05-RENCANA-PERUBAHAN-LAYAR.md`](docs/perombakan/05-RENCANA-PERUBAHAN-LAYAR.md).
-Keputusan K-19…K-27 (Dokumen 5 §8) perlu dikonfirmasi pengguna sebelum/selama pengerjaan.
+Keputusan K-19…K-27 (Dokumen 5 §8): dipakai **usulan bawaan** (dokumen: dipakai bila tidak ada jawaban lain) — 2026-10-09.
 
 **PR R-A — Data & admin**
-- [ ] R-01 Pemenang berstatus dibatalkan bisa dihapus (satuan, massal, "hapus semua yang dibatalkan") + audit salinan data
-- [ ] R-02 Kode eksternal peserta dihapus dari UI, import, export, pencarian & format tampil (kolom DB disimpan dulu, K-21)
-- [ ] R-03 Uji layar: keterangan "lingkaran harus bulat… Tekan F = fullscreen" dihapus
+- [x] R-01 Pemenang berstatus dibatalkan bisa dihapus (satuan, massal, "hapus semua yang dibatalkan") + audit salinan data (PR #18;
+      hapus permanen K-20, audit `HAPUS_PEMENANG_BATAL`/`BULK_HAPUS_PEMENANG_BATAL` berisi `salinan`; pemenang aktif ditolak)
+- [x] R-02 Kode eksternal peserta dihapus dari UI, import, export, pencarian & format tampil (kolom DB disimpan dulu, K-21) (PR #18;
+      import kini mengenali kolom dari judul — template lama & hasil export bisa diimpor; format `external` → `nama`, migrasi 000011)
+- [x] R-03 Uji layar: keterangan "lingkaran harus bulat… Tekan F = fullscreen" dihapus (PR #18; tombol F ikut dihapus, K-22)
 
 **PR R-B — Tampilan dasar layar**
 - [ ] R-04 Kotak jumlah pemenang di kanan atas dihapus
@@ -260,8 +262,13 @@ Keputusan K-19…K-27 (Dokumen 5 §8) perlu dikonfirmasi pengguna sebelum/selama
 - [ ] R-19 Gladi/preview undian di layar sebenarnya — pemenang tampil, tidak tersimpan, tanpa lock
 
 **PR R-D — Visual panggung**
-- [ ] R-20 Gambar latar layar per acara (+ latar per hadiah yang sudah bisa diunggah tetapi belum dipakai)
-- [ ] R-21 Ukuran gambar yang disarankan + validasi rasio terhadap layar acara
+- [ ] R-20 Gambar latar layar per acara (+ latar per hadiah yang sudah bisa diunggah tetapi belum dipakai) — *sebagian (PR #17):*
+      data/admin/layar publik selesai (migrasi 000012 `acara.bg_layar_url`, profil upload `latar`, unggah/hapus di form Acara,
+      K-19 hadiah → acara → gradien, `UNDIAN.latar` di layar operator, `latar` + `tampilan.redup` di layar publik, opsi `scene.bgDim`).
+      Sisa: render tekstur latar di `scene3d.js` + kontrol `scene.bgDim` (R-D visual)
+- [x] R-21 Ukuran gambar yang disarankan + validasi rasio terhadap layar acara (PR #17): `AcaraModel::ukuranLatarDisarankan()`,
+      aturan `rasio_layar` (> 3 % ditolak dengan saran ukuran, di bawah minimal → peringatan), cek di browser (`latar-layar.js`),
+      peringatan saat rasio acara diubah, saran ukuran gambar hadiah. Test: `LatarLayarTest`, `UkuranLatarTest`
 - [ ] R-22 Sinar panggung realistis: kepala lampu di tepi atas, sebagian terpotong
 - [ ] R-23 Kembang api & confetti lebih banyak dari kiri, kanan, atas, bawah
 - [ ] R-24 Bersihkan opsi lama (`external`, `scene.theme`) & perluas `PresetConfigTest`
@@ -314,6 +321,8 @@ Keputusan K-19…K-27 (Dokumen 5 §8) perlu dikonfirmasi pengguna sebelum/selama
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-09 | [#18](https://github.com/arumiforge/undian/pull/18) | Batch R PR R-A: hapus permanen pemenang batal (K-20), kode eksternal dihapus dari UI/import/export/format tampil (K-21, migrasi 000011, import mengenali kolom dari judul), uji layar tanpa keterangan & tombol F (K-22); perbaikan XSS tersimpan (nama peserta di modal verifikasi & judul dialog) |
+| 2026-10-09 | [#17](https://github.com/arumiforge/undian/pull/17) | Batch R-D (server/admin): latar layar per acara/hadiah + ukuran disarankan & validasi rasio (R-20 sebagian, R-21) — migrasi 000012 |
 | 2026-10-08 | [#16](https://github.com/arumiforge/undian/pull/16) | Backlog: export PDF pemenang (dompdf 3) & kartu hasil PNG per hadiah; migrasi Tailwind CSS 4.3 (`npm audit` dev bersih, tampilan identik); layar publik read-only `/tayang/{token}` (migrasi 000010); perbaikan migrasi D-05 di MySQL 8.4; dokumen untuk PR #15 |
 | 2026-10-08 | [#15](https://github.com/arumiforge/undian/pull/15) | Backlog skema: hapus tabel/view/trigger lama (D-02/K-12), `verified_by` INT + FK admin & FK ronde (D-04), unique pra-pemenang (D-05), `admin.role` (D-06) — migrasi 000005–000008 |
 | 2026-10-08 | [#14](https://github.com/arumiforge/undian/pull/14) | Rencana Batch R: Dokumen 5 `05-RENCANA-PERUBAHAN-LAYAR.md` (R-01…R-24, keputusan K-19…K-27), checklist Batch R |
