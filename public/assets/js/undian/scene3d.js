@@ -374,9 +374,10 @@
             tanya.parent = node;
             tanya.position.z = t.z;
             tanya.material = this.tanyaMat;
-            tanya.metadata = { glow: 0, fase: Math.random(), skala: t.skala };
+            tanya.metadata = { fase: Math.random(), skala: t.skala };
             tanya.scaling.setAll(t.skala);
             tanya.isPickable = false;
+            this.glow.addExcludedMesh(tanya); // tanpa pass glow: hemat GPU di layar 3:1/4K
 
             return {
                 index: i, slot: i + 1, node, box, label, tanya, w, h,
@@ -472,7 +473,8 @@
 
         /**
          * Animasi "?" (dipanggil tiap frame): putaran penuh sumbu Y tiap ±4 s
-         * (ease in-out) + ayunan kecil, naik-turun & denyut skala halus, glow lembut.
+         * (ease in-out) + ayunan kecil, naik-turun & denyut skala halus. Tanpa glow
+         * (dikecualikan dari GlowLayer) agar tidak menambah pass render.
          * Hanya transformasi bidang `tanya` — kotaknya tetap diam (R-08).
          */
         animasiTanya() {
@@ -487,7 +489,6 @@
                 m.rotation.y = putar + Math.sin((t + md.fase * 5) * 1.3) * 0.22;
                 m.position.y = gelombang * card.h * 0.035;
                 m.scaling.setAll(md.skala * (1 + Math.sin((t + md.fase * 3) * 2.4) * 0.05));
-                md.glow = 0.18 + gelombang * 0.08;
             }
         }
 
@@ -682,6 +683,7 @@
         clearCards() {
             this.cards.forEach(c => {
                 if (global.gsap) global.gsap.killTweensOf([c.label.scaling, c.label.metadata]);
+                this.glow.removeExcludedMesh(c.tanya);
                 c.node.dispose(false, true);
             });
             this.cards = [];
