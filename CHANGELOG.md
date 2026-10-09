@@ -12,6 +12,8 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 **UAT di Laragon lulus 2026-10-09** — semua pemeriksaan `docs/UAT.md` OK; keputusan K-19…K-27 disetujui.
 
 ### Ditambahkan
+- FK `pemenang.dibatalkan_by → admin` (ON DELETE SET NULL) dan `pra_pemenang.ronde_id → ronde` (ON DELETE CASCADE); pra-pemenang
+  yang rondenya sudah tidak ada dibackup lalu dihapus (migrasi 000013).
 - Daftar periksa UAT `docs/UAT.md` (instal bersih, update dari versi lama, alur acara penuh, layar publik, export, sesi, keputusan K-19…K-27).
 - **Alur layar undian baru** (R-16): intro (gambar & nama hadiah besar di tengah) → siap (judul ke kiri atas, kotak kosong berisi
   "?" 3D beranimasi, R-17) → hitung mundur 3-2-1 → acak → buka → rayakan; `R` undi lagi. Opsi preset "Tampilkan intro hadiah".
@@ -105,6 +107,8 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
   `npm audit` termasuk dev: 0 kerentanan.
 
 ### Dihapus
+- Kolom `peserta.external_code` (tidak dipakai sejak R-02; K-21). Nilai lama yang tidak kosong disimpan ke
+  `writable/backups/k21-external-code-*.json` sebelum dihapus (selain backup `update.bat`). Migrasi 000013.
 - Profil unggahan lama `hadiah_bg` (latar hadiah memakai profil `latar`); `undian:reset --uploads` ikut mengosongkan
   `uploads/latar` & `uploads/kotak` (R-24).
 - Pilihan **tema warna** layar undian (`scene.theme`, `tema.js`); preset lama tetap terbaca (nilai tema diabaikan, `autoGrid` →

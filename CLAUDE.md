@@ -33,7 +33,7 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `app/Helpers/acara_helper.php` | `acara_aktif()`, `acara_aktif_id()`, `set_acara_aktif()`, `pastikan_acara_aktif()`, `filter_acara($builder)` |
 | `app/Helpers/upload_helper.php` | `upload_url($path)` — URL lengkap berkas unggahan dari nilai DB (autoload bersama `acara`) |
 | `app/Commands/` | `undian:install`, `admin:password`, `undian:reset`, `undian:backup`, `undian:fix-urls` |
-| `app/Database/Migrations/` | 11 migrasi idempoten (base tables, acara, pembatalan pemenang + index, URL upload relatif, hapus tabel lama D-02, `verified_by`/FK ronde, unique pra-pemenang, `admin.role`, layar publik 000010, format tampil tanpa kode eksternal 000011, latar layar 000012); migrasi baru memakai trait `App\Database\InfoSkema` |
+| `app/Database/Migrations/` | 12 migrasi idempoten (base tables, acara, pembatalan pemenang + index, URL upload relatif, hapus tabel lama D-02, `verified_by`/FK ronde, unique pra-pemenang, `admin.role`, layar publik 000010, format tampil tanpa kode eksternal 000011, latar layar 000012, pembersihan skema K-21 000013); migrasi baru memakai trait `App\Database\InfoSkema` |
 | `app/Services/SiaranService.php` | siaran layar publik (`service('siaran')`): token `acara.token_layar`, status `undian_siaran` (menunggu/siap/mengundi/pemenang/batal), `payload()`, `configTampilan()` (opsi tampilan dinormalkan di server); diperbarui `UndianService` (start, draw **setelah commit**, cancel, `lepasKunciPaksa`) |
 | `app/Controllers/Tayang.php` · `tayang/layar.php` · `assets/js/undian/tayang.js` | layar publik read-only `GET /tayang/{token}` (+ `/status` JSON, ETag/304, `no-store`), tanpa login/sesi (CSRF `except tayang/*`); 2D mandiri (hanya `stage.js` + GSAP), tidak memakai scene3d/tema |
 | `app/Controllers/LayarPublik.php` | aktif/buat ulang/nonaktif token (`POST acara/layar-publik/{id}[/cabut]`), `POST undian/tayang` (aksi `siap`/`buka` dari layar operator) |
@@ -90,8 +90,8 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
    `siarkan({aksi:'siap'})` saat layar hadiah dibuka dan `siarkan({aksi:'buka', dibuka:n})` tiap pemenang ke-n tampil
    (juga stop otomatis R-18); pratinjau/gladi tidak menyiarkan. Polling, bukan SSE (`spark serve`/PHP-FPM menahan worker per koneksi).
 11. **Pemenang aktif tidak pernah dihapus**; hanya yang `dibatalkan = 1` boleh dihapus permanen (`Pemenang::hapus`/`hapusDibatalkan`/
-   bulk `hapus`), dengan salinan baris di `audit_log`. `peserta.external_code` sudah tidak dipakai (R-02, K-21) — jangan isi/tampilkan;
-   kolomnya dihapus nanti bersama pembersihan skema. Nilai config preset yang dihapus dipetakan lewat `PresetModel::NILAI_LAMA`.
+   bulk `hapus`), dengan salinan baris di `audit_log`. Kolom `peserta.external_code` sudah dihapus (R-02, K-21, migrasi 000013).
+   `pra_pemenang.ronde_id` NULL = berlaku di **semua** ronde → FK ke `ronde` sengaja CASCADE (bukan SET NULL). Nilai config preset yang dihapus dipetakan lewat `PresetModel::NILAI_LAMA`.
 12. **Gladi tidak pernah menulis** `pemenang`/lock/kuota/siaran: `UndianService::gladi()` memakai `pilihPemenang()` yang sama dengan
    `draw()` tetapi tanpa INSERT/lock/`SiaranService` (hanya audit `UNDIAN_GLADI`). Logika pemilihan pemenang hanya di `pilihPemenang()`.
 
@@ -192,6 +192,9 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-09 — Pembersihan skema setelah UAT** (PR #22): migrasi 000013 menghapus `peserta.external_code` (K-21; nilai lama
+  dibackup ke `writable/backups/k21-external-code-*.json` + mysqldump `update.bat`), FK `pemenang.dibatalkan_by → admin`
+  (SET NULL) dan `pra_pemenang.ronde_id → ronde` (CASCADE — NULL berarti semua ronde; baris yatim dibackup lalu dihapus).
 - **2026-10-09 — UAT lulus** (PR #21): pengguna menjalankan `docs/UAT.md` di Laragon — semua pemeriksaan OK; keputusan
   K-19…K-27 (Dokumen 5 §8) disetujui. Tahap 1 & 8 ditutup; semua butir `PROGRESS.md` selesai.
 - **2026-10-09 — Sesi habis pada AJAX** (PR #20): AuthFilter & filter `csrf` (`CsrfAplikasi`) menjawab AJAX/JSON dengan 401
@@ -295,5 +298,3 @@ Daftar lengkap & status per butir: [`PROGRESS.md`](PROGRESS.md). Yang paling pen
 
 - Tidak ada pekerjaan terbuka. UAT di Laragon lulus 2026-10-09 (semua pemeriksaan [`docs/UAT.md`](docs/UAT.md) OK); ulangi
   daftar periksa itu sebelum acara besar atau setelah pembaruan.
-- Kandidat pembersihan (perlu keputusan pengguna, K-21): hapus kolom `peserta.external_code` setelah backup; FK
-  `pemenang.dibatalkan_by → admin` dan `pra_pemenang.ronde_id → ronde`.

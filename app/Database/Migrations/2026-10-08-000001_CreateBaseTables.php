@@ -186,20 +186,18 @@ class CreateBaseTables extends Migration
     private function createPeserta(): void
     {
         $this->forge->addField([
-            'id'            => $this->id(),
-            'nama'          => ['type' => 'VARCHAR', 'constraint' => 191],
-            'kontak'        => ['type' => 'VARCHAR', 'constraint' => 150, 'null' => true],
-            'external_code' => ['type' => 'VARCHAR', 'constraint' => 64, 'null' => true],
-            'kupon_undian'  => ['type' => 'VARCHAR', 'constraint' => 50, 'null' => true],
-            'avatar_url'    => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
-            'meta'          => ['type' => 'JSON', 'null' => true],
-            'aktif'         => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 1],
-            'created_at'    => $this->createdAt(),
-            'updated_at'    => $this->updatedAt(),
+            'id'           => $this->id(),
+            'nama'         => ['type' => 'VARCHAR', 'constraint' => 191],
+            'kontak'       => ['type' => 'VARCHAR', 'constraint' => 150, 'null' => true],
+            'kupon_undian' => ['type' => 'VARCHAR', 'constraint' => 50, 'null' => true],
+            'avatar_url'   => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
+            'meta'         => ['type' => 'JSON', 'null' => true],
+            'aktif'        => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 1],
+            'created_at'   => $this->createdAt(),
+            'updated_at'   => $this->updatedAt(),
         ]);
         $this->forge->addPrimaryKey('id');
         $this->forge->addUniqueKey('kupon_undian', 'unique_kupon');
-        $this->forge->addKey('external_code', false, false, 'external_code');
         $this->forge->addKey('aktif', false, false, 'aktif');
         $this->forge->createTable('peserta', true, self::TABLE_ATTR);
     }

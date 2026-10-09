@@ -159,7 +159,7 @@ final class PesertaCrudTest extends CIUnitTestCase
         $this->assertSame('KX-1', $rows[0]['kupon_undian']);
         $this->assertMatchesRegularExpression('/^RCK-[0-9A-Z]{5}$/', $rows[1]['kupon_undian']);
         $this->assertSame('KX-2', $rows[2]['kupon_undian']);
-        $this->assertSame([null, null, null], array_column($rows, 'external_code'), 'kode eksternal tidak diisi');
+        $this->assertArrayNotHasKey('external_code', $rows[0], 'kolom kode eksternal sudah dihapus (K-21)');
     }
 
     public function testImportTanpaJudulDikenaliMemakaiUrutanLama(): void
@@ -217,7 +217,7 @@ final class PesertaCrudTest extends CIUnitTestCase
         $baru = $rows[1];
         $this->assertSame('Peserta 1', $baru['nama']);
         $this->assertMatchesRegularExpression('/^RCK-[0-9A-Z]{5}$/', $baru['kupon_undian']);
-        $this->assertNull($baru['external_code'], 'kode eksternal tidak lagi dibuat (R-02)');
+        $this->assertArrayNotHasKey('external_code', $baru, 'kolom kode eksternal sudah dihapus (K-21)');
         $this->assertNotNull($baru['created_at']);
         $this->assertSame('K-2', $rows[2]['kupon_undian']);
     }
@@ -312,7 +312,7 @@ final class PesertaCrudTest extends CIUnitTestCase
 
     public function testPencarianPesertaTidakMemakaiKodeEksternal(): void
     {
-        $this->db->table('peserta')->insert(['acara_id' => $this->acara, 'nama' => 'Kiki Kode', 'kupon_undian' => 'KX-9', 'external_code' => 'ZZTOP123', 'aktif' => 1]);
+        $this->db->table('peserta')->insert(['acara_id' => $this->acara, 'nama' => 'Kiki Kode', 'kupon_undian' => 'KX-9', 'aktif' => 1]);
 
         $this->withSession($this->sesiAdmin())->get('peserta?search=ZZTOP123')->assertDontSee('Kiki Kode');
 
