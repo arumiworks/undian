@@ -257,6 +257,7 @@
             }
             await UndianScene3D.muatLatar(CFG.latar); // gambar latar siap sebelum scene dibangun (R-20)
             build();
+            jagaSesi();
         } catch (e) {
             console.error(e);
             fatal(e.message || String(e));
@@ -346,6 +347,18 @@
     // ------------------------------------------------------------------
     // API
     // ------------------------------------------------------------------
+
+    /**
+     * Selama layar undian terbuka, sesi admin dijaga tetap hidup (GET ringan tiap
+     * 5 menit) — tanpa ini operator yang menunggu lama di intro/siap (> batas
+     * `undian.sessionTimeout`) mendapati Mulai gagal di depan penonton.
+     */
+    function jagaSesi() {
+        if (CFG.preview) return;
+        setInterval(() => {
+            fetch(CFG.api + '/status', { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } }).catch(() => {});
+        }, 5 * 60 * 1000);
+    }
     async function api(path, data) {
         const body = new FormData();
         Object.entries(data || {}).forEach(([k, v]) => v !== undefined && v !== null && body.append(k, v));
@@ -356,6 +369,16 @@
             credentials: 'same-origin',
             headers: { 'X-Requested-With': 'XMLHttpRequest', [CFG.csrf.header]: CFG.csrf.hash },
         });
+        if (res.status === 401 || res.status === 403) {
+            // Sesi habis / token tidak berlaku (AuthFilter, CsrfAplikasi → JSON): beri tahu operator dengan jelas
+            const data = await res.json().catch(() => null);
+            // Layar ini tampil di depan penonton: jangan pindah ke halaman login otomatis —
+            // operator login ulang di tab lain, lalu muat ulang layar (F5).
+            if (data && data.sesiHabis) {
+                throw new Error('Sesi admin berakhir. Login ulang di tab lain, lalu muat ulang layar ini (F5).');
+            }
+            throw new Error((data && data.message) || 'Server error ' + res.status);
+        }
         if (!res.ok) throw new Error('Server error ' + res.status);
         return res.json();
     }

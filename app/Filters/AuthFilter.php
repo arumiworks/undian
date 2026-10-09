@@ -20,6 +20,11 @@ class AuthFilter implements FilterInterface
                 $session->set('redirect_url', current_url());
             }
 
+            // AJAX: 401 JSON, bukan redirect 302 berisi HTML login (lihat ResponsAjax)
+            if (ResponsAjax::diminta($request)) {
+                return ResponsAjax::sesiHabis('Sesi telah berakhir, silakan login kembali.');
+            }
+
             return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu');
         }
 
@@ -28,6 +33,10 @@ class AuthFilter implements FilterInterface
         $lastActivity = $session->get('last_activity');
         if ($timeout > 0 && $lastActivity && (time() - $lastActivity > $timeout)) {
             $session->destroy();
+
+            if (ResponsAjax::diminta($request)) {
+                return ResponsAjax::sesiHabis('Sesi telah berakhir, silakan login kembali.');
+            }
 
             return redirect()->to('/login')->with('error', 'Sesi telah berakhir, silakan login kembali');
         }

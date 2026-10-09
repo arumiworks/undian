@@ -111,6 +111,11 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
   yang tidak kosong dibackup ke `writable/backups/d02-tabel-lama-*.json`.
 
 ### Diperbaiki
+- **Sesi habis saat memakai halaman admin**: permintaan AJAX (simpan, hapus, verifikasi, statistik, dll.) dulu menerima halaman
+  login (redirect 302) sehingga hanya muncul galat generik; kini server menjawab 401 JSON dan halaman menampilkan "Sesi telah
+  berakhir" lalu membuka halaman login. Token keamanan kedaluwarsa (mis. setelah login ulang di tab lain) → pesan "muat ulang
+  halaman". Layar undian tidak pindah halaman di depan penonton — tampil pesan login ulang di tab lain — dan sesi admin dijaga
+  tetap hidup selama layar undian terbuka.
 - Layar undian: setelah percikan pemenang pertama, partikel bintang & efek berikutnya (termasuk kembang api) tidak pernah tampil —
   tekstur partikel bersama ikut terbuang oleh `disposeOnStop`.
 - Format teks di kotak kini ikut pilihan tampilan yang diubah di layar (sebelumnya hanya dari preset).

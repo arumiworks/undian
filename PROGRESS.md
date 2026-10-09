@@ -316,6 +316,14 @@ Keputusan K-19…K-27 (Dokumen 5 §8): dipakai **usulan bawaan** (dokumen: dipak
 
 ---
 
+## Perbaikan kecil di luar tahap
+
+- [x] AJAX setelah sesi habis menerima 401 JSON `sesiHabis` (bukan redirect 302 berisi HTML login → galat generik) — halaman admin
+      memberi tahu lalu membuka login; layar undian tidak pindah halaman dan sesinya dijaga hidup selama terbuka (PR #20).
+      Test: `tests/feature/KeamananTest.php`
+
+---
+
 ## Keputusan
 
 | Topik | Fakta | Pilihan |
@@ -329,6 +337,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): dipakai **usulan bawaan** (dokumen: dipak
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-09 | [#20](https://github.com/arumiforge/undian/pull/20) | Sesi habis pada AJAX → 401 JSON + pemberitahuan & arah ke login (layar undian: pesan tanpa pindah halaman + jaga sesi); daftar periksa UAT `docs/UAT.md` |
 | 2026-10-09 | [#19](https://github.com/arumiforge/undian/pull/19) | Batch R-C: alur intro → siap → 3-2-1 → acak, "?" 3D, stop otomatis 1-1, gladi tanpa simpan (R-16…R-19). Batch R-D visual: latar gambar di scene, sinar panggung dengan kepala lampu, perayaan 4 sisi + kembang api roket, sisa R-24; perbaikan `sparkleTex` terbuang `disposeOnStop` |
 | 2026-10-09 | [#18](https://github.com/arumiforge/undian/pull/18) | Batch R R-B: tampilan dasar layar undian R-04…R-15 (kotak polos & diam, nama berganti di tempat, efek teks, ukuran/jarak kotak, latar kotak gambar, tema dihapus, suara berhenti seketika, hitung mundur gelap+blur). Batch R PR R-A: hapus permanen pemenang batal (K-20), kode eksternal dihapus dari UI/import/export/format tampil (K-21, migrasi 000011, import mengenali kolom dari judul), uji layar tanpa keterangan & tombol F (K-22); perbaikan XSS tersimpan (nama peserta di modal verifikasi & judul dialog) |
 | 2026-10-09 | [#17](https://github.com/arumiforge/undian/pull/17) | Batch R-D (server/admin): latar layar per acara/hadiah + ukuran disarankan & validasi rasio (R-20 sebagian, R-21) — migrasi 000012 |

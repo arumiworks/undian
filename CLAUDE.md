@@ -47,7 +47,8 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `deploy/laragon/` | `install.bat`, `update.bat`, `menu.bat` |
 | `public/assets/sounds/*.mp3` | suara layar; nama file dirangkai di `layar.js` (`CFG.sounds + n + '.mp3'`) — grep nama file tidak akan menemukannya |
 | `public/uploads/` | unggahan runtime (hadiah, template, avatar); isi lama dari server asal **sengaja tetap di-commit** — jangan dihapus (keputusan pengguna, K-03b) |
-| `public/assets/js/csrf.js` | menambah header `X-CSRF-TOKEN` ke setiap `fetch()` non-GET (dimuat `layout/head_assets`) |
+| `public/assets/js/csrf.js` | menambah header `X-CSRF-TOKEN` ke setiap `fetch()` non-GET dan `X-Requested-With` ke semua `fetch()` se-origin; jawaban 401 `sesiHabis` → toast lalu ke `/login` (dimuat `layout/head_assets`) |
+| `app/Filters/ResponsAjax.php` · `CsrfAplikasi.php` | permintaan AJAX/JSON yang ditolak `auth`/`csrf` menerima JSON `{success:false, message, sesiHabis, login}` — 401 sesi habis, 403 token tidak berlaku — bukan redirect 302 |
 | `tests/unit`, `tests/feature`, `tests/database` | PHPUnit (DB test butuh MySQL, lihat *Perintah*); feature test HTTP alur admin di `tests/database/AlurAdminTest.php`; test DB panggil `$this->butuhMysql()` (`tests/_support/ButuhMysql.php`) |
 | `.github/workflows/ci.yml` | CI: `php -l`, `composer audit`, `composer cs`, PHPUnit + MySQL 8.4 (PHP 8.2/8.3), `public/assets` harus sama dengan hasil `npm run build` |
 | `CHANGELOG.md` | riwayat perubahan — PR yang mengubah perilaku menambah baris di *Belum dirilis* |
@@ -190,6 +191,10 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-09 — Sesi habis pada AJAX** (PR #20): AuthFilter & filter `csrf` (`CsrfAplikasi`) menjawab AJAX/JSON dengan 401
+  `sesiHabis` / 403 JSON (`ResponsAjax`), halaman biasa tetap redirect ke login. `csrf.js` menandai semua `fetch()` se-origin
+  (`X-Requested-With`) dan mengarahkan ke login saat `sesiHabis`. Layar undian **tidak** pindah halaman (tampil di depan penonton):
+  pesan "login ulang di tab lain", plus `jagaSesi()` GET `undian/status` tiap 5 menit selama layar terbuka.
 - **2026-10-09 — Batch R alur & visual (R-C, R-D visual)** (PR #19): `layar.js` tahap intro → siap (GSAP FLIP judul) → hitung mundur
   (`POST start` di awal) → acak → buka → rayakan; stop otomatis `O` (`animation.stopMode`/`autoStopDelay`), `sound.tickUlang`; gladi
   `POST undian/gladi` (`UndianService::gladi()` + `pilihPemenang()` bersama `draw()`). `scene3d.js`: "?" di bidang `tanya` (tanpa glow);
@@ -286,4 +291,3 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 Daftar lengkap & status per butir: [`PROGRESS.md`](PROGRESS.md). Yang paling penting:
 
 - **Uji nyata di Laragon & UAT** (Tahap 1 & 8) belum — butuh pengguna di laptop operator.
-- AJAX setelah sesi habis menerima redirect 302 ke `/login` (bukan 401 JSON) → pesan galat generik di halaman.
