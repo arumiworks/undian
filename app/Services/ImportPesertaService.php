@@ -15,7 +15,11 @@ use Throwable;
  * - Jenis berkas dikenali dari isinya, bukan nama (nama sementara upload tidak
  *   berekstensi; `.xls` dulu dibaca reader Xlsx dan selalu gagal). Hanya
  *   XLSX/XLS/CSV yang diterima. CSV: pemisah koma/titik koma terdeteksi otomatis.
- * - Hanya sheet pertama; baris 1 = judul kolom; kolom A nama, B kontak, C kupon.
+ * - Hanya sheet pertama; baris 1 = judul kolom. Kolom dikenali dari judulnya
+ *   (Nama / Kontak / Kupon, lihat JUDUL_KOLOM); kolom lain — mis. "Kode
+ *   Eksternal" dari template/export lama (R-02), "No", "Status" — diabaikan.
+ *   Bila judul "Nama" tidak ditemukan, dipakai urutan lama: A nama, B kontak,
+ *   C kupon.
  * - Setiap baris divalidasi dengan aturan form (`PesertaModel::aturanForm()`).
  * - Baris kosong dilewati; kupon kembar (di DB acara aktif atau di berkas yang
  *   sama, tanpa beda huruf besar/kecil) ditolak per baris.
@@ -29,6 +33,26 @@ class ImportPesertaService
      * Jumlah baris per query INSERT.
      */
     public const UKURAN_BATCH = 500;
+
+    /**
+     * Judul kolom (sudah dinormalkan, lihat normalkanJudul()) => field peserta.
+     *
+     * @var array<string, string>
+     */
+    public const JUDUL_KOLOM = [
+        'nama'         => 'nama',
+        'nama peserta' => 'nama',
+        'name'         => 'nama',
+        'kontak'       => 'kontak',
+        'no hp'        => 'kontak',
+        'telepon'      => 'kontak',
+        'email'        => 'kontak',
+        'kupon'        => 'kupon_undian',
+        'kupon undian' => 'kupon_undian',
+        'nomor kupon'  => 'kupon_undian',
+        'no kupon'     => 'kupon_undian',
+        'kode kupon'   => 'kupon_undian',
+    ];
 
     private PesertaModel $model;
 
@@ -62,7 +86,8 @@ class ImportPesertaService
             'imported_at' => date('Y-m-d H:i:s'),
         ]);
 
-        $baru = [];
+        $baru  = [];
+        $kolom = self::petaKolom($rows[0] ?? []);
 
         foreach ($rows as $index => $row) {
             // Baris pertama = judul kolom
@@ -71,17 +96,16 @@ class ImportPesertaService
             }
 
             $nomor = $index + 1; // nomor baris di Excel
-            $nilai = array_map(
-                static fn ($v): string => trim((string) $v),
-                array_slice(array_pad($row, 3, null), 0, 3),
-            );
+            $data  = [];
 
-            // Baris kosong (sering tersisa di akhir sheet Excel) tidak dihitung gagal
-            if (implode('', $nilai) === '') {
-                continue;
+            foreach ($kolom as $field => $i) {
+                $data[$field] = $i === null ? '' : trim((string) ($row[$i] ?? ''));
             }
 
-            $data = ['nama' => $nilai[0], 'kontak' => $nilai[1], 'kupon_undian' => $nilai[2]];
+            // Baris kosong (sering tersisa di akhir sheet Excel) tidak dihitung gagal
+            if (implode('', $data) === '') {
+                continue;
+            }
 
             if (! $validasi->reset()->setRules($aturan)->run($data)) {
                 $failed++;
@@ -103,12 +127,11 @@ class ImportPesertaService
             }
 
             $baru[] = [
-                'nama'          => $data['nama'],
-                'kontak'        => $data['kontak'] !== '' ? $data['kontak'] : null,
-                'kupon_undian'  => $kunci !== '' ? $data['kupon_undian'] : PesertaModel::kuponUnik($kuponTerpakai),
-                'external_code' => PesertaModel::kodeEksternal(),
-                'meta'          => $meta,
-                'aktif'         => 1,
+                'nama'         => $data['nama'],
+                'kontak'       => $data['kontak'] !== '' ? $data['kontak'] : null,
+                'kupon_undian' => $kunci !== '' ? $data['kupon_undian'] : PesertaModel::kuponUnik($kuponTerpakai),
+                'meta'         => $meta,
+                'aktif'        => 1,
             ];
         }
 
@@ -127,6 +150,40 @@ class ImportPesertaService
         }
 
         return ['imported' => count($baru), 'failed' => $failed, 'errors' => $errors];
+    }
+
+    /**
+     * Indeks kolom tiap field dari baris judul. Judul "Nama" wajib untuk
+     * pemetaan per judul; tanpa itu dipakai urutan lama A/B/C.
+     *
+     * @param list<mixed> $judul baris 1
+     *
+     * @return array{nama: int|null, kontak: int|null, kupon_undian: int|null}
+     */
+    public static function petaKolom(array $judul): array
+    {
+        $peta = ['nama' => null, 'kontak' => null, 'kupon_undian' => null];
+
+        foreach (array_values($judul) as $i => $teks) {
+            $field = self::JUDUL_KOLOM[self::normalkanJudul((string) $teks)] ?? null;
+            if ($field !== null && $peta[$field] === null) {
+                $peta[$field] = $i;
+            }
+        }
+
+        return $peta['nama'] === null ? ['nama' => 0, 'kontak' => 1, 'kupon_undian' => 2] : $peta;
+    }
+
+    /**
+     * "Kupon Undian (Opsional)" → "kupon undian", "Nama*" → "nama", "No. HP" → "no hp".
+     */
+    private static function normalkanJudul(string $teks): string
+    {
+        $teks = mb_strtolower(trim($teks));
+        $teks = (string) preg_replace('/\(.*?\)/u', ' ', $teks);
+        $teks = (string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', $teks);
+
+        return trim($teks);
     }
 
     /**

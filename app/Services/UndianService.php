@@ -199,7 +199,8 @@ class UndianService
     }
 
     /**
-     * Teks yang tampil di kotak pemenang.
+     * Teks yang tampil di kotak pemenang. Format lama `external` (kode
+     * eksternal, dihapus di R-02) diperlakukan sebagai `nama`.
      */
     public static function tokenTampilan(array $peserta, string $format): string
     {
@@ -208,7 +209,6 @@ class UndianService
         return match ($format) {
             'id'                   => str_pad((string) $peserta['id'], 6, '0', STR_PAD_LEFT),
             'kupon', 'kuponUndian' => $kupon,
-            'external'             => $peserta['external_code'] ?: $kupon,
             'both'                 => $peserta['nama'] . ' (' . $kupon . ')',
             default                => $peserta['nama'],
         };
@@ -222,7 +222,7 @@ class UndianService
     public function sampelAnimasi(array $hadiah, string $format, int $limit = self::ANIMATION_SAMPLE): array
     {
         $rows = $this->eligibleQuery($hadiah)
-            ->select('peserta.id, peserta.nama, peserta.kupon_undian, peserta.external_code')
+            ->select('peserta.id, peserta.nama, peserta.kupon_undian')
             ->orderBy('RAND()', '', false)
             ->limit($limit)
             ->get()->getResultArray();
@@ -574,17 +574,15 @@ class UndianService
     }
 
     /**
-     * Teks kecil di bawah nama pemenang (sama dengan layar operator).
+     * Teks kecil di bawah nama pemenang untuk siaran layar publik. Layar operator
+     * tidak lagi menampilkan teks kedua (R-07: satu baris sesuai format tampil),
+     * jadi siaran juga tidak (aturan domain 10) — selalu kosong.
      *
      * @param array{display: string, nama: string, kupon: string|null} $winner
      */
     public static function subTampilan(array $winner, string $format): string
     {
-        if ($format === 'nama') {
-            return (string) ($winner['kupon'] ?? '');
-        }
-
-        return $winner['display'] !== $winner['nama'] ? (string) $winner['nama'] : '';
+        return '';
     }
 
     /**

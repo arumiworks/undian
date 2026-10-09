@@ -24,7 +24,7 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `app/Services/UndianService.php` | inti undian: lock per acara, `draw()` dalam satu transaksi, CSPRNG + Fisher–Yates |
 | `app/Config/Services.php` | service aplikasi: `service('undian')`, `upload`, `importPeserta`, `resetData`, `loginThrottle` — pakai ini di controller, bukan `new ...Service()` |
 | `app/Services/ResetService.php` | reset data (scope `hasil`/`data`/`semua`, per acara) |
-| `app/Services/UploadService.php` | **semua** unggahan gambar: aturan validasi (`aturan()`/`aturanOpsional()`), `simpan()` (→ path relatif `uploads/...`), `hapus()`, `relatifkanDatabase()` |
+| `app/Services/UploadService.php` | **semua** unggahan gambar: aturan validasi (`aturan()`/`aturanOpsional()`), `simpan()` (→ path relatif `uploads/...`), `hapus()`, `relatifkanDatabase()`; profil `latar` (layar acara/hadiah) & `kotak` (gambar kotak nama — path di config preset `box.bgImage`, bukan kolom DB; `POST preset/upload-kotak`) |
 | `app/Services/ImportPesertaService.php` | import peserta XLSX/XLS/CSV (jenis dari isi berkas), validasi baris = `PesertaModel::aturanForm()`, simpan `insertBatch` per 500 dalam satu transaksi |
 | `app/Config/Undian.php` | pengaturan aplikasi (`sessionTimeout`); timpa lewat `.env` `undian.*` |
 | `app/Config/Optimize.php` | cache config & FileLocator otomatis untuk web saat `production` (setara `spark optimize`); ubah `.env` di production → `php spark cache:clear` |
@@ -33,15 +33,16 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `app/Helpers/acara_helper.php` | `acara_aktif()`, `acara_aktif_id()`, `set_acara_aktif()`, `pastikan_acara_aktif()`, `filter_acara($builder)` |
 | `app/Helpers/upload_helper.php` | `upload_url($path)` — URL lengkap berkas unggahan dari nilai DB (autoload bersama `acara`) |
 | `app/Commands/` | `undian:install`, `admin:password`, `undian:reset`, `undian:backup`, `undian:fix-urls` |
-| `app/Database/Migrations/` | 9 migrasi idempoten (base tables, acara, pembatalan pemenang + index, URL upload relatif, hapus tabel lama D-02, `verified_by`/FK ronde, unique pra-pemenang, `admin.role`, layar publik 000010); migrasi baru memakai trait `App\Database\InfoSkema` |
+| `app/Database/Migrations/` | 11 migrasi idempoten (base tables, acara, pembatalan pemenang + index, URL upload relatif, hapus tabel lama D-02, `verified_by`/FK ronde, unique pra-pemenang, `admin.role`, layar publik 000010, format tampil tanpa kode eksternal 000011, latar layar 000012); migrasi baru memakai trait `App\Database\InfoSkema` |
 | `app/Services/SiaranService.php` | siaran layar publik (`service('siaran')`): token `acara.token_layar`, status `undian_siaran` (menunggu/siap/mengundi/pemenang/batal), `payload()`, `configTampilan()` (opsi tampilan dinormalkan di server); diperbarui `UndianService` (start, draw **setelah commit**, cancel, `lepasKunciPaksa`) |
 | `app/Controllers/Tayang.php` · `tayang/layar.php` · `assets/js/undian/tayang.js` | layar publik read-only `GET /tayang/{token}` (+ `/status` JSON, ETag/304, `no-store`), tanpa login/sesi (CSRF `except tayang/*`); 2D mandiri (hanya `stage.js` + GSAP), tidak memakai scene3d/tema |
 | `app/Controllers/LayarPublik.php` | aktif/buat ulang/nonaktif token (`POST acara/layar-publik/{id}[/cabut]`), `POST undian/tayang` (aksi `siap`/`buka` dari layar operator) |
 | `app/Services/RekapHasilService.php` | `service('rekapHasil')`: export PDF pemenang (dompdf — remote mati, protokol `data://`/`file://`, chroot `public/`, font DejaVu, gambar via `gambarPdf()` data URI, cache `writable/cache/dompdf`), `kelompokkanPerHadiah()`, `samarkanKontak()`; template `app/Views/pemenang/pdf.php` |
+| `public/assets/js/latar-layar.js` | cek ukuran/rasio latar sebelum unggah (cermin `AcaraModel::ukuranLatarDisarankan()` + `UploadService::periksaLatar()`; pesan identik) |
 | `public/assets/js/kartu-hasil.js` | kartu hasil PNG per hadiah digambar di `<canvas>` dari `GET pemenang/hasil/<id>` (tombol `data-kartu-hasil="<url>"`); API `KartuHasil.unduh(url, rasio)` |
 | `app/Views/` | halaman admin `extend('layout/admin')`; partial bersama di `layout/` (`admin`, `head_assets`, `flash`) & `navbar/` |
-| `public/assets/js/undian/` | layar undian 3D: `scene3d.js`, `layar.js`, `stage.js`, `tema.js`, `persiapan.js`, `opsi-tampilan.js` (kontrol tampilan bersama Persiapan & Preset, markup `undian/_opsi_tampilan.php`) |
-| `app/Models/PresetModel.php` | preset tampilan (global): `getDefaultConfig()`, `rapikanConfig()` — **semua** config preset yang disimpan lewat sini (hanya kunci `OPSI_UI`), `jadikanDefault()` (satu default), urutan pakai di `UndianService::resolvePreset()` |
+| `public/assets/js/undian/` | layar undian 3D: `scene3d.js` (kotak = node diam `box` + `label`; acak = UV atlas melompat; efek teks), `layar.js` (state `idle → starting → spinning → drawing → revealing → done`, status di panel operator), `stage.js` (`bestGrid()`/`manualGrid()`), `opsi-layar.js` (`UndianOpsi.baca()`: config preset → opsi layar, satu palet bawaan; tema warna dihapus), `persiapan.js`, `opsi-tampilan.js` (kontrol tampilan bersama Persiapan & Preset, markup `undian/_opsi_tampilan.php`) |
+| `app/Models/PresetModel.php` | preset tampilan (global): `getDefaultConfig()`, `rapikanConfig()` — **semua** config preset yang disimpan lewat sini (hanya kunci `OPSI_UI`), `jadikanDefault()` (satu default), urutan pakai di `UndianService::resolvePreset()`; jenis aturan `hex` & `upload:<folder>`; `tanpaKunciLama()` (buang `scene.theme`, `autoGrid` → `gridCols` 0) & `NILAI_LAMA` dipanggil di `rapikanConfig()` |
 | `resources/midone/` | sumber CSS admin (turunan Midone; Tailwind 4 lewat `@tailwindcss/postcss`, Node 22+: tema `@theme` di `src/css/tailwind/theme.css`, warna `:root` di `src/css/base/_tema.css`, `@source`/`@plugin` di `src/css/app.css`, perilaku v3 di `compat-v3*.css`) + skrip salin vendor |
 | `deploy/laragon/` | `install.bat`, `update.bat`, `menu.bat` |
 | `public/assets/sounds/*.mp3` | suara layar; nama file dirangkai di `layar.js` (`CFG.sounds + n + '.mp3'`) — grep nama file tidak akan menemukannya |
@@ -74,6 +75,8 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
    field berkas — keduanya membaca POST, bukan `$_FILES`, sehingga seluruh aturan berkas terlewati.
    DB menyimpan **path relatif** (`uploads/hadiah/x.jpg`); tampilkan selalu lewat `upload_url()`
    (view, JSON, layar) — jangan `base_url()` saat menyimpan, jangan echo kolom `*_url` mentah.
+   Latar layar (acara & hadiah) lewat `aturanLatar()` + profil `latar` dengan acara tujuan; urutan pakai
+   latar hadiah → latar acara → gradien (`AcaraModel::latarLayar()`, K-19).
 8. **Unduhan (export Excel/CSV/PDF) lewat Response**: `return $this->unduhSpreadsheet($ss, $nama[, 'Csv'])` /
    `return $this->unduhPdf(service('rekapHasil')->pdf($html), $nama)` (`BaseController`). Jangan `header()` + `exit`.
    Gambar di HTML PDF = data URI dari `gambarPdf()` (bukan URL). Dokumen cetak/tempel menyamarkan kontak (`samarkanKontak()`).
@@ -85,6 +88,9 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
    dan dikirim hanya yang sudah dibuka (`aksi=buka`). Layar operator (termasuk rombakan Batch R) wajib memanggil
    `siarkan({aksi:'siap'})` saat layar hadiah dibuka dan `siarkan({aksi:'buka', dibuka:n})` tiap pemenang ke-n tampil
    (juga stop otomatis R-18); pratinjau/gladi tidak menyiarkan. Polling, bukan SSE (`spark serve`/PHP-FPM menahan worker per koneksi).
+11. **Pemenang aktif tidak pernah dihapus**; hanya yang `dibatalkan = 1` boleh dihapus permanen (`Pemenang::hapus`/`hapusDibatalkan`/
+   bulk `hapus`), dengan salinan baris di `audit_log`. `peserta.external_code` sudah tidak dipakai (R-02, K-21) — jangan isi/tampilkan;
+   kolomnya dihapus nanti bersama pembersihan skema. Nilai config preset yang dihapus dipetakan lewat `PresetModel::NILAI_LAMA`.
 
 ## Aturan UI panel admin
 
@@ -138,6 +144,8 @@ flash, footer, toast). Kerangka halaman baru:
   `@layer` (CSS vendor & `<style>` view akan selalu menang), `@apply` hanya untuk utilitas. Browser minimum
   Chrome/Edge 111, Safari 16.4, Firefox 128.
 - Escape semua output (`esc()`, konteks `'attr'`/`'js'` bila perlu); jangan echo flashdata/input mentah.
+  Di JS: data dari server yang masuk `innerHTML`/template literal **wajib** `escHtml()` (global `admin.js`), atau pakai
+  `textContent`; judul SweetAlert2 lewat `titleText` (opsi `title` dirender sebagai HTML).
 - Ikon: Font Awesome 6 (lokal). Font: Inter lokal (`public/assets/fonts/fonts.css`).
 - Halaman di luar layout: `auth/login.php` (layout login sendiri), `undian/layar.php` &
   `acara/uji_layar.php` (layar panggung penuh).
@@ -180,6 +188,21 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-09 — Batch R tampilan dasar (R-B)** (PR #18): kotak nama = node diam `box` (latar polos/gambar, satu tekstur) + `label`
+  (teks); mengacak = UV atlas melompat, pemenang tanpa flip dengan efek teks (glow hanya untuk label); ukuran kotak dalam unit
+  panggung (`layout.sizeMode/boxW/boxH/gapX/gapY`, `UndianStage.manualGrid`); status hanya di panel operator; siaran layar publik
+  tanpa teks kedua; `tema.js` → `opsi-layar.js`. Test upload: CI 4.7 membaca berkas dari `service('superglobals')->setFilesArray()`,
+  dan `simpan()` perlu tiruan (`move_uploaded_file` tidak jalan di CLI).
+- **2026-10-09 — Batch R PR R-A** (PR #18): hapus permanen pemenang batal (satuan/massal/semua per filter, audit `salinan`, K-20);
+  kode eksternal peserta dihapus dari UI/import/export/pencarian/format tampil (kolom DB tetap, K-21) — import memetakan kolom dari
+  judul (`ImportPesertaService::JUDUL_KOLOM`, tanpa judul dikenal = urutan A/B/C); `PresetModel::NILAI_LAMA` (`external`→`nama`) +
+  migrasi 000011; uji layar tanpa keterangan & tombol F (K-22). Ikut diperbaiki: XSS tersimpan di modal verifikasi & judul dialog
+  (`escHtml()`, `titleText`). Di test: jangan beri helper nama `post()`/`get()` — menimpa `FeatureTestTrait`.
+- **2026-10-09 — Latar layar (Batch R, R-D server)** (PR #17): `acara.bg_layar_url` (migrasi 000012, ikut `KOLOM_DB`); latar =
+  latar hadiah → latar acara → gradien (K-19), dikirim sebagai `UNDIAN.latar` & payload layar publik `latar`; profil upload `latar`
+  (50 MB, 16384 px, `simpan()` menerima lebar target); aturan `rasio_layar` (`aturanLatar()`): rasio > 3 % ditolak dengan saran
+  ukuran, di bawah minimal → flash `warning`. Test upload HTTP: timpa `is_uploaded_file`/`move_uploaded_file` di namespace
+  `CodeIgniter\HTTP\Files` + `service('superglobals')->setFilesArray()` (lihat `LatarLayarTest`).
 - **2026-10-08 — Layar publik read-only** (PR #16, backlog): `/tayang/{token}` tanpa login untuk layar kedua; `SiaranService` +
   tabel `undian_siaran` + `acara.token_layar` (migrasi 000010); polling + ETag/304 (bukan SSE); CSRF dikecualikan `tayang/*`
   agar polling tidak membuat sesi; kotak kendali di Persiapan Undian; akses LAN di Dokumen 3 §7.5.

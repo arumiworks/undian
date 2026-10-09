@@ -44,7 +44,7 @@
     <div class="box-header">
         <form method="get" action="<?= base_url('peserta') ?>" class="relative w-full sm:w-72">
             <i class="fas fa-search pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
-            <input type="text" name="search" value="<?= esc($keyword) ?>" placeholder="Cari nama, kontak, kode, atau kupon..." class="form-control pl-9 pr-8">
+            <input type="text" name="search" value="<?= esc($keyword) ?>" placeholder="Cari nama, kontak, atau kupon..." class="form-control pl-9 pr-8">
             <?php if ($keyword): ?>
                 <a href="<?= base_url('peserta') ?>" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Hapus pencarian"><i class="fas fa-times"></i></a>
             <?php endif; ?>
@@ -83,7 +83,6 @@
                         <th>Nama</th>
                         <th>Kontak</th>
                         <th>Kupon</th>
-                        <th>External Code</th>
                         <th>Status</th>
                         <th>Dibuat</th>
                         <th class="text-center">Aksi</th>
@@ -109,7 +108,6 @@
                             </td>
                             <td><?= esc($p['kontak'] ?? '-') ?></td>
                             <td class="font-mono text-xs"><?= esc($p['kupon_undian'] ?? '-') ?></td>
-                            <td class="font-mono text-xs"><?= esc($p['external_code'] ?? 'AUTO') ?></td>
                             <td>
                                 <span class="badge <?= $p['aktif'] ? 'badge-success' : 'badge-secondary' ?>"><?= $p['aktif'] ? 'Aktif' : 'Nonaktif' ?></span>
                             </td>
@@ -140,7 +138,7 @@
             <div class="modal-body">
                 <input type="file" name="import_file" accept=".csv,.xlsx,.xls" required
                     class="block w-full text-sm text-slate-500 file:mr-4 file:rounded-md file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/20">
-                <p class="form-help">Format: XLSX, XLS, atau CSV. Baris 1 = judul kolom; kolom: Nama, Kontak, Kupon Undian (pakai template).</p>
+                <p class="form-help">Format: XLSX, XLS, atau CSV. Baris 1 = judul kolom: Nama, Kontak, Kupon Undian (pakai template). Kolom lain (mis. Kode Eksternal) diabaikan.</p>
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="closeImportModal()" class="btn btn-outline-secondary">Batal</button>

@@ -187,13 +187,13 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
                 <h4 class="font-semibold text-slate-800 mb-2">Informasi Pemenang</h4>
                 <dl class="grid grid-cols-2 gap-2 text-sm">
                     <dt class="text-slate-600">Nama:</dt>
-                    <dd class="font-medium">${d.peserta_nama}</dd>
+                    <dd class="font-medium">${escHtml(d.peserta_nama)}</dd>
                     <dt class="text-slate-600">Hadiah:</dt>
-                    <dd class="font-medium">${d.hadiah_nama}</dd>
+                    <dd class="font-medium">${escHtml(d.hadiah_nama)}</dd>
                     <dt class="text-slate-600">Ronde:</dt>
-                    <dd class="font-medium">${d.ronde_nama || '-'}</dd>
+                    <dd class="font-medium">${escHtml(d.ronde_nama || '-')}</dd>
                     <dt class="text-slate-600">Token:</dt>
-                    <dd class="font-mono bg-slate-100 px-2 py-1 rounded-sm">${d.display_token}</dd>
+                    <dd class="font-mono bg-slate-100 px-2 py-1 rounded-sm">${escHtml(d.display_token)}</dd>
                     <dt class="text-slate-600">Waktu Undian:</dt>
                     <dd>${new Date(d.created_at).toLocaleString('id-ID')}</dd>
                 </dl>
@@ -225,7 +225,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
                     <ul class="space-y-1 text-xs text-slate-600">
             `;
             data.audit_trail.forEach(audit => {
-                html += `<li>${audit.aksi} - ${new Date(audit.created_at).toLocaleString('id-ID')}</li>`;
+                html += `<li>${escHtml(audit.aksi)} - ${new Date(audit.created_at).toLocaleString('id-ID')}</li>`;
             });
             html += `</ul></div>`;
         }

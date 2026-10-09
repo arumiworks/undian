@@ -53,11 +53,11 @@ final class AcakPemenangTest extends CIUnitTestCase
 
     public function testTokenTampilan(): void
     {
-        $p = ['id' => 7, 'nama' => 'Budi', 'kupon_undian' => 'K-1', 'external_code' => null];
+        $p = ['id' => 7, 'nama' => 'Budi', 'kupon_undian' => 'K-1'];
         $this->assertSame('Budi', UndianService::tokenTampilan($p, 'nama'));
         $this->assertSame('K-1', UndianService::tokenTampilan($p, 'kupon'));
         $this->assertSame('Budi (K-1)', UndianService::tokenTampilan($p, 'both'));
-        $this->assertSame('K-1', UndianService::tokenTampilan($p, 'external'));
+        $this->assertSame('Budi', UndianService::tokenTampilan($p, 'external'), 'format lama external = nama (R-02)');
         $this->assertSame('000007', UndianService::tokenTampilan($p, 'id'));
     }
 }

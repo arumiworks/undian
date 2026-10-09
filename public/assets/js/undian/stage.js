@@ -12,15 +12,21 @@
     'use strict';
 
     /**
-     * Grid terbaik untuk n kotak di area W×H dengan rasio kotak tertentu.
-     * Mencoba semua jumlah kolom dan memilih yang menghasilkan kotak terbesar.
+     * Grid terbaik untuk n kotak di area W×H dengan rasio kotak tertentu
+     * (mode ukuran `auto`). Mencoba semua jumlah kolom dan memilih yang
+     * menghasilkan kotak terbesar. Semua nilai dalam unit panggung.
+     *
+     * @param {object} [opts] cols (0 = otomatis), gapX/gapY (bawaan 1,8% sisi pendek area),
+     *                        minCols, maxCols, minAspect
+     * @returns {{cols:number, rows:number, boxW:number, boxH:number, gapX:number, gapY:number, gap:number, skala:number}}
      */
     function bestGrid(n, areaW, areaH, boxAspect, opts) {
         opts = opts || {};
-        const gapRatio = opts.gapRatio ?? 0.018;
+        n = Math.max(1, n | 0);
+        const gapX = Math.max(0, opts.gapX ?? Math.round(Math.min(areaW, areaH) * (opts.gapRatio ?? 0.018)));
+        const gapY = Math.max(0, opts.gapY ?? gapX);
         const minCols = Math.max(1, opts.minCols || 1);
         const maxCols = Math.max(minCols, Math.min(n, opts.maxCols || n));
-        const gap = Math.round(Math.min(areaW, areaH) * gapRatio);
         let best = null;
 
         // Kotak boleh lebih tinggi dari rasio ideal (sampai minAspect) bila
@@ -28,7 +34,7 @@
         const minAspect = Math.min(boxAspect, opts.minAspect ?? Math.max(1.6, boxAspect * 0.6));
 
         if (opts.cols && opts.cols > 0) {
-            return measure(Math.min(opts.cols, Math.max(1, n)));
+            return measure(Math.min(opts.cols, n));
         }
 
         for (let cols = minCols; cols <= maxCols; cols++) {
@@ -39,12 +45,39 @@
 
         function measure(cols) {
             const rows = Math.ceil(n / cols);
-            const cellW = (areaW - gap * (cols - 1)) / cols;
-            const cellH = (areaH - gap * (rows - 1)) / rows;
+            const cellW = (areaW - gapX * (cols - 1)) / cols;
+            const cellH = (areaH - gapY * (rows - 1)) / rows;
             const boxW = Math.max(1, Math.min(cellW, cellH * boxAspect));
             const boxH = Math.max(1, Math.min(cellH, boxW / minAspect));
-            return { cols, rows, gap, boxW: Math.floor(boxW), boxH: Math.floor(boxH) };
+            return { cols, rows, gapX, gapY, gap: gapX, boxW: Math.floor(boxW), boxH: Math.floor(boxH), skala: 1 };
         }
+    }
+
+    /**
+     * Grid dengan ukuran kotak tetap (mode ukuran `manual`, R-11).
+     * Kolom = opts.cols atau sebanyak yang muat mendatar; bila grid melebihi
+     * area, seluruh grid (kotak & jarak) diperkecil proporsional — `skala` < 1.
+     *
+     * @param {{boxW:number, boxH:number, gapX:number, gapY:number, cols?:number}} o
+     */
+    function manualGrid(n, areaW, areaH, o) {
+        n = Math.max(1, n | 0);
+        const bw = Math.max(1, o.boxW), bh = Math.max(1, o.boxH);
+        const gx = Math.max(0, o.gapX || 0), gy = Math.max(0, o.gapY || 0);
+        const cols = o.cols > 0
+            ? Math.min(o.cols, n)
+            : Math.min(n, Math.max(1, Math.floor((areaW + gx) / (bw + gx))));
+        const rows = Math.ceil(n / cols);
+        const gw = cols * bw + (cols - 1) * gx;
+        const gh = rows * bh + (rows - 1) * gy;
+        const skala = Math.min(1, areaW / gw, areaH / gh);
+        return {
+            cols, rows,
+            boxW: Math.max(1, Math.floor(bw * skala)),
+            boxH: Math.max(1, Math.floor(bh * skala)),
+            gapX: gx * skala, gapY: gy * skala, gap: gx * skala,
+            skala,
+        };
     }
 
     class Stage {
@@ -103,5 +136,5 @@
         }
     }
 
-    global.UndianStage = { Stage, bestGrid };
+    global.UndianStage = { Stage, bestGrid, manualGrid };
 })(window);

@@ -7,6 +7,7 @@ use App\Models\AuditLogModel;
 use App\Models\HadiahModel;
 use App\Models\PemenangModel;
 use App\Models\RondeModel;
+use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\Services;
@@ -102,6 +103,9 @@ class Pemenang extends BaseController
             'filter'          => $filter,
             'totalPemenang'   => $this->pemenangModel->where('dibatalkan', 0)->countAllResults(),
             'totalDibatalkan' => $this->pemenangModel->where('dibatalkan', 1)->countAllResults(),
+            'totalFiltered'   => $totalFiltered,
+            // Tombol "hapus semua yang dibatalkan" mengikuti filter hadiah/ronde (R-01)
+            'batalTerfilter' => $this->builderBatal($filter['hadiah_id'], $filter['ronde_id'])->countAllResults(),
         ];
 
         // Rekaman hasil (PNG/PDF per hadiah): hanya hadiah yang sudah punya pemenang aktif
@@ -275,11 +279,100 @@ class Pemenang extends BaseController
     }
 
     /**
-     * Batalkan / verifikasi banyak pemenang sekaligus.
+     * Hapus permanen satu pemenang yang sudah dibatalkan (R-01, K-20).
+     *
+     * Pemenang aktif ditolak — batalkan dulu. Salinan baris disimpan di
+     * `audit_log` (`HAPUS_PEMENANG_BATAL`) sehingga jejaknya tetap ada.
+     * Kuota & eligibility tidak berubah: keduanya hanya menghitung
+     * `dibatalkan = 0`. Token CSRF diverifikasi filter global `csrf`.
+     *
+     * @param mixed $id
+     */
+    public function hapus($id)
+    {
+        $row = $this->barisPemenang([(int) $id])[(int) $id] ?? null;
+
+        if (! $row) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Data pemenang tidak ditemukan',
+            ]);
+        }
+
+        if ((int) $row['dibatalkan'] !== 1) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Pemenang masih aktif. Batalkan dulu sebelum menghapus.',
+            ]);
+        }
+
+        if (! $this->hapusPermanen([$row], 'HAPUS_PEMENANG_BATAL')) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Gagal menghapus pemenang',
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => 'Pemenang yang dibatalkan dihapus',
+        ]);
+    }
+
+    /**
+     * Hapus permanen semua pemenang yang dibatalkan di acara aktif (R-01),
+     * opsional dibatasi `hadiah` / `ronde` (filter halaman Pemenang).
+     */
+    public function hapusDibatalkan()
+    {
+        $hadiahId = $this->request->getPost('hadiah');
+        $rondeId  = $this->request->getPost('ronde');
+
+        $rows = $this->builderBatal($hadiahId, $rondeId)
+            ->select('p.*, peserta.nama AS peserta_nama, peserta.kupon_undian AS peserta_kupon,
+                     hadiah.nama AS hadiah_nama, ronde.nama AS ronde_nama')
+            ->join('peserta', 'peserta.id = p.peserta_id')
+            ->join('hadiah', 'hadiah.id = p.hadiah_id')
+            ->join('ronde', 'ronde.id = p.ronde_id', 'left')
+            ->orderBy('p.id')
+            ->get()
+            ->getResultArray();
+
+        if ($rows === []) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Tidak ada pemenang dibatalkan yang bisa dihapus',
+            ]);
+        }
+
+        $lingkup = array_filter([
+            'lingkup'   => 'semua_dibatalkan',
+            'hadiah_id' => empty($hadiahId) ? null : (int) $hadiahId,
+            'ronde_id'  => empty($rondeId) ? null : (int) $rondeId,
+        ], static fn ($v): bool => $v !== null);
+
+        if (! $this->hapusPermanen($rows, 'BULK_HAPUS_PEMENANG_BATAL', $lingkup)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Terjadi kesalahan dalam pemrosesan data',
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => count($rows) . ' pemenang yang dibatalkan dihapus',
+            'jumlah'  => count($rows),
+        ]);
+    }
+
+    /**
+     * Batalkan / verifikasi / hapus banyak pemenang sekaligus.
      *
      * O-02: satu SELECT untuk semua id (dulu find + join per id), satu UPDATE
-     * `whereIn`, dan audit lewat satu `insertBatch` — total 3 query berapa pun
-     * jumlah yang dipilih. Token CSRF diverifikasi filter global `csrf` (S-01).
+     * (atau DELETE) `whereIn`, dan audit lewat satu `insertBatch` — total 3
+     * query berapa pun jumlah yang dipilih. `hapus` (R-01) hanya untuk pemenang
+     * yang sudah dibatalkan; yang masih aktif dilewati & dilaporkan.
+     * Token CSRF diverifikasi filter global `csrf` (S-01).
      */
     public function bulkAction()
     {
@@ -293,21 +386,14 @@ class Pemenang extends BaseController
             ]);
         }
 
-        if (! in_array($action, ['batalkan', 'verifikasi'], true)) {
+        if (! in_array($action, ['batalkan', 'verifikasi', 'hapus'], true)) {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Aksi tidak dikenal',
             ]);
         }
 
-        $rows = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
-            ->select('p.id, p.dibatalkan, peserta.nama AS peserta_nama, hadiah.nama AS hadiah_nama')
-            ->join('peserta', 'peserta.id = p.peserta_id')
-            ->join('hadiah', 'hadiah.id = p.hadiah_id')
-            ->whereIn('p.id', $ids)
-            ->get()
-            ->getResultArray();
-        $rows = array_column($rows, null, 'id');
+        $rows = $this->barisPemenang($ids);
 
         $messages = [];
         $proses   = [];
@@ -317,12 +403,23 @@ class Pemenang extends BaseController
                 $messages[] = "ID {$id} tidak ditemukan";
             } elseif ($action === 'batalkan' && (int) $rows[$id]['dibatalkan'] === 1) {
                 $messages[] = "ID {$id} sudah dibatalkan";
+            } elseif ($action === 'hapus' && (int) $rows[$id]['dibatalkan'] !== 1) {
+                $messages[] = "ID {$id} masih aktif (batalkan dulu sebelum menghapus)";
             } else {
                 $proses[] = $id;
             }
         }
 
-        if ($proses !== []) {
+        if ($proses !== [] && $action === 'hapus') {
+            $dihapus = array_map(static fn (int $id): array => $rows[$id], $proses);
+
+            if (! $this->hapusPermanen($dihapus, 'BULK_HAPUS_PEMENANG_BATAL')) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Terjadi kesalahan dalam pemrosesan data',
+                ]);
+            }
+        } elseif ($proses !== []) {
             // verified_by / dibatalkan_by = admin.id (INT + FK, D-04)
             $adminId = session('admin_id') ? (int) session('admin_id') : null;
             $now     = date('Y-m-d H:i:s');
@@ -387,7 +484,7 @@ class Pemenang extends BaseController
 
         // Set headers
         $headers = [
-            'No', 'Nama Peserta', 'Kontak', 'Kode External',
+            'No', 'Nama Peserta', 'Kontak', 'Kupon Undian',
             'Hadiah', 'Ronde', 'Token Display', 'Urutan Ke',
             'Preselected', 'Waktu Undian',
         ];
@@ -407,7 +504,7 @@ class Pemenang extends BaseController
             $sheet->setCellValue('A' . $row, $no++);
             $sheet->setCellValue('B' . $row, $p['peserta_nama']);
             $sheet->setCellValue('C' . $row, $p['kontak'] ?? '-');
-            $sheet->setCellValue('D' . $row, $p['external_code'] ?? '-');
+            $sheet->setCellValue('D' . $row, $p['kupon_undian'] ?? '-');
             $sheet->setCellValue('E' . $row, $p['hadiah_nama']);
             $sheet->setCellValue('F' . $row, $p['ronde_nama'] ?? '-');
             $sheet->setCellValue('G' . $row, $p['display_token']);
@@ -537,7 +634,7 @@ class Pemenang extends BaseController
             'ronde'    => array_values(array_unique(array_filter(array_column($pemenang, 'ronde_nama')))),
             'pemenang' => array_map(static fn (array $p): array => [
                 'nama'  => (string) $p['peserta_nama'],
-                'kupon' => (string) ($p['kupon_undian'] ?: ($p['external_code'] ?? '')),
+                'kupon' => (string) ($p['kupon_undian'] ?? ''),
                 'ronde' => (string) ($p['ronde_nama'] ?? ''),
             ], $pemenang),
             'dibuat' => $rekap->tanggal(date('Y-m-d H:i:s'), true),
@@ -545,6 +642,97 @@ class Pemenang extends BaseController
     }
 
     // Helper methods
+
+    /**
+     * Baris pemenang acara aktif (status apa pun) + nama peserta/hadiah/ronde,
+     * satu query untuk semua id.
+     *
+     * @param list<int> $ids
+     *
+     * @return array<int, array<string, mixed>> id => baris
+     */
+    private function barisPemenang(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $rows = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
+            ->select('p.*, peserta.nama AS peserta_nama, peserta.kupon_undian AS peserta_kupon,
+                     hadiah.nama AS hadiah_nama, ronde.nama AS ronde_nama')
+            ->join('peserta', 'peserta.id = p.peserta_id')
+            ->join('hadiah', 'hadiah.id = p.hadiah_id')
+            ->join('ronde', 'ronde.id = p.ronde_id', 'left')
+            ->whereIn('p.id', $ids)
+            ->get()
+            ->getResultArray();
+
+        $hasil = [];
+
+        foreach ($rows as $row) {
+            $hasil[(int) $row['id']] = $row;
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Query pemenang dibatalkan di acara aktif, opsional per hadiah/ronde.
+     *
+     * @param mixed $hadiahId
+     * @param mixed $rondeId
+     */
+    private function builderBatal($hadiahId, $rondeId): BaseBuilder
+    {
+        $builder = filter_acara($this->db->table('pemenang p'), 'p.acara_id')->where('p.dibatalkan', 1);
+
+        if (! empty($hadiahId)) {
+            $builder->where('p.hadiah_id', (int) $hadiahId);
+        }
+        if (! empty($rondeId)) {
+            $builder->where('p.ronde_id', (int) $rondeId);
+        }
+
+        return $builder;
+    }
+
+    /**
+     * Hapus permanen baris pemenang yang dibatalkan + audit berisi salinan
+     * datanya (K-20), dalam satu transaksi: satu DELETE + satu insertBatch.
+     * DELETE tetap dibatasi acara aktif & `dibatalkan = 1` sebagai pengaman.
+     *
+     * @param list<array<string, mixed>> $rows     dari barisPemenang()/hapusDibatalkan()
+     * @param array<string, mixed>       $tambahan detail audit tambahan (mis. lingkup)
+     */
+    private function hapusPermanen(array $rows, string $aksi, array $tambahan = []): bool
+    {
+        $adminId = session('admin_id') ? (int) session('admin_id') : null;
+        $gabung  = ['peserta_nama', 'peserta_kupon', 'hadiah_nama', 'ronde_nama'];
+
+        $this->db->transStart();
+        filter_acara($this->db->table('pemenang'))
+            ->whereIn('id', array_map(static fn (array $r): int => (int) $r['id'], $rows))
+            ->where('dibatalkan', 1)
+            ->delete();
+        $this->auditModel->insertBatch(array_map(static fn (array $r): array => [
+            'admin_id' => $adminId,
+            'aksi'     => $aksi,
+            'detail'   => json_encode([
+                'pemenang_id'   => (int) $r['id'],
+                'peserta'       => $r['peserta_nama'],
+                'kupon'         => $r['peserta_kupon'],
+                'hadiah'        => $r['hadiah_nama'],
+                'ronde'         => $r['ronde_nama'],
+                'alasan'        => $r['alasan_batal'] ?? null,
+                'dibatalkan_at' => $r['dibatalkan_at'] ?? null,
+                'salinan'       => array_diff_key($r, array_flip($gabung)),
+            ] + $tambahan, JSON_UNESCAPED_UNICODE),
+        ], $rows));
+        $this->db->transComplete();
+
+        return $this->db->transStatus() !== false;
+    }
+
     private function getExportFilters()
     {
         return [
@@ -559,7 +747,7 @@ class Pemenang extends BaseController
     private function getFilteredPemenang($filter)
     {
         $builder = filter_acara($this->db->table('pemenang p'), 'p.acara_id')
-            ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, peserta.external_code, peserta.kupon_undian,
+            ->select('p.*, peserta.nama as peserta_nama, peserta.kontak, peserta.kupon_undian,
                      hadiah.nama as hadiah_nama, hadiah.deskripsi as hadiah_deskripsi,
                      hadiah.gambar_url as hadiah_gambar, hadiah.urutan_display as hadiah_urutan,
                      ronde.nama as ronde_nama, ronde.urutan as ronde_urutan, brands.name as brand_nama')
@@ -649,7 +837,7 @@ class Pemenang extends BaseController
         $sheet->getStyle('A2')->getFont()->setItalic(true)->setSize(10);
 
         // Headers
-        $headers = ['No', 'ID', 'Nama Peserta', 'Kontak', 'Kode External', 'Hadiah',
+        $headers = ['No', 'ID', 'Nama Peserta', 'Kontak', 'Kupon Undian', 'Hadiah',
             'Deskripsi', 'Ronde', 'Token', 'Urutan', 'Preselected', 'Waktu'];
 
         $col = 'A';
@@ -675,7 +863,7 @@ class Pemenang extends BaseController
             $sheet->setCellValue('B' . $row, 'WIN-' . str_pad($p['id'], 6, '0', STR_PAD_LEFT));
             $sheet->setCellValue('C' . $row, $p['peserta_nama']);
             $sheet->setCellValue('D' . $row, $p['kontak'] ?? '-');
-            $sheet->setCellValue('E' . $row, $p['external_code'] ?? '-');
+            $sheet->setCellValue('E' . $row, $p['kupon_undian'] ?? '-');
             $sheet->setCellValue('F' . $row, $p['hadiah_nama']);
             $sheet->setCellValue('G' . $row, $p['hadiah_deskripsi'] ?? '-');
             $sheet->setCellValue('H' . $row, $p['ronde_nama'] ?? '-');

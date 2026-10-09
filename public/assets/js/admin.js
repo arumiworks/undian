@@ -10,6 +10,8 @@
  * - window.mintaTeks(judul, opsi) → Promise<string|null> — pengganti prompt();
  *   null = dibatalkan. opsi: { pesan, placeholder, wajib, tombol, bahaya }
  *   Keduanya memakai SweetAlert2 → halaman wajib memuat lib 'sweetalert2'.
+ * - window.escHtml(nilai) → string aman untuk innerHTML / template literal;
+ *   WAJIB untuk setiap data dari server (nama peserta hasil import, dll.).
  */
 (function () {
     'use strict';
@@ -54,6 +56,12 @@
         error: ['fa-circle-exclamation', 'text-danger'],
         warning: ['fa-triangle-exclamation', 'text-yellow-600'],
         info: ['fa-circle-info', 'text-info'],
+    };
+
+    window.escHtml = function (nilai) {
+        return String(nilai == null ? '' : nilai).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
     };
 
     window.showToast = function (message, type) {
@@ -115,7 +123,7 @@
 
         return S.fire(Object.assign(dialog(opsi), {
             icon: opsi.bahaya ? 'warning' : 'question',
-            title: opsi.judul || 'Konfirmasi',
+            titleText: opsi.judul || 'Konfirmasi',
             text: pesan,
         })).then(function (r) { return r.isConfirmed; });
     };
@@ -126,7 +134,7 @@
         if (!S) return Promise.resolve(window.prompt(judul));
 
         return S.fire(Object.assign(dialog(opsi), {
-            title: judul,
+            titleText: judul,
             text: opsi.pesan || undefined,
             input: 'text',
             inputPlaceholder: opsi.placeholder || '',

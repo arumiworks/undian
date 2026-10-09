@@ -139,10 +139,10 @@ $namaAcara = (string) ($acara['nama'] ?? 'Acara');
         </thead>
         <tbody>
             <?php foreach ($g['pemenang'] as $i => $p): ?>
-                <?php $kupon = $p['kupon_undian'] ?: ($p['external_code'] ?? ''); ?>
+                <?php $kupon = (string) ($p['kupon_undian'] ?? ''); ?>
                 <tr>
                     <td class="no"><?= $i + 1 ?></td>
-                    <td class="kupon"><?= esc($kupon !== '' && $kupon !== null ? $kupon : '-') ?></td>
+                    <td class="kupon"><?= esc($kupon !== '' ? $kupon : '-') ?></td>
                     <td class="nama"><?= esc($p['peserta_nama']) ?></td>
                     <td class="kontak"><?= esc($kontakLengkap ? (trim((string) $p['kontak']) ?: '-') : $rekap->samarkanKontak($p['kontak'])) ?></td>
                     <td class="ronde"><?= esc($p['ronde_nama'] ?? '-') ?></td>

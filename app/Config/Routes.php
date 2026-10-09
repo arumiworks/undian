@@ -113,6 +113,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->post('default/(:num)', 'Preset::jadikanDefault/$1');
         $routes->post('duplikat/(:num)', 'Preset::duplikat/$1');
         $routes->get('pratinjau', 'Preset::pratinjau');
+        $routes->post('upload-kotak', 'Preset::uploadKotak');
     });
 
     // Pemenang
@@ -121,6 +122,8 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->get('by-hadiah/(:num)', 'Pemenang::byHadiah/$1');
         $routes->get('by-ronde/(:num)', 'Pemenang::byRonde/$1');
         $routes->post('batalkan/(:num)', 'Pemenang::batalkan/$1');
+        $routes->post('hapus/(:num)', 'Pemenang::hapus/$1');            // hanya yang dibatalkan (R-01)
+        $routes->post('hapus-dibatalkan', 'Pemenang::hapusDibatalkan'); // semua yang dibatalkan (filter hadiah/ronde)
         $routes->get('verifikasi/(:num)', 'Pemenang::verifikasi/$1');
         $routes->post('bulk-action', 'Pemenang::bulkAction');
         $routes->get('export-csv', 'Pemenang::exportCsv');

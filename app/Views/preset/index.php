@@ -10,7 +10,7 @@
 /**
  * @var list<array<string, mixed>> $presets  (config sudah array, + jumlah_hadiah/acara/undian)
  */
-$format = ['nama' => 'Nama', 'kupon' => 'Nomor kupon', 'both' => 'Nama (kupon)', 'external' => 'Kode eksternal'];
+$format = ['nama' => 'Nama', 'kupon' => 'Nomor kupon', 'both' => 'Nama (kupon)', 'external' => 'Nama']; // external = nilai lama (R-02)
 $efek   = ['both' => 'Confetti + kembang api', 'confetti' => 'Confetti', 'fireworks' => 'Kembang api', 'none' => 'Tanpa efek'];
 ?>
 
@@ -18,7 +18,7 @@ $efek   = ['both' => 'Confetti + kembang api', 'confetti' => 'Confetti', 'firewo
 <div class="page-header">
     <div>
         <h2 class="page-title">Preset Tampilan</h2>
-        <p class="page-subtitle">Tema, kartu & efek layar undian yang bisa dipakai ulang di semua acara</p>
+        <p class="page-subtitle">Kotak nama, tata letak &amp; efek layar undian yang bisa dipakai ulang di semua acara</p>
     </div>
     <div class="page-actions">
         <a href="<?= base_url('undian') ?>" class="btn btn-outline-secondary"><i class="fas fa-play"></i>Persiapan Undian</a>
@@ -37,7 +37,7 @@ $efek   = ['both' => 'Confetti + kembang api', 'confetti' => 'Confetti', 'firewo
         <div class="empty-state">
             <i class="fas fa-palette"></i>
             <p class="empty-state__title">Belum Ada Preset</p>
-            <p class="empty-state__text">Layar undian memakai tampilan bawaan. Buat preset untuk menyimpan tema & tata letak favorit.</p>
+            <p class="empty-state__text">Layar undian memakai tampilan bawaan. Buat preset untuk menyimpan kotak nama & tata letak favorit.</p>
             <a href="<?= base_url('preset/tambah') ?>" class="btn btn-primary mt-4"><i class="fas fa-plus"></i>Tambah Preset Pertama</a>
         </div>
     </div>
@@ -47,24 +47,33 @@ $efek   = ['both' => 'Confetti + kembang api', 'confetti' => 'Confetti', 'firewo
             <?php
             $c      = $p['config'];
             $layout = $c['layout'] ?? [];
+            $box    = $c['box'] ?? [];
+            $warna  = static fn (string $k, string $bawaan): string => preg_match('/^#[0-9a-f]{6}$/i', (string) ($box[$k] ?? '')) ? $box[$k] : $bawaan;
+            $gambar = ($box['bgType'] ?? 'polos') === 'gambar' && ! empty($box['bgImage']) ? upload_url($box['bgImage']) : '';
+            $manual = ($layout['sizeMode'] ?? 'auto') === 'manual';
+            $kolom  = (int) ($layout['gridCols'] ?? 0);
+            $ukuran = $manual
+                ? (int) ($layout['boxW'] ?? 600) . ' × ' . (int) ($layout['boxH'] ?? 140)
+                : 'Otomatis (' . number_format((float) ($layout['boxAspect'] ?? 3.2), 1) . ':1)';
             $dipakai = array_filter([
                 (int) $p['jumlah_hadiah'] ? $p['jumlah_hadiah'] . ' hadiah' : null,
                 (int) $p['jumlah_acara'] ? $p['jumlah_acara'] . ' acara' : null,
             ]);
             ?>
             <div class="box flex flex-col">
-                <div class="swatch aspect-auto h-28 rounded-b-none text-sm" data-tema="<?= esc($c['scene']['theme'] ?? '', 'attr') ?>" style="background:#1e293b">
-                    <span class="rounded-sm px-2 py-0.5" data-tema-kartu><?= esc($p['name']) ?></span>
+                <?php // Pratinjau kotak nama: latar polos/gambar + warna teks pemenang (pengganti swatch tema, R-13) ?>
+                <div class="swatch aspect-auto h-28 rounded-b-none text-sm" style="background:linear-gradient(135deg,#0f1424,#1b2134)">
+                    <span class="max-w-full overflow-hidden px-3 py-1 font-semibold" style="<?= esc('background:' . $warna('bgColor', '#ffffff') . ($gambar ? ' url(\'' . $gambar . '\') center/cover' : '') . ';color:' . $warna('winnerColor', '#b45309') . ';border-radius:' . min(12, (int) ($box['radius'] ?? 12)) . 'px', 'attr') ?>"><?= esc($p['name']) ?></span>
                 </div>
                 <div class="flex-1 p-5">
                     <div class="flex items-start justify-between gap-2">
                         <h3 class="min-w-0 break-words text-base font-medium text-slate-800"><?= esc($p['name']) ?></h3>
                         <?php if ($p['is_default']): ?><span class="badge badge-success shrink-0">Default</span><?php endif; ?>
                     </div>
-                    <p class="mt-1 text-sm text-slate-500" data-tema-nama></p>
                     <dl class="mt-4 space-y-1 text-sm">
                         <div class="flex justify-between gap-3"><dt class="text-slate-500">Format</dt><dd class="text-right"><?= esc($format[$c['typography']['displayFormat'] ?? 'nama'] ?? '-') ?></dd></div>
-                        <div class="flex justify-between gap-3"><dt class="text-slate-500">Kolom kartu</dt><dd class="text-right"><?= ($layout['autoGrid'] ?? true) ? 'Otomatis' : (int) ($layout['gridCols'] ?? 3) . ' kolom' ?></dd></div>
+                        <div class="flex justify-between gap-3"><dt class="text-slate-500">Ukuran kotak</dt><dd class="text-right"><?= esc($ukuran) ?> · <?= $kolom > 0 ? $kolom . ' kolom' : 'kolom otomatis' ?></dd></div>
+                        <div class="flex justify-between gap-3"><dt class="text-slate-500">Latar kotak</dt><dd class="text-right"><?= $gambar ? 'Gambar' : 'Polos ' . esc($warna('bgColor', '#ffffff')) ?></dd></div>
                         <div class="flex justify-between gap-3"><dt class="text-slate-500">Efek</dt><dd class="text-right"><?= esc($efek[$c['animation']['particleEffect'] ?? 'both'] ?? '-') ?></dd></div>
                         <div class="flex justify-between gap-3"><dt class="text-slate-500">Dipasang di</dt><dd class="text-right"><?= $dipakai ? esc(implode(' · ', $dipakai)) : '-' ?></dd></div>
                         <div class="flex justify-between gap-3"><dt class="text-slate-500">Dipakai mengundi</dt><dd class="text-right"><?= (int) $p['jumlah_undian'] ?>×</dd></div>
@@ -91,20 +100,7 @@ $efek   = ['both' => 'Confetti + kembang api', 'confetti' => 'Confetti', 'firewo
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/undian/tema.js') ?>"></script>
 <script>
-    // Warna kartu dari palet tema layar (tema.js) — sama dengan pilihan di form
-    document.querySelectorAll('[data-tema]').forEach(el => {
-        const t = UndianTema.TEMA[el.dataset.tema];
-        const box = el.closest('.box');
-        if (!t) { box.querySelector('[data-tema-nama]').textContent = 'Tema kustom (preset lama)'; return; }
-        el.style.background = `linear-gradient(135deg, ${t.bg[0]}, ${t.bg[1]})`;
-        const kartu = el.querySelector('[data-tema-kartu]');
-        kartu.style.background = `linear-gradient(${t.winner[0]}, ${t.winner[1]})`;
-        kartu.style.color = t.winnerText;
-        box.querySelector('[data-tema-nama]').textContent = 'Tema ' + t.nama;
-    });
-
     document.querySelectorAll('[data-hapus]').forEach(btn => btn.addEventListener('click', async () => {
         const dipakai = btn.dataset.dipakai
             ? `Preset ini dipasang di ${btn.dataset.dipakai}; tampilannya kembali otomatis (preset default/bawaan). `

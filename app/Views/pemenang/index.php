@@ -21,7 +21,7 @@
 <div class="page-header">
     <div>
         <h2 class="page-title">Daftar Pemenang</h2>
-        <p class="page-subtitle">Kelola dan verifikasi data pemenang undian</p>
+        <p class="page-subtitle">Kelola dan verifikasi data pemenang undian; pemenang yang dibatalkan bisa dihapus permanen</p>
     </div>
     <div class="page-actions">
         <span class="badge badge-success px-3 py-1.5 text-sm">Total <b class="ml-1"><?= number_format($totalPemenang) ?></b></span>
@@ -138,6 +138,13 @@
                 </div>
             </div>
             <button onclick="verifySelected()" class="btn btn-primary"><i class="fas fa-check-double"></i>Verifikasi</button>
+            <?php if ($batalTerfilter > 0): ?>
+                <button type="button" id="btn-hapus-dibatalkan" onclick="hapusSemuaDibatalkan()" class="btn btn-outline-danger"
+                    data-jumlah="<?= (int) $batalTerfilter ?>" data-hadiah="<?= esc((string) ($filter['hadiah_id'] ?? ''), 'attr') ?>" data-ronde="<?= esc((string) ($filter['ronde_id'] ?? ''), 'attr') ?>"
+                    title="Hapus permanen pemenang berstatus Dibatalkan<?= ! empty($filter['hadiah_id']) || ! empty($filter['ronde_id']) ? ' (sesuai filter hadiah/ronde)' : '' ?>">
+                    <i class="fas fa-trash"></i>Hapus yang dibatalkan (<?= number_format($batalTerfilter) ?>)
+                </button>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -193,6 +200,8 @@
                                     <button onclick="verifikasiPemenang(<?= $p['id'] ?>)" class="action-link text-primary" title="Verifikasi"><i class="fas fa-search"></i></button>
                                     <?php if (! $p['dibatalkan']): ?>
                                         <button onclick="batalkanPemenang(<?= $p['id'] ?>, '<?= esc($p['peserta_nama'], 'js') ?>')" class="action-link text-danger" title="Batalkan"><i class="fas fa-ban"></i></button>
+                                    <?php else: ?>
+                                        <button onclick="hapusPemenang(<?= $p['id'] ?>, '<?= esc($p['peserta_nama'], 'js') ?>')" class="action-link text-danger" title="Hapus permanen" aria-label="Hapus <?= esc($p['peserta_nama'], 'attr') ?>"><i class="fas fa-trash"></i></button>
                                     <?php endif; ?>
                                 </div>
                             </td>
@@ -206,8 +215,8 @@
             <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/60 px-5 py-3 text-sm text-slate-500">
                 <span>
                     Menampilkan <b class="text-slate-700"><?= ($pager->getCurrentPage('pemenang') - 1) * $pager->getPerPage('pemenang') + 1 ?></b>
-                    – <b class="text-slate-700"><?= min($pager->getCurrentPage('pemenang') * $pager->getPerPage('pemenang'), $totalPemenang) ?></b>
-                    dari <b class="text-slate-700"><?= $totalPemenang ?></b> pemenang
+                    – <b class="text-slate-700"><?= min($pager->getCurrentPage('pemenang') * $pager->getPerPage('pemenang'), $totalFiltered) ?></b>
+                    dari <b class="text-slate-700"><?= $totalFiltered ?></b> baris
                 </span>
                 <?= $pager->links('pemenang', 'default_full') ?>
             </div>
@@ -216,9 +225,10 @@
 </div>
 
 <!-- Bar aksi massal -->
-<div id="bulk-action-bar" class="bulk-action-bar box fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 items-center gap-3 px-4 py-3 shadow-xl">
+<div id="bulk-action-bar" class="bulk-action-bar box fixed bottom-6 left-1/2 z-[60] w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-3 px-4 py-3 shadow-xl sm:w-auto">
     <span class="text-sm font-medium text-slate-700"><span id="bulk-selected-count">0</span> pemenang dipilih</span>
     <button onclick="bulkCancel()" class="btn btn-outline-danger btn-sm"><i class="fas fa-ban"></i>Batalkan Semua</button>
+    <button onclick="bulkHapus()" class="btn btn-danger btn-sm" title="Hapus permanen yang berstatus Dibatalkan"><i class="fas fa-trash"></i>Hapus</button>
     <button onclick="bulkVerify()" class="btn btn-outline-secondary btn-sm"><i class="fas fa-check-double"></i>Verifikasi</button>
     <button onclick="bulkExportExcel()" class="btn btn-primary btn-sm"><i class="fas fa-file-excel"></i>Export Excel</button>
     <button onclick="deselectAll()" class="btn btn-secondary btn-sm" aria-label="Batal pilih"><i class="fas fa-times"></i></button>
@@ -498,6 +508,76 @@
         }
     }
 
+    // Kirim POST aksi pemenang (token CSRF ditambahkan csrf.js) lalu muat ulang bila berhasil
+    async function kirimAksiPemenang(url, data) {
+        const formData = new FormData();
+        Object.entries(data).forEach(([kunci, nilai]) => {
+            (Array.isArray(nilai) ? nilai : [nilai]).forEach(v => formData.append(kunci, v));
+        });
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: formData,
+            });
+            const hasil = await response.json();
+
+            if (hasil.success) {
+                showToast(hasil.message, 'success');
+                setTimeout(() => location.reload(), 800);
+            } else {
+                showToast(hasil.message || 'Terjadi kesalahan', 'error');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showToast('Terjadi kesalahan jaringan', 'error');
+        }
+    }
+
+    // Hapus permanen satu pemenang yang dibatalkan (R-01)
+    async function hapusPemenang(id, nama) {
+        const ya = await konfirmasi(`Data pemenang "${nama}" yang sudah dibatalkan akan dihapus permanen. Salinannya tetap tercatat di log audit.`, {
+            judul: 'Hapus pemenang?',
+            tombol: 'Hapus permanen',
+            bahaya: true,
+        });
+        if (ya) {
+            kirimAksiPemenang(`<?= base_url('pemenang/hapus') ?>/${id}`, {});
+        }
+    }
+
+    // Hapus permanen pemenang terpilih — yang masih aktif dilewati server
+    async function bulkHapus() {
+        if (selectedWinners.size === 0) {
+            showToast('Pilih minimal satu pemenang untuk dihapus', 'warning');
+            return;
+        }
+
+        const ya = await konfirmasi(`Hapus permanen ${selectedWinners.size} pemenang terpilih? Hanya yang berstatus Dibatalkan yang dihapus; pemenang aktif dilewati.`, {
+            judul: 'Hapus pemenang?',
+            tombol: 'Hapus permanen',
+            bahaya: true,
+        });
+        if (ya) {
+            kirimAksiPemenang('<?= base_url('pemenang/bulk-action') ?>', { action: 'hapus', 'ids[]': [...selectedWinners] });
+        }
+    }
+
+    // Hapus permanen semua pemenang dibatalkan (acara aktif, sesuai filter hadiah/ronde)
+    async function hapusSemuaDibatalkan() {
+        const tombol = document.getElementById('btn-hapus-dibatalkan');
+        const terfilter = tombol.dataset.hadiah || tombol.dataset.ronde;
+        const ya = await konfirmasi(`${tombol.dataset.jumlah} pemenang berstatus Dibatalkan${terfilter ? ' (sesuai filter hadiah/ronde)' : ' di acara ini'} akan dihapus permanen. Salinannya tetap tercatat di log audit.`, {
+            judul: 'Hapus semua yang dibatalkan?',
+            tombol: 'Hapus permanen',
+            bahaya: true,
+        });
+        if (ya) {
+            kirimAksiPemenang('<?= base_url('pemenang/hapus-dibatalkan') ?>', { hadiah: tombol.dataset.hadiah, ronde: tombol.dataset.ronde });
+        }
+    }
+
     // Verify selected winners (alias for bulkVerify)
     function verifySelected() {
         bulkVerify();
@@ -587,10 +667,9 @@
             <div class="space-y-1 text-xs text-slate-600 max-h-32 overflow-y-auto">
     `;
             auditTrail.forEach(audit => {
-                const detail = JSON.parse(audit.detail);
                 auditHtml += `
             <div class="border-l-2 border-yellow-400 pl-2">
-                <div class="font-medium">${audit.aksi}</div>
+                <div class="font-medium">${escHtml(audit.aksi)}</div>
                 <div class="text-slate-500">${new Date(audit.created_at).toLocaleString('id-ID')}</div>
             </div>
         `;
@@ -604,19 +683,19 @@
         <div class="space-y-2 text-sm">
             <div class="flex justify-between">
                 <span class="text-slate-600">Nama:</span>
-                <span class="font-medium">${data.peserta_nama}</span>
+                <span class="font-medium">${escHtml(data.peserta_nama)}</span>
             </div>
             <div class="flex justify-between">
                 <span class="text-slate-600">Hadiah:</span>
-                <span class="font-medium">${data.hadiah_nama}</span>
+                <span class="font-medium">${escHtml(data.hadiah_nama)}</span>
             </div>
             <div class="flex justify-between">
                 <span class="text-slate-600">Ronde:</span>
-                <span class="font-medium">${data.ronde_nama || '-'}</span>
+                <span class="font-medium">${escHtml(data.ronde_nama || '-')}</span>
             </div>
             <div class="flex justify-between">
                 <span class="text-slate-600">Token:</span>
-                <span class="font-mono bg-slate-200 px-2 py-1 rounded-sm">${data.display_token}</span>
+                <span class="font-mono bg-slate-200 px-2 py-1 rounded-sm">${escHtml(data.display_token)}</span>
             </div>
             <div class="flex justify-between items-center">
                 <span class="text-slate-600">Status:</span>
