@@ -1,15 +1,19 @@
 # Changelog
 
 Semua perubahan penting Sistem Undian dicatat di sini. Format mengikuti
-[Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/); belum ada rilis bertag, jadi
-entri dikelompokkan per tanggal & PR. Rincian butir (`B-`, `S-`, `O-`, `D-`, `K-`) ada di
+[Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan versi mengikuti
+[Semantic Versioning](https://semver.org/lang/id/); setiap rilis diberi tag `vX.Y.Z`. Entri sebelum
+1.0.0 dikelompokkan per tanggal & PR. Rincian butir (`B-`, `S-`, `O-`, `D-`, `K-`) ada di
 [`docs/TAHAPAN_PERBAIKAN.md`](docs/TAHAPAN_PERBAIKAN.md) dan checklist di [`PROGRESS.md`](PROGRESS.md).
 
 Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum dirilis**.
 
 ## [Belum dirilis]
 
-**UAT di Laragon lulus 2026-10-09** — semua pemeriksaan `docs/UAT.md` OK; keputusan K-19…K-27 disetujui.
+## [1.0.0] — 2026-10-09
+
+Rilis bernomor pertama setelah perombakan multi-acara dan Batch R (layar undian baru, latar, gladi, layar publik); bagian
+ini memuat perubahan sejak Tahap 8 (#12). **UAT di Laragon lulus 2026-10-09** — semua pemeriksaan `docs/UAT.md` OK; keputusan K-19…K-27 disetujui.
 
 ### Ditambahkan
 - FK `pemenang.dibatalkan_by → admin` (ON DELETE SET NULL) dan `pra_pemenang.ronde_id → ronde` (ON DELETE CASCADE); pra-pemenang
@@ -216,3 +220,6 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 ### Diubah
 - Baseline skema, `.gitignore` (vendor/sesi/log keluar dari git), rencana tahapan.
 - Environment Laragon + Nginx; CodeIgniter 4.7.4 lewat Composer.
+
+[Belum dirilis]: https://github.com/arumiforge/undian/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/arumiforge/undian/releases/tag/v1.0.0
