@@ -5,7 +5,7 @@ Satu tempat untuk melihat **apa yang sudah selesai dan apa berikutnya**. Rincian
 §2; rincian desain di [`docs/perombakan/`](docs/perombakan/01-ANALISIS.md).
 
 Legenda: `[x]` selesai & terverifikasi di kode · `[ ]` belum · *(catatan)* = sebagian / perlu uji.
-Status terakhir diperiksa langsung di kode: **2026-10-09** (setelah PR #20 dan UAT).
+Status terakhir diperiksa langsung di kode: **2026-10-09** (setelah PR #23, UAT & UAT ulang).
 
 > **Aturan:** setiap PR yang menyelesaikan butir di bawah ikut mencentang butirnya di file ini
 > dan menambah satu baris di [Riwayat](#riwayat). Jangan mencentang tanpa memeriksa kode.
@@ -276,7 +276,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
       additive di belakang kotak + debu, sapuan tak serempak, perayaan lebih cepat & berganti warna; 16:9 → 6 lampu, 3:1 → 10
 - [x] R-23 Kembang api & confetti 4 sisi (PR #19): confetti SPS (atas, meriam sudut bawah, sisi kiri/kanan, bawah tengah; 3 gelombang;
       ≤ 2.500 keping; persegi/pita/lingkaran), 18–24 kembang api dengan roket/crossette/sparkle, semburan kecil kiri-kanan saat buka
-      satu-satu, jumlah partikel adaptif dari fps (`undianScene.statFps`). *Target ≥ 50 fps di Iris Xe belum terbukti — ukur saat UAT.*
+      satu-satu, jumlah partikel adaptif dari fps (`undianScene.statFps`). *Target ≥ 50 fps (`undianScene.statFps`) lulus UAT di Laragon 2026-10-09 (`docs/UAT.md` F6).*
 - [x] R-24 Bersihkan opsi lama (PR #18/#19): `scene.theme`/`styling.theme`/`autoGrid` dibuang `tanpaKunciLama()`, format `external` →
       `nama` (`NILAI_LAMA`, migrasi 000011), profil upload `hadiah_bg` dihapus, reset `--uploads` mencakup `latar/` & `kotak/`;
       `PresetConfigTest` diperluas
@@ -303,7 +303,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
       `acara.token_layar`, aktif/buat ulang/nonaktif di Persiapan Undian), status siaran `undian_siaran`
       (menunggu/siap/mengundi/pemenang/batal) dari `SiaranService`; polling 1 dtk + ETag/304 (bukan SSE);
       tampilan 2D mandiri (DOM + GSAP + kanvas), indikator koneksi; pemenang hanya setelah tersimpan & dibuka
-      operator. Test: `tests/database/LayarPublikTest.php`. *(Akses dari perangkat lain di LAN belum diuji — ikut UAT, Dokumen 3 §7.5.)*
+      operator. Test: `tests/database/LayarPublikTest.php`. *(Akses dari perangkat lain di LAN lulus UAT di Laragon 2026-10-09 — `docs/UAT.md` G3, Dokumen 3 §7.5.)*
 - [x] Rekaman hasil (PNG per hadiah) & export PDF pemenang per acara (PR #16): PDF dompdf 3 (`pemenang/export-pdf`,
       filter sama dengan Excel, per hadiah, kop acara, nomor halaman, kontak disamarkan, `?kontak=1` arsip panitia)
       + kartu PNG 16:9/1:1 digambar di browser (`pemenang/hasil/<id>`, `assets/js/kartu-hasil.js`).
@@ -326,6 +326,13 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
       `pra_pemenang.ronde_id → ronde` ON DELETE CASCADE (NULL = berlaku semua ronde, jadi tidak boleh SET NULL; baris yatim
       dibackup lalu dihapus). Test: `tests/database/SkemaK21Test.php`. **UAT ulang A–J di Laragon setelah `update.bat`: lulus.**
 
+## Perapian dokumen & rilis 1.0.0 (2026-10-09)
+
+- [x] Samakan catatan yang belum diperbarui dengan hasil UAT 2026-10-09 (PR ini): Tahap 1, 2 & 8 di
+      `docs/TAHAPAN_PERBAIKAN.md` §6, catatan fps R-23 (UAT F6) & akses LAN layar publik (UAT G3) di file ini,
+      catatan "belum diuji" di Dokumen 4 §6–§7
+- [x] Rilis 1.0.0: `CHANGELOG.md` *Belum dirilis* → `[1.0.0] — 2026-10-09` (PR terpisah); tag `v1.0.0` dibuat setelah PR itu merge
+
 ---
 
 ## Keputusan
@@ -341,6 +348,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-09 | — | Perapian dokumen setelah UAT: Tahap 1/2/8 di `TAHAPAN_PERBAIKAN.md` §6, catatan fps R-23 & LAN layar publik, "belum diuji" Dokumen 4; rilis 1.0.0 di PR terpisah |
 | 2026-10-09 | [#23](https://github.com/arumiforge/undian/pull/23) | UAT ulang A–J di Laragon setelah migrasi 000013 (`update.bat`): semua OK |
 | 2026-10-09 | [#22](https://github.com/arumiforge/undian/pull/22) | Pembersihan skema setelah UAT: hapus `peserta.external_code` (K-21), FK `pemenang.dibatalkan_by` & `pra_pemenang.ronde_id` — migrasi 000013 |
 | 2026-10-09 | [#21](https://github.com/arumiforge/undian/pull/21) | UAT di Laragon lulus (semua pemeriksaan `docs/UAT.md` OK); keputusan K-19…K-27 disetujui; Tahap 1 & 8 ditutup |
