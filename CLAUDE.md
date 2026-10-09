@@ -192,9 +192,9 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
-- **2026-10-09 — Perapian dokumen setelah UAT**: catatan "menunggu uji"/"ikut UAT" di `PROGRESS.md`,
+- **2026-10-09 — Rilis 1.0.0 & perapian dokumen setelah UAT** (PR #24, #25): catatan "menunggu uji"/"ikut UAT" di `PROGRESS.md`,
   `docs/TAHAPAN_PERBAIKAN.md` §6 (Tahap 1/2/8 dicentang) dan Dokumen 4 disamakan dengan hasil UAT 2026-10-09.
-  Rilis 1.0.0 (`CHANGELOG.md` → `[1.0.0] — 2026-10-09`, tag `v1.0.0` setelah merge) di PR terpisah.
+  Rilis 1.0.0: `CHANGELOG.md` → `[1.0.0] — 2026-10-09` (#24), tag `v1.0.0` di `1477434` dibuat pengguna (sesi Claude tidak bisa push tag); rilis berikutnya memindahkan *Belum dirilis* ke versi baru + tag `vX.Y.Z`.
 - **2026-10-09 — Pembersihan skema setelah UAT** (PR #22): migrasi 000013 menghapus `peserta.external_code` (K-21; nilai lama
   dibackup ke `writable/backups/k21-external-code-*.json` + mysqldump `update.bat`), FK `pemenang.dibatalkan_by → admin`
   (SET NULL) dan `pra_pemenang.ronde_id → ronde` (CASCADE — NULL berarti semua ronde; baris yatim dibackup lalu dihapus).
