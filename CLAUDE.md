@@ -33,7 +33,10 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `app/Helpers/acara_helper.php` | `acara_aktif()`, `acara_aktif_id()`, `set_acara_aktif()`, `pastikan_acara_aktif()`, `filter_acara($builder)` |
 | `app/Helpers/upload_helper.php` | `upload_url($path)` — URL lengkap berkas unggahan dari nilai DB (autoload bersama `acara`) |
 | `app/Commands/` | `undian:install`, `admin:password`, `undian:reset`, `undian:backup`, `undian:fix-urls` |
-| `app/Database/Migrations/` | 8 migrasi idempoten (base tables, acara, pembatalan pemenang + index, URL upload relatif, hapus tabel lama D-02, `verified_by`/FK ronde, unique pra-pemenang, `admin.role`); migrasi baru memakai trait `App\Database\InfoSkema` |
+| `app/Database/Migrations/` | 9 migrasi idempoten (base tables, acara, pembatalan pemenang + index, URL upload relatif, hapus tabel lama D-02, `verified_by`/FK ronde, unique pra-pemenang, `admin.role`, layar publik 000010); migrasi baru memakai trait `App\Database\InfoSkema` |
+| `app/Services/SiaranService.php` | siaran layar publik (`service('siaran')`): token `acara.token_layar`, status `undian_siaran` (menunggu/siap/mengundi/pemenang/batal), `payload()`, `configTampilan()` (opsi tampilan dinormalkan di server); diperbarui `UndianService` (start, draw **setelah commit**, cancel, `lepasKunciPaksa`) |
+| `app/Controllers/Tayang.php` · `tayang/layar.php` · `assets/js/undian/tayang.js` | layar publik read-only `GET /tayang/{token}` (+ `/status` JSON, ETag/304, `no-store`), tanpa login/sesi (CSRF `except tayang/*`); 2D mandiri (hanya `stage.js` + GSAP), tidak memakai scene3d/tema |
+| `app/Controllers/LayarPublik.php` | aktif/buat ulang/nonaktif token (`POST acara/layar-publik/{id}[/cabut]`), `POST undian/tayang` (aksi `siap`/`buka` dari layar operator) |
 | `app/Services/RekapHasilService.php` | `service('rekapHasil')`: export PDF pemenang (dompdf — remote mati, protokol `data://`/`file://`, chroot `public/`, font DejaVu, gambar via `gambarPdf()` data URI, cache `writable/cache/dompdf`), `kelompokkanPerHadiah()`, `samarkanKontak()`; template `app/Views/pemenang/pdf.php` |
 | `public/assets/js/kartu-hasil.js` | kartu hasil PNG per hadiah digambar di `<canvas>` dari `GET pemenang/hasil/<id>` (tombol `data-kartu-hasil="<url>"`); API `KartuHasil.unduh(url, rasio)` |
 | `app/Views/` | halaman admin `extend('layout/admin')`; partial bersama di `layout/` (`admin`, `head_assets`, `flash`) & `navbar/` |
@@ -77,6 +80,11 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 9. **Pra-pemenang lewat `PraPemenangModel::tambah()`** (null = sudah ada; unique `peserta+hadiah+ronde`).
    `verified_by`/`dibatalkan_by` = `admin.id` (int). Peran admin: `admin.role` ∈ `AdminModel::ROLES`, di sesi `session('role')`.
    SQL migrasi harus jalan di MySQL 8.4 **dan** MariaDB — hindari self-join `<=>` untuk mencari baris kembar (MySQL 8.4 melewatkan baris).
+10. **Layar publik `/tayang/{token}` hanya GET & read-only**, tanpa sesi; token acak per acara (bukan id), salah → 404.
+   Siaran hanya memuat data yang juga tampil di layar operator: pemenang masuk `undian_siaran` **setelah** `draw()` commit
+   dan dikirim hanya yang sudah dibuka (`aksi=buka`). Layar operator (termasuk rombakan Batch R) wajib memanggil
+   `siarkan({aksi:'siap'})` saat layar hadiah dibuka dan `siarkan({aksi:'buka', dibuka:n})` tiap pemenang ke-n tampil
+   (juga stop otomatis R-18); pratinjau/gladi tidak menyiarkan. Polling, bukan SSE (`spark serve`/PHP-FPM menahan worker per koneksi).
 
 ## Aturan UI panel admin
 
@@ -172,6 +180,9 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-08 — Layar publik read-only** (PR #16, backlog): `/tayang/{token}` tanpa login untuk layar kedua; `SiaranService` +
+  tabel `undian_siaran` + `acara.token_layar` (migrasi 000010); polling + ETag/304 (bukan SSE); CSRF dikecualikan `tayang/*`
+  agar polling tidak membuat sesi; kotak kendali di Persiapan Undian; akses LAN di Dokumen 3 §7.5.
 - **2026-10-08 — Migrasi Tailwind 4** (PR #16, backlog): Tailwind CSS 4.3.3 lewat `@tailwindcss/postcss` + `postcss-cli` 12
   (Node 22+); `tailwind.config.js` → `@theme` di `src/css/tailwind/theme.css` (palet hex v3 agar warna identik); tanpa
   cascade layer; `compat-v3*.css` mempertahankan perilaku v3 (border, placeholder, ring, `space-*`, `divide-*`). Kelas v4

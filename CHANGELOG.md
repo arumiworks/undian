@@ -10,6 +10,11 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 ## [Belum dirilis]
 
 ### Ditambahkan
+- **Layar publik read-only untuk layar kedua**: `/tayang/{token}` bisa dibuka tanpa login di monitor/laptop/videotron lain
+  dan mengikuti undian (menunggu → siap → mengundi → pemenang/batal). URL bertoken acak per acara, diaktifkan/dibuat
+  ulang/dinonaktifkan dari Persiapan Undian (audit `LAYAR_PUBLIK_*`). Pemenang hanya tampil setelah tersimpan dan dibuka
+  operator. Polling 1 detik dengan ETag/304, indikator koneksi, tanpa request eksternal. Migrasi `000010_LayarPublik`
+  (`acara.token_layar`, tabel `undian_siaran`). Akses dari perangkat lain di LAN: Dokumen 3 §7.5.
 - **Export PDF pemenang** kini berfungsi (dompdf 3, LGPL): dikelompokkan per hadiah, kop nama/tempat/tanggal
   acara + logo, nomor halaman, kolom tanda tangan; kontak disamarkan (menu Export → "PDF + kontak lengkap"
   untuk arsip panitia). Filter sama dengan export Excel/CSV; audit `EXPORT_PEMENANG_PDF`.

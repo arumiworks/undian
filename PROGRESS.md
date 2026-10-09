@@ -284,7 +284,11 @@ Keputusan K-19…K-27 (Dokumen 5 §8) perlu dikonfirmasi pengguna sebelum/selama
       role di sesi, `admin:password --role` (000008) — PR #15. **Bug ikut ditemukan (PR #16):** penghapusan kembar
       lewat self-join `<=>` di MySQL 8.4 melewatkan sebagian baris → migrasi 000007 gagal di DB berisi kembar;
       kini dicari di PHP. Test: `tests/database/SkemaD02D06Test.php`
-- [ ] Layar publik read-only untuk layar kedua (polling/SSE)
+- [x] Layar publik read-only untuk layar kedua (PR #16): `/tayang/{token}` tanpa login (token 128-bit per acara
+      `acara.token_layar`, aktif/buat ulang/nonaktif di Persiapan Undian), status siaran `undian_siaran`
+      (menunggu/siap/mengundi/pemenang/batal) dari `SiaranService`; polling 1 dtk + ETag/304 (bukan SSE);
+      tampilan 2D mandiri (DOM + GSAP + kanvas), indikator koneksi; pemenang hanya setelah tersimpan & dibuka
+      operator. Test: `tests/database/LayarPublikTest.php`. *(Akses dari perangkat lain di LAN belum diuji — ikut UAT, Dokumen 3 §7.5.)*
 - [x] Rekaman hasil (PNG per hadiah) & export PDF pemenang per acara (PR #16): PDF dompdf 3 (`pemenang/export-pdf`,
       filter sama dengan Excel, per hadiah, kop acara, nomor halaman, kontak disamarkan, `?kontak=1` arsip panitia)
       + kartu PNG 16:9/1:1 digambar di browser (`pemenang/hasil/<id>`, `assets/js/kartu-hasil.js`).
@@ -310,7 +314,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8) perlu dikonfirmasi pengguna sebelum/selama
 
 | Tanggal | PR | Isi |
 |---|---|---|
-| 2026-10-08 | [#16](https://github.com/arumiforge/undian/pull/16) | Backlog: export PDF pemenang (dompdf 3) & kartu hasil PNG per hadiah; migrasi Tailwind CSS 4.3 (`npm audit` dev bersih, tampilan identik); perbaikan migrasi D-05 di MySQL 8.4; dokumen untuk PR #15 |
+| 2026-10-08 | [#16](https://github.com/arumiforge/undian/pull/16) | Backlog: export PDF pemenang (dompdf 3) & kartu hasil PNG per hadiah; migrasi Tailwind CSS 4.3 (`npm audit` dev bersih, tampilan identik); layar publik read-only `/tayang/{token}` (migrasi 000010); perbaikan migrasi D-05 di MySQL 8.4; dokumen untuk PR #15 |
 | 2026-10-08 | [#15](https://github.com/arumiforge/undian/pull/15) | Backlog skema: hapus tabel/view/trigger lama (D-02/K-12), `verified_by` INT + FK admin & FK ronde (D-04), unique pra-pemenang (D-05), `admin.role` (D-06) — migrasi 000005–000008 |
 | 2026-10-08 | [#14](https://github.com/arumiforge/undian/pull/14) | Rencana Batch R: Dokumen 5 `05-RENCANA-PERUBAHAN-LAYAR.md` (R-01…R-24, keputusan K-19…K-27), checklist Batch R |
 | 2026-10-08 | [#13](https://github.com/arumiforge/undian/pull/13) | Backlog: modul Preset Tampilan (CRUD, pratinjau, duplikat, default), preset per hadiah, kontrol tampilan bersama, config preset disaring di server; perbaikan test bergantung urutan (`security`) |

@@ -219,6 +219,25 @@ Alternatif kiosk (tanpa bilah browser) untuk layar kedua di koordinat x=1920:
 
 Setiap acara punya kunci undian sendiri. Operator Semarang dan Surabaya (login di PC masing-masing ke server yang sama) bisa mengundi bersamaan; dua operator di **acara yang sama** tidak bisa mengundi bersamaan — yang kedua mendapat pesan "Undian lain sedang berjalan". Bila layar undian tertutup paksa saat berputar, kunci lepas otomatis (beacon) atau dalam 10 menit; atau klik **Lepas kunci** di halaman Persiapan.
 
+### 7.5 Layar publik (layar kedua)
+
+Layar publik read-only mengikuti undian acara aktif (menunggu → mengundi → pemenang) tanpa login dan tanpa
+tombol kendali — untuk monitor/videotron kedua atau laptop lain. Aktifkan di **Persiapan Undian → Layar publik
+(layar kedua)**, lalu salin URL `/tayang/<token>`. Token bisa dibuat ulang (URL lama langsung mati) atau
+dinonaktifkan. Pemenang baru tampil setelah tersimpan dan dibuka di layar operator.
+
+- **Monitor kedua di laptop yang sama:** buka URL di jendela browser baru, geser ke monitor itu, tekan **F**.
+- **Perangkat lain di jaringan (LAN):** nama `undian.test` hanya dikenal laptop operator, dan vhost Nginx
+  (`docs/laragon/undian.test.conf`) hanya menjawab `server_name undian.test`. Pilih salah satu:
+  1. di perangkat lain, tambahkan baris `192.168.x.y undian.test` (IP laptop operator) ke berkas *hosts*
+     (Windows: `C:\Windows\System32\drivers\etc\hosts`), lalu buka `http://undian.test/tayang/<token>`; atau
+  2. tambahkan IP laptop operator ke `server_name` di vhost (mis. `server_name undian.test 192.168.x.y;`),
+     reload Nginx, lalu buka `http://192.168.x.y/tayang/<token>`.
+  Izinkan port 80 di Windows Firewall untuk jaringan *Private*. Halaman publik memakai alamat aset tanpa host,
+  jadi keduanya jalan tanpa mengubah `app.baseURL`.
+- Halaman memeriksa status tiap 1 detik (5 detik bila tab tersembunyi) dan hampir selalu dijawab `304` tanpa isi;
+  bila koneksi putus muncul tanda kecil "Koneksi terputus — mencoba lagi…".
+
 ---
 
 ## 8. Troubleshooting
