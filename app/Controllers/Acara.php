@@ -5,6 +5,8 @@ namespace App\Controllers;
 use App\Models\AcaraModel;
 use App\Models\AuditLogModel;
 use App\Models\PresetModel;
+use App\Services\UploadService;
+use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
@@ -27,10 +29,18 @@ class Acara extends BaseController
 
     public function index()
     {
+        $acara = $this->acaraModel->denganRingkasan();
+        $latar = [];
+
+        foreach ($acara as $a) {
+            $latar[(int) $a['id']] = service('upload')->periksaLatarTersimpan($a['bg_layar_url'] ?? null, $a);
+        }
+
         return view('acara/index', [
             'title'      => 'Acara & Layar',
             'activePage' => 'acara',
-            'acara'      => $this->acaraModel->denganRingkasan(),
+            'acara'      => $acara,
+            'latar'      => $latar,
             'aktifId'    => acara_aktif_id(),
         ]);
     }
@@ -52,9 +62,16 @@ class Acara extends BaseController
 
     public function simpan()
     {
-        $data = $this->dataDariForm();
+        $data  = $this->dataDariForm();
+        $latar = $this->latarDariForm($data, null);
+        if (! is_array($latar)) {
+            return $latar;
+        }
+        [$data, $peringatan] = $latar;
 
         if (! $this->acaraModel->insert($data)) {
+            service('upload')->hapus($data['bg_layar_url'] ?? null);
+
             return redirect()->back()->withInput()->with('errors', $this->acaraModel->errors());
         }
 
@@ -65,24 +82,47 @@ class Acara extends BaseController
             set_acara_aktif($id);
         }
 
-        return redirect()->to('/acara')->with('success', 'Acara "' . $data['nama'] . '" ditambahkan');
+        return $this->kembaliKeDaftar('Acara "' . $data['nama'] . '" ditambahkan', $peringatan);
     }
 
     public function update(int $id)
     {
-        if (! $this->acaraModel->find($id)) {
+        $lama = $this->acaraModel->find($id);
+        if (! $lama) {
             return redirect()->to('/acara')->with('error', 'Acara tidak ditemukan');
         }
 
-        $data = $this->dataDariForm();
+        $data  = $this->dataDariForm();
+        $latar = $this->latarDariForm($data, $lama);
+        if (! is_array($latar)) {
+            return $latar;
+        }
+        [$data, $peringatan] = $latar;
 
         if (! $this->acaraModel->update($id, $data)) {
+            if (($data['bg_layar_url'] ?? null) !== ($lama['bg_layar_url'] ?? null)) {
+                service('upload')->hapus($data['bg_layar_url'] ?? null);
+            }
+
             return redirect()->back()->withInput()->with('errors', $this->acaraModel->errors());
+        }
+
+        // Latar lama diganti / dihapus → berkasnya dibuang setelah tersimpan
+        if (array_key_exists('bg_layar_url', $data) && ($lama['bg_layar_url'] ?? null) !== $data['bg_layar_url']) {
+            service('upload')->hapus($lama['bg_layar_url'] ?? null);
+        }
+
+        // Rasio diubah setelah latar diunggah → ingatkan bila latar tidak cocok lagi
+        if ($peringatan === null && ! array_key_exists('bg_layar_url', $data)) {
+            $cek = service('upload')->periksaLatarTersimpan($lama['bg_layar_url'] ?? null, $data);
+            if ($cek !== null && $cek['status'] === 'rasio') {
+                $peringatan = 'Latar layar tidak cocok dengan rasio baru. ' . $cek['pesan'] . ' Unggah latar baru atau hapus latar.';
+            }
         }
 
         $this->audit('ACARA_UBAH', ['acara_id' => $id, 'nama' => $data['nama']]);
 
-        return redirect()->to('/acara')->with('success', 'Acara "' . $data['nama'] . '" diperbarui');
+        return $this->kembaliKeDaftar('Acara "' . $data['nama'] . '" diperbarui', $peringatan);
     }
 
     /**
@@ -151,6 +191,7 @@ class Acara extends BaseController
 
         $backup = service('resetData')->backup('data', $id);
         $this->acaraModel->delete($id);
+        service('upload')->hapus($acara['bg_layar_url'] ?? null);
         $this->audit('ACARA_HAPUS', ['acara_id' => $id, 'nama' => $acara['nama'], 'backup' => basename($backup)]);
 
         if (acara_aktif_id() === $id) {
@@ -180,13 +221,56 @@ class Acara extends BaseController
     private function form(?array $acara)
     {
         return view('acara/form', [
-            'title'      => $acara ? 'Edit Acara' : 'Tambah Acara',
-            'activePage' => 'acara',
-            'acara'      => $acara,
-            'presets'    => model(PresetModel::class)->select('id, name')->orderBy('name')->findAll(),
-            'rasio'      => AcaraModel::RASIO,
-            'jenisLayar' => AcaraModel::JENIS_LAYAR,
+            'title'       => $acara ? 'Edit Acara' : 'Tambah Acara',
+            'activePage'  => 'acara',
+            'acara'       => $acara,
+            'presets'     => model(PresetModel::class)->select('id, name')->orderBy('name')->findAll(),
+            'rasio'       => AcaraModel::RASIO,
+            'jenisLayar'  => AcaraModel::JENIS_LAYAR,
+            'latarSaran'  => AcaraModel::ukuranLatarDisarankan($acara),
+            'latarCek'    => $acara ? service('upload')->periksaLatarTersimpan($acara['bg_layar_url'] ?? null, $acara) : null,
+            'latarProfil' => UploadService::PROFIL['latar'],
         ]);
+    }
+
+    /**
+     * Latar layar dari form (R-20/R-21): unggah baru (divalidasi terhadap rasio
+     * acara yang sedang disimpan) atau hapus latar lama. Mengembalikan
+     * [data + bg_layar_url bila berubah, peringatan|null] atau redirect bila ditolak.
+     *
+     * @param array<string, mixed>      $data
+     * @param array<string, mixed>|null $lama
+     *
+     * @return array{0: array<string, mixed>, 1: string|null}|RedirectResponse
+     */
+    private function latarDariForm(array $data, ?array $lama): array|RedirectResponse
+    {
+        $upload = service('upload');
+        $file   = $this->request->getFile('latar');
+
+        if (UploadService::adaBerkas($file)) {
+            if (! $this->validate($upload->aturanLatar('latar', $data))) {
+                return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+            }
+
+            $peringatan           = $upload->peringatanLatar($file, $data);
+            $data['bg_layar_url'] = $upload->simpan($file, 'latar', AcaraModel::ukuranLatarDisarankan($data)['disarankan'][0]);
+
+            return [$data, $peringatan];
+        }
+
+        if ($lama !== null && $this->request->getPost('hapus_latar') && ! empty($lama['bg_layar_url'])) {
+            $data['bg_layar_url'] = null;
+        }
+
+        return [$data, null];
+    }
+
+    private function kembaliKeDaftar(string $pesan, ?string $peringatan): RedirectResponse
+    {
+        $redirect = redirect()->to('/acara')->with('success', $pesan);
+
+        return $peringatan !== null ? $redirect->with('warning', $peringatan) : $redirect;
     }
 
     /**

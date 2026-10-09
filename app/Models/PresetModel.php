@@ -18,6 +18,7 @@ class PresetModel extends Model
         'scene.stars'                => 'bool',
         'scene.showPrizeImage'       => 'bool',
         'scene.intensity'            => 'float:0.3:1.5',
+        'scene.bgDim'                => 'int:0:80',
         'typography.slotFont'        => ['Montserrat', 'Inter', 'Orbitron', 'Bebas Neue'],
         'typography.displayFormat'   => ['nama', 'kupon', 'both', 'external'],
         'animation.particleEffect'   => ['both', 'confetti', 'fireworks', 'none'],
@@ -67,6 +68,7 @@ class PresetModel extends Model
                 'stars'          => true,
                 'intensity'      => 1,
                 'showPrizeImage' => true,
+                'bgDim'          => 30,           // penggelap gambar latar layar, % (R-20)
             ],
             'styling' => [
                 'theme'         => 'modern',

@@ -45,6 +45,7 @@ $tempat = trim(($acara['tempat'] ?? '') . ' · ' . ($acara['kota'] ?? ''), ' ·'
 
 <div class="stage-viewport" id="viewport">
     <div class="stage tayang-stage" id="stage">
+        <div class="tayang-bg" id="latarGambar" aria-hidden="true"></div>
         <div class="tayang-latar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="tayang-kartu" id="kartu"></div>
         <canvas class="tayang-efek" id="efek" aria-hidden="true"></canvas>
