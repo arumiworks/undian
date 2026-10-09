@@ -10,6 +10,18 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 ## [Belum dirilis]
 
 ### Ditambahkan
+- **Alur layar undian baru** (R-16): intro (gambar & nama hadiah besar di tengah) → siap (judul ke kiri atas, kotak kosong berisi
+  "?" 3D beranimasi, R-17) → hitung mundur 3-2-1 → acak → buka → rayakan; `R` undi lagi. Opsi preset "Tampilkan intro hadiah".
+- **Stop otomatis satu per satu** (tombol `O`, jeda bisa diatur; preset "Perilaku tombol Stop" manual/otomatis/semua) — server
+  tetap menentukan semua pemenang sekali (R-18). Tick ulang setelah tiap pemenang bisa dimatikan (K-24).
+- **Gladi undian** (tombol Gladi di Persiapan): layar sebenarnya dengan nama peserta asli, pemenang tampil tetapi **tidak disimpan**
+  — tanpa lock, kuota/pemenang/siaran layar publik tidak berubah; badge "GLADI" di panggung (R-19, K-25).
+- **Gambar latar acara/hadiah tampil di panggung 3D** (cover, penggelap "Redupkan latar"), dimuat sebelum layar siap; gagal dimuat →
+  gradien bawaan (R-20).
+- **Sinar panggung realistis**: kepala lampu terpotong di tepi atas, lens flare, berkas cahaya lembut dengan debu, sapuan tak
+  serempak; saat perayaan lebih cepat & berwarna (R-22).
+- **Perayaan dari 4 sisi**: confetti dari atas, sudut bawah, kiri-kanan & bawah tengah (3 gelombang, hingga 2.500 keping), 18–24
+  kembang api dengan roket & crossette; buka satu per satu = semburan kecil kiri-kanan; jumlah partikel menyesuaikan fps (R-23).
 - Ukuran & jarak kotak nama bisa diatur (otomatis/manual, unit panggung) dan latar kotak putih polos atau **gambar** (unggah di
   Preset/Persiapan, dengan saran ukuran); efek nama pemenang `punch`/`shine`/`fade`; slider "Redupkan latar". (R-11, R-12, R-10)
 - Pemenang berstatus dibatalkan bisa **dihapus permanen**: per baris, massal (bar aksi), dan "Hapus yang dibatalkan" (acara aktif,
@@ -90,6 +102,8 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
   `npm audit` termasuk dev: 0 kerentanan.
 
 ### Dihapus
+- Profil unggahan lama `hadiah_bg` (latar hadiah memakai profil `latar`); `undian:reset --uploads` ikut mengosongkan
+  `uploads/latar` & `uploads/kotak` (R-24).
 - Pilihan **tema warna** layar undian (`scene.theme`, `tema.js`); preset lama tetap terbaca (nilai tema diabaikan, `autoGrid` →
   `gridCols` 0). (R-13)
 - Tabel `animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view
@@ -97,6 +111,9 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
   yang tidak kosong dibackup ke `writable/backups/d02-tabel-lama-*.json`.
 
 ### Diperbaiki
+- Layar undian: setelah percikan pemenang pertama, partikel bintang & efek berikutnya (termasuk kembang api) tidak pernah tampil —
+  tekstur partikel bersama ikut terbuang oleh `disposeOnStop`.
+- Format teks di kotak kini ikut pilihan tampilan yang diubah di layar (sebelumnya hanya dari preset).
 - Halaman Pemenang: jumlah "Menampilkan … dari N" kini menghitung semua baris terfilter (termasuk yang dibatalkan).
 - Migrasi D-05 gagal ("Duplicate entry") di MySQL 8.4 bila ada pra-pemenang kembar: self-join `<=>` untuk
   mencari baris kembar melewatkan sebagian baris di MySQL 8.4 — kini dicari di PHP dari data terurut.
