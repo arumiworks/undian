@@ -4,11 +4,13 @@
 
 namespace App\Controllers;
 
+use App\Models\AcaraModel;
 use App\Models\AuditLogModel;
 use App\Models\HadiahModel;
 use App\Models\HadiahTemplateModel;
 use App\Models\PresetModel;
 use App\Services\UploadService;
+use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\Services;
@@ -49,6 +51,7 @@ class Hadiah extends BaseController
             'validation' => Services::validation(),
             'templates'  => $templates, // Teruskan data template ke view
             'presets'    => $this->daftarPreset(),
+            'latarSaran' => AcaraModel::ukuranLatarDisarankan(acara_aktif()),
         ];
 
         return view('hadiah/tambah', $data);
@@ -67,7 +70,8 @@ class Hadiah extends BaseController
             'preset_id'      => 'permit_empty|is_natural_no_zero|is_not_unique[presets.id]',
         ];
         $rules += $upload->aturanOpsional($this->request, 'gambar', 'hadiah');
-        $rules += $upload->aturanOpsional($this->request, 'background', 'hadiah_bg');
+        // Latar per hadiah (R-20/R-21): divalidasi terhadap layar acara aktif
+        $rules += $upload->aturanLatarOpsional($this->request, 'background', acara_aktif());
 
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $validation->getErrors());
@@ -75,8 +79,9 @@ class Hadiah extends BaseController
 
         $gambar     = $this->request->getFile('gambar');
         $background = $this->request->getFile('background');
+        $peringatan = UploadService::adaBerkas($background) ? $upload->peringatanLatar($background, acara_aktif()) : null;
         $gambarUrl  = UploadService::adaBerkas($gambar) ? $upload->simpan($gambar, 'hadiah') : null;
-        $bgUrl      = UploadService::adaBerkas($background) ? $upload->simpan($background, 'hadiah_bg') : null;
+        $bgUrl      = UploadService::adaBerkas($background) ? $this->simpanLatar($background) : null;
 
         $data = [
             'nama'                     => $this->request->getPost('nama'),
@@ -105,7 +110,9 @@ class Hadiah extends BaseController
             ]),
         ]);
 
-        return redirect()->to('/hadiah')->with('success', 'Hadiah berhasil ditambahkan');
+        $redirect = redirect()->to('/hadiah')->with('success', 'Hadiah berhasil ditambahkan');
+
+        return $peringatan !== null ? $redirect->with('warning', $peringatan) : $redirect;
     }
 
     public function edit($id)
@@ -122,6 +129,8 @@ class Hadiah extends BaseController
             'validation' => Services::validation(),
             'templates'  => model(HadiahTemplateModel::class)->findAll(),
             'presets'    => $this->daftarPreset(),
+            'latarSaran' => AcaraModel::ukuranLatarDisarankan(acara_aktif()),
+            'latarCek'   => service('upload')->periksaLatarTersimpan($hadiah['bg_image_url'] ?? null, acara_aktif()),
             // Pemenang aktif hadiah ini (peringatan & tombol hapus di view)
             'winnerCount' => filter_acara($this->db->table('pemenang'))
                 ->where('hadiah_id', $hadiah['id'])
@@ -178,6 +187,15 @@ class Hadiah extends BaseController
         ]);
 
         return redirect()->to('/hadiah')->with('success', 'Hadiah berhasil diperbarui');
+    }
+
+    /**
+     * Simpan latar hadiah (profil `latar`) tanpa memperkecil di bawah ukuran
+     * yang disarankan untuk layar acara aktif.
+     */
+    private function simpanLatar(UploadedFile $file): string
+    {
+        return service('upload')->simpan($file, 'latar', AcaraModel::ukuranLatarDisarankan(acara_aktif())['disarankan'][0]);
     }
 
     /**
@@ -267,14 +285,16 @@ class Hadiah extends BaseController
 
         $upload = service('upload');
 
-        if (! $this->validate($upload->aturan('background', 'hadiah_bg'))) {
+        if (! $this->validate($upload->aturanLatar('background', acara_aktif()))) {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => implode(', ', $this->validator->getErrors()),
             ]);
         }
 
-        $bgUrl = $upload->simpan($this->request->getFile('background'), 'hadiah_bg');
+        $file       = $this->request->getFile('background');
+        $peringatan = $upload->peringatanLatar($file, acara_aktif());
+        $bgUrl      = $this->simpanLatar($file);
         $upload->hapus($hadiah['bg_image_url']);
 
         $this->hadiahModel->update($id, ['bg_image_url' => $bgUrl]);
@@ -291,9 +311,10 @@ class Hadiah extends BaseController
         ]);
 
         return $this->response->setJSON([
-            'success' => true,
-            'message' => 'Background berhasil diupload',
-            'url'     => upload_url($bgUrl),
+            'success'    => true,
+            'message'    => 'Background berhasil diupload',
+            'url'        => upload_url($bgUrl),
+            'peringatan' => $peringatan,
         ]);
     }
 

@@ -95,6 +95,9 @@ class Tayang extends BaseController
         if ($payload['hadiah'] !== null && $payload['hadiah']['gambar'] !== null) {
             $payload['hadiah']['gambar'] = self::tanpaHost($payload['hadiah']['gambar']);
         }
+        if (($payload['latar'] ?? null) !== null) {
+            $payload['latar'] = self::tanpaHost($payload['latar']);
+        }
 
         $isi = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 

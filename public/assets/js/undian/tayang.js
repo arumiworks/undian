@@ -21,7 +21,7 @@
     const gsap = window.gsap;
 
     let stage = null;
-    let opsi = { font: 'Montserrat', kolom: 0, rasioKotak: 3.2, gambar: true, efek: 'both' };
+    let opsi = { font: 'Montserrat', kolom: 0, rasioKotak: 3.2, gambar: true, efek: 'both', redup: 30 };
     let kotak = [];        // [{ el, nama, sub, state: 'tanya'|'acak'|'menang' }]
     let sampel = ['?'];
     let etag = CFG.etag || null;
@@ -101,6 +101,28 @@
     }
 
     // ------------------------------------------------------------------
+    // Latar (R-20): gambar latar hadiah → acara, cover + penggelap
+    // ------------------------------------------------------------------
+    let latarAktif = null;
+    function latar(url) {
+        const el = $('latarGambar');
+        el.style.setProperty('--redup', Math.max(0, Math.min(80, +opsi.redup || 0)) / 100);
+        url = url || null; // path dari akar situs (Tayang::tanpaHost)
+        if (url === latarAktif) return;
+        latarAktif = url;
+        if (!url) { el.classList.remove('is-ada'); return; }
+        // Muat dulu; gagal dimuat → tetap gradien bawaan
+        const img = new Image();
+        img.onload = () => {
+            if (latarAktif !== url) return;
+            el.style.backgroundImage = `url("${url.replace(/["\\]/g, '\\$&')}")`;
+            el.classList.add('is-ada');
+        };
+        img.onerror = () => { if (latarAktif === url) el.classList.remove('is-ada'); };
+        img.src = url;
+    }
+
+    // ------------------------------------------------------------------
     // Header, status
     // ------------------------------------------------------------------
     function setStatus(text) { $('status').textContent = text || ''; }
@@ -131,6 +153,7 @@
     // ------------------------------------------------------------------
     function terapkan(s) {
         if (s.tampilan) opsi = Object.assign(opsi, s.tampilan);
+        latar(s.latar);
         header(s);
 
         // Putaran/hadiah/tampilan baru → kotak dibangun ulang

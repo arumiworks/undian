@@ -8,7 +8,11 @@
 ]) ?>
 
 <?= $this->section('content') ?>
-<?php $hasWinners = $winnerCount > 0; ?>
+<?php
+$hasWinners = $winnerCount > 0;
+$teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1] . ' px'
+    . ($latarSaran['disarankan'] !== $latarSaran['minimal'] ? ' (minimal ' . $latarSaran['minimal'][0] . '×' . $latarSaran['minimal'][1] . ' px)' : '');
+?>
 <div class="page-header">
     <div>
         <h2 class="page-title">Edit Hadiah <span class="ml-1 text-slate-400">#<?= str_pad((string) $hadiah['id'], 4, '0', STR_PAD_LEFT) ?></span></h2>
@@ -137,8 +141,8 @@
                 <div class="box-header"><h3 class="section-title"><i class="fas fa-image text-primary"></i>Media</h3></div>
                 <div class="box-body space-y-5">
                     <?php foreach ([
-                        'gambar'     => ['Gambar Hadiah', upload_url($hadiah['gambar_url']), 'fa-camera', 'Ganti Gambar', 'Upload Gambar', 'Belum ada gambar', 'maks. 20 MB'],
-                        'background' => ['Background Layar', upload_url($hadiah['bg_image_url']), 'fa-image', 'Ganti Background', 'Upload Background', 'Belum ada background', 'maks. 50 MB'],
+                        'gambar'     => ['Gambar Hadiah', upload_url($hadiah['gambar_url']), 'fa-camera', 'Ganti Gambar', 'Upload Gambar', 'Belum ada gambar', 'maks. 20 MB · disarankan persegi 1:1, minimal 800×800 px'],
+                        'background' => ['Latar Layar Undian', upload_url($hadiah['bg_image_url']), 'fa-image', 'Ganti Latar', 'Upload Latar', 'Belum ada latar — memakai latar acara', 'maks. 50 MB · layar ' . $latarSaran['label'] . ': disarankan ' . $teksSaran],
                     ] as $tipe => [$label, $url, $icon, $ganti, $upload, $kosong, $batas]): ?>
                         <div>
                             <span class="form-label"><?= $label ?></span>
@@ -156,7 +160,10 @@
                                     <span class="mt-1 block text-sm font-medium text-primary"><?= $upload ?></span>
                                 </button>
                             <?php endif; ?>
-                            <p class="form-help">Format: JPG, PNG (<?= $batas ?>)</p>
+                            <p class="form-help">Format: JPG, PNG (<?= esc($batas) ?>)</p>
+                            <?php if ($tipe === 'background' && ($latarCek['status'] ?? null) === 'rasio'): ?>
+                                <div class="alert alert-warning mb-0 mt-2"><i class="fas fa-triangle-exclamation mt-0.5"></i><div><p class="font-medium">Latar tidak cocok dengan layar acara</p><p class="mt-1"><?= esc($latarCek['pesan']) ?></p></div></div>
+                            <?php endif; ?>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -230,6 +237,7 @@
                     <p class="text-sm text-slate-600">Klik atau seret berkas ke sini</p>
                     <p class="form-help" id="fileTypeDesc">Format: JPG, PNG (maks. 20 MB)</p>
                 </div>
+                <div class="alert mb-0 mt-4" id="latarPesan" role="status" hidden></div>
                 <div class="mt-4 hidden" id="previewContainer">
                     <p class="form-label">Pratinjau</p>
                     <img id="uploadPreview" class="h-40 w-full rounded-md border border-slate-200 object-contain" alt="">
@@ -248,7 +256,12 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
+<script src="<?= base_url('assets/js/latar-layar.js') ?>"></script>
 <script>
+    // Saran ukuran latar untuk layar acara aktif (AcaraModel::ukuranLatarDisarankan)
+    const LATAR_SARAN = <?= json_encode($latarSaran, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    const LATAR_TEKS = <?= json_encode('Layar ' . $latarSaran['label'] . ': disarankan ' . $teksSaran . '. JPG/PNG maks. 50 MB; rasio harus sama dengan layar (toleransi 3%), area aman 4% di tepi jangan berisi teks penting.', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
+
     // Global variables
     let currentUploadType = '';
     let formChanged = false;
@@ -260,7 +273,7 @@
         const templateSelect = document.getElementById('template_id');
         if (templateSelect) {
             templateSelect.addEventListener('change', handleTemplateChange);
-            
+
             // Trigger change on load if a template is selected
             if (templateSelect.value) {
                 handleTemplateChange.call(templateSelect);
@@ -302,19 +315,19 @@
     function handleTemplateChange() {
         const selectedOption = this.options[this.selectedIndex];
         const previewContainer = document.getElementById('templatePreview');
-        
+
         if (selectedOption.value) {
             previewContainer.classList.remove('hidden');
-            
+
             // Update preview images
             const imageUrl = selectedOption.getAttribute('data-image');
             const bgUrl = selectedOption.getAttribute('data-bg-image');
             const jumlah = selectedOption.getAttribute('data-jumlah');
-            
+
             document.getElementById('templateImagePreview').src = imageUrl || '';
             document.getElementById('templateBgPreview').src = bgUrl || '';
             document.getElementById('templateJumlahPreview').textContent = jumlah || '1';
-            
+
             // Auto-fill jumlah if empty
             const isiJumlah = document.getElementById('jumlah_default');
             const pakaiJumlah = () => {
@@ -327,7 +340,7 @@
                 konfirmasi(`Ganti jumlah pemenang (${isiJumlah.value}) dengan nilai dari template (${jumlah})?`, { judul: 'Pakai jumlah template?', tombol: 'Ganti' })
                     .then(ok => { if (ok) pakaiJumlah(); });
             }
-            
+
             formChanged = true;
         } else {
             previewContainer.classList.add('hidden');
@@ -338,7 +351,7 @@
     function updateBadge(id, text, badgeClass, show) {
         let badge = document.getElementById(id);
         const container = document.getElementById('badgesContainer');
-        
+
         if (show && !badge) {
             badge = document.createElement('span');
             badge.id = id;
@@ -354,29 +367,29 @@
     function setupFileUpload() {
         const fileInput = document.getElementById('fileInput');
         const dropZone = document.getElementById('dropZone');
-        
+
         // File input change
         fileInput.addEventListener('change', function(e) {
             if (this.files && this.files[0]) {
                 handleFileSelection(this.files[0]);
             }
         });
-        
+
         // Drag and drop
         dropZone.addEventListener('dragover', function(e) {
             e.preventDefault();
             this.classList.add('border-primary/50', 'bg-primary/5');
         });
-        
+
         dropZone.addEventListener('dragleave', function(e) {
             e.preventDefault();
             this.classList.remove('border-primary/50', 'bg-primary/5');
         });
-        
+
         dropZone.addEventListener('drop', function(e) {
             e.preventDefault();
             this.classList.remove('border-primary/50', 'bg-primary/5');
-            
+
             if (e.dataTransfer.files && e.dataTransfer.files[0]) {
                 handleFileSelection(e.dataTransfer.files[0]);
             }
@@ -384,23 +397,49 @@
     }
 
     // Handle file selection
-    function handleFileSelection(file) {
+    async function handleFileSelection(file) {
         // Validate file type
         const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
         if (!validTypes.includes(file.type)) {
             showToast('Format file tidak didukung. Harap pilih file JPG atau PNG.', 'warning');
             return;
         }
-        
+
         // Validate file size based on type
         const maxSize = currentUploadType === 'background' ? 50 : 20; // in MB
         if (file.size > maxSize * 1024 * 1024) {
             showToast(`Ukuran file terlalu besar. Maksimal ${maxSize}MB.`, 'warning');
             return;
         }
-        
+
+        // Latar: rasio harus cocok dengan layar acara aktif (R-21), dicek sebelum unggah
+        const pesan = document.getElementById('latarPesan');
+        pesan.hidden = true;
+        if (currentUploadType === 'background') {
+            let hasil;
+            try {
+                const u = await LatarLayar.ukurBerkas(file);
+                URL.revokeObjectURL(u.url);
+                hasil = LatarLayar.periksa(u.w, u.h, LATAR_SARAN);
+            } catch (e) {
+                hasil = { status: 'rasio', pesan: e.message };
+            }
+            if (hasil.pesan) {
+                pesan.hidden = false;
+                pesan.textContent = hasil.pesan;
+                pesan.className = 'alert mb-0 mt-4 ' + (hasil.status === 'rasio' ? 'alert-danger' : 'alert-warning');
+            }
+            if (hasil.status === 'rasio') {
+                selectedFile = null;
+                document.getElementById('fileInput').value = '';
+                document.getElementById('previewContainer').classList.add('hidden');
+                document.getElementById('uploadButton').disabled = true;
+                return;
+            }
+        }
+
         selectedFile = file;
-        
+
         // Show preview
         const reader = new FileReader();
         reader.onload = function(e) {
@@ -417,23 +456,24 @@
         const modal = document.getElementById('uploadModal');
         const title = document.getElementById('modalTitle');
         const fileDesc = document.getElementById('fileTypeDesc');
-        
+
         // Reset form
         document.getElementById('fileInput').value = '';
         document.getElementById('previewContainer').classList.add('hidden');
         document.getElementById('progressContainer').classList.add('hidden');
         document.getElementById('uploadButton').disabled = true;
+        document.getElementById('latarPesan').hidden = true;
         selectedFile = null;
-        
+
         // Update modal based on type
         if (type === 'background') {
-            title.textContent = 'Upload Background';
-            fileDesc.textContent = 'Format: JPG, PNG (Maks. 50MB)';
+            title.textContent = 'Upload Latar Layar';
+            fileDesc.textContent = LATAR_TEKS;
         } else {
             title.textContent = 'Upload Gambar Hadiah';
             fileDesc.textContent = 'Format: JPG, PNG (Maks. 20MB)';
         }
-        
+
         modal.classList.remove('hidden');
     }
 
@@ -445,42 +485,42 @@
     // Upload file
     function uploadFile() {
         if (!selectedFile) return;
-        
+
         const formData = new FormData();
         formData.append(currentUploadType, selectedFile);
         formData.append('<?= csrf_token() ?>', '<?= csrf_hash() ?>');
-        
+
         const progressBar = document.getElementById('progressBar');
         const progressContainer = document.getElementById('progressContainer');
         const uploadButton = document.getElementById('uploadButton');
-        
+
         // Show progress bar
         progressContainer.classList.remove('hidden');
         uploadButton.disabled = true;
-        
+
         // Determine endpoint
-        const endpoint = currentUploadType === 'background' 
+        const endpoint = currentUploadType === 'background'
             ? '<?= base_url('hadiah/upload-bg/' . $hadiah['id']) ?>'
             : '<?= base_url('hadiah/upload-gambar/' . $hadiah['id']) ?>';
-        
+
         // Send AJAX request
         const xhr = new XMLHttpRequest();
-        
+
         xhr.upload.addEventListener('progress', function(e) {
             if (e.lengthComputable) {
                 const percentComplete = (e.loaded / e.total) * 100;
                 progressBar.style.width = percentComplete + '%';
             }
         });
-        
+
         xhr.addEventListener('load', function() {
             if (xhr.status === 200) {
                 const response = JSON.parse(xhr.responseText);
                 if (response.success) {
-                    // Success
-                    showToast('Upload berhasil', 'success');
+                    // Success (latar di bawah ukuran minimal tetap diterima dengan peringatan)
+                    showToast(response.peringatan || 'Upload berhasil', response.peringatan ? 'warning' : 'success');
                     hideUploadModal();
-                    setTimeout(() => location.reload(), 800); // muat ulang untuk menampilkan gambar baru
+                    setTimeout(() => location.reload(), response.peringatan ? 3500 : 800); // muat ulang untuk menampilkan gambar baru
                 } else {
                     // Error
                     showToast(response.message || 'Terjadi kesalahan saat upload', 'error');
@@ -491,12 +531,12 @@
                 hideUploadModal();
             }
         });
-        
+
         xhr.addEventListener('error', function() {
             showToast('Terjadi kesalahan saat upload', 'error');
             hideUploadModal();
         });
-        
+
         xhr.open('POST', endpoint, true);
         xhr.send(formData);
     }
@@ -529,7 +569,7 @@
         const submitBtn = e.target.querySelector('button[type="submit"]');
         submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>Menyimpan...';
         submitBtn.disabled = true;
-        
+
         formChanged = false;
     });
 

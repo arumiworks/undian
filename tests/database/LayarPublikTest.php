@@ -227,7 +227,7 @@ final class LayarPublikTest extends CIUnitTestCase
         $this->assertSame([], $s['pemenang']);
         $this->assertSame(0, $s['total']);
         // Opsi tampilan ringkas yang dinormalkan server (+ override operator), tanpa suara/tema
-        $this->assertSame(['font', 'kolom', 'rasioKotak', 'gambar', 'efek'], array_keys($s['tampilan']));
+        $this->assertSame(['font', 'kolom', 'rasioKotak', 'gambar', 'efek', 'redup'], array_keys($s['tampilan']));
         $this->assertFalse($s['tampilan']['gambar'], 'override tampilan operator ikut');
         $this->assertSame(2, $s['tampilan']['kolom']);
 

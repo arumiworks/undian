@@ -37,6 +37,29 @@ class AcaraModel extends Model
     ];
 
     /**
+     * Ukuran gambar latar per rasio (R-21): [minimal w, h, disarankan w, h] px.
+     * Minimal = sisi pendek 1080; disarankan ×2 agar tetap tajam di layar 4K
+     * (16:10 memakai resolusi WUXGA ×2). Rasio lain dihitung dengan rumus yang sama.
+     */
+    public const UKURAN_LATAR = [
+        '16:9'  => [1920, 1080, 3840, 2160],
+        '16:10' => [1728, 1080, 3840, 2400],
+        '4:3'   => [1440, 1080, 2880, 2160],
+        '21:9'  => [2520, 1080, 5040, 2160],
+        '2:1'   => [2160, 1080, 4320, 2160],
+        '3:1'   => [3240, 1080, 6480, 2160],
+        '32:9'  => [3840, 1080, 7680, 2160],
+        '4:1'   => [4320, 1080, 8640, 2160],
+        '1:1'   => [1080, 1080, 2160, 2160],
+        '9:16'  => [1080, 1920, 2160, 3840],
+    ];
+
+    /**
+     * Toleransi beda rasio gambar latar terhadap rasio acara (3 %).
+     */
+    public const TOLERANSI_RASIO = 0.03;
+
+    /**
      * Sisi terpendek panggung logis (unit desain).
      */
     public const BASE_SHORT_SIDE = 1080;
@@ -49,7 +72,7 @@ class AcaraModel extends Model
         'nama', 'kota', 'tempat', 'alamat', 'tanggal_mulai', 'tanggal_selesai',
         'layar_jenis', 'layar_rasio', 'layar_rasio_w', 'layar_rasio_h',
         'layar_lebar_px', 'layar_tinggi_px', 'layar_lebar_m', 'layar_tinggi_m', 'pixel_pitch_mm',
-        'safe_area_pct', 'layar_catatan', 'preset_id', 'status',
+        'safe_area_pct', 'layar_catatan', 'preset_id', 'status', 'bg_layar_url',
     ];
     protected $validationRules = [
         'nama'            => 'required|min_length[3]|max_length[191]',
@@ -205,5 +228,78 @@ class AcaraModel extends Model
         $fmt = static fn (float $n) => rtrim(rtrim(number_format($n, 3, '.', ''), '0'), '.');
 
         return $fmt($w) . ':' . $fmt($h);
+    }
+
+    /**
+     * Ukuran gambar latar yang disarankan untuk layar acara (R-21).
+     *
+     * - Resolusi piksel acara (`layar_lebar_px × layar_tinggi_px`, atau ukuran fisik ÷ pixel
+     *   pitch) yang rasionya cocok (≤ 3 %) dengan rasio panggung → tepat resolusi itu
+     *   (minimal = disarankan), mis. videotron 8×3 m P3.91 → 2046×767.
+     * - Selain itu dari rasio: minimal sisi pendek 1080, disarankan ×2 (UKURAN_LATAR).
+     *
+     * Logika yang sama ada di `public/assets/js/latar-layar.js` (`LatarLayar.saran`).
+     *
+     * @param array<string, mixed>|null $acara
+     *
+     * @return array{rasio: array{0: float, 1: float}, label: string, nilai: float, minimal: array{0: int, 1: int}, disarankan: array{0: int, 1: int}, sumber: string}
+     */
+    public static function ukuranLatarDisarankan(?array $acara): array
+    {
+        $w      = (float) ($acara['layar_rasio_w'] ?? 0);
+        $h      = (float) ($acara['layar_rasio_h'] ?? 0);
+        $pxW    = (int) ($acara['layar_lebar_px'] ?? 0);
+        $pxH    = (int) ($acara['layar_tinggi_px'] ?? 0);
+        $sumber = 'piksel';
+
+        if (($pxW <= 0 || $pxH <= 0) && (float) ($acara['pixel_pitch_mm'] ?? 0) > 0) {
+            $pitch  = (float) $acara['pixel_pitch_mm'];
+            $pxW    = (int) round((float) ($acara['layar_lebar_m'] ?? 0) * 1000 / $pitch);
+            $pxH    = (int) round((float) ($acara['layar_tinggi_m'] ?? 0) * 1000 / $pitch);
+            $sumber = 'fisik';
+        }
+
+        // Rasio panggung; acara tanpa rasio tersimpan dihitung seperti form
+        if ($w <= 0 || $h <= 0) {
+            [$w, $h] = $acara !== null ? self::hitungRasio($acara + ['layar_lebar_px' => $pxW ?: null, 'layar_tinggi_px' => $pxH ?: null]) : [16.0, 9.0];
+        }
+        $rasio = $w / $h;
+        $label = self::labelRasio($w, $h);
+        $hasil = ['rasio' => [$w, $h], 'label' => $label, 'nilai' => round($rasio, 5)];
+
+        if ($pxW > 0 && $pxH > 0 && abs(($pxW / $pxH) / $rasio - 1) <= self::TOLERANSI_RASIO) {
+            return $hasil + ['minimal' => [$pxW, $pxH], 'disarankan' => [$pxW, $pxH], 'sumber' => $sumber];
+        }
+
+        if (isset(self::UKURAN_LATAR[$label])) {
+            [$minW, $minH, $sarW, $sarH] = self::UKURAN_LATAR[$label];
+        } elseif ($rasio >= 1) {
+            [$minW, $minH] = [(int) round(self::BASE_SHORT_SIDE * $rasio), self::BASE_SHORT_SIDE];
+            [$sarW, $sarH] = [$minW * 2, $minH * 2];
+        } else {
+            [$minW, $minH] = [self::BASE_SHORT_SIDE, (int) round(self::BASE_SHORT_SIDE / $rasio)];
+            [$sarW, $sarH] = [$minW * 2, $minH * 2];
+        }
+
+        return $hasil + ['minimal' => [$minW, $minH], 'disarankan' => [$sarW, $sarH], 'sumber' => 'rasio'];
+    }
+
+    /**
+     * Latar layar undian yang berlaku (K-19): latar hadiah → latar acara → null
+     * (layar memakai gradien bawaan). Path relatif seperti tersimpan di DB;
+     * tampilkan lewat `upload_url()`.
+     *
+     * @param array<string, mixed>|null $hadiah
+     * @param array<string, mixed>|null $acara
+     */
+    public static function latarLayar(?array $hadiah, ?array $acara): ?string
+    {
+        foreach ([$hadiah['bg_image_url'] ?? null, $acara['bg_layar_url'] ?? null] as $path) {
+            if (is_string($path) && trim($path) !== '') {
+                return trim($path);
+            }
+        }
+
+        return null;
     }
 }

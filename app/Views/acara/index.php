@@ -37,12 +37,18 @@
                     <p class="text-sm text-slate-500"><i class="far fa-calendar mr-1"></i><?= esc(date('d M Y', strtotime($a['tanggal_mulai']))) ?><?= $a['tanggal_selesai'] && $a['tanggal_selesai'] !== $a['tanggal_mulai'] ? ' – ' . esc(date('d M Y', strtotime($a['tanggal_selesai']))) : '' ?></p>
                 <?php endif; ?>
             </div>
-            <!-- Miniatur rasio layar -->
-            <div class="flex h-20 w-32 shrink-0 items-center justify-center rounded-md bg-slate-900" title="Rasio layar">
-                <div class="flex items-center justify-center rounded-xs bg-linear-to-br from-theme-1 to-blue-500 text-xs font-bold text-white"
-                     style="aspect-ratio: <?= $stage['ratioW'] ?> / <?= $stage['ratioH'] ?>; <?= $stage['ratio'] >= 1.6 ? 'width:90%' : 'height:85%' ?>">
-                    <?= esc($stage['label']) ?>
+            <!-- Miniatur rasio layar (+ latar layar bila ada) -->
+            <?php $latarA = $latar[(int) $a['id']] ?? null; $latarUrlA = upload_url($a['bg_layar_url'] ?? null); ?>
+            <div class="flex shrink-0 flex-col items-end gap-1">
+                <div class="flex h-20 w-32 items-center justify-center rounded-md bg-slate-900" title="<?= $latarUrlA ? 'Rasio layar & latar' : 'Rasio layar' ?>">
+                    <div class="flex items-center justify-center rounded-xs bg-linear-to-br from-theme-1 to-blue-500 bg-cover bg-center text-xs font-bold text-white"
+                         style="aspect-ratio: <?= $stage['ratioW'] ?> / <?= $stage['ratioH'] ?>; <?= $stage['ratio'] >= 1.6 ? 'width:90%' : 'height:85%' ?>;<?= $latarUrlA ? ' background-image:url(&quot;' . esc($latarUrlA, 'attr') . '&quot;)' : '' ?>">
+                        <?= esc($stage['label']) ?>
+                    </div>
                 </div>
+                <?php if (($latarA['status'] ?? null) === 'rasio'): ?>
+                    <span class="badge badge-warning" title="<?= esc($latarA['pesan'], 'attr') ?>"><i class="fas fa-triangle-exclamation mr-1"></i>Latar tidak cocok</span>
+                <?php endif; ?>
             </div>
         </div>
 

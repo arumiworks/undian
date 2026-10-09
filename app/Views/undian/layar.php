@@ -25,6 +25,8 @@ $config   = [
         'sisa'       => (int) $hadiah['sisa_kuota'],
     ],
     'ronde'       => ['id' => (int) $ronde['id'], 'nama' => $ronde['nama']],
+    // Latar layar (R-20, K-19): latar hadiah → latar acara → null (gradien bawaan)
+    'latar'       => upload_url(App\Models\AcaraModel::latarLayar($hadiah, $acara)) ?: null,
     'preset'      => ['id' => $preset['id'], 'nama' => $preset['name'], 'config' => $preset['config']],
     'eligible'    => $eligible,
     'praPemenang' => $praPemenang,

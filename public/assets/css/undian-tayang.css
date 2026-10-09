@@ -8,6 +8,11 @@
 }
 [hidden] { display: none !important; }
 
+/* Gambar latar acara/hadiah (R-20): cover, dipotong tengah, + penggelap (scene.bgDim → --redup) */
+.tayang-bg { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.tayang-bg::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--redup, .3); }
+.tayang-bg.is-ada { opacity: 1; }
+
 /* Sinar panggung (CSS saja, bergoyang pelan) */
 .tayang-latar { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .tayang-latar i {
