@@ -19,7 +19,7 @@ class PresetModel extends Model
         'scene.showPrizeImage'       => 'bool',
         'scene.intensity'            => 'float:0.3:1.5',
         'typography.slotFont'        => ['Montserrat', 'Inter', 'Orbitron', 'Bebas Neue'],
-        'typography.displayFormat'   => ['nama', 'kupon', 'both', 'external'],
+        'typography.displayFormat'   => ['nama', 'kupon', 'both'],
         'animation.particleEffect'   => ['both', 'confetti', 'fireworks', 'none'],
         'animation.countdownEnabled' => 'bool',
         'layout.autoGrid'            => 'bool',
@@ -27,6 +27,16 @@ class PresetModel extends Model
         'layout.boxAspect'           => 'float:1.6:5',
         'sound.enabled'              => 'bool',
         'sound.volume'               => 'int:0:100',
+    ];
+
+    /**
+     * Nilai lama yang sudah tidak ada di OPSI_UI → pengganti, untuk config
+     * preset tersimpan & override dari browser lama: path => [lama => baru].
+     *
+     * @var array<string, array<string, string>>
+     */
+    public const NILAI_LAMA = [
+        'typography.displayFormat' => ['external' => 'nama'], // kode eksternal dihapus (R-02)
     ];
 
     protected $table         = 'presets';
@@ -100,7 +110,7 @@ class PresetModel extends Model
                 'titleGradient'       => true,
                 'titleGradientColors' => ['#3b82f6', '#8b5cf6'],
                 'slotFont'            => 'Montserrat',
-                'displayFormat'       => 'nama',  // nama|kupon|both|external|id
+                'displayFormat'       => 'nama',  // nama|kupon|both (external lama → nama, R-02)
                 'slotSize'            => 28,
                 'slotWeight'          => 600,
                 'placeholderColor'    => '#94a3b8',
@@ -140,8 +150,27 @@ class PresetModel extends Model
     }
 
     /**
+     * @param array<string, mixed> $config
+     *
+     * @return array<string, mixed>
+     */
+    private static function petakanNilaiLama(array $config): array
+    {
+        foreach (self::NILAI_LAMA as $path => $peta) {
+            [$grup, $kunci] = explode('.', $path);
+            $nilai          = $config[$grup][$kunci] ?? null;
+            if (is_string($nilai) && isset($peta[$nilai]) && is_array($config[$grup])) {
+                $config[$grup][$kunci] = $peta[$nilai];
+            }
+        }
+
+        return $config;
+    }
+
+    /**
      * Terapkan pilihan tampilan dari UI ke config dasar. Hanya kunci di OPSI_UI
      * yang diambil; nilai di luar daftar/rentang diabaikan (nilai dasar tetap).
+     * Nilai lama (NILAI_LAMA) di input maupun dasar dipetakan ke penggantinya.
      *
      * @param array<string, mixed> $input config/override dari browser
      * @param array<string, mixed> $dasar config preset yang sedang diedit atau getDefaultConfig()
@@ -150,6 +179,9 @@ class PresetModel extends Model
      */
     public static function rapikanConfig(array $input, array $dasar): array
     {
+        $input = self::petakanNilaiLama($input);
+        $dasar = self::petakanNilaiLama($dasar);
+
         foreach (self::OPSI_UI as $path => $aturan) {
             [$grup, $kunci] = explode('.', $path);
             if (! is_array($input[$grup] ?? null) || ! array_key_exists($kunci, $input[$grup])) {

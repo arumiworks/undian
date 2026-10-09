@@ -66,7 +66,7 @@
             <h3 class="mb-2 text-sm font-medium text-slate-700">Informasi Tambahan</h3>
             <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                 <div><dt class="inline text-slate-500">ID Peserta:</dt> <dd class="ml-1 inline font-mono"><?= str_pad((string) $peserta['id'], 6, '0', STR_PAD_LEFT) ?></dd></div>
-                <div><dt class="inline text-slate-500">External Code:</dt> <dd class="ml-1 inline font-mono"><?= esc($peserta['external_code']) ?></dd></div>
+                <div><dt class="inline text-slate-500">Kupon:</dt> <dd class="ml-1 inline font-mono"><?= esc($peserta['kupon_undian'] ?? '-') ?></dd></div>
                 <div><dt class="inline text-slate-500">Dibuat pada:</dt> <dd class="ml-1 inline"><?= $peserta['created_at'] ? date('d/m/Y H:i', strtotime($peserta['created_at'])) : '-' ?></dd></div>
                 <div><dt class="inline text-slate-500">Diupdate pada:</dt> <dd class="ml-1 inline"><?= $peserta['updated_at'] ? date('d/m/Y H:i', strtotime($peserta['updated_at'])) : '-' ?></dd></div>
             </dl>

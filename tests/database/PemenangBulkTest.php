@@ -149,7 +149,7 @@ final class PemenangBulkTest extends CIUnitTestCase
         $this->assertSame(0, $this->db->table('pemenang')->where('verified_at', null)->countAllResults());
         $this->assertSame(3, $this->db->table('audit_log')->where('aksi', 'BULK_VERIFIKASI_PEMENANG')->countAllResults());
 
-        [$json] = $this->bulk($ids, 'hapus');
+        [$json] = $this->bulk($ids, 'lenyapkan');
         $this->assertFalse($json['success']);
         $this->assertSame('Aksi tidak dikenal', $json['message']);
     }

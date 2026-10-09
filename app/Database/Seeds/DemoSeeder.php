@@ -39,13 +39,12 @@ class DemoSeeder extends Seeder
             $used[$kupon] = true;
 
             $peserta[] = [
-                'acara_id'      => $acaraId,
-                'nama'          => self::NAMA_DEPAN[array_rand(self::NAMA_DEPAN)] . ' ' . self::NAMA_BELAKANG[array_rand(self::NAMA_BELAKANG)],
-                'kontak'        => '08' . random_int(1000000000, 9999999999),
-                'external_code' => strtoupper(bin2hex(random_bytes(4))),
-                'kupon_undian'  => $kupon,
-                'meta'          => json_encode(['kota' => self::KOTA[array_rand(self::KOTA)]]),
-                'aktif'         => 1,
+                'acara_id'     => $acaraId,
+                'nama'         => self::NAMA_DEPAN[array_rand(self::NAMA_DEPAN)] . ' ' . self::NAMA_BELAKANG[array_rand(self::NAMA_BELAKANG)],
+                'kontak'       => '08' . random_int(1000000000, 9999999999),
+                'kupon_undian' => $kupon,
+                'meta'         => json_encode(['kota' => self::KOTA[array_rand(self::KOTA)]]),
+                'aktif'        => 1,
             ];
         }
         $this->db->table('peserta')->insertBatch($peserta, null, 100);

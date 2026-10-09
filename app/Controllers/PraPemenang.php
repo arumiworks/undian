@@ -357,7 +357,7 @@ class PraPemenang extends BaseController
         );
 
         $builder = filter_acara($this->db->table('pra_pemenang pp'), 'pp.acara_id')
-            ->select('pp.*, peserta.nama as peserta_nama, peserta.kontak, peserta.external_code,
+            ->select('pp.*, peserta.nama as peserta_nama, peserta.kontak, peserta.kupon_undian,
                  hadiah.nama as hadiah_nama, hadiah.deskripsi as hadiah_deskripsi, hadiah.jumlah_default,
                  ronde.nama as ronde_nama, ronde.status as ronde_status')
             ->join('peserta', 'peserta.id = pp.peserta_id')
@@ -423,7 +423,7 @@ class PraPemenang extends BaseController
             'B5' => 'ID Entry',
             'C5' => 'Nama Peserta',
             'D5' => 'Kontak',
-            'E5' => 'Kode External',
+            'E5' => 'Kupon Undian',
             'F5' => 'Hadiah',
             'G5' => 'Kuota Hadiah',
             'H5' => 'Ronde',
@@ -471,7 +471,7 @@ class PraPemenang extends BaseController
             $sheet->setCellValue('B' . $row, 'PRE-' . str_pad($pp['id'], 5, '0', STR_PAD_LEFT));
             $sheet->setCellValue('C' . $row, $pp['peserta_nama']);
             $sheet->setCellValue('D' . $row, $pp['kontak'] ?? '-');
-            $sheet->setCellValue('E' . $row, $pp['external_code'] ?? '-');
+            $sheet->setCellValue('E' . $row, $pp['kupon_undian'] ?? '-');
             $sheet->setCellValue('F' . $row, $pp['hadiah_nama']);
             $sheet->setCellValue('G' . $row, $pp['jumlah_default']);
             $sheet->setCellValue('H' . $row, $pp['ronde_nama'] ?? 'Belum Ditentukan');

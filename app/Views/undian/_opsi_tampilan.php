@@ -11,7 +11,6 @@
         <option value="nama">Nama (kupon kecil di bawah)</option>
         <option value="kupon">Nomor kupon</option>
         <option value="both">Nama (kupon)</option>
-        <option value="external">Kode eksternal</option>
     </select>
 </div>
 

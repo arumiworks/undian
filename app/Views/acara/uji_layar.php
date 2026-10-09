@@ -38,7 +38,6 @@
             <small><?= esc(trim(($acara['tempat'] ?? '') . ', ' . ($acara['kota'] ?? ''), ', ')) ?></small>
             <small>Rasio <?= esc($stage['label']) ?> · panggung <?= $stage['baseWidth'] ?>×<?= $stage['baseHeight'] ?><?= $stage['pxWidth'] ? ' · target ' . $stage['pxWidth'] . '×' . $stage['pxHeight'] . ' px' : '' ?></small>
             <small id="realSize"></small>
-            <small>Lingkaran harus bulat sempurna &amp; 4 kotak merah tepat di sudut. Tekan F = fullscreen.</small>
         </div>
     </div>
 </div>
@@ -48,9 +47,6 @@
     const info = () => document.getElementById('realSize').textContent =
         `Jendela ${innerWidth}×${innerHeight} · DPR ${devicePixelRatio} · skala ${stage.scale.toFixed(3)} · tampil ${Math.round(<?= $stage['baseWidth'] ?> * stage.deviceScale)}×${Math.round(<?= $stage['baseHeight'] ?> * stage.deviceScale)} px`;
     stage.onResize(info); info();
-    document.addEventListener('keydown', e => {
-        if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-    });
 </script>
 </body>
 </html>

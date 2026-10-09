@@ -161,8 +161,9 @@ class Acara extends BaseController
     }
 
     /**
-     * Halaman uji layar: bingkai panggung + grid kalibrasi pada rasio acara.
-     * Buka di PC yang tersambung ke videotron, tekan F untuk fullscreen.
+     * Halaman uji layar: bingkai panggung + grid kalibrasi pada rasio acara
+     * (lingkaran, kotak sudut, color bar, ukuran aktual). Buka di PC yang
+     * tersambung ke videotron; layar penuh lewat F11 browser (K-22).
      */
     public function ujiLayar(int $id)
     {
