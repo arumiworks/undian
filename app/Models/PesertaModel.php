@@ -16,7 +16,7 @@ class PesertaModel extends Model
         'acara_id',
         'nama',
         'kontak',
-        'external_code',
+        // external_code tidak lagi diisi (R-02, K-21): kolom DB disimpan dulu untuk data lama
         'kupon_undian',
         'avatar_url',
         'meta',
@@ -69,14 +69,10 @@ class PesertaModel extends Model
     }
 
     /**
-     * Generate kode external dan kupon undian unik
+     * Kupon undian unik bila kosong. Kode eksternal tidak lagi dibuat (R-02).
      */
     protected function generateCodes(array $data)
     {
-        if (empty($data['data']['external_code'])) {
-            $data['data']['external_code'] = self::kodeEksternal();
-        }
-
         if (empty($data['data']['kupon_undian'])) {
             $acaraId                      = $data['data']['acara_id'] ?? null;
             $data['data']['kupon_undian'] = $this->generateUniqueKupon($acaraId === null ? null : (int) $acaraId);
@@ -149,14 +145,6 @@ class PesertaModel extends Model
         }
 
         return $kupon;
-    }
-
-    /**
-     * Kode eksternal acak 8 karakter heksadesimal.
-     */
-    public static function kodeEksternal(): string
-    {
-        return strtoupper(bin2hex(random_bytes(4)));
     }
 
     protected function setUpdatedAt(array $data)
@@ -233,7 +221,6 @@ class PesertaModel extends Model
             $query = $query->groupStart()
                 ->like('nama', $keyword)
                 ->orLike('kontak', $keyword)
-                ->orLike('external_code', $keyword)
                 ->orLike('kupon_undian', $keyword)
                 ->groupEnd();
         }
@@ -255,7 +242,6 @@ class PesertaModel extends Model
             $builder = $builder->groupStart()
                 ->like('nama', $keyword)
                 ->orLike('kontak', $keyword)
-                ->orLike('external_code', $keyword)
                 ->orLike('kupon_undian', $keyword)
                 ->groupEnd();
         }

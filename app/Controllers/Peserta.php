@@ -411,13 +411,12 @@ class Peserta extends BaseController
         $sheet->setCellValue('B1', 'Nama');
         $sheet->setCellValue('C1', 'Kontak');
         $sheet->setCellValue('D1', 'Kupon Undian');
-        $sheet->setCellValue('E1', 'External Code');
-        $sheet->setCellValue('F1', 'Status');
-        $sheet->setCellValue('G1', 'Tanggal Dibuat');
+        $sheet->setCellValue('E1', 'Status');
+        $sheet->setCellValue('F1', 'Tanggal Dibuat');
 
         // Style headers
-        $sheet->getStyle('A1:G1')->getFont()->setBold(true);
-        $sheet->getStyle('A1:G1')->getFill()
+        $sheet->getStyle('A1:F1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:F1')->getFill()
             ->setFillType(Fill::FILL_SOLID)
             ->getStartColor()->setARGB('FFE0E0E0');
 
@@ -429,14 +428,13 @@ class Peserta extends BaseController
             $sheet->setCellValue('B' . $row, $p['nama']);
             $sheet->setCellValue('C' . $row, $p['kontak'] ?? '');
             $sheet->setCellValue('D' . $row, $p['kupon_undian'] ?? '');
-            $sheet->setCellValue('E' . $row, $p['external_code'] ?? '');
-            $sheet->setCellValue('F' . $row, $p['aktif'] ? 'Aktif' : 'Nonaktif');
-            $sheet->setCellValue('G' . $row, $p['created_at']);
+            $sheet->setCellValue('E' . $row, $p['aktif'] ? 'Aktif' : 'Nonaktif');
+            $sheet->setCellValue('F' . $row, $p['created_at']);
             $row++;
         }
 
         // Auto size columns
-        foreach (range('A', 'G') as $column) {
+        foreach (range('A', 'F') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
 
@@ -475,6 +473,7 @@ class Peserta extends BaseController
             ['Kupon Undian opsional: huruf, angka, tanda - atau _, maksimal 20 karakter, unik per acara.'],
             ['Kupon dikosongkan → dibuat otomatis (format RCK-XXXXX).'],
             ['Format file: XLSX, XLS, atau CSV (pemisah koma/titik koma).'],
+            ['Kolom dikenali dari judulnya (Nama, Kontak, Kupon); kolom lain — mis. Kode Eksternal dari template lama — diabaikan.'],
         ]);
         $petunjuk->getStyle('A1')->getFont()->setBold(true);
         $petunjuk->getColumnDimension('A')->setAutoSize(true);

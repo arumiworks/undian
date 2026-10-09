@@ -10,7 +10,7 @@
 /**
  * @var list<array<string, mixed>> $presets  (config sudah array, + jumlah_hadiah/acara/undian)
  */
-$format = ['nama' => 'Nama', 'kupon' => 'Nomor kupon', 'both' => 'Nama (kupon)', 'external' => 'Kode eksternal'];
+$format = ['nama' => 'Nama', 'kupon' => 'Nomor kupon', 'both' => 'Nama (kupon)', 'external' => 'Nama']; // external = nilai lama (R-02)
 $efek   = ['both' => 'Confetti + kembang api', 'confetti' => 'Confetti', 'fireworks' => 'Kembang api', 'none' => 'Tanpa efek'];
 ?>
 

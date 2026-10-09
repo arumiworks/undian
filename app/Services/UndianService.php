@@ -199,7 +199,8 @@ class UndianService
     }
 
     /**
-     * Teks yang tampil di kotak pemenang.
+     * Teks yang tampil di kotak pemenang. Format lama `external` (kode
+     * eksternal, dihapus di R-02) diperlakukan sebagai `nama`.
      */
     public static function tokenTampilan(array $peserta, string $format): string
     {
@@ -208,7 +209,6 @@ class UndianService
         return match ($format) {
             'id'                   => str_pad((string) $peserta['id'], 6, '0', STR_PAD_LEFT),
             'kupon', 'kuponUndian' => $kupon,
-            'external'             => $peserta['external_code'] ?: $kupon,
             'both'                 => $peserta['nama'] . ' (' . $kupon . ')',
             default                => $peserta['nama'],
         };
@@ -222,7 +222,7 @@ class UndianService
     public function sampelAnimasi(array $hadiah, string $format, int $limit = self::ANIMATION_SAMPLE): array
     {
         $rows = $this->eligibleQuery($hadiah)
-            ->select('peserta.id, peserta.nama, peserta.kupon_undian, peserta.external_code')
+            ->select('peserta.id, peserta.nama, peserta.kupon_undian')
             ->orderBy('RAND()', '', false)
             ->limit($limit)
             ->get()->getResultArray();

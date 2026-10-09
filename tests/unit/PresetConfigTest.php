@@ -55,4 +55,25 @@ final class PresetConfigTest extends CIUnitTestCase
 
         $this->assertSame($dasar, $hasil);
     }
+
+    public function testFormatTampilExternalLamaDipetakanKeNama(): void
+    {
+        $dasar = $this->dasar();
+        $this->assertNotContains('external', PresetModel::OPSI_UI['typography.displayFormat']);
+
+        // Override dari browser lama
+        $hasil = PresetModel::rapikanConfig(['typography' => ['displayFormat' => 'external']], $dasar);
+        $this->assertSame('nama', $hasil['typography']['displayFormat']);
+
+        // Preset tersimpan yang masih memakai `external`
+        $lama                                = $dasar;
+        $lama['typography']['displayFormat'] = 'external';
+        $hasil                               = PresetModel::rapikanConfig([], $lama);
+        $this->assertSame('nama', $hasil['typography']['displayFormat']);
+        $this->assertSame($dasar, $hasil, 'hanya displayFormat yang berubah');
+
+        // Pilihan baru tetap menimpa nilai lama di dasar
+        $hasil = PresetModel::rapikanConfig(['typography' => ['displayFormat' => 'kupon']], $lama);
+        $this->assertSame('kupon', $hasil['typography']['displayFormat']);
+    }
 }

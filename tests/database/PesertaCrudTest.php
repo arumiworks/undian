@@ -136,6 +136,50 @@ final class PesertaCrudTest extends CIUnitTestCase
         $this->assertMatchesRegularExpression('/^RCK-[0-9A-Z]{5}$/', $andi['kupon_undian']);
     }
 
+    public function testImportTemplateLamaDenganKolomKodeEksternal(): void
+    {
+        // Susunan template/berkas lama: kolom kode eksternal di tengah → diabaikan (R-02)
+        $hasil = (new ImportPesertaService())->import($this->berkas([
+            ['Nama*', 'Kode Eksternal', 'Kontak (Opsional)', 'Kupon Undian (Opsional)'],
+            ['Gita Lama', 'A1B2C3D4', '0811', 'KX-1'],
+            ['Hadi Lama', 'E5F6A7B8', '', ''],
+        ], 'Xlsx'));
+        $this->assertSame(['imported' => 2, 'failed' => 0, 'errors' => []], $hasil);
+
+        // Berkas hasil export peserta versi lama (No, ..., External Code, Status, ...)
+        $hasil = (new ImportPesertaService())->import($this->berkas([
+            ['No', 'Nama', 'Kontak', 'Kupon Undian', 'External Code', 'Status', 'Tanggal Dibuat'],
+            [1, 'Indra Ekspor', '0822', 'KX-2', 'FFFF0000', 'Aktif', '2026-10-01 10:00:00'],
+        ], 'Xlsx'));
+        $this->assertSame(['imported' => 1, 'failed' => 0, 'errors' => []], $hasil);
+
+        $rows = $this->db->table('peserta')->where('acara_id', $this->acara)->orderBy('id')->get()->getResultArray();
+        $this->assertSame(['Gita Lama', 'Hadi Lama', 'Indra Ekspor'], array_column($rows, 'nama'));
+        $this->assertSame(['0811', null, '0822'], array_column($rows, 'kontak'));
+        $this->assertSame('KX-1', $rows[0]['kupon_undian']);
+        $this->assertMatchesRegularExpression('/^RCK-[0-9A-Z]{5}$/', $rows[1]['kupon_undian']);
+        $this->assertSame('KX-2', $rows[2]['kupon_undian']);
+        $this->assertSame([null, null, null], array_column($rows, 'external_code'), 'kode eksternal tidak diisi');
+    }
+
+    public function testImportTanpaJudulDikenaliMemakaiUrutanLama(): void
+    {
+        // Judul tidak dikenali → kolom A nama, B kontak, C kupon (perilaku lama)
+        $hasil = (new ImportPesertaService())->import($this->berkas([
+            ['Peserta', 'HP', 'Nomor'],
+            ['Joko Urut', '0833', 'KX-3'],
+        ], 'Xlsx'));
+
+        $this->assertSame(1, $hasil['imported'], implode('; ', $hasil['errors']));
+        $joko = $this->db->table('peserta')->where('nama', 'Joko Urut')->get()->getRowArray();
+        $this->assertSame('0833', $joko['kontak']);
+        $this->assertSame('KX-3', $joko['kupon_undian']);
+        $this->assertSame(
+            ['nama' => 1, 'kontak' => 3, 'kupon_undian' => null],
+            ImportPesertaService::petaKolom(['Kode External', 'Nama Peserta', 'Status', 'No. HP']),
+        );
+    }
+
     public function testImport5000BarisDenganInsertBatch(): void
     {
         $this->db->table('peserta')->insert(['acara_id' => $this->acara, 'nama' => 'Lama', 'kupon_undian' => 'RCK-AAAAA', 'aktif' => 1]);
@@ -173,7 +217,7 @@ final class PesertaCrudTest extends CIUnitTestCase
         $baru = $rows[1];
         $this->assertSame('Peserta 1', $baru['nama']);
         $this->assertMatchesRegularExpression('/^RCK-[0-9A-Z]{5}$/', $baru['kupon_undian']);
-        $this->assertMatchesRegularExpression('/^[0-9A-F]{8}$/', $baru['external_code']);
+        $this->assertNull($baru['external_code'], 'kode eksternal tidak lagi dibuat (R-02)');
         $this->assertNotNull($baru['created_at']);
         $this->assertSame('K-2', $rows[2]['kupon_undian']);
     }
@@ -258,6 +302,24 @@ final class PesertaCrudTest extends CIUnitTestCase
 
         $this->assertCount(2, $rows);
         $this->assertSame('Andi', $rows[1][1]);
+        $this->assertSame(['No', 'Nama', 'Kontak', 'Kupon Undian', 'Status', 'Tanggal Dibuat'], $rows[0], 'tanpa kolom kode eksternal (R-02)');
+
+        // Hasil export bisa diimpor ulang (kolom dikenali dari judul)
+        $this->db->table('peserta')->where('acara_id', $this->acara)->delete();
+        $this->assertSame(1, (new ImportPesertaService())->import($path)['imported']);
+        $this->assertSame(['Andi'], $this->namaPeserta());
+    }
+
+    public function testPencarianPesertaTidakMemakaiKodeEksternal(): void
+    {
+        $this->db->table('peserta')->insert(['acara_id' => $this->acara, 'nama' => 'Kiki Kode', 'kupon_undian' => 'KX-9', 'external_code' => 'ZZTOP123', 'aktif' => 1]);
+
+        $this->withSession($this->sesiAdmin())->get('peserta?search=ZZTOP123')->assertDontSee('Kiki Kode');
+
+        $halaman = $this->withSession($this->sesiAdmin())->get('peserta?search=KX-9');
+        $halaman->assertSee('Kiki Kode');
+        $halaman->assertDontSee('External Code');
+        $halaman->assertDontSee('ZZTOP123');
     }
 
     public function testBulkDeleteMelewatiPemenangHapusAvatarDanCatatAudit(): void
