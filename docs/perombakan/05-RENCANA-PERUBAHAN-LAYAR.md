@@ -2,7 +2,7 @@
 
 > [1. Analisis](01-ANALISIS.md) · [2. Desain Perombakan](02-DESAIN-PEROMBAKAN.md) · [3. Deploy Laragon](03-DEPLOY-LARAGON.md) · [4. UI Midone](04-UI-MIDONE.md) · **5. Rencana Perubahan Layar**
 
-Status: **rencana — belum dikerjakan** (2026-10-08, setelah PR #13). Dokumen ini menerjemahkan
+Status: **selesai** — dikerjakan di PR #17–#19 (2026-10-09), lulus UAT di Laragon 2026-10-09; keputusan K-19…K-27 disetujui. *(Semula: rencana, 2026-10-08, setelah PR #13.)* Dokumen ini menerjemahkan
 permintaan pengguna menjadi butir kerja `R-01…R-24`. Untuk tiap butir dicatat kondisi kode saat
 ini, perubahan yang direncanakan, berkas yang disentuh, dan kriteria terima. Checklist ada di
 [`PROGRESS.md`](../../PROGRESS.md) bagian *Batch R*.
@@ -449,6 +449,7 @@ latar per acara).
 ## 8. Keputusan yang perlu dikonfirmasi pengguna
 
 Usulan bawaan dipakai bila tidak ada jawaban lain; nomor melanjutkan K-01…K-18.
+**Semua usulan di bawah disetujui pengguna saat UAT 2026-10-09.**
 
 | ID | Pertanyaan | Usulan |
 |---|---|---|

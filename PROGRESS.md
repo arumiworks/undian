@@ -5,7 +5,7 @@ Satu tempat untuk melihat **apa yang sudah selesai dan apa berikutnya**. Rincian
 §2; rincian desain di [`docs/perombakan/`](docs/perombakan/01-ANALISIS.md).
 
 Legenda: `[x]` selesai & terverifikasi di kode · `[ ]` belum · *(catatan)* = sebagian / perlu uji.
-Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #15).
+Status terakhir diperiksa langsung di kode: **2026-10-09** (setelah PR #20 dan UAT).
 
 > **Aturan:** setiap PR yang menyelesaikan butir di bawah ikut mencentang butirnya di file ini
 > dan menambah satu baris di [Riwayat](#riwayat). Jangan mencentang tanpa memeriksa kode.
@@ -17,8 +17,8 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #15).
 | Tahap | Status |
 |---|---|
 | 0 — Persiapan & baseline | ✅ selesai |
-| 1 — Environment Laragon + Nginx | 🟡 implementasi selesai, **uji di Laragon belum** |
-| 2 — CodeIgniter 4.7 via Composer | ✅ selesai *(uji di Laragon ikut Tahap 1)* |
+| 1 — Environment Laragon + Nginx | ✅ selesai — uji nyata di Laragon lulus (UAT 2026-10-09) |
+| 2 — CodeIgniter 4.7 via Composer | ✅ selesai |
 | 3 — Skema database & migrasi | ✅ selesai |
 | 4 — Bug kritis alur undian | ✅ selesai |
 | P — Perombakan multi-acara & layar 3D | ✅ selesai (PR #3) |
@@ -26,10 +26,10 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #15).
 | UI-2 — Penyeragaman semua halaman | ✅ selesai (PR #5) |
 | C — Pembersihan repo & koreksi dokumen | ✅ selesai (PR #7) |
 | 5 — Bug modul CRUD & routing | ✅ selesai (PR #10) |
-| 6 — Pengamanan | ✅ selesai (PR #9) *(uji di Laragon ikut Tahap 1)* |
+| 6 — Pengamanan | ✅ selesai (PR #9) |
 | 7 — Optimasi kode & performa | ✅ selesai (PR #11) |
-| 8 — Testing, QA & dokumentasi | 🟡 otomatis selesai (PR #12), **sisa UAT di Laragon** — butuh pengguna |
-| R — Perubahan layar undian & data (Dokumen 5) | ✅ selesai (PR #17–#19) *(uji nyata di videotron & fps ikut UAT)* |
+| 8 — Testing, QA & dokumentasi | ✅ selesai — otomatis (PR #12) + UAT di Laragon lulus 2026-10-09 |
+| R — Perubahan layar undian & data (Dokumen 5) | ✅ selesai (PR #17–#19), lulus UAT; K-19…K-27 disetujui |
 
 ---
 
@@ -39,12 +39,12 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #15).
 - [x] `.gitignore` diperbaiki; `vendor/`, sesi, log dikeluarkan dari git (S-02)
 - [x] Rencana tahapan & keputusan K-01…K-14 → `docs/TAHAPAN_PERBAIKAN.md` (K-15…K-18 di Dokumen 1 §5)
 
-## Tahap 1 — Environment Laragon + Nginx 🟡
+## Tahap 1 — Environment Laragon + Nginx ✅
 
 - [x] Konfigurasi vhost `docs/laragon/undian.test.conf` (Nginx), blok eksekusi PHP di `/uploads` (PR #2)
 - [x] Template `env` dirapikan; `php spark undian:fix-urls` untuk URL gambar lama (PR #2)
 - [x] Skrip `deploy/laragon/install.bat`, `update.bat`, `menu.bat` + Dokumen 3 (PR #3)
-- [ ] **Uji nyata di Laragon (Windows, PHP 8.3, MySQL 8.4.3)** — instal bersih + update dari versi lama → daftar periksa [`docs/UAT.md`](docs/UAT.md) bagian A–B
+- [x] **Uji nyata di Laragon (Windows, PHP 8.3, MySQL 8.4.3)** — instal bersih + update dari versi lama → daftar periksa [`docs/UAT.md`](docs/UAT.md) bagian A–B — **lulus 2026-10-09** (semua pemeriksaan OK, laporan pengguna)
 
 ## Tahap 2 — CodeIgniter 4.7.4 via Composer ✅
 
@@ -198,7 +198,7 @@ Diuji 2026-10-08 (MariaDB 10.11, `php spark serve`, development & production): 1
 di 1440 & 390 px tanpa error JS/request eksternal/dialog bawaan browser; dialog SweetAlert2 hapus/batal
 (alasan wajib & opsional), batal massal, layar undian start → stop (3 pemenang tersimpan). 60/60 test lulus.
 
-## Tahap 8 — Testing, QA & dokumentasi 🟡
+## Tahap 8 — Testing, QA & dokumentasi ✅
 
 Sudah: unit test pengacakan & rasio, test integrasi `UndianService` (MySQL), README aplikasi,
 dokumen 01–04, `CLAUDE.md`, file ini.
@@ -222,7 +222,7 @@ dokumen 01–04, `CLAUDE.md`, file ini.
       `npm audit --omit=dev --audit-level=high`. **Run pertama menemukan:** `composer.lock` tidak bisa
       dipasang di PHP 8.2 (zipstream 3.2.2 butuh 8.3) → `config.platform.php = 8.2.0`, zipstream 3.1.2
 - [x] `CHANGELOG.md` (Keep a Changelog, per tanggal & PR; PR baru menambah baris di *Belum dirilis*)
-- [ ] **UAT** satu acara penuh di Laragon: import peserta → hadiah/ronde → pra-pemenang → undian di layar acara → batal & undi ulang → export pemenang → daftar periksa [`docs/UAT.md`](docs/UAT.md) bagian C–K (termasuk fps perayaan, layar publik LAN, keputusan K-19…K-27)
+- [x] **UAT** satu acara penuh di Laragon: import peserta → hadiah/ronde → pra-pemenang → undian di layar acara → batal & undi ulang → export pemenang → daftar periksa [`docs/UAT.md`](docs/UAT.md) bagian C–K (termasuk fps perayaan, layar publik LAN, keputusan K-19…K-27) — **lulus 2026-10-09**, K-19…K-27 disetujui
 
 Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
@@ -232,7 +232,7 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 Rencana lengkap, kondisi kode sekarang, dan kriteria terima per butir:
 [`docs/perombakan/05-RENCANA-PERUBAHAN-LAYAR.md`](docs/perombakan/05-RENCANA-PERUBAHAN-LAYAR.md).
-Keputusan K-19…K-27 (Dokumen 5 §8): dipakai **usulan bawaan** (dokumen: dipakai bila tidak ada jawaban lain) — 2026-10-09.
+Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat UAT 2026-10-09.
 
 **PR R-A — Data & admin**
 - [x] R-01 Pemenang berstatus dibatalkan bisa dihapus (satuan, massal, "hapus semua yang dibatalkan") + audit salinan data (PR #18;
@@ -337,6 +337,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): dipakai **usulan bawaan** (dokumen: dipak
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-09 | [#21](https://github.com/arumiforge/undian/pull/21) | UAT di Laragon lulus (semua pemeriksaan `docs/UAT.md` OK); keputusan K-19…K-27 disetujui; Tahap 1 & 8 ditutup |
 | 2026-10-09 | [#20](https://github.com/arumiforge/undian/pull/20) | Sesi habis pada AJAX → 401 JSON + pemberitahuan & arah ke login (layar undian: pesan tanpa pindah halaman + jaga sesi); daftar periksa UAT `docs/UAT.md` |
 | 2026-10-09 | [#19](https://github.com/arumiforge/undian/pull/19) | Batch R-C: alur intro → siap → 3-2-1 → acak, "?" 3D, stop otomatis 1-1, gladi tanpa simpan (R-16…R-19). Batch R-D visual: latar gambar di scene, sinar panggung dengan kepala lampu, perayaan 4 sisi + kembang api roket, sisa R-24; perbaikan `sparkleTex` terbuang `disposeOnStop` |
 | 2026-10-09 | [#18](https://github.com/arumiforge/undian/pull/18) | Batch R R-B: tampilan dasar layar undian R-04…R-15 (kotak polos & diam, nama berganti di tempat, efek teks, ukuran/jarak kotak, latar kotak gambar, tema dihapus, suara berhenti seketika, hitung mundur gelap+blur). Batch R PR R-A: hapus permanen pemenang batal (K-20), kode eksternal dihapus dari UI/import/export/format tampil (K-21, migrasi 000011, import mengenali kolom dari judul), uji layar tanpa keterangan & tombol F (K-22); perbaikan XSS tersimpan (nama peserta di modal verifikasi & judul dialog) |

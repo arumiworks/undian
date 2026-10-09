@@ -179,8 +179,8 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Cara kerja (alur PR)
 
-1. Ambil butir dari [`PROGRESS.md`](PROGRESS.md) — Tahap 0–7 selesai, bagian otomatis Tahap 8 selesai;
-   sisa: UAT & uji nyata di Laragon (butuh pengguna), **Batch R** (perubahan layar, Dokumen 5), lalu backlog.
+1. Ambil butir dari [`PROGRESS.md`](PROGRESS.md) — semua tahap (0–8), backlog, dan Batch R selesai; UAT di Laragon lulus
+   2026-10-09. Pekerjaan baru: permintaan pengguna → tambahkan dulu ke `PROGRESS.md` (bagian baru) sebelum dikerjakan.
 2. Periksa kodenya dulu; status di dokumen bisa tertinggal dari kode.
 3. Kerjakan di branch fitur, PR ke `main`. Pesan commit berbahasa Indonesia (`feat:`, `fix:`,
    `docs:`, `chore:`).
@@ -192,6 +192,8 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-09 — UAT lulus** (PR #21): pengguna menjalankan `docs/UAT.md` di Laragon — semua pemeriksaan OK; keputusan
+  K-19…K-27 (Dokumen 5 §8) disetujui. Tahap 1 & 8 ditutup; semua butir `PROGRESS.md` selesai.
 - **2026-10-09 — Sesi habis pada AJAX** (PR #20): AuthFilter & filter `csrf` (`CsrfAplikasi`) menjawab AJAX/JSON dengan 401
   `sesiHabis` / 403 JSON (`ResponsAjax`), halaman biasa tetap redirect ke login. `csrf.js` menandai semua `fetch()` se-origin
   (`X-Requested-With`) dan mengarahkan ke login saat `sesiHabis`. Layar undian **tidak** pindah halaman (tampil di depan penonton):
@@ -291,4 +293,7 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 Daftar lengkap & status per butir: [`PROGRESS.md`](PROGRESS.md). Yang paling penting:
 
-- **Uji nyata di Laragon & UAT** (Tahap 1 & 8) belum — butuh pengguna di laptop operator; langkahnya di [`docs/UAT.md`](docs/UAT.md).
+- Tidak ada pekerjaan terbuka. UAT di Laragon lulus 2026-10-09 (semua pemeriksaan [`docs/UAT.md`](docs/UAT.md) OK); ulangi
+  daftar periksa itu sebelum acara besar atau setelah pembaruan.
+- Kandidat pembersihan (perlu keputusan pengguna, K-21): hapus kolom `peserta.external_code` setelah backup; FK
+  `pemenang.dibatalkan_by → admin` dan `pra_pemenang.ronde_id → ronde`.
