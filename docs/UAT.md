@@ -10,6 +10,10 @@ Setiap ✘ → laporkan nomor langkahnya. Bila semua ✔, centang butir Tahap 1 
 |---|---|---|---|---|
 | | | | | |
 
+> **Hasil UAT 2026-10-09: LULUS** — pengguna melaporkan semua pemeriksaan bagian A–J OK, dan semua keputusan
+> K-19…K-27 di bagian K disetujui. Tahap 1 & 8 di `PROGRESS.md` ditutup. Tabel di bawah tetap dipakai untuk UAT
+> berikutnya (mis. sebelum acara besar atau setelah pembaruan).
+
 ---
 
 ## A. Instalasi bersih (Tahap 1)
@@ -116,14 +120,14 @@ Pakai salinan database server lama (jangan database produksi asli).
 
 Batch R memakai usulan bawaan. Tandai ✘ bila ingin berbeda:
 
-| ID | Keputusan yang dipakai | Setuju? |
+| ID | Keputusan yang dipakai | Setuju? (UAT 2026-10-09) |
 |---|---|---|
-| K-19 | Latar layar per acara, ditimpa latar per hadiah | |
-| K-20 | Hapus pemenang batal = hapus permanen, salinan di log audit | |
-| K-21 | Kolom `peserta.external_code` disimpan dulu (tidak dipakai), dihapus nanti setelah backup | |
-| K-22 | Uji layar tanpa tombol F (pakai F11) | |
-| K-23 | Efek teks pemenang bawaan `punch` | |
-| K-24 | Mode 1-1: tick berbunyi lagi setelah tiap pemenang (bisa dimatikan di preset) | |
-| K-25 | Gladi memakai nama peserta asli + badge "GLADI" | |
-| K-26 | Sudut kotak nama membulat kecil (12, bisa 0 di preset) | |
-| K-27 | Pratinjau Persiapan/Preset memutar seluruh tahap termasuk intro | |
+| K-19 | Latar layar per acara, ditimpa latar per hadiah | ✔ setuju |
+| K-20 | Hapus pemenang batal = hapus permanen, salinan di log audit | ✔ setuju |
+| K-21 | Kolom `peserta.external_code` disimpan dulu (tidak dipakai), dihapus nanti setelah backup | ✔ setuju |
+| K-22 | Uji layar tanpa tombol F (pakai F11) | ✔ setuju |
+| K-23 | Efek teks pemenang bawaan `punch` | ✔ setuju |
+| K-24 | Mode 1-1: tick berbunyi lagi setelah tiap pemenang (bisa dimatikan di preset) | ✔ setuju |
+| K-25 | Gladi memakai nama peserta asli + badge "GLADI" | ✔ setuju |
+| K-26 | Sudut kotak nama membulat kecil (12, bisa 0 di preset) | ✔ setuju |
+| K-27 | Pratinjau Persiapan/Preset memutar seluruh tahap termasuk intro | ✔ setuju |

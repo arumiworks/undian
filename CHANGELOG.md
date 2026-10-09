@@ -9,6 +9,8 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 
 ## [Belum dirilis]
 
+**UAT di Laragon lulus 2026-10-09** — semua pemeriksaan `docs/UAT.md` OK; keputusan K-19…K-27 disetujui.
+
 ### Ditambahkan
 - Daftar periksa UAT `docs/UAT.md` (instal bersih, update dari versi lama, alur acara penuh, layar publik, export, sesi, keputusan K-19…K-27).
 - **Alur layar undian baru** (R-16): intro (gambar & nama hadiah besar di tengah) → siap (judul ke kiri atas, kotak kosong berisi
