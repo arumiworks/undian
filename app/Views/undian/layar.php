@@ -10,11 +10,14 @@
  * @var int   $eligible
  * @var int   $praPemenang
  * @var bool  $preview     opsional — true dari halaman Preset (hadiah contoh, tanpa API)
+ * @var bool  $gladi       opsional — gladi (?gladi=1, R-19): pemenang tampil tetapi tidak disimpan
  */
 $preview  = ($preview ?? false) || (bool) service('request')->getGet('preview');
+$gladi    = ! $preview && ($gladi ?? false);
 $jsonFlag = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE;
 $config   = [
     'preview'  => $preview,
+    'gladi'    => $gladi,
     'stage'    => $stage,
     'acara'    => ['id' => (int) $acara['id'], 'nama' => $acara['nama'], 'kota' => $acara['kota'], 'tempat' => $acara['tempat']],
     'hadiah'   => [
@@ -47,15 +50,15 @@ $config   = [
     <link rel="stylesheet" href="<?= base_url('assets/css/undian-stage.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/undian-layar.css') ?>">
 </head>
-<body class="undian-body<?= $preview ? ' is-preview' : '' ?>">
+<body class="undian-body<?= $preview ? ' is-preview' : '' ?><?= $gladi ? ' is-gladi' : '' ?>">
 
 <div class="stage-viewport" id="viewport">
-    <div class="stage" id="stage">
+    <div class="stage" id="stage" data-tahap="siap">
         <canvas id="scene3d" class="stage-canvas"></canvas>
 
         <header class="stage-header" id="stageHeader">
             <?php if ($hadiah['gambar_url']): ?>
-                <div class="prize-image"><img src="<?= esc(upload_url($hadiah['gambar_url'])) ?>" alt=""></div>
+                <div class="prize-image" id="prizeImage"><img src="<?= esc(upload_url($hadiah['gambar_url'])) ?>" alt=""></div>
             <?php endif; ?>
             <div class="prize-text">
                 <h1 class="prize-title" id="prizeTitle"><?= esc($hadiah['nama']) ?></h1>
@@ -65,11 +68,15 @@ $config   = [
         <?php // Panggung hanya berisi gambar & nama hadiah + kotak nama (R-04…R-06): tanpa jumlah pemenang,
         // ronde/acara/kota, atau teks status — status ada di panel operator (#opStatus). ?>
         <div class="countdown" id="countdown" hidden><span class="countdown-num" id="countdownNum"></span></div>
+        <?php if ($gladi): // K-25: penanda kecil agar penonton tidak mengira hasil resmi ?>
+            <div class="gladi-badge" id="gladiBadge">Gladi</div>
+        <?php endif; ?>
     </div>
 </div>
 
 <?php if (! $preview): ?>
-<div class="operator" id="operator">
+<div class="operator<?= $gladi ? ' is-gladi' : '' ?>" id="operator">
+    <?php if ($gladi): ?><div class="op-gladi">GLADI — hasil tidak disimpan</div><?php endif; ?>
     <div class="op-info">
         <strong><?= esc($hadiah['nama']) ?></strong>
         <span><?= esc($ronde['nama']) ?></span>
@@ -77,11 +84,12 @@ $config   = [
     </div>
     <div class="op-status" id="opStatus" aria-live="polite"></div>
     <div class="op-buttons">
-        <button class="op-btn primary" id="btnStart" title="Mulai (Spasi)"><span>▶</span> Mulai <kbd>Spasi</kbd></button>
-        <button class="op-btn" id="btnOne" title="Buka satu (S)" disabled><span>➊</span> Buka 1 <kbd>S</kbd></button>
-        <button class="op-btn" id="btnAll" title="Buka semua (A)" disabled><span>★</span> Buka semua <kbd>A</kbd></button>
+        <?php // Tombol utama mengikuti tahap (R-16): Tampilkan kotak → Mulai → Stop → Jeda/Lanjut → Undi lagi ?>
+        <button class="op-btn primary" id="btnMain" title="Maju satu tahap (Spasi)"><span>▶</span> <b id="btnMainLabel">Mulai</b> <kbd>Spasi</kbd></button>
+        <button class="op-btn" id="btnOne" title="Stop satu (S)" disabled><span>➊</span> Stop 1 <kbd>S</kbd></button>
+        <button class="op-btn" id="btnAuto" title="Stop otomatis satu per satu (O)" disabled><span>⏵</span> Otomatis <kbd>O</kbd></button>
+        <button class="op-btn" id="btnAll" title="Buka semua (A)" disabled><span>★</span> Semua <kbd>A</kbd></button>
         <button class="op-btn" id="btnCancel" title="Batalkan putaran (Esc)" disabled>✕ Batal <kbd>Esc</kbd></button>
-        <button class="op-btn" id="btnAgain" hidden>↻ Undi lagi</button>
         <span class="op-sep"></span>
         <button class="op-btn icon" id="btnSound" title="Suara (M)">🔊</button>
         <button class="op-btn icon" id="btnFull" title="Layar penuh (F)">⛶</button>

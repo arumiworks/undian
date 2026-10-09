@@ -23,6 +23,8 @@ use Throwable;
  * - Pengacakan: partial Fisher–Yates dengan random_int (CSPRNG).
  * - Setiap perubahan keadaan disiarkan ke layar publik (`SiaranService`);
  *   pemenang baru disiarkan setelah transaksi draw() tersimpan.
+ * - Gladi (R-19): gladi() memakai pilihPemenang() yang sama dengan draw(),
+ *   tetapi tidak menyimpan, tidak mengunci, dan tidak menyiarkan apa pun.
  */
 class UndianService
 {
@@ -230,6 +232,55 @@ class UndianService
         return array_map(static fn ($r) => self::tokenTampilan($r, $format), $rows);
     }
 
+    /**
+     * Pilih pemenang untuk `$slot` kuota — READ-ONLY (tidak menulis apa pun),
+     * dipakai bersama oleh draw() (lalu disimpan) dan gladi() (tidak disimpan):
+     *  1. pra-pemenang yang masih berlaku untuk hadiah + ronde (urutan input);
+     *  2. sisanya acak dari peserta eligible (partial Fisher–Yates, CSPRNG);
+     *  3. urutan tampil diacak agar pra-pemenang tidak selalu di depan.
+     *
+     * @return array{ids: list<int>, pra: list<int>, acak: list<int>}
+     */
+    public function pilihPemenang(array $hadiah, int $rondeId, int $slot): array
+    {
+        $slot   = max(0, $slot);
+        $pra    = array_slice($this->praPemenangBerlaku($hadiah, $rondeId), 0, $slot);
+        $preSet = array_flip($pra);
+
+        $sisa   = $slot - count($pra);
+        $acakan = [];
+        if ($sisa > 0) {
+            $pool   = array_map('intval', array_column($this->eligibleQuery($hadiah)->select('peserta.id')->get()->getResultArray(), 'id'));
+            $pool   = array_values(array_filter($pool, static fn ($id) => ! isset($preSet[$id])));
+            $acakan = self::ambilAcak($pool, $sisa);
+        }
+
+        return [
+            'ids'  => self::ambilAcak(array_merge($pra, $acakan), count($pra) + count($acakan)),
+            'pra'  => $pra,
+            'acak' => $acakan,
+        ];
+    }
+
+    /**
+     * @param list<int> $ids
+     *
+     * @return array<int, array<string, mixed>> baris peserta per id
+     */
+    private function pesertaPerId(array $ids): array
+    {
+        $peserta = [];
+        if ($ids === []) {
+            return $peserta;
+        }
+
+        foreach ($this->db->table('peserta')->whereIn('id', $ids)->get()->getResultArray() as $row) {
+            $peserta[(int) $row['id']] = $row;
+        }
+
+        return $peserta;
+    }
+
     // ---------------------------------------------------------------------
     // Lock per acara
     // ---------------------------------------------------------------------
@@ -330,7 +381,9 @@ class UndianService
 
         $acara  = model(AcaraModel::class)->find($acaraId);
         $preset = $this->resolvePreset($presetId, $hadiah, $acara);
-        $format = (string) ($preset['config']['typography']['displayFormat'] ?? 'nama');
+        // Override tampilan dari layar operator (format teks di kotak) ikut dipakai
+        $config = $tampilan !== null ? PresetModel::rapikanConfig($tampilan, $preset['config']) : $preset['config'];
+        $format = (string) ($config['typography']['displayFormat'] ?? 'nama');
 
         session()->set(self::SESSION_KEY, [
             'token'      => $token,
@@ -352,7 +405,6 @@ class UndianService
         ]);
 
         $sampel = $this->sampelAnimasi($hadiah, $format);
-        $config = $tampilan !== null ? PresetModel::rapikanConfig($tampilan, $preset['config']) : $preset['config'];
         $this->siarkan(fn () => $this->siaran->mengundi($acaraId, $hadiah, $ronde, (int) $hadiah['sisa_kuota'], $sampel, $config));
 
         return [
@@ -405,30 +457,17 @@ class UndianService
                 throw new RuntimeException('Kuota hadiah sudah penuh.');
             }
 
-            // 1. Pra-pemenang yang masih berlaku
-            $pra    = array_slice($this->praPemenangBerlaku($hadiah, (int) $sesi['ronde_id']), 0, $slot);
-            $preSet = array_flip($pra);
-
-            // 2. Sisanya acak dari peserta eligible
-            $sisa   = $slot - count($pra);
-            $acakan = [];
-            if ($sisa > 0) {
-                $pool   = array_map('intval', array_column($this->eligibleQuery($hadiah)->select('peserta.id')->get()->getResultArray(), 'id'));
-                $pool   = array_values(array_filter($pool, static fn ($id) => ! isset($preSet[$id])));
-                $acakan = self::ambilAcak($pool, $sisa);
-            }
-
-            // Urutan tampil diacak agar pra-pemenang tidak selalu di depan
-            $pemenangIds = self::ambilAcak(array_merge($pra, $acakan), count($pra) + count($acakan));
+            // Pra-pemenang + acak (logika yang sama dengan gladi(), R-19)
+            $pilihan     = $this->pilihPemenang($hadiah, (int) $sesi['ronde_id'], $slot);
+            $pemenangIds = $pilihan['ids'];
+            $pra         = $pilihan['pra'];
+            $acakan      = $pilihan['acak'];
+            $preSet      = array_flip($pra);
             if ($pemenangIds === []) {
                 throw new RuntimeException('Tidak ada peserta yang memenuhi syarat.');
             }
 
-            $peserta = [];
-
-            foreach ($this->db->table('peserta')->whereIn('id', $pemenangIds)->get()->getResultArray() as $row) {
-                $peserta[(int) $row['id']] = $row;
-            }
+            $peserta = $this->pesertaPerId($pemenangIds);
 
             $now     = date('Y-m-d H:i:s');
             $winners = [];
@@ -514,6 +553,69 @@ class UndianService
                 'pra_pemenang' => count($pra),
                 'acak'         => count($acakan),
                 'sisa_kuota'   => $slot - count($winners),
+            ],
+        ];
+    }
+
+    /**
+     * Gladi / preview undian (R-19): pemenang dipilih dengan logika yang sama
+     * dengan draw() (pilihPemenang) tetapi TIDAK disimpan — tanpa transaksi
+     * tulis, tanpa lock, tanpa sesi token, tanpa siaran layar publik; kuota,
+     * pemenang, pra-pemenang & preset_usage tidak berubah. Slot = jumlah hadiah
+     * (bukan sisa kuota) agar gladi tetap bisa walau kuota sudah penuh.
+     * Audit `UNDIAN_GLADI` tanpa daftar nama agar tidak disangka hasil resmi.
+     *
+     * @param array<string, mixed>|null $tampilan override tampilan sekali pakai (format teks)
+     *
+     * @return array<string, mixed>
+     */
+    public function gladi(int $acaraId, int $hadiahId, int $rondeId, ?int $presetId, ?int $adminId, ?array $tampilan = null): array
+    {
+        $hadiah = $this->hadiah($hadiahId, $acaraId);
+        $ronde  = $this->ronde($rondeId, $acaraId);
+        if (! $hadiah || ! $ronde) {
+            return ['success' => false, 'message' => 'Hadiah atau ronde tidak ditemukan di acara ini.'];
+        }
+
+        $eligible = $this->countEligible($hadiah);
+        if ($eligible === 0) {
+            return ['success' => false, 'message' => 'Tidak ada peserta yang memenuhi syarat untuk hadiah ini.'];
+        }
+
+        $preset = $this->resolvePreset($presetId, $hadiah, model(AcaraModel::class)->find($acaraId));
+        $config = $tampilan !== null ? PresetModel::rapikanConfig($tampilan, $preset['config']) : $preset['config'];
+        $format = (string) ($config['typography']['displayFormat'] ?? 'nama');
+        $slot   = max(1, (int) $hadiah['jumlah_default']);
+
+        $pilihan = $this->pilihPemenang($hadiah, $rondeId, $slot);
+        $peserta = $this->pesertaPerId($pilihan['ids']);
+        $winners = [];
+
+        foreach ($pilihan['ids'] as $i => $pid) {
+            $winners[] = ['slot' => $i + 1, 'display' => self::tokenTampilan($peserta[$pid], $format)];
+        }
+
+        $this->log($adminId, 'UNDIAN_GLADI', [
+            'acara_id'  => $acaraId,
+            'hadiah_id' => $hadiahId,
+            'ronde_id'  => $rondeId,
+            'preset'    => $preset['name'],
+            'slot'      => $slot,
+            'jumlah'    => count($winners),
+        ]);
+
+        return [
+            'success'    => true,
+            'gladi'      => true,
+            'slots'      => $slot,
+            'eligible'   => $eligible,
+            'candidates' => $this->sampelAnimasi($hadiah, $format),
+            'winners'    => $winners,
+            'summary'    => [
+                'total'        => count($winners),
+                'pra_pemenang' => count($pilihan['pra']),
+                'acak'         => count($pilihan['acak']),
+                'sisa_kuota'   => (int) $hadiah['sisa_kuota'], // tidak berubah
             ],
         ];
     }
