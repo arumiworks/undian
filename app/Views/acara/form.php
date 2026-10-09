@@ -11,6 +11,8 @@
 $a      = $acara ?? [];
 $val    = static fn (string $k, $default = '') => old($k, $a[$k] ?? $default);
 $action = $acara ? base_url('acara/update/' . $acara['id']) : base_url('acara/simpan');
+$latarUrl = upload_url($a['bg_layar_url'] ?? null);
+$maksMb   = (int) ($latarProfil['max_kb'] / 1024);
 ?>
 
 <div class="page-header">
@@ -23,7 +25,7 @@ $action = $acara ? base_url('acara/update/' . $acara['id']) : base_url('acara/si
     </div>
 </div>
 
-<form method="post" action="<?= $action ?>" id="formAcara" class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+<form method="post" action="<?= $action ?>" id="formAcara" enctype="multipart/form-data" class="grid grid-cols-1 gap-5 lg:grid-cols-3">
     <?= csrf_field() ?>
 
     <div class="space-y-5 lg:col-span-2">
@@ -108,6 +110,47 @@ $action = $acara ? base_url('acara/update/' . $acara['id']) : base_url('acara/si
                 </select>
             </div>
         </section>
+        <section class="box space-y-5 p-5" id="bagianLatar">
+            <h3 class="section-title"><i class="fas fa-image text-primary"></i>Latar Layar</h3>
+            <p class="-mt-2 text-sm text-slate-600">Gambar latar layar undian acara ini. Hadiah yang punya latar sendiri memakai latarnya; tanpa latar, layar memakai gradien gelap bawaan.</p>
+
+            <?php if (($latarCek['status'] ?? null) === 'rasio'): ?>
+                <div class="alert alert-warning" id="latarTidakCocokServer"><i class="fas fa-triangle-exclamation mt-0.5"></i><div><p class="font-medium">Latar tidak cocok dengan rasio layar sekarang</p><p class="mt-1"><?= esc($latarCek['pesan']) ?> Unggah latar baru atau hapus latar.</p></div></div>
+            <?php endif; ?>
+            <div class="alert alert-warning" id="latarTidakCocok" hidden><i class="fas fa-triangle-exclamation mt-0.5"></i><div><p class="font-medium">Latar tidak cocok dengan rasio baru</p><p class="mt-1" id="latarTidakCocokTeks"></p></div></div>
+
+            <div class="grid gap-5 md:grid-cols-2">
+                <div class="min-w-0">
+                    <span class="form-label">Pratinjau latar</span>
+                    <div class="flex h-44 items-center justify-center rounded-md bg-slate-900 p-3">
+                        <div id="latarThumb" class="relative flex max-h-full max-w-full items-center justify-center overflow-hidden rounded-xs bg-slate-700 bg-cover bg-center px-2 text-center text-xs text-white/60" style="aspect-ratio:16/9;width:100%">
+                            <span id="latarKosong"<?= $latarUrl ? ' hidden' : '' ?>>Belum ada latar — gradien bawaan</span>
+                            <div id="latarSafeThumb" class="absolute border border-dashed border-white/70" style="inset:4%"></div>
+                        </div>
+                    </div>
+                    <p class="form-help" id="latarInfo"><?= $latarCek ? esc('Latar sekarang: ' . $latarCek['lebar'] . '×' . $latarCek['tinggi'] . ' px') : '' ?></p>
+                </div>
+                <div class="min-w-0 space-y-3">
+                    <div>
+                        <label class="form-label" for="latar"><?= $latarUrl ? 'Ganti latar' : 'Unggah latar' ?></label>
+                        <input class="form-control" type="file" name="latar" id="latar" accept="image/jpeg,image/png">
+                    </div>
+                    <div class="rounded-md bg-slate-50 p-3 text-sm text-slate-600">
+                        Ukuran disarankan untuk layar <strong id="latarRasio"><?= esc($latarSaran['label']) ?></strong>:
+                        <strong class="text-slate-800" id="latarSaran"><?= esc($latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]) ?> px</strong>
+                        <ul class="form-help mt-2 list-inside list-disc space-y-0.5">
+                            <li>JPG atau PNG, maks. <?= $maksMb ?> MB, maks. <?= number_format($latarProfil['max_px'], 0, ',', '.') ?> px per sisi.</li>
+                            <li>Rasio gambar harus sama dengan layar (toleransi 3%); lebih kecil dari minimal tetap diterima tetapi tampak buram.</li>
+                            <li>Area aman <span id="latarSafe">4</span>% di tepi (safe area) jangan berisi teks/logo penting.</li>
+                        </ul>
+                    </div>
+                    <div class="alert mb-0" id="latarPesan" role="status" hidden></div>
+                    <?php if ($latarUrl): ?>
+                        <label class="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" class="form-check" name="hapus_latar" value="1" id="hapusLatar"> Hapus latar (kembali ke gradien bawaan)</label>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </section>
     </div>
 
     <aside class="space-y-5">
@@ -137,8 +180,13 @@ $action = $acara ? base_url('acara/update/' . $acara['id']) : base_url('acara/si
 
 <?= $this->section('scripts') ?>
 <script src="<?= base_url('assets/js/undian/stage.js') ?>"></script>
+<script src="<?= base_url('assets/js/latar-layar.js') ?>"></script>
 <script>
 (() => {
+    // Latar tersimpan: { url, w, h } (ukuran dibaca server dari berkas)
+    const LATAR = <?= json_encode($latarUrl ? ['url' => $latarUrl, 'w' => $latarCek['lebar'] ?? 0, 'h' => $latarCek['tinggi'] ?? 0] : null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?>;
+    let latarBaru = null;   // object URL berkas yang dipilih (lolos cek rasio)
+    let saranSkrg = null;
     const $ = id => document.getElementById(id);
     const sel = $('layarRasio');
     const gcd = (a, b) => b ? gcd(b, a % b) : a;
@@ -185,9 +233,59 @@ $action = $acara ? base_url('acara/update/' . $acara['id']) : base_url('acara/si
         const grid = $('prevGrid');
         grid.style.gridTemplateColumns = `repeat(${g.cols}, 1fr)`;
         grid.innerHTML = Array.from({ length: n }, () => '<div class="bg-white/80 rounded-xs"></div>').join('');
+
+        latarRasio(r, pxW, pxH, ratio);
     }
 
-    document.querySelectorAll('#formAcara input, #formAcara select').forEach(el => el.addEventListener('input', compute));
+    // --- Latar layar (R-20/R-21) -------------------------------------------
+    function latarRasio(r, pxW, pxH, ratio) {
+        saranSkrg = LatarLayar.saran({ rasioW: r[0], rasioH: r[1], pxW, pxH });
+        $('latarRasio').textContent = saranSkrg.label;
+        $('latarSaran').textContent = LatarLayar.teksSaran(saranSkrg);
+        const safe = +$('safe').value || 0;
+        $('latarSafe').textContent = safe;
+        $('latarSafeThumb').style.inset = `${safe}%`;
+
+        const thumb = $('latarThumb');
+        thumb.style.aspectRatio = `${r[0]} / ${r[1]}`;
+        thumb.style.width = ratio >= 1.25 ? '100%' : 'auto';
+        thumb.style.height = ratio >= 1.25 ? 'auto' : '100%';
+
+        // Latar tersimpan tidak cocok lagi dengan rasio yang sedang diisi
+        const hapus = $('hapusLatar') && $('hapusLatar').checked;
+        const cek = LATAR && LATAR.w && !latarBaru && !hapus ? LatarLayar.periksa(LATAR.w, LATAR.h, saranSkrg) : null;
+        const tidakCocok = !!cek && cek.status === 'rasio';
+        $('latarTidakCocok').hidden = !tidakCocok || !!$('latarTidakCocokServer');
+        $('latarTidakCocokTeks').textContent = tidakCocok ? cek.pesan + ' Unggah latar baru atau hapus latar.' : '';
+        if ($('latarTidakCocokServer')) $('latarTidakCocokServer').hidden = !tidakCocok;
+        tampilLatar();
+    }
+
+    function tampilLatar() {
+        const hapus = $('hapusLatar') && $('hapusLatar').checked;
+        const url = latarBaru || (!hapus && LATAR ? LATAR.url : null);
+        const bg = url ? `url("${url.replace(/["\\]/g, '\\$&')}")` : '';
+        $('latarThumb').style.backgroundImage = bg;
+        $('latarKosong').hidden = !!url;
+        const stage = $('prevStage');
+        stage.style.backgroundImage = bg;
+        stage.style.backgroundSize = url ? 'cover' : '';
+        stage.style.backgroundPosition = url ? 'center' : '';
+    }
+
+    LatarLayar.pasang($('latar'), {
+        saran: () => saranSkrg,
+        maksMb: <?= $maksMb ?>,
+        pesan: $('latarPesan'),
+        pratinjau: url => {
+            if (latarBaru) URL.revokeObjectURL(latarBaru);
+            latarBaru = url;
+            compute();
+        },
+    });
+
+    document.querySelectorAll('#formAcara input:not([type=file]), #formAcara select').forEach(el => el.addEventListener('input', compute));
+    if ($('hapusLatar')) $('hapusLatar').addEventListener('change', compute);
     compute();
 })();
 </script>

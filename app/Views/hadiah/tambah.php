@@ -82,18 +82,20 @@
                             <span id="gambarPreviewContainer" class="mb-3 hidden"><img id="gambarPreview" class="mx-auto max-h-40 rounded-md shadow-sm" alt="Pratinjau gambar"></span>
                             <i class="fas fa-cloud-upload-alt mb-2 text-3xl text-slate-400"></i>
                             <span class="block text-sm text-slate-600">Klik untuk upload gambar hadiah</span>
-                            <span class="form-help block">JPG, PNG maks. 20 MB</span>
+                            <span class="form-help block">JPG, PNG maks. 20 MB · disarankan persegi 1:1, minimal 800×800 px (PNG latar transparan paling rapi)</span>
                         </label>
                     </div>
                     <div>
-                        <span class="form-label">Background Layar Undian</span>
-                        <input type="file" name="background" id="background" accept="image/jpeg,image/png" onchange="previewImage(this, 'bgPreview')" class="hidden">
+                        <span class="form-label">Latar Layar Undian (opsional)</span>
+                        <input type="file" name="background" id="background" accept="image/jpeg,image/png" class="hidden">
                         <label for="background" class="upload-zone">
-                            <span id="bgPreviewContainer" class="mb-3 hidden"><img id="bgPreview" class="mx-auto max-h-40 rounded-md shadow-sm" alt="Pratinjau background"></span>
+                            <span id="bgPreviewContainer" hidden class="mx-auto mb-3 block max-w-full overflow-hidden rounded-md bg-cover bg-center shadow-sm" style="aspect-ratio: <?= esc($latarSaran['rasio'][0] . ' / ' . $latarSaran['rasio'][1], 'attr') ?>; <?= $latarSaran['nilai'] >= 1 ? 'width:100%' : 'height:10rem' ?>"></span>
                             <i class="fas fa-panorama mb-2 text-3xl text-slate-400"></i>
-                            <span class="block text-sm text-slate-600">Klik untuk upload background</span>
-                            <span class="form-help block">Rekomendasi 1920×1080, maks. 50 MB</span>
+                            <span class="block text-sm text-slate-600">Klik untuk upload latar</span>
+                            <span class="form-help block">Layar acara <?= esc($latarSaran['label']) ?>: disarankan <?= esc($latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]) ?> px<?= $latarSaran['disarankan'] !== $latarSaran['minimal'] ? esc(' (minimal ' . $latarSaran['minimal'][0] . '×' . $latarSaran['minimal'][1] . ' px)') : '' ?>, JPG/PNG maks. 50 MB</span>
                         </label>
+                        <p class="form-help">Menimpa latar acara saat hadiah ini diundi. Rasio harus sama dengan layar acara (toleransi 3%); area aman 4% di tepi jangan berisi teks penting.</p>
+                        <div class="alert mb-0 mt-2" id="bgPesan" role="status" hidden></div>
                     </div>
                 </div>
             </div>
@@ -163,8 +165,21 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
+<script src="<?= base_url('assets/js/latar-layar.js') ?>"></script>
 <script>
     const MB = 1024 * 1024;
+
+    // Latar per hadiah: dicek terhadap layar acara aktif sebelum diunggah (R-21)
+    LatarLayar.pasang(document.getElementById('background'), {
+        saran: <?= json_encode($latarSaran, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+        maksMb: 50,
+        pesan: document.getElementById('bgPesan'),
+        pratinjau: url => {
+            const box = document.getElementById('bgPreviewContainer');
+            box.hidden = !url;
+            box.style.backgroundImage = url ? `url("${url}")` : '';
+        },
+    });
 
     function previewImage(input, previewId) {
         if (!input.files || !input.files[0]) return;

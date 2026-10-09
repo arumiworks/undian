@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AcaraModel;
 use CodeIgniter\Database\BaseConnection;
 use Config\Database;
 
@@ -57,7 +58,7 @@ class SiaranService
         }
 
         $acara = $this->db->table('acara')
-            ->select('id, nama, kota, tempat, token_layar, layar_rasio_w, layar_rasio_h, safe_area_pct, layar_jenis, layar_lebar_px, layar_tinggi_px')
+            ->select('id, nama, kota, tempat, token_layar, layar_rasio_w, layar_rasio_h, safe_area_pct, layar_jenis, layar_lebar_px, layar_tinggi_px, bg_layar_url')
             ->where('token_layar', $token)
             ->get()->getRowArray();
 
@@ -241,6 +242,8 @@ class SiaranService
             'sisa'     => isset($data['sisa']) ? (int) $data['sisa'] : null,
             'pesan'    => $status === 'batal' ? (string) ($data['pesan'] ?? '') : null,
             'tampilan' => $data['tampilan'] ?? self::configTampilan([]),
+            // Latar layar (K-19): latar hadiah yang sedang tampil → latar acara → null (gradien bawaan)
+            'latar' => upload_url(AcaraModel::latarLayar($hadiah ? ['bg_image_url' => $hadiah['latar'] ?? null] : null, $acara)) ?: null,
         ];
     }
 
@@ -255,7 +258,7 @@ class SiaranService
      *
      * @param array<string, mixed> $config
      *
-     * @return array{font: string, kolom: int, rasioKotak: float, gambar: bool, efek: string}
+     * @return array{font: string, kolom: int, rasioKotak: float, gambar: bool, efek: string, redup: int}
      */
     public static function configTampilan(array $config): array
     {
@@ -273,19 +276,21 @@ class SiaranService
             'rasioKotak' => round(max(1.6, min(5.0, (float) $ambil('layout', 'boxAspect', 3.2) ?: 3.2)), 2),
             'gambar'     => $bool($ambil('scene', 'showPrizeImage', true)),
             'efek'       => in_array($efek, ['both', 'confetti', 'fireworks', 'none'], true) ? $efek : 'both',
+            'redup'      => max(0, min(80, (int) round((float) $ambil('scene', 'bgDim', 30)))), // penggelap latar, % (R-20)
         ];
     }
 
     /**
      * @param array<string, mixed> $hadiah
      *
-     * @return array{nama: string, gambar: string|null, jumlah: int}
+     * @return array{nama: string, gambar: string|null, latar: string|null, jumlah: int}
      */
     private static function infoHadiah(array $hadiah): array
     {
         return [
             'nama'   => (string) $hadiah['nama'],
             'gambar' => ! empty($hadiah['gambar_url']) ? (string) $hadiah['gambar_url'] : null, // path relatif; URL lewat upload_url() saat dibaca
+            'latar'  => ! empty($hadiah['bg_image_url']) ? (string) $hadiah['bg_image_url'] : null,
             'jumlah' => (int) ($hadiah['jumlah_default'] ?? 0),
         ];
     }
