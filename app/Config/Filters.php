@@ -3,8 +3,8 @@
 namespace Config;
 
 use App\Filters\AuthFilter;
+use App\Filters\CsrfAplikasi;
 use CodeIgniter\Config\BaseConfig;
-use CodeIgniter\Filters\CSRF;
 use CodeIgniter\Filters\DebugToolbar;
 use CodeIgniter\Filters\Honeypot;
 use CodeIgniter\Filters\InvalidChars;
@@ -20,7 +20,7 @@ class Filters extends BaseConfig
      * @phpstan-var array<string, class-string>
      */
     public array $aliases = [
-        'csrf'          => CSRF::class,
+        'csrf'          => CsrfAplikasi::class, // CSRF bawaan + JSON 401/403 untuk AJAX
         'toolbar'       => DebugToolbar::class,
         'honeypot'      => Honeypot::class,
         'invalidchars'  => InvalidChars::class,

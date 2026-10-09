@@ -38,13 +38,67 @@ final class KeamananTest extends CIUnitTestCase
         $this->withSession([])->post('login', ['username' => 'admin', 'password' => 'rahasia123']);
     }
 
-    public function testAjaxTanpaTokenDitolak(): void
+    public function testAjaxTanpaTokenDitolak403Json(): void
     {
-        $this->expectException(SecurityException::class);
-
-        $this->withSession(['isLoggedIn' => true])
+        // Masih login, token salah/tidak ada → 403 JSON (bukan exception/HTML)
+        $result = $this->withSession(['isLoggedIn' => true])
             ->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
             ->post('peserta/bulk-delete', ['ids' => [1]]);
+
+        $result->assertStatus(403);
+        $json = json_decode($result->getJSON(), true);
+        $this->assertFalse($json['success']);
+        $this->assertFalse($json['sesiHabis']);
+        $this->assertStringContainsString('Muat ulang', $json['message']);
+    }
+
+    public function testAjaxSetelahSesiHabisMenerima401Json(): void
+    {
+        // Sesi benar-benar habis: token CSRF di sesi ikut hilang → gagal di filter csrf, tetap 401 sesiHabis
+        $result = $this->withSession([])
+            ->withHeaders(['X-Requested-With' => 'XMLHttpRequest', 'X-CSRF-TOKEN' => self::TOKEN])
+            ->post('peserta/bulk-delete', ['ids' => [1]]);
+
+        $this->assertSesiHabisJson($result);
+    }
+
+    public function testAjaxGetTanpaLoginMenerima401JsonBukanRedirect(): void
+    {
+        foreach ([['X-Requested-With' => 'XMLHttpRequest'], ['Accept' => 'application/json']] as $header) {
+            $result = $this->withSession([])->withHeaders($header)->get('api/stats');
+            $this->assertSesiHabisJson($result);
+            $this->assertFalse($result->isRedirect());
+        }
+
+        // Halaman biasa tetap diarahkan ke login
+        $this->withSession([])->withHeaders([])->get('api/stats')->assertRedirectTo(site_url('login'));
+    }
+
+    public function testAjaxSetelahTimeoutMenerima401Json(): void
+    {
+        $config                 = config('Undian');
+        $config->sessionTimeout = 60;
+
+        try {
+            $result = $this->withSession(['isLoggedIn' => true, 'last_activity' => time() - 100])
+                ->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+                ->get('api/stats');
+        } finally {
+            $config->sessionTimeout = 1800;
+        }
+
+        $this->assertSesiHabisJson($result);
+    }
+
+    private function assertSesiHabisJson($result): void
+    {
+        $result->assertStatus(401);
+        $this->assertStringContainsString('no-store', $result->response()->getHeaderLine('Cache-Control'));
+        $json = json_decode($result->getJSON(), true);
+        $this->assertFalse($json['success']);
+        $this->assertTrue($json['sesiHabis']);
+        $this->assertSame(site_url('login'), $json['login']);
+        $this->assertStringContainsString('Sesi telah berakhir', $json['message']);
     }
 
     public function testTokenSalahDitolak(): void

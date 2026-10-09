@@ -10,6 +10,7 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 ## [Belum dirilis]
 
 ### Ditambahkan
+- Daftar periksa UAT `docs/UAT.md` (instal bersih, update dari versi lama, alur acara penuh, layar publik, export, sesi, keputusan K-19…K-27).
 - **Alur layar undian baru** (R-16): intro (gambar & nama hadiah besar di tengah) → siap (judul ke kiri atas, kotak kosong berisi
   "?" 3D beranimasi, R-17) → hitung mundur 3-2-1 → acak → buka → rayakan; `R` undi lagi. Opsi preset "Tampilkan intro hadiah".
 - **Stop otomatis satu per satu** (tombol `O`, jeda bisa diatur; preset "Perilaku tombol Stop" manual/otomatis/semua) — server
@@ -111,6 +112,11 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
   yang tidak kosong dibackup ke `writable/backups/d02-tabel-lama-*.json`.
 
 ### Diperbaiki
+- **Sesi habis saat memakai halaman admin**: permintaan AJAX (simpan, hapus, verifikasi, statistik, dll.) dulu menerima halaman
+  login (redirect 302) sehingga hanya muncul galat generik; kini server menjawab 401 JSON dan halaman menampilkan "Sesi telah
+  berakhir" lalu membuka halaman login. Token keamanan kedaluwarsa (mis. setelah login ulang di tab lain) → pesan "muat ulang
+  halaman". Layar undian tidak pindah halaman di depan penonton — tampil pesan login ulang di tab lain — dan sesi admin dijaga
+  tetap hidup selama layar undian terbuka.
 - Layar undian: setelah percikan pemenang pertama, partikel bintang & efek berikutnya (termasuk kembang api) tidak pernah tampil —
   tekstur partikel bersama ikut terbuang oleh `disposeOnStop`.
 - Format teks di kotak kini ikut pilihan tampilan yang diubah di layar (sebelumnya hanya dari preset).
