@@ -14,7 +14,7 @@ use Tests\Support\ButuhMysql;
  * Batch R, R-02: kode eksternal peserta tidak lagi tampil di export pemenang
  * & pra-pemenang (diganti kupon undian), tidak dipakai format tampil, dan
  * preset lama `displayFormat = external` dimigrasi ke `nama` (migrasi
- * 000011, idempoten). Kolom DB `peserta.external_code` tetap ada (K-21).
+ * 000011, idempoten). Kolom DB `peserta.external_code` dihapus migrasi 000013 (K-21).
  *
  * @internal
  */
@@ -45,9 +45,8 @@ final class KodeEksternalTest extends CIUnitTestCase
         $this->db->table('hadiah')->insert(['acara_id' => $this->acara, 'nama' => 'TV', 'jumlah_default' => 3]);
         $this->hadiah = (int) $this->db->insertID();
 
-        // Peserta lama yang masih punya kode eksternal di DB
         $this->db->table('peserta')->insert([
-            'acara_id' => $this->acara, 'nama' => 'Andi Lama', 'kontak' => '0811', 'kupon_undian' => 'KPN-1', 'external_code' => 'EXTLAMA1', 'aktif' => 1,
+            'acara_id' => $this->acara, 'nama' => 'Andi Lama', 'kontak' => '0811', 'kupon_undian' => 'KPN-1', 'aktif' => 1,
         ]);
         $peserta = (int) $this->db->insertID();
         $this->db->table('pemenang')->insert(['acara_id' => $this->acara, 'peserta_id' => $peserta, 'hadiah_id' => $this->hadiah, 'display_token' => 'TOK-1']);
@@ -159,6 +158,6 @@ final class KodeEksternalTest extends CIUnitTestCase
         $this->assertSame('gold', $baca($lama)['scene']['theme']);
         $this->assertSame('kupon', $baca($kupon)['typography']['displayFormat']);
         $this->assertSame('{"external": true}', $this->db->table('presets')->where('name', 'Rusak')->get()->getRow()->config);
-        $this->assertTrue($this->db->fieldExists('external_code', 'peserta'), 'kolom DB disimpan dulu (K-21)');
+        $this->assertFalse($this->db->fieldExists('external_code', 'peserta'), 'kolom DB dihapus (K-21, migrasi 000013)');
     }
 }

@@ -16,7 +16,7 @@ class PesertaModel extends Model
         'acara_id',
         'nama',
         'kontak',
-        // external_code tidak lagi diisi (R-02, K-21): kolom DB disimpan dulu untuk data lama
+        // kolom external_code dihapus (R-02, K-21 — migrasi 000013)
         'kupon_undian',
         'avatar_url',
         'meta',
