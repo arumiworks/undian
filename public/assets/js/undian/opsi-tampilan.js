@@ -15,7 +15,8 @@
 
     const INPUT = ['optFormat', 'optFont', 'optTextEffect', 'optEfek', 'optKolom', 'optAspect',
         'optBgColor', 'optTextColor', 'optWinnerColor',
-        'optCountdown', 'optSound', 'optRays', 'optStars', 'optImage', 'optIntensity', 'optVolume', 'optBgDim'];
+        'optCountdown', 'optSound', 'optRays', 'optStars', 'optImage', 'optIntensity', 'optVolume', 'optBgDim',
+        'optIntro', 'optStopMode', 'optAutoDelay', 'optTickUlang'];
     /** Slider + kotak angka yang saling mengikuti. */
     const PASANGAN = ['optBoxW', 'optBoxH', 'optGapX', 'optGapY', 'optRadius'];
     const MAKS_KB = 5120;
@@ -50,6 +51,7 @@
             $('lblAspect').textContent = '(' + Number($('optAspect').value).toFixed(1) + ':1)';
             $('lblVolume').textContent = $('optVolume').value + '%';
             $('lblBgDim').textContent = $('optBgDim').value + '%';
+            $('lblAutoDelay').textContent = '(' + Number($('optAutoDelay').value).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' detik)';
         }
 
         /** Ukuran kotak acuan: manual = lebar×tinggi; otomatis = hasil pratinjau. */
@@ -156,6 +158,10 @@
             $('optIntensity').value = o.intensitas;
             $('optVolume').value = Math.round(o.volume * 100);
             $('optBgDim').value = o.redupLatar;
+            $('optIntro').checked = o.intro;
+            $('optStopMode').value = o.stopMode;
+            $('optAutoDelay').value = o.jedaOtomatis;
+            $('optTickUlang').checked = o.tickUlang;
             laporan = null;
             label();
             tampilkanBagian();
@@ -163,7 +169,7 @@
         }
 
         function ambil() {
-            return {
+            const o = {
                 scene: {
                     rays: $('optRays').checked,
                     stars: $('optStars').checked,
@@ -190,6 +196,14 @@
                 },
                 sound: { enabled: $('optSound').checked, volume: parseInt($('optVolume').value, 10) },
             };
+            // Alur layar (R-16, R-18, K-24)
+            Object.assign(o.animation, {
+                intro: $('optIntro').checked,
+                stopMode: $('optStopMode').value,
+                autoStopDelay: parseFloat($('optAutoDelay').value),
+            });
+            o.sound.tickUlang = $('optTickUlang').checked;
+            return o;
         }
 
         return { muat, ambil };

@@ -151,7 +151,10 @@ $tempat = trim(($acara['tempat'] ?? '') . ', ' . ($acara['kota'] ?? ''), ', ');
                 <button type="button" id="btnStartWindow" disabled class="btn btn-outline-secondary w-full">
                     <i class="fas fa-external-link-alt"></i>Buka di jendela baru (geser ke videotron)
                 </button>
-                <p class="text-xs text-slate-500">Di layar undian: <b>F</b> layar penuh · <b>Spasi</b> mulai · <b>S</b> buka satu · <b>A</b> buka semua · <b>Esc</b> batal · <b>H</b> sembunyikan panel.</p>
+                <button type="button" id="btnGladi" disabled class="btn btn-outline-secondary w-full" title="Jalankan seluruh alur di layar sebenarnya — pemenang tampil tetapi tidak disimpan">
+                    <i class="fas fa-flask"></i>Gladi (hasil tidak disimpan)
+                </button>
+                <p class="text-xs text-slate-500">Di layar undian: <b>F</b> layar penuh · <b>Spasi</b> maju tahap (intro → kotak → mulai → stop) · <b>S</b> stop satu · <b>O</b> otomatis satu per satu (<b>P</b> jeda) · <b>A</b> buka semua · <b>Esc</b> batal · <b>R</b> undi lagi · <b>H</b> sembunyikan panel. Gladi: kuota, pemenang &amp; kunci tidak berubah.</p>
             </div>
         </div>
 

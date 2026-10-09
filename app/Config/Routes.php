@@ -93,6 +93,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->post('stop', 'Undian::stop');
         $routes->post('stop-one', 'Undian::stopOne');
         $routes->post('stop-all', 'Undian::stopAll');
+        $routes->post('gladi', 'Undian::gladi');            // gladi: pemenang tidak disimpan (R-19)
         $routes->post('release-lock', 'Undian::releaseLock');
         $routes->get('status', 'Undian::status');
         $routes->post('save-preset', 'Undian::savePreset');

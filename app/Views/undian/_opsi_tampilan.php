@@ -77,6 +77,26 @@ $rentang = static fn (string $id, int $min, int $max, int $step = 1): string => 
     </div>
 </div>
 
+<!-- Alur layar (R-16, R-18, K-24) -->
+<div class="mt-5 border-t border-slate-200/60 pt-4">
+    <span class="form-label">Alur layar undian</span>
+    <div class="mt-1 grid gap-4 sm:grid-cols-2">
+        <div><label for="optStopMode" class="form-label">Tombol Stop (Spasi)</label>
+            <select id="optStopMode" class="form-select">
+                <option value="manual">Satu per satu — tekan tiap pemenang</option>
+                <option value="otomatis">Otomatis satu per satu</option>
+                <option value="semua">Buka semua sekaligus</option>
+            </select>
+            <p class="form-help">Di layar tetap bisa: <b>S</b> stop satu · <b>O</b> otomatis · <b>A</b> semua. Pemenang selalu ditentukan server sekali pada stop pertama.</p></div>
+        <div><label for="optAutoDelay" class="form-label">Jeda stop otomatis <span id="lblAutoDelay" class="text-slate-400"></span></label>
+            <input type="range" id="optAutoDelay" min="0.5" max="10" step="0.5" class="mt-2 w-full accent-primary"></div>
+    </div>
+    <div class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" id="optIntro" class="form-check" checked> Intro hadiah (gambar &amp; nama besar di tengah)</label>
+        <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" id="optTickUlang" class="form-check" checked> Tick lagi untuk kotak yang masih mengacak</label>
+    </div>
+</div>
+
 <div class="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t border-slate-200/60 pt-4 text-sm">
     <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" id="optCountdown" class="form-check" checked> Hitung mundur 3-2-1</label>
     <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" id="optSound" class="form-check" checked> Suara</label>

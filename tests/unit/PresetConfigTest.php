@@ -186,6 +186,53 @@ final class PresetConfigTest extends CIUnitTestCase
         $this->assertSame(0, $hasil['layout']['gridCols']);
     }
 
+    public function testOpsiAlurLayarBawaanDanRentang(): void
+    {
+        $dasar = $this->dasar();
+
+        // Bawaan (R-16, R-18, K-24): intro aktif, stop manual, jeda 1,5 s, tick ulang aktif
+        $this->assertTrue($dasar['animation']['intro']);
+        $this->assertSame('manual', $dasar['animation']['stopMode']);
+        $this->assertSame(1.5, $dasar['animation']['autoStopDelay']);
+        $this->assertTrue($dasar['sound']['tickUlang']);
+        $this->assertSame('bool', PresetModel::OPSI_UI['animation.intro']);
+        $this->assertSame(['manual', 'otomatis', 'semua'], PresetModel::OPSI_UI['animation.stopMode']);
+        $this->assertSame('float:0.5:10', PresetModel::OPSI_UI['animation.autoStopDelay']);
+        $this->assertSame('bool', PresetModel::OPSI_UI['sound.tickUlang']);
+
+        $hasil = PresetModel::rapikanConfig([
+            'animation' => ['intro' => false, 'stopMode' => 'otomatis', 'autoStopDelay' => '2.25'],
+            'sound'     => ['tickUlang' => '0'],
+        ], $dasar);
+        $this->assertFalse($hasil['animation']['intro']);
+        $this->assertSame('otomatis', $hasil['animation']['stopMode']);
+        $this->assertSame(2.25, $hasil['animation']['autoStopDelay']);
+        $this->assertFalse($hasil['sound']['tickUlang']);
+
+        // Batas rentang jeda: 0,5 & 10 sah
+        $this->assertSame(0.5, PresetModel::rapikanConfig(['animation' => ['autoStopDelay' => 0.5]], $dasar)['animation']['autoStopDelay']);
+        $this->assertSame(10.0, PresetModel::rapikanConfig(['animation' => ['autoStopDelay' => 10]], $dasar)['animation']['autoStopDelay']);
+        $this->assertSame('semua', PresetModel::rapikanConfig(['animation' => ['stopMode' => 'semua']], $dasar)['animation']['stopMode']);
+
+        // Nilai tidak sah diabaikan → config dasar tetap
+        foreach ([
+            ['animation' => ['autoStopDelay' => 0.4]],
+            ['animation' => ['autoStopDelay' => 10.5]],
+            ['animation' => ['autoStopDelay' => 'cepat']],
+            ['animation' => ['stopMode' => 'acak']],
+            ['animation' => ['stopMode' => ['manual']]],
+            ['animation' => ['intro' => 'ya']],
+            ['sound' => ['tickUlang' => 2]],
+        ] as $tidakSah) {
+            $this->assertSame($dasar, PresetModel::rapikanConfig($tidakSah, $dasar), json_encode($tidakSah));
+        }
+
+        // Config preset lama tanpa kunci baru: tidak ditambah apa-apa (layar memakai bawaan)
+        $lama = $dasar;
+        unset($lama['animation']['intro'], $lama['animation']['stopMode'], $lama['animation']['autoStopDelay'], $lama['sound']['tickUlang']);
+        $this->assertSame($lama, PresetModel::rapikanConfig([], $lama));
+    }
+
     public function testGridColsNolBerartiOtomatis(): void
     {
         $hasil = PresetModel::rapikanConfig(['layout' => ['gridCols' => 0]], array_replace_recursive($this->dasar(), ['layout' => ['gridCols' => 6]]));

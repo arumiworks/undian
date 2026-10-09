@@ -31,6 +31,25 @@
 .stage.is-portrait .prize-image { height: 45%; }
 .stage.is-portrait .prize-text { text-align: center !important; }
 
+/* Tahap 1 INTRO (R-16): gambar & nama hadiah besar di tengah panggung. Ke tahap 2 (SIAP)
+   gambar & judul dipindah GSAP ke posisi bawaan (kiri atas / atas tengah) — FLIP di layar.js,
+   jadi kedua posisi cukup ditulis sebagai CSS biasa. Judul inline-block agar kotaknya
+   memeluk teks (skala FLIP = rasio tinggi). */
+.stage-header { transform-origin: 50% 50%; }
+.prize-image, .prize-title { transform-origin: 0 0; }
+.prize-title { display: inline-block; max-width: 100%; vertical-align: top; }
+.stage[data-tahap="intro"] .stage-header { top: var(--safe); bottom: var(--safe); height: auto;
+    flex-direction: column; justify-content: center; gap: calc(var(--su) * 4); }
+.stage[data-tahap="intro"] .prize-image { height: 56%; }
+.stage[data-tahap="intro"] .prize-text { flex: none; width: 100%; text-align: center !important; }
+.stage[data-tahap="intro"] .prize-title { font-size: var(--title-size-intro, calc(var(--su) * 15)); }
+
+/* Gladi (R-19, K-25): penanda kecil di sudut panggung — tetap tampil walau panel disembunyikan */
+.gladi-badge { position: absolute; top: calc(var(--su) * 2); right: calc(var(--su) * 2); z-index: 6; pointer-events: none;
+    padding: calc(var(--su) * .6) calc(var(--su) * 1.4); border-radius: calc(var(--su) * .8);
+    font: 700 calc(var(--su) * 2) / 1 "Inter", system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase;
+    color: #fff; background: rgba(234, 88, 12, .88); box-shadow: 0 0 calc(var(--su) * 1.5) rgba(0, 0, 0, .35); }
+
 /* Hitung mundur 3-2-1 (R-15): lapisan gelap ±70% + blur menutup panggung, hanya angka yang terang.
    Babylon tetap merender di belakang (latar terlihat samar). Fade lapisan diatur GSAP (layar.js). */
 .countdown { position: absolute; inset: 0; display: grid; place-items: center; z-index: 5; pointer-events: none;
@@ -59,6 +78,9 @@
 /* Status undian (dulu di panggung, R-06) — hanya untuk operator, ikut tersembunyi dengan H */
 .op-status { min-height: 18px; font-weight: 600; color: #fde68a; text-align: center; }
 .op-status:empty { display: none; }
+/* Gladi: panel jingga + label "GLADI — hasil tidak disimpan" */
+.operator.is-gladi { border-color: rgba(249, 115, 22, .85); background: rgba(48, 20, 4, .86); }
+.op-gladi { font-weight: 800; letter-spacing: .08em; color: #fdba74; }
 .op-buttons { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
 .op-btn {
     display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 10px;

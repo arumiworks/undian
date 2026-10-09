@@ -15,8 +15,14 @@
  *   saat nama pemenang tampil, kembang api, confetti 3D (SolidParticleSystem).
  *   Warna dari satu palet bawaan (UndianOpsi.PALET) — tema warna dihapus (R-13).
  *
+ * - Kotak kosong (tahap SIAP, R-17): bidang `tanya` kecil berisi "?" (teks
+ *   placeholder) di depan kotak yang DIAM — hanya "?" yang berputar pada sumbu Y,
+ *   naik-turun & berdenyut pelan dengan fase acak per kotak (satu tekstur dipakai
+ *   bersama, hanya transformasi yang berubah per frame → ringan di 3:1/4K).
+ *
  * Titik sambung untuk alur layar (R-C) & visual panggung (R-D):
- *   buildCards(n, area) → layout · tampilkanKotak() · spinAll(names) ·
+ *   buildCards(n, area, {sembunyi}) → layout · tampilkanKotak(durasi, tunda) ·
+ *   sembunyikanKotak() · spinAll(names) ·
  *   reveal(i, winner, {onStop}) · kosongkan(i) · resetCards() · celebrate() ·
  *   buildBackground() (latar/sinar/bintang) · confetti() · fireworksShow() · burst().
  */
@@ -291,9 +297,10 @@
          * Hitung tata letak n kotak di area (unit panggung) lalu bangun kotaknya.
          * @param {number} n
          * @param {{x:number,y:number,width:number,height:number}} area
+         * @param {{sembunyi?: boolean}} [opts] sembunyi = kotak belum tampil (tahap intro, R-16)
          * @returns {object} layout: cols, rows, boxW, boxH, gapX, gapY, skala (< 1 = diperkecil agar muat)
          */
-        buildCards(n, area) {
+        buildCards(n, area, opts = {}) {
             this.clearCards();
             n = Math.max(1, n | 0);
 
@@ -320,6 +327,7 @@
             const phTex = this.drawPlaceholder();
             this.disposables.push(phTex);
             this.placeholderMat = this.unlitMaterial('phMat', phTex);
+            this.buatTanya();
 
             for (let i = 0; i < n; i++) {
                 const row = Math.floor(i / g.cols);
@@ -331,7 +339,9 @@
                 this.cards.push(this.createCard(i, cx, cy, g.boxW, g.boxH));
             }
 
-            this.tampilkanKotak();
+            if (opts.sembunyi) this.sembunyikanKotak();
+            else this.tampilkanKotak();
+            if (!this.obsTanya) this.obsTanya = this.scene.onBeforeRenderObservable.add(() => this.animasiTanya());
             return this.layout;
         }
 
@@ -351,9 +361,26 @@
             label.material = this.placeholderMat;
             label.metadata = { glow: 0 };
             label.isPickable = false;
+            label.setEnabled(false); // kotak kosong memakai "?" 3D (tanya)
+
+            // "?" 3D (R-17): bidang kecil selebar teks, cukup jauh di depan kotak agar
+            // putaran sumbu Y tidak pernah menembus latar kotak; diperkecil sedikit
+            // untuk mengimbangi perspektif sehingga ukurannya sama dengan teks kotak.
+            const t = this.tanyaUkuran;
+            const tanya = B.MeshBuilder.CreatePlane('tanya' + i, {
+                width: t.w, height: t.h, sideOrientation: B.Mesh.DOUBLESIDE,
+                frontUVs: new B.Vector4(0, 0, 1, 1), backUVs: new B.Vector4(1, 0, 0, 1), // sisi belakang tidak terbalik
+            }, this.scene);
+            tanya.parent = node;
+            tanya.position.z = t.z;
+            tanya.material = this.tanyaMat;
+            tanya.metadata = { fase: Math.random(), skala: t.skala };
+            tanya.scaling.setAll(t.skala);
+            tanya.isPickable = false;
+            this.glow.addExcludedMesh(tanya); // tanpa pass glow: hemat GPU di layar 3:1/4K
 
             return {
-                index: i, slot: i + 1, node, box, label, w, h,
+                index: i, slot: i + 1, node, box, label, tanya, w, h,
                 state: 'idle', // idle | spinning | revealed
                 swapIn: 0,     // detik sampai nama berikutnya saat mengacak
                 row: -1,       // indeks nama atlas yang sedang tampil
@@ -412,6 +439,57 @@
             t.hasAlpha = true;
             t.update();
             return t;
+        }
+
+        /**
+         * Tekstur & material "?" 3D (R-17), dipakai bersama semua kotak. Ukuran huruf
+         * sama dengan teks kotak (drawLabelText); lebar bidang = lebar teks + sedikit ruang.
+         */
+        buatTanya() {
+            const { h: th, perUnit } = this.texSize;
+            const teks = String(this.opsi.placeholder || '?');
+            const font = this.opsi.fontNama;
+            const ukuran = Math.floor(Math.min(th * 0.44, this.texSize.w * 0.13));
+            const ukur = document.createElement('canvas').getContext('2d');
+            ukur.font = `800 ${ukuran}px "${font}", "Inter", system-ui, sans-serif`;
+            const tw = Math.min(this.texSize.w, Math.ceil(ukur.measureText(teks).width + ukuran * 0.6)) || th;
+
+            const tex = new B.DynamicTexture('tanya', { width: tw, height: th }, this.scene, true);
+            const c = tex.getContext();
+            c.clearRect(0, 0, tw, th);
+            c.globalAlpha = 0.55;
+            c.fillStyle = this.opsi.kotak.warnaTeks;
+            fitText(c, teks, tw / 2, th / 2, tw * 0.98, ukuran, font, 800);
+            c.globalAlpha = 1;
+            tex.hasAlpha = true;
+            tex.update();
+            this.disposables.push(tex);
+            this.tanyaMat = this.unlitMaterial('tanyaMat', tex);
+
+            const w = tw / perUnit / PX, h = th / perUnit / PX;
+            const z = -(w / 2 + 0.03);
+            this.tanyaUkuran = { w, h, z, skala: (CAM_DIST + z) / CAM_DIST };
+        }
+
+        /**
+         * Animasi "?" (dipanggil tiap frame): putaran penuh sumbu Y tiap ±4 s
+         * (ease in-out) + ayunan kecil, naik-turun & denyut skala halus. Tanpa glow
+         * (dikecualikan dari GlowLayer) agar tidak menambah pass render.
+         * Hanya transformasi bidang `tanya` — kotaknya tetap diam (R-08).
+         */
+        animasiTanya() {
+            const t = performance.now() / 1000;
+            for (const card of this.cards) {
+                const m = card.tanya;
+                if (!m || !m.isEnabled()) continue;
+                const md = m.metadata;
+                const p = (t / 4 + md.fase) % 1;
+                const putar = p < 0.3 ? (1 - Math.cos(Math.PI * p / 0.3)) * Math.PI : 0; // 0 → 2π
+                const gelombang = Math.sin((t + md.fase * 7) * 1.6);
+                m.rotation.y = putar + Math.sin((t + md.fase * 5) * 1.3) * 0.22;
+                m.position.y = gelombang * card.h * 0.035;
+                m.scaling.setAll(md.skala * (1 + Math.sin((t + md.fase * 3) * 2.4) * 0.05));
+            }
         }
 
         /**
@@ -493,12 +571,20 @@
             this.setLabelUV(card, idx % this.reelRows, this.reelRows);
         }
 
-        /** Kotak muncul dengan fade (tanpa rotasi/gerak, R-08). */
-        tampilkanKotak(durasi = 0.5) {
+        /** Kotak muncul dengan fade (tanpa rotasi/gerak, R-08); `tunda` detik sebelum mulai. */
+        tampilkanKotak(durasi = 0.5, tunda = 0) {
             const gsap = global.gsap;
-            const mats = [this.boxMat, this.placeholderMat];
+            const mats = [this.boxMat, this.placeholderMat, this.tanyaMat];
+            if (gsap) gsap.killTweensOf(mats);
             if (!gsap || durasi <= 0) { mats.forEach(m => { m.alpha = 1; }); return; }
-            gsap.fromTo(mats, { alpha: 0 }, { alpha: 1, duration: durasi, ease: 'power1.out' });
+            gsap.fromTo(mats, { alpha: 0 }, { alpha: 1, duration: durasi, delay: tunda, ease: 'power1.out' });
+        }
+
+        /** Kotak (latar + "?") disembunyikan, mis. tahap intro (R-16). */
+        sembunyikanKotak() {
+            const mats = [this.boxMat, this.placeholderMat, this.tanyaMat];
+            if (global.gsap) global.gsap.killTweensOf(mats);
+            mats.forEach(m => { m.alpha = 0; });
         }
 
         // ------------------------------------------------------------------
@@ -512,6 +598,8 @@
                 if (card.state === 'revealed') return;
                 card.state = 'spinning';
                 card.swapIn = Math.random() * 0.08; // tidak serempak
+                card.tanya.setEnabled(false);
+                card.label.setEnabled(true);
                 this.lompatNama(card);
             });
         }
@@ -535,6 +623,8 @@
             const mat = this.unlitMaterial('winMat' + index, tex);
 
             card.state = 'revealed';
+            card.tanya.setEnabled(false);
+            card.label.setEnabled(true);
             card.label.material = mat;
             this.setLabelUV(card, -1);
             if (opts.onStop) opts.onStop();
@@ -568,13 +658,18 @@
             return new Promise(resolve => { tl.eventCallback('onComplete', resolve); tl.play(); });
         }
 
-        /** Kotak kembali kosong (placeholder), mis. kuota yang tidak terisi. */
-        kosongkan(index) {
+        /**
+         * Kotak kembali kosong: "?" 3D beranimasi (bawaan, siap diundi lagi) atau,
+         * dengan opts.statis, placeholder diam samar (kuota yang tidak terisi).
+         */
+        kosongkan(index, opts = {}) {
             const card = this.cards[index];
             if (!card) return;
             if (global.gsap) global.gsap.killTweensOf([card.label.scaling, card.label.metadata]);
             card.state = 'idle';
             card.row = -1;
+            card.tanya.setEnabled(!opts.statis);
+            card.label.setEnabled(!!opts.statis);
             card.label.material = this.placeholderMat;
             card.label.scaling.setAll(1);
             card.label.metadata.glow = 0;
@@ -588,6 +683,7 @@
         clearCards() {
             this.cards.forEach(c => {
                 if (global.gsap) global.gsap.killTweensOf([c.label.scaling, c.label.metadata]);
+                this.glow.removeExcludedMesh(c.tanya);
                 c.node.dispose(false, true);
             });
             this.cards = [];

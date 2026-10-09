@@ -18,6 +18,7 @@ use Psr\Log\LoggerInterface;
  * Alur: /undian (persiapan: acara & layar → hadiah → ronde → tampilan)
  *       → /undian/layar/{hadiah}/{ronde} (layar fullscreen 3D)
  *       → start → stop (draw) di server.
+ *       Gladi: /undian/layar/{hadiah}/{ronde}?gladi=1 → POST gladi (tidak disimpan).
  */
 class Undian extends BaseController
 {
@@ -113,6 +114,7 @@ class Undian extends BaseController
             'preset'      => $preset,
             'eligible'    => $this->service->countEligible($hadiah),
             'praPemenang' => $this->service->countPraPemenang($hadiah, $rondeId),
+            'gladi'       => (bool) $this->request->getGet('gladi'),
         ]);
     }
 
@@ -127,6 +129,31 @@ class Undian extends BaseController
         $tampilan = json_decode((string) $this->request->getPost('tampilan'), true);
 
         return $this->response->setJSON($this->service->start(
+            $acaraId,
+            (int) $this->request->getPost('hadiah_id'),
+            (int) $this->request->getPost('ronde_id'),
+            $presetId ? (int) $presetId : null,
+            session('admin_id') ? (int) session('admin_id') : null,
+            is_array($tampilan) ? $tampilan : null,
+        ));
+    }
+
+    /**
+     * Gladi undian (R-19): pemenang dipilih seperti undian sungguhan tetapi
+     * tidak disimpan — tanpa lock, kuota/pemenang/pra-pemenang tetap, tanpa
+     * siaran layar publik. Hanya POST (filter auth + CSRF).
+     */
+    public function gladi()
+    {
+        $acaraId = acara_aktif_id();
+        if ($acaraId === null) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Tidak ada acara aktif']);
+        }
+
+        $presetId = $this->request->getPost('preset_id');
+        $tampilan = json_decode((string) $this->request->getPost('tampilan'), true);
+
+        return $this->response->setJSON($this->service->gladi(
             $acaraId,
             (int) $this->request->getPost('hadiah_id'),
             (int) $this->request->getPost('ronde_id'),

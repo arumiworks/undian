@@ -27,6 +27,10 @@ class PresetModel extends Model
         'typography.slotFont'        => ['Montserrat', 'Inter', 'Orbitron', 'Bebas Neue'],
         'typography.displayFormat'   => ['nama', 'kupon', 'both'],
         'animation.particleEffect'   => ['both', 'confetti', 'fireworks', 'none'],
+        'animation.intro'            => 'bool',                         // tahap intro hadiah besar (R-16)
+        'animation.stopMode'         => ['manual', 'otomatis', 'semua'], // perilaku tombol Stop (R-18)
+        'animation.autoStopDelay'    => 'float:0.5:10',                 // jeda stop otomatis, detik (R-18)
+        'sound.tickUlang'            => 'bool',                         // tick lagi setelah tiap reveal 1-1 (K-24)
         'animation.countdownEnabled' => 'bool',
         'animation.textEffect'       => ['punch', 'shine', 'fade'],
         'layout.sizeMode'            => ['auto', 'manual'],
@@ -118,6 +122,9 @@ class PresetModel extends Model
                 'glowIntensity' => 50,
             ],
             'animation' => [
+                'intro'             => true,     // tahap 1: gambar & nama hadiah besar di tengah (R-16)
+                'stopMode'          => 'manual', // manual (S per kotak) | otomatis (1-1 berjeda) | semua (R-18)
+                'autoStopDelay'     => 1.5,      // detik antar pemenang pada stop otomatis (R-18)
                 'spinType'          => 'smooth',
                 'spinSpeed'         => 100,
                 'spinEasing'        => 'power2.inOut',
@@ -158,6 +165,7 @@ class PresetModel extends Model
             ],
             'sound' => [
                 'enabled'     => true,
+                'tickUlang'   => true,   // mode 1-1: tick berbunyi lagi untuk kotak yang masih mengacak (K-24)
                 'startSound'  => 'bell',
                 'spinSound'   => 'tick',
                 'revealSound' => 'win',
