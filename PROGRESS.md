@@ -324,7 +324,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
 - [x] Pembersihan skema setelah UAT (PR #22, migrasi 000013): kolom `peserta.external_code` dihapus (K-21; nilai lama dibackup ke
       `writable/backups/k21-external-code-*.json`), FK `pemenang.dibatalkan_by → admin` ON DELETE SET NULL, FK
       `pra_pemenang.ronde_id → ronde` ON DELETE CASCADE (NULL = berlaku semua ronde, jadi tidak boleh SET NULL; baris yatim
-      dibackup lalu dihapus). Test: `tests/database/SkemaK21Test.php`
+      dibackup lalu dihapus). Test: `tests/database/SkemaK21Test.php`. **UAT ulang A–J di Laragon setelah `update.bat`: lulus.**
 
 ---
 
@@ -341,6 +341,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-09 | [#23](https://github.com/arumiforge/undian/pull/23) | UAT ulang A–J di Laragon setelah migrasi 000013 (`update.bat`): semua OK |
 | 2026-10-09 | [#22](https://github.com/arumiforge/undian/pull/22) | Pembersihan skema setelah UAT: hapus `peserta.external_code` (K-21), FK `pemenang.dibatalkan_by` & `pra_pemenang.ronde_id` — migrasi 000013 |
 | 2026-10-09 | [#21](https://github.com/arumiforge/undian/pull/21) | UAT di Laragon lulus (semua pemeriksaan `docs/UAT.md` OK); keputusan K-19…K-27 disetujui; Tahap 1 & 8 ditutup |
 | 2026-10-09 | [#20](https://github.com/arumiforge/undian/pull/20) | Sesi habis pada AJAX → 401 JSON + pemberitahuan & arah ke login (layar undian: pesan tanpa pindah halaman + jaga sesi); daftar periksa UAT `docs/UAT.md` |

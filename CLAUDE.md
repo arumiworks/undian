@@ -195,6 +195,7 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 - **2026-10-09 — Pembersihan skema setelah UAT** (PR #22): migrasi 000013 menghapus `peserta.external_code` (K-21; nilai lama
   dibackup ke `writable/backups/k21-external-code-*.json` + mysqldump `update.bat`), FK `pemenang.dibatalkan_by → admin`
   (SET NULL) dan `pra_pemenang.ronde_id → ronde` (CASCADE — NULL berarti semua ronde; baris yatim dibackup lalu dihapus).
+  UAT ulang A–J di Laragon setelah `update.bat`: semua OK (PR #23).
 - **2026-10-09 — UAT lulus** (PR #21): pengguna menjalankan `docs/UAT.md` di Laragon — semua pemeriksaan OK; keputusan
   K-19…K-27 (Dokumen 5 §8) disetujui. Tahap 1 & 8 ditutup; semua butir `PROGRESS.md` selesai.
 - **2026-10-09 — Sesi habis pada AJAX** (PR #20): AuthFilter & filter `csrf` (`CsrfAplikasi`) menjawab AJAX/JSON dengan 401
