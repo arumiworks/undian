@@ -195,19 +195,29 @@ Untuk laptop acara (`CI_ENVIRONMENT = production`):
 
 ### 7.2 Kalibrasi
 
-1. **Acara → Uji layar** → pindahkan jendela ke videotron → tekan **F**.
+1. **Acara → Uji layar** → pindahkan jendela ke videotron → layar penuh dengan **F11** (tombol F di halaman ini dihapus, K-22).
 2. Periksa: lingkaran bulat sempurna (tidak lonjong), 4 kotak merah tepat di sudut, garis kuning margin aman terlihat, color bar normal.
 3. Lonjong → resolusi/scaling processor LED salah; kotak sudut terpotong → naikkan margin aman.
 
 ### 7.3 Menjalankan undian
 
 1. **Mulai Undian** (menu) → periksa bagian *Tempat & Layar* → pilih **hadiah** → **ronde** → atur **tampilan** (lihat pratinjau dengan rasio videotron).
-2. Pilih salah satu:
+2. *(Disarankan sebelum acara)* **Gladi (hasil tidak disimpan)** — menjalankan seluruh alur di layar sebenarnya dengan nama peserta asli;
+   badge "GLADI" tampil di sudut panggung; kuota, pemenang, kunci, dan layar publik **tidak berubah**.
+3. Pilih salah satu:
    - **Buka layar undian** (satu layar: laptop = layar utama yang di-mirror), atau
    - **Buka di jendela baru** → geser jendela ke videotron → **F** (layar penuh). Operator tetap memegang keyboard laptop.
-3. Kontrol: `Spasi` mulai · `S` buka satu per satu · `A` buka semua · `Esc` batalkan putaran (sebelum pemenang ditentukan) · `M` suara · `H` sembunyikan panel · `R` undi lagi (bila masih ada sisa kuota).
-4. Pemenang tersimpan saat tombol buka pertama ditekan. Hasil ada di menu **Pemenang** (bisa export Excel).
-5. **Pemenang tidak hadir** → menu Pemenang → *Batalkan* (isi alasan) → buka lagi layar hadiah yang sama → hanya slot kosong yang diundi.
+4. Alur layar: **intro** (gambar & nama hadiah besar) → `Spasi` → **siap** (kotak kosong berisi "?") → `Spasi` → hitung mundur 3-2-1
+   → **acak** → buka pemenang → perayaan.
+   Kontrol: `Spasi` maju tahap · `S` buka satu · `O` otomatis satu per satu (`P` jeda) · `A` buka semua · `Esc` batalkan putaran
+   (sebelum pemenang ditentukan) · `M` suara · `H` sembunyikan panel · `R` undi lagi (bila masih ada sisa kuota).
+   Perilaku bawaan tombol Stop, jeda otomatis, intro & hitung mundur diatur di preset tampilan.
+5. Pemenang ditentukan server sekali saat stop pertama (semua slot), lalu dibuka satu per satu di layar. Hasil ada di menu
+   **Pemenang** (export Excel/CSV/PDF, kartu hasil PNG per hadiah).
+6. Sesi admin dijaga tetap hidup selama layar undian terbuka. Bila tetap berakhir (mis. laptop tidur), layar menampilkan pesan —
+   login ulang di tab lain lalu muat ulang layar (F5); layar tidak pindah ke halaman login di depan penonton.
+7. **Pemenang tidak hadir** → menu Pemenang → *Batalkan* (isi alasan) → buka lagi layar hadiah yang sama → hanya slot kosong yang diundi.
+   Pemenang yang sudah dibatalkan boleh dihapus permanen (salinannya tetap di log audit).
 
 Alternatif kiosk (tanpa bilah browser) untuk layar kedua di koordinat x=1920:
 

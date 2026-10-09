@@ -174,6 +174,7 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 [03 Deploy Laragon](docs/perombakan/03-DEPLOY-LARAGON.md) ·
 [04 UI Midone + audit template](docs/perombakan/04-UI-MIDONE.md) ·
 [05 Rencana perubahan layar (Batch R)](docs/perombakan/05-RENCANA-PERUBAHAN-LAYAR.md) ·
+[Daftar periksa UAT](docs/UAT.md) ·
 [Tahapan perbaikan](docs/TAHAPAN_PERBAIKAN.md) (daftar temuan `B-/S-/O-/D-` & keputusan `K-`).
 
 ## Cara kerja (alur PR)
@@ -290,4 +291,4 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 Daftar lengkap & status per butir: [`PROGRESS.md`](PROGRESS.md). Yang paling penting:
 
-- **Uji nyata di Laragon & UAT** (Tahap 1 & 8) belum — butuh pengguna di laptop operator.
+- **Uji nyata di Laragon & UAT** (Tahap 1 & 8) belum — butuh pengguna di laptop operator; langkahnya di [`docs/UAT.md`](docs/UAT.md).

@@ -10,6 +10,7 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 ## [Belum dirilis]
 
 ### Ditambahkan
+- Daftar periksa UAT `docs/UAT.md` (instal bersih, update dari versi lama, alur acara penuh, layar publik, export, sesi, keputusan K-19…K-27).
 - **Alur layar undian baru** (R-16): intro (gambar & nama hadiah besar di tengah) → siap (judul ke kiri atas, kotak kosong berisi
   "?" 3D beranimasi, R-17) → hitung mundur 3-2-1 → acak → buka → rayakan; `R` undi lagi. Opsi preset "Tampilkan intro hadiah".
 - **Stop otomatis satu per satu** (tombol `O`, jeda bisa diatur; preset "Perilaku tombol Stop" manual/otomatis/semua) — server

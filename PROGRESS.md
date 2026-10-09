@@ -44,7 +44,7 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #15).
 - [x] Konfigurasi vhost `docs/laragon/undian.test.conf` (Nginx), blok eksekusi PHP di `/uploads` (PR #2)
 - [x] Template `env` dirapikan; `php spark undian:fix-urls` untuk URL gambar lama (PR #2)
 - [x] Skrip `deploy/laragon/install.bat`, `update.bat`, `menu.bat` + Dokumen 3 (PR #3)
-- [ ] **Uji nyata di Laragon (Windows, PHP 8.3, MySQL 8.4.3)** — instal bersih + update dari versi lama
+- [ ] **Uji nyata di Laragon (Windows, PHP 8.3, MySQL 8.4.3)** — instal bersih + update dari versi lama → daftar periksa [`docs/UAT.md`](docs/UAT.md) bagian A–B
 
 ## Tahap 2 — CodeIgniter 4.7.4 via Composer ✅
 
@@ -222,7 +222,7 @@ dokumen 01–04, `CLAUDE.md`, file ini.
       `npm audit --omit=dev --audit-level=high`. **Run pertama menemukan:** `composer.lock` tidak bisa
       dipasang di PHP 8.2 (zipstream 3.2.2 butuh 8.3) → `config.platform.php = 8.2.0`, zipstream 3.1.2
 - [x] `CHANGELOG.md` (Keep a Changelog, per tanggal & PR; PR baru menambah baris di *Belum dirilis*)
-- [ ] **UAT** satu acara penuh di Laragon: import peserta → hadiah/ronde → pra-pemenang → undian di layar acara → batal & undi ulang → export pemenang
+- [ ] **UAT** satu acara penuh di Laragon: import peserta → hadiah/ronde → pra-pemenang → undian di layar acara → batal & undi ulang → export pemenang → daftar periksa [`docs/UAT.md`](docs/UAT.md) bagian C–K (termasuk fps perayaan, layar publik LAN, keputusan K-19…K-27)
 
 Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
