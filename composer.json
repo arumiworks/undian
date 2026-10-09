@@ -16,6 +16,7 @@
     "ext-mbstring": "*",
     "ext-zip": "*",
     "codeigniter4/framework": "^4.7",
+    "dompdf/dompdf": "^3",
     "intervention/image": "^3.11",
     "laminas/laminas-escaper": "^2.18",
     "phpoffice/phpspreadsheet": "^5.10",

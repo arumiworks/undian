@@ -10,8 +10,8 @@ Aplikasi undian (lucky draw) untuk acara: kelola peserta, hadiah, ronde, pra-pem
 lalu tampilkan undian 3D di monitor/proyektor/videotron. Dipakai offline di laptop
 operator (Laragon, Windows) yang tersambung ke layar acara.
 
-Stack: CodeIgniter 4.7 · PHP 8.2+ · MySQL 8.4 (MariaDB 10.11 juga jalan) · Tailwind 3.4
-(build lokal, tema Midone *Enigma*) · Babylon.js 9.27.0 · GSAP 3.13.0 · Howler 2.2.4.
+Stack: CodeIgniter 4.7 · PHP 8.2+ · MySQL 8.4 (MariaDB 10.11 juga jalan) · Tailwind 4.3
+(build lokal `@tailwindcss/postcss`, Node 22+, tema Midone *Enigma*) · Babylon.js 9.27.0 · GSAP 3.13.0 · Howler 2.2.4.
 Repo **private** (`arumiforge/undian`), branch utama `main`. Lisensi **proprietary** ([`LICENSE`](LICENSE));
 lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — perbarui saat menambah/naik versi library.
 
@@ -33,11 +33,16 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `app/Helpers/acara_helper.php` | `acara_aktif()`, `acara_aktif_id()`, `set_acara_aktif()`, `pastikan_acara_aktif()`, `filter_acara($builder)` |
 | `app/Helpers/upload_helper.php` | `upload_url($path)` — URL lengkap berkas unggahan dari nilai DB (autoload bersama `acara`) |
 | `app/Commands/` | `undian:install`, `admin:password`, `undian:reset`, `undian:backup`, `undian:fix-urls` |
-| `app/Database/Migrations/` | 4 migrasi idempoten (base tables, acara, pembatalan pemenang + index, URL upload relatif) |
+| `app/Database/Migrations/` | 9 migrasi idempoten (base tables, acara, pembatalan pemenang + index, URL upload relatif, hapus tabel lama D-02, `verified_by`/FK ronde, unique pra-pemenang, `admin.role`, layar publik 000010); migrasi baru memakai trait `App\Database\InfoSkema` |
+| `app/Services/SiaranService.php` | siaran layar publik (`service('siaran')`): token `acara.token_layar`, status `undian_siaran` (menunggu/siap/mengundi/pemenang/batal), `payload()`, `configTampilan()` (opsi tampilan dinormalkan di server); diperbarui `UndianService` (start, draw **setelah commit**, cancel, `lepasKunciPaksa`) |
+| `app/Controllers/Tayang.php` · `tayang/layar.php` · `assets/js/undian/tayang.js` | layar publik read-only `GET /tayang/{token}` (+ `/status` JSON, ETag/304, `no-store`), tanpa login/sesi (CSRF `except tayang/*`); 2D mandiri (hanya `stage.js` + GSAP), tidak memakai scene3d/tema |
+| `app/Controllers/LayarPublik.php` | aktif/buat ulang/nonaktif token (`POST acara/layar-publik/{id}[/cabut]`), `POST undian/tayang` (aksi `siap`/`buka` dari layar operator) |
+| `app/Services/RekapHasilService.php` | `service('rekapHasil')`: export PDF pemenang (dompdf — remote mati, protokol `data://`/`file://`, chroot `public/`, font DejaVu, gambar via `gambarPdf()` data URI, cache `writable/cache/dompdf`), `kelompokkanPerHadiah()`, `samarkanKontak()`; template `app/Views/pemenang/pdf.php` |
+| `public/assets/js/kartu-hasil.js` | kartu hasil PNG per hadiah digambar di `<canvas>` dari `GET pemenang/hasil/<id>` (tombol `data-kartu-hasil="<url>"`); API `KartuHasil.unduh(url, rasio)` |
 | `app/Views/` | halaman admin `extend('layout/admin')`; partial bersama di `layout/` (`admin`, `head_assets`, `flash`) & `navbar/` |
 | `public/assets/js/undian/` | layar undian 3D: `scene3d.js`, `layar.js`, `stage.js`, `tema.js`, `persiapan.js`, `opsi-tampilan.js` (kontrol tampilan bersama Persiapan & Preset, markup `undian/_opsi_tampilan.php`) |
 | `app/Models/PresetModel.php` | preset tampilan (global): `getDefaultConfig()`, `rapikanConfig()` — **semua** config preset yang disimpan lewat sini (hanya kunci `OPSI_UI`), `jadikanDefault()` (satu default), urutan pakai di `UndianService::resolvePreset()` |
-| `resources/midone/` | sumber CSS admin (turunan Midone yang dibersihkan) + skrip salin vendor |
+| `resources/midone/` | sumber CSS admin (turunan Midone; Tailwind 4 lewat `@tailwindcss/postcss`, Node 22+: tema `@theme` di `src/css/tailwind/theme.css`, warna `:root` di `src/css/base/_tema.css`, `@source`/`@plugin` di `src/css/app.css`, perilaku v3 di `compat-v3*.css`) + skrip salin vendor |
 | `deploy/laragon/` | `install.bat`, `update.bat`, `menu.bat` |
 | `public/assets/sounds/*.mp3` | suara layar; nama file dirangkai di `layar.js` (`CFG.sounds + n + '.mp3'`) — grep nama file tidak akan menemukannya |
 | `public/uploads/` | unggahan runtime (hadiah, template, avatar); isi lama dari server asal **sengaja tetap di-commit** — jangan dihapus (keputusan pengguna, K-03b) |
@@ -69,8 +74,17 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
    field berkas — keduanya membaca POST, bukan `$_FILES`, sehingga seluruh aturan berkas terlewati.
    DB menyimpan **path relatif** (`uploads/hadiah/x.jpg`); tampilkan selalu lewat `upload_url()`
    (view, JSON, layar) — jangan `base_url()` saat menyimpan, jangan echo kolom `*_url` mentah.
-8. **Unduhan (export Excel/CSV) lewat Response**: `return $this->unduhSpreadsheet($ss, $nama[, 'Csv'])`
-   (`BaseController`). Jangan `header()` + `exit`.
+8. **Unduhan (export Excel/CSV/PDF) lewat Response**: `return $this->unduhSpreadsheet($ss, $nama[, 'Csv'])` /
+   `return $this->unduhPdf(service('rekapHasil')->pdf($html), $nama)` (`BaseController`). Jangan `header()` + `exit`.
+   Gambar di HTML PDF = data URI dari `gambarPdf()` (bukan URL). Dokumen cetak/tempel menyamarkan kontak (`samarkanKontak()`).
+9. **Pra-pemenang lewat `PraPemenangModel::tambah()`** (null = sudah ada; unique `peserta+hadiah+ronde`).
+   `verified_by`/`dibatalkan_by` = `admin.id` (int). Peran admin: `admin.role` ∈ `AdminModel::ROLES`, di sesi `session('role')`.
+   SQL migrasi harus jalan di MySQL 8.4 **dan** MariaDB — hindari self-join `<=>` untuk mencari baris kembar (MySQL 8.4 melewatkan baris).
+10. **Layar publik `/tayang/{token}` hanya GET & read-only**, tanpa sesi; token acak per acara (bukan id), salah → 404.
+   Siaran hanya memuat data yang juga tampil di layar operator: pemenang masuk `undian_siaran` **setelah** `draw()` commit
+   dan dikirim hanya yang sudah dibuka (`aksi=buka`). Layar operator (termasuk rombakan Batch R) wajib memanggil
+   `siarkan({aksi:'siap'})` saat layar hadiah dibuka dan `siarkan({aksi:'buka', dibuka:n})` tiap pemenang ke-n tampil
+   (juga stop otomatis R-18); pratinjau/gladi tidak menyiarkan. Polling, bukan SSE (`spark serve`/PHP-FPM menahan worker per koneksi).
 
 ## Aturan UI panel admin
 
@@ -116,7 +130,13 @@ flash, footer, toast). Kerangka halaman baru:
 - Form berbagi markup tambah/edit → partial `_form.php` (contoh: `brand/_form.php`).
 - **Setelah menambah/mengubah kelas Tailwind di view atau JS: `cd resources/midone && npm run build:css`**
   lalu commit `public/assets/css/admin.css`. Tanpa build, kelas baru tidak berlaku.
-  Kelas yang dirangkai dinamis (`` `bg-${x}-100` ``) → tambahkan ke `safelist`.
+  Kelas yang dirangkai dinamis (`` `bg-${x}-100` ``) → daftarkan lengkap dengan
+  `@source inline("bg-red-100 bg-lime-100")` di `resources/midone/src/css/app.css` (pengganti `safelist`).
+- Tailwind 4: pakai nama kelas v4 — `shadow-xs` (dulu `shadow-sm`), `shadow-sm` (dulu `shadow`),
+  `rounded-xs`/`rounded-sm` (dulu `rounded-sm`/`rounded`), `outline-hidden` (dulu `outline-none`),
+  `bg-linear-to-*` (dulu `bg-gradient-to-*`), `ring-3` (dulu `ring`). Di CSS sumber jangan pakai
+  `@layer` (CSS vendor & `<style>` view akan selalu menang), `@apply` hanya untuk utilitas. Browser minimum
+  Chrome/Edge 111, Safari 16.4, Firefox 128.
 - Escape semua output (`esc()`, konteks `'attr'`/`'js'` bila perlu); jangan echo flashdata/input mentah.
 - Ikon: Font Awesome 6 (lokal). Font: Inter lokal (`public/assets/fonts/fonts.css`).
 - Halaman di luar layout: `auth/login.php` (layout login sendiri), `undian/layar.php` &
@@ -135,7 +155,7 @@ composer cs-fix                      # rapikan gaya kode (php-cs-fixer, CodeIgni
 env database.tests.DBDriver=MySQLi database.tests.hostname=localhost database.tests.database=tests \
     database.tests.username=tests_user database.tests.password= database.tests.DBPrefix= \
     UNDIAN_TEST_DB_WAJIB=1 vendor/bin/phpunit
-cd resources/midone && npm ci && npm run build   # CSS admin + vendor lokal
+cd resources/midone && npm ci && npm run build   # CSS admin + vendor lokal (Node 22+)
 ```
 
 Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
@@ -160,6 +180,20 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-08 — Layar publik read-only** (PR #16, backlog): `/tayang/{token}` tanpa login untuk layar kedua; `SiaranService` +
+  tabel `undian_siaran` + `acara.token_layar` (migrasi 000010); polling + ETag/304 (bukan SSE); CSRF dikecualikan `tayang/*`
+  agar polling tidak membuat sesi; kotak kendali di Persiapan Undian; akses LAN di Dokumen 3 §7.5.
+- **2026-10-08 — Migrasi Tailwind 4** (PR #16, backlog): Tailwind CSS 4.3.3 lewat `@tailwindcss/postcss` + `postcss-cli` 12
+  (Node 22+); `tailwind.config.js` → `@theme` di `src/css/tailwind/theme.css` (palet hex v3 agar warna identik); tanpa
+  cascade layer; `compat-v3*.css` mempertahankan perilaku v3 (border, placeholder, ring, `space-*`, `divide-*`). Kelas v4
+  berganti nama di 19 view. `npm audit` (termasuk dev) 0. Diuji piksel 30 halaman × 1440/390 px terhadap build v3.
+- **2026-10-08 — Export PDF & kartu hasil PNG** (PR #16, backlog): `Pemenang::exportPdf()` (dompdf 3, per hadiah,
+  kontak disamarkan, `?kontak=1`), `Pemenang::hasilHadiah()` JSON + `kartu-hasil.js`, `BaseController::unduhPdf()`.
+  `acara_aktif()` punya cache statis per proses yang bisa basi di test → kop dokumen membaca acara dari DB.
+  Perbaikan migrasi D-05 di MySQL 8.4 (PR #15 sudah merge tanpa perbaikan ini).
+- **2026-10-08 — Skema D-02/D-04/D-05/D-06** (PR #15): migrasi 000005–000008; FK ronde & `verified_by`
+  ON DELETE SET NULL (hapus acara men-CASCADE ronde+pemenang tanpa urutan pasti).
+  Worktree: jangan symlink `vendor/` — classmap Composer memakai realpath sehingga kelas `App\…` dimuat dari checkout asal.
 - **2026-10-08 — Modul Preset** (PR #13, backlog): halaman `/preset` (CRUD, pratinjau layar dengan hadiah
   contoh lewat `undian/layar` + `preview => true`, duplikat, default tunggal); preset per hadiah di form
   hadiah; kontrol tampilan bersama Persiapan/Preset; config preset disaring `PresetModel::rapikanConfig()`.
@@ -220,8 +254,5 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 Daftar lengkap & status per butir: [`PROGRESS.md`](PROGRESS.md). Yang paling penting:
 
-- DB hasil upgrade dari server lama masih menyimpan tabel tak terpakai (D-02/K-12).
 - **Uji nyata di Laragon & UAT** (Tahap 1 & 8) belum — butuh pengguna di laptop operator.
 - AJAX setelah sesi habis menerima redirect 302 ke `/login` (bukan 401 JSON) → pesan galat generik di halaman.
-- Dev deps Tailwind 3 punya advisory `braces`/`postcss-selector-parser` (build-time saja);
-  solusi penuh = migrasi Tailwind 4.

@@ -15,7 +15,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
 ?>
 <div class="page-header">
     <div class="flex items-center gap-4">
-        <div class="image-fit h-14 w-14 shrink-0 overflow-hidden rounded-md bg-gradient-to-br from-theme-1 to-theme-2">
+        <div class="image-fit h-14 w-14 shrink-0 overflow-hidden rounded-md bg-linear-to-br from-theme-1 to-theme-2">
             <?php if ($hadiah['gambar_url']): ?>
                 <img src="<?= esc(upload_url($hadiah['gambar_url']), 'attr') ?>" alt="<?= esc($hadiah['nama']) ?>">
             <?php else: ?>
@@ -29,7 +29,12 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
     </div>
     <div class="page-actions">
         <a href="<?= base_url('pemenang') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i>Kembali</a>
-        <a href="<?= base_url('pemenang/export-csv?hadiah=' . $hadiah['id']) ?>" class="btn btn-primary"><i class="fas fa-file-csv"></i>Export CSV</a>
+        <a href="<?= base_url('pemenang/export-csv?hadiah=' . $hadiah['id']) ?>" class="btn btn-outline-secondary"><i class="fas fa-file-csv"></i>CSV</a>
+        <a href="<?= base_url('pemenang/export-pdf?hadiah=' . $hadiah['id']) ?>" class="btn btn-outline-secondary"><i class="fas fa-file-pdf"></i>PDF</a>
+        <?php if ($total > 0): ?>
+            <button type="button" class="btn btn-outline-primary" data-kartu-hasil="<?= esc(base_url('pemenang/hasil/' . $hadiah['id']), 'attr') ?>" data-rasio="1:1" title="Kartu hasil persegi untuk media sosial"><i class="fas fa-image"></i>PNG 1:1</button>
+            <button type="button" class="btn btn-primary" data-kartu-hasil="<?= esc(base_url('pemenang/hasil/' . $hadiah['id']), 'attr') ?>" data-rasio="16:9" title="Kartu hasil 16:9"><i class="fas fa-image"></i>Unduh PNG</button>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -85,7 +90,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
                     <span class="badge <?= $medali ?? 'badge-secondary' ?>">#<?= $index + 1 ?></span>
                 </div>
                 <dl class="mt-4 divide-y divide-slate-200/60 border-t border-slate-200/60 text-sm">
-                    <div class="flex justify-between py-2"><dt class="text-slate-500">Token</dt><dd><code class="rounded bg-slate-100 px-2 py-0.5 text-xs"><?= esc($p['display_token']) ?></code></dd></div>
+                    <div class="flex justify-between py-2"><dt class="text-slate-500">Token</dt><dd><code class="rounded-sm bg-slate-100 px-2 py-0.5 text-xs"><?= esc($p['display_token']) ?></code></dd></div>
                     <div class="flex justify-between py-2"><dt class="text-slate-500">Ronde</dt><dd class="font-medium"><?= esc($p['ronde_nama'] ?? '-') ?></dd></div>
                     <div class="flex justify-between py-2"><dt class="text-slate-500">Waktu</dt><dd><?= date('d/m/Y H:i', strtotime($p['created_at'])) ?></dd></div>
                 </dl>
@@ -116,6 +121,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
+<script src="<?= base_url('assets/js/kartu-hasil.js') . '?v=' . @filemtime(FCPATH . 'assets/js/kartu-hasil.js') ?>"></script>
 <script>
     async function batalkanPemenang(id, nama) {
         const alasan = await mintaTeks(`Batalkan kemenangan "${nama}"?`, {
@@ -187,7 +193,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
                     <dt class="text-slate-600">Ronde:</dt>
                     <dd class="font-medium">${d.ronde_nama || '-'}</dd>
                     <dt class="text-slate-600">Token:</dt>
-                    <dd class="font-mono bg-slate-100 px-2 py-1 rounded">${d.display_token}</dd>
+                    <dd class="font-mono bg-slate-100 px-2 py-1 rounded-sm">${d.display_token}</dd>
                     <dt class="text-slate-600">Waktu Undian:</dt>
                     <dd>${new Date(d.created_at).toLocaleString('id-ID')}</dd>
                 </dl>

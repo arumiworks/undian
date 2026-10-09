@@ -1,0 +1,21 @@
+/*
+ | Warna tema Enigma default (biru) sebagai komponen RGB "R G B".
+ | Ganti di sini untuk mengubah warna seluruh panel admin, lalu `npm run build:css`.
+ |
+ | Format "R G B" (tanpa rgb()) dipertahankan dari Tailwind 3 karena CSS di view
+ | memakainya langsung: `rgb(var(--color-primary) / 0.2)`. Utilitas Tailwind
+ | (`bg-primary`, `text-danger/80`, …) membacanya lewat `tailwind/theme.css`.
+ */
+:root {
+    --color-theme-1: 30 64 175; /* blue-800 */
+    --color-theme-2: 30 58 138; /* blue-900 */
+    --color-primary: 30 58 138; /* blue-900 */
+    --color-secondary: 226 232 240; /* slate-200 */
+    --color-success: 132 204 22; /* lime-500 */
+    --color-info: 6 182 212; /* cyan-500 */
+    --color-warning: 250 204 21; /* yellow-400 */
+    --color-pending: 249 115 22; /* orange-500 */
+    --color-danger: 220 38 38; /* red-600 */
+    --color-light: 241 245 249; /* slate-100 */
+    --color-dark: 30 41 59; /* slate-800 */
+}

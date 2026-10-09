@@ -80,6 +80,45 @@
     </div>
 </div>
 
+<!-- Rekaman hasil per hadiah -->
+<?php if (! empty($hadiahHasil)): ?>
+    <?php
+    $parameterRonde = ! empty($filter['ronde_id']) ? '?ronde=' . (int) $filter['ronde_id'] : '';
+    ?>
+    <div class="box mb-5">
+        <div class="box-header">
+            <h3 class="section-title mr-auto"><i class="fas fa-image text-primary"></i>Rekaman Hasil per Hadiah</h3>
+            <label for="kartu-rasio" class="text-sm text-slate-500">Format PNG</label>
+            <select id="kartu-rasio" class="form-select w-auto py-1.5 text-sm">
+                <option value="16:9">16:9 (layar)</option>
+                <option value="1:1">1:1 (media sosial)</option>
+            </select>
+        </div>
+        <div class="box-body">
+            <p class="form-help mb-3">Kartu PNG berisi nama acara, hadiah, ronde, dan pemenang aktif (tanpa kontak)<?= $parameterRonde !== '' ? ' — mengikuti filter ronde' : '' ?>. PDF memakai kontak yang disamarkan.</p>
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
+                <?php foreach ($hadiahHasil as $h): ?>
+                    <div class="flex items-center gap-3 rounded-md border border-slate-200/60 p-3">
+                        <div class="image-fit h-10 w-10 shrink-0 overflow-hidden rounded-md bg-slate-100">
+                            <?php if (! empty($h['gambar_url'])): ?>
+                                <img src="<?= esc(upload_url($h['gambar_url']), 'attr') ?>" alt="">
+                            <?php else: ?>
+                                <div class="flex h-full items-center justify-center"><i class="fas fa-gift text-slate-400"></i></div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <a href="<?= base_url('pemenang/by-hadiah/' . $h['id']) ?>" class="block truncate font-medium text-slate-800 hover:text-primary"><?= esc($h['nama']) ?></a>
+                            <div class="text-xs text-slate-500"><?= (int) $h['total_pemenang'] ?> pemenang</div>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm" data-kartu-hasil="<?= esc(base_url('pemenang/hasil/' . $h['id']) . $parameterRonde, 'attr') ?>" title="Unduh kartu hasil PNG" aria-label="Unduh PNG <?= esc($h['nama'], 'attr') ?>"><i class="fas fa-image"></i><span class="hidden sm:inline">PNG</span></button>
+                        <a href="<?= esc(base_url('pemenang/export-pdf?hadiah=' . $h['id']) . ($parameterRonde !== '' ? '&ronde=' . (int) $filter['ronde_id'] : ''), 'attr') ?>" class="btn btn-outline-secondary btn-sm" title="Unduh PDF pemenang hadiah ini" aria-label="Unduh PDF <?= esc($h['nama'], 'attr') ?>"><i class="fas fa-file-pdf"></i><span class="hidden sm:inline">PDF</span></a>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
+
 <!-- Daftar -->
 <div class="box">
     <div class="box-header">
@@ -91,10 +130,11 @@
         <div class="flex flex-wrap gap-2 sm:ml-auto">
             <div class="relative">
                 <button onclick="toggleExportMenu()" class="btn btn-outline-secondary"><i class="fas fa-download"></i>Export<i class="fas fa-caret-down"></i></button>
-                <div id="export-menu" class="export-menu box absolute right-0 top-full z-20 mt-2 w-48 overflow-hidden p-1 shadow-lg">
+                <div id="export-menu" class="export-menu box absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden p-1 shadow-lg">
                     <a href="#" onclick="exportSelected('excel')" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"><i class="fas fa-file-excel w-4 text-lime-700"></i>Export ke Excel</a>
                     <a href="#" onclick="exportSelected('csv')" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"><i class="fas fa-file-csv w-4 text-primary"></i>Export ke CSV</a>
                     <a href="#" onclick="exportSelected('pdf')" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"><i class="fas fa-file-pdf w-4 text-danger"></i>Export ke PDF</a>
+                    <a href="#" onclick="exportSelected('pdf-kontak')" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100" title="Untuk arsip panitia — jangan ditempel di tempat umum"><i class="fas fa-file-shield w-4 text-danger"></i>PDF + kontak lengkap</a>
                 </div>
             </div>
             <button onclick="verifySelected()" class="btn btn-primary"><i class="fas fa-check-double"></i>Verifikasi</button>
@@ -136,7 +176,7 @@
                             </td>
                             <td><span class="badge badge-primary"><?= esc($p['hadiah_nama']) ?></span></td>
                             <td class="text-slate-600"><?= esc($p['ronde_nama'] ?? '-') ?></td>
-                            <td><span class="rounded bg-slate-100 px-2 py-1 font-mono text-xs"><?= esc($p['display_token']) ?></span></td>
+                            <td><span class="rounded-sm bg-slate-100 px-2 py-1 font-mono text-xs"><?= esc($p['display_token']) ?></span></td>
                             <td class="whitespace-nowrap">
                                 <?php if ($p['dibatalkan']): ?>
                                     <span class="badge badge-danger"><i class="fas fa-times-circle"></i>Dibatalkan</span>
@@ -202,6 +242,7 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
+<script src="<?= base_url('assets/js/kartu-hasil.js') . '?v=' . @filemtime(FCPATH . 'assets/js/kartu-hasil.js') ?>"></script>
 <script>
     // Initialize date pickers
     flatpickr("#date_from", {
@@ -335,12 +376,15 @@
             url = '<?= base_url('pemenang/export-excel') ?>';
         } else if (format === 'csv') {
             url = '<?= base_url('pemenang/export-csv') ?>';
-        } else if (format === 'pdf') {
+        } else if (format === 'pdf' || format === 'pdf-kontak') {
             url = '<?= base_url('pemenang/export-pdf') ?>';
         }
 
         // Add current filters
         const params = new URLSearchParams(window.location.search);
+        if (format === 'pdf-kontak') {
+            params.set('kontak', '1');
+        }
 
         if (selectedWinners.size > 0) {
             selectedWinners.forEach(id => {
@@ -572,7 +616,7 @@
             </div>
             <div class="flex justify-between">
                 <span class="text-slate-600">Token:</span>
-                <span class="font-mono bg-slate-200 px-2 py-1 rounded">${data.display_token}</span>
+                <span class="font-mono bg-slate-200 px-2 py-1 rounded-sm">${data.display_token}</span>
             </div>
             <div class="flex justify-between items-center">
                 <span class="text-slate-600">Status:</span>

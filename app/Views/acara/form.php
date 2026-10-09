@@ -114,7 +114,7 @@ $action = $acara ? base_url('acara/update/' . $acara['id']) : base_url('acara/si
         <div class="box sticky top-4 p-5">
             <h3 class="section-title mb-3">Pratinjau Rasio</h3>
             <div class="bg-slate-900 rounded-md p-3 flex items-center justify-center" style="height: 220px">
-                <div id="prevStage" class="relative bg-gradient-to-br from-indigo-700 via-purple-700 to-fuchsia-600 rounded overflow-hidden" style="aspect-ratio:16/9;width:100%">
+                <div id="prevStage" class="relative bg-linear-to-br from-indigo-700 via-purple-700 to-fuchsia-600 rounded-sm overflow-hidden" style="aspect-ratio:16/9;width:100%">
                     <div id="prevSafe" class="absolute border border-dashed border-white/60" style="inset:4%"></div>
                     <div id="prevGrid" class="absolute grid gap-1" style="inset:22% 8% 10% 8%"></div>
                     <div class="absolute top-[7%] left-0 right-0 text-center text-white font-bold" style="font-size: 3cqh">HADIAH</div>
@@ -184,7 +184,7 @@ $action = $acara ? base_url('acara/update/' . $acara['id']) : base_url('acara/si
         const n = 12, g = UndianStage.bestGrid(n, base[0] * 0.84, base[1] * 0.68, 3.2);
         const grid = $('prevGrid');
         grid.style.gridTemplateColumns = `repeat(${g.cols}, 1fr)`;
-        grid.innerHTML = Array.from({ length: n }, () => '<div class="bg-white/80 rounded-sm"></div>').join('');
+        grid.innerHTML = Array.from({ length: n }, () => '<div class="bg-white/80 rounded-xs"></div>').join('');
     }
 
     document.querySelectorAll('#formAcara input, #formAcara select').forEach(el => el.addEventListener('input', compute));

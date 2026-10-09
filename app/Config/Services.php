@@ -5,7 +5,9 @@ namespace Config;
 use App\Models\PesertaModel;
 use App\Services\ImportPesertaService;
 use App\Services\LoginThrottle;
+use App\Services\RekapHasilService;
 use App\Services\ResetService;
+use App\Services\SiaranService;
 use App\Services\UndianService;
 use App\Services\UploadService;
 use CodeIgniter\Config\BaseService;
@@ -65,5 +67,29 @@ class Services extends BaseService
         }
 
         return new LoginThrottle();
+    }
+
+    /**
+     * Rekap hasil undian: export PDF pemenang & data kartu hasil PNG per hadiah.
+     */
+    public static function rekapHasil(bool $getShared = true): RekapHasilService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('rekapHasil');
+        }
+
+        return new RekapHasilService();
+    }
+
+    /**
+     * Siaran keadaan undian untuk layar publik read-only (`/tayang/{token}`).
+     */
+    public static function siaran(bool $getShared = true): SiaranService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('siaran');
+        }
+
+        return new SiaranService();
     }
 }

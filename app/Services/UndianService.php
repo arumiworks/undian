@@ -21,6 +21,8 @@ use Throwable;
  * - Jumlah pemenang = sisa kuota (jumlah hadiah − pemenang aktif), jadi
  *   pemenang yang dibatalkan (mis. tidak hadir) otomatis bisa diundi ulang.
  * - Pengacakan: partial Fisher–Yates dengan random_int (CSPRNG).
+ * - Setiap perubahan keadaan disiarkan ke layar publik (`SiaranService`);
+ *   pemenang baru disiarkan setelah transaksi draw() tersimpan.
  */
 class UndianService
 {
@@ -39,12 +41,14 @@ class UndianService
     private BaseConnection $db;
     private AuditLogModel $audit;
     private PresetModel $presetModel;
+    private SiaranService $siaran;
 
     public function __construct(?BaseConnection $db = null)
     {
         $this->db          = $db ?? Database::connect();
         $this->audit       = model(AuditLogModel::class);
         $this->presetModel = model(PresetModel::class);
+        $this->siaran      = new SiaranService($this->db);
     }
 
     // ---------------------------------------------------------------------
@@ -289,9 +293,12 @@ class UndianService
     /**
      * Mulai undian: validasi, ambil lock acara, simpan sesi.
      *
+     * @param array<string, mixed>|null $tampilan override tampilan sekali pakai dari layar operator
+     *                                            (hanya untuk siaran layar publik)
+     *
      * @return array<string, mixed>
      */
-    public function start(int $acaraId, int $hadiahId, int $rondeId, ?int $presetId, ?int $adminId): array
+    public function start(int $acaraId, int $hadiahId, int $rondeId, ?int $presetId, ?int $adminId, ?array $tampilan = null): array
     {
         $hadiah = $this->hadiah($hadiahId, $acaraId);
         $ronde  = $this->ronde($rondeId, $acaraId);
@@ -344,12 +351,16 @@ class UndianService
             'eligible'  => $eligible,
         ]);
 
+        $sampel = $this->sampelAnimasi($hadiah, $format);
+        $config = $tampilan !== null ? PresetModel::rapikanConfig($tampilan, $preset['config']) : $preset['config'];
+        $this->siarkan(fn () => $this->siaran->mengundi($acaraId, $hadiah, $ronde, (int) $hadiah['sisa_kuota'], $sampel, $config));
+
         return [
             'success'    => true,
             'token'      => $token,
             'slots'      => $hadiah['sisa_kuota'],
             'eligible'   => $eligible,
-            'candidates' => $this->sampelAnimasi($hadiah, $format),
+            'candidates' => $sampel,
         ];
     }
 
@@ -478,12 +489,21 @@ class UndianService
             $this->releaseLock($acaraId, $token);
             session()->remove(self::SESSION_KEY);
             log_message('error', 'Undian gagal: ' . $e->getMessage());
+            $this->siarkan(fn () => $this->siaran->batal($acaraId, 'Putaran dihentikan — belum ada pemenang'));
 
             return ['success' => false, 'message' => 'Undian gagal: ' . $e->getMessage()];
         }
 
         $this->releaseLock($acaraId, $token);
         session()->remove(self::SESSION_KEY);
+
+        // Setelah commit: baru sekarang pemenang boleh tampil di layar publik
+        $this->siarkan(fn () => $this->siaran->pemenang($acaraId, array_map(static fn (array $w) => [
+            'slot'    => $w['slot'],
+            'urutan'  => $w['urutan'],
+            'display' => $w['display'],
+            'sub'     => self::subTampilan($w, (string) $sesi['format']),
+        ], $winners), $mode, $slot - count($winners)));
 
         return [
             'success' => true,
@@ -507,8 +527,76 @@ class UndianService
         if ($sesi && $token && hash_equals((string) $sesi['token'], $token)) {
             $this->releaseLock((int) $sesi['acara_id'], $token);
             $this->log($adminId, 'UNDIAN_BATAL', ['acara_id' => $sesi['acara_id'], 'hadiah_id' => $sesi['hadiah_id']]);
+            $this->siarkan(fn () => $this->siaran->batal((int) $sesi['acara_id']));
         }
         session()->remove(self::SESSION_KEY);
+    }
+
+    /**
+     * Lepas paksa kunci acara (browser operator tertutup saat undian).
+     */
+    public function lepasKunciPaksa(int $acaraId): void
+    {
+        $this->releaseLock($acaraId);
+        $this->siarkan(fn () => $this->siaran->batal($acaraId, 'Undian dihentikan operator'));
+    }
+
+    // ---------------------------------------------------------------------
+    // Siaran layar publik
+    // ---------------------------------------------------------------------
+
+    /**
+     * Layar operator dibuka untuk hadiah + ronde ini → layar publik
+     * menampilkan hadiah berikutnya (tidak menimpa putaran yang sedang mengundi).
+     *
+     * @param array<string, mixed>|null $tampilan override tampilan sekali pakai
+     */
+    public function siarkanSiap(int $acaraId, int $hadiahId, int $rondeId, ?int $presetId, ?array $tampilan): bool
+    {
+        $hadiah = $this->hadiah($hadiahId, $acaraId);
+        $ronde  = $this->ronde($rondeId, $acaraId);
+        if (! $hadiah || ! $ronde) {
+            return false;
+        }
+
+        $preset = $this->resolvePreset($presetId, $hadiah, model(AcaraModel::class)->find($acaraId));
+        $config = $tampilan !== null ? PresetModel::rapikanConfig($tampilan, $preset['config']) : $preset['config'];
+
+        return $this->siaran->siap($acaraId, $hadiah, $ronde, $config);
+    }
+
+    /**
+     * Progres "buka satu per satu" dari layar operator.
+     */
+    public function siarkanBuka(int $acaraId, int $dibuka): bool
+    {
+        return $this->siaran->buka($acaraId, $dibuka);
+    }
+
+    /**
+     * Teks kecil di bawah nama pemenang (sama dengan layar operator).
+     *
+     * @param array{display: string, nama: string, kupon: string|null} $winner
+     */
+    public static function subTampilan(array $winner, string $format): string
+    {
+        if ($format === 'nama') {
+            return (string) ($winner['kupon'] ?? '');
+        }
+
+        return $winner['display'] !== $winner['nama'] ? (string) $winner['nama'] : '';
+    }
+
+    /**
+     * Siaran hanya pelengkap: kegagalannya dicatat, tidak menggagalkan undian.
+     */
+    private function siarkan(callable $fn): void
+    {
+        try {
+            $fn();
+        } catch (Throwable $e) {
+            log_message('error', 'Siaran layar publik gagal: ' . $e->getMessage());
+        }
     }
 
     private function log(?int $adminId, string $aksi, array $detail): void

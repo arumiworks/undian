@@ -66,7 +66,7 @@
                         <span class="form-label">Gambar Template</span>
                         <input type="file" name="image" id="image" accept="image/jpeg,image/png" onchange="previewImage(this, 'imagePreview')" class="hidden">
                         <label for="image" class="upload-zone">
-                            <span id="imagePreviewContainer" class="mb-3 hidden"><img id="imagePreview" class="mx-auto max-h-40 rounded-md shadow" alt="Pratinjau gambar"></span>
+                            <span id="imagePreviewContainer" class="mb-3 hidden"><img id="imagePreview" class="mx-auto max-h-40 rounded-md shadow-sm" alt="Pratinjau gambar"></span>
                             <i class="fas fa-cloud-upload-alt mb-2 text-3xl text-slate-400"></i>
                             <span class="block text-sm text-slate-600">Klik untuk upload gambar template</span>
                             <span class="form-help block">JPG, PNG maks. 20 MB</span>
@@ -76,7 +76,7 @@
                         <span class="form-label">Background Layar</span>
                         <input type="file" name="background" id="background" accept="image/jpeg,image/png" onchange="previewImage(this, 'bgPreview')" class="hidden">
                         <label for="background" class="upload-zone">
-                            <span id="bgPreviewContainer" class="mb-3 hidden"><img id="bgPreview" class="mx-auto max-h-40 rounded-md shadow" alt="Pratinjau background"></span>
+                            <span id="bgPreviewContainer" class="mb-3 hidden"><img id="bgPreview" class="mx-auto max-h-40 rounded-md shadow-sm" alt="Pratinjau background"></span>
                             <i class="fas fa-panorama mb-2 text-3xl text-slate-400"></i>
                             <span class="block text-sm text-slate-600">Klik untuk upload background</span>
                             <span class="form-help block">Rekomendasi 1920×1080, maks. 50 MB</span>
@@ -90,7 +90,7 @@
             <div class="box p-5">
                 <h3 class="section-title mb-3">Pratinjau Template</h3>
                 <div class="overflow-hidden rounded-md border border-slate-200">
-                    <div class="flex h-28 items-center justify-center bg-gradient-to-br from-theme-1 to-theme-2"><i class="fas fa-clone text-3xl text-white/40"></i></div>
+                    <div class="flex h-28 items-center justify-center bg-linear-to-br from-theme-1 to-theme-2"><i class="fas fa-clone text-3xl text-white/40"></i></div>
                     <div class="p-3">
                         <h4 id="previewName" class="font-medium text-slate-800">Nama Template</h4>
                         <p id="previewDescription" class="mt-0.5 text-xs text-slate-500">Deskripsi template</p>

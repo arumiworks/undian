@@ -73,4 +73,13 @@ abstract class BaseController extends Controller
 
         return $this->response->download($filename, $isi, true)->noCache();
     }
+
+    /**
+     * Kirim PDF (string biner, mis. dari `service('rekapHasil')->pdf()`) sebagai
+     * unduhan lewat Response — pola sama dengan `unduhSpreadsheet()`.
+     */
+    protected function unduhPdf(string $isi, string $filename): DownloadResponse
+    {
+        return $this->response->download($filename, $isi, true)->noCache();
+    }
 }
