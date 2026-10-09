@@ -23,9 +23,14 @@
     };
 
     const FONT_LOKAL = ['Bebas Neue', 'Montserrat', 'Inter', 'Orbitron'];
+    /** Font judul hadiah (sama dengan PresetModel::FONT_JUDUL, berkas di assets/fonts/). */
+    const FONT_JUDUL = ['Bebas Neue', 'Anton', 'Oswald', 'Montserrat', 'Poppins', 'Inter', 'Orbitron', 'Playfair Display', 'Cinzel'];
     const FORMAT = ['nama', 'kupon', 'both'];
     const EFEK_TEKS = ['punch', 'shine', 'fade'];
-    const EFEK = ['both', 'confetti', 'fireworks', 'none'];
+    /** Animasi nama pemenang yang terus berjalan setelah efek tampil (animation.textLoop). */
+    const EFEK_ULANG = ['none', 'denyut', 'kilau', 'melayang', 'pendar'];
+    const EFEK = ['both', 'confetti', 'fireworks', 'koin', 'airmancur', 'mega', 'none'];
+    const MODE_UKURAN = ['auto', 'manual', 'rasio']; // rasio = lebar menentukan tinggi (boxAspect terkunci)
     const MODE_STOP = ['manual', 'otomatis', 'semua']; // animation.stopMode (R-18)
 
     /** Bawaan kotak & tata letak (sama dengan PresetModel::getDefaultConfig()). */
@@ -37,7 +42,7 @@
     /** Batas nilai (sama dengan OPSI_UI). */
     const BATAS = {
         boxW: [120, 2400], boxH: [40, 600], gapX: [0, 200], gapY: [0, 200],
-        gridCols: [0, 12], boxAspect: [1.6, 5], radius: [0, 60],
+        gridCols: [0, 12], boxAspect: [1, 6], radius: [0, 60], titleScale: [50, 200],
     };
 
     const POLA_GAMBAR = /^uploads\/kotak\/[A-Za-z0-9_-]+\.(jpe?g|png)$/i;
@@ -80,18 +85,30 @@
         const latar = get(config, 'box.bgType', K.bgType) === 'gambar' && gambarSah ? 'gambar' : 'polos';
         const fx = get(config, 'animation.particleEffect', 'both');
 
+        const mode = pilih(get(config, 'layout.sizeMode', L.sizeMode), MODE_UKURAN, 'auto');
+        const rasioKotak = angka(get(config, 'layout.boxAspect', L.boxAspect), BATAS.boxAspect, L.boxAspect);
+        const lebar = Math.round(angka(get(config, 'layout.boxW', L.boxW), BATAS.boxW, L.boxW));
+
         return {
             palet: PALET,
-            fontJudul: get(config, 'typography.titleFont', 'Bebas Neue'),
+            fontJudul: pilih(get(config, 'typography.titleFont', 'Bebas Neue'), FONT_JUDUL, 'Bebas Neue'),
+            judul: {
+                gaya: get(config, 'typography.titleStyle', 'gradien') === 'polos' ? 'polos' : 'gradien',
+                warna: hex(get(config, 'typography.titleColor', '#ffffff'), '#ffffff'),
+                skala: Math.round(angka(get(config, 'typography.titleScale', 100), BATAS.titleScale, 100)),
+            },
             fontNama: pilih(get(config, 'typography.slotFont', 'Montserrat'), FONT_LOKAL, 'Montserrat'),
             formatTampil: pilih(get(config, 'typography.displayFormat', 'nama'), FORMAT, 'nama'),
             placeholder: String(get(config, 'typography.placeholderText', '?') || '?'),
             tataLetak: {
-                mode: get(config, 'layout.sizeMode', L.sizeMode) === 'manual' ? 'manual' : 'auto',
+                mode,
                 kolom: kolom(config),
-                rasioKotak: angka(get(config, 'layout.boxAspect', L.boxAspect), BATAS.boxAspect, L.boxAspect),
-                lebar: Math.round(angka(get(config, 'layout.boxW', L.boxW), BATAS.boxW, L.boxW)),
-                tinggi: Math.round(angka(get(config, 'layout.boxH', L.boxH), BATAS.boxH, L.boxH)),
+                rasioKotak,
+                lebar,
+                // Mode rasio: tinggi selalu dari lebar ÷ rasio (terkunci), bukan boxH tersimpan
+                tinggi: mode === 'rasio'
+                    ? Math.round(angka(lebar / rasioKotak, BATAS.boxH, L.boxH))
+                    : Math.round(angka(get(config, 'layout.boxH', L.boxH), BATAS.boxH, L.boxH)),
                 jarakX: Math.round(angka(get(config, 'layout.gapX', L.gapX), BATAS.gapX, L.gapX)),
                 jarakY: Math.round(angka(get(config, 'layout.gapY', L.gapY), BATAS.gapY, L.gapY)),
             },
@@ -105,6 +122,7 @@
                 radius: Math.round(angka(get(config, 'box.radius', K.radius), BATAS.radius, K.radius)),
             },
             efekTeks: pilih(get(config, 'animation.textEffect', 'punch'), EFEK_TEKS, 'punch'),
+            efekUlang: pilih(get(config, 'animation.textLoop', 'none'), EFEK_ULANG, 'none'),
             efek: pilih(fx, EFEK, 'both'),
             jedaBuka: parseInt(get(config, 'animation.staggerDelay', 120), 10) || 120,
             countdown: get(config, 'animation.countdownEnabled', true) !== false,
@@ -123,5 +141,5 @@
         };
     }
 
-    global.UndianOpsi = { PALET, FONT_LOKAL, FORMAT, EFEK_TEKS, MODE_STOP, BAWAAN, BATAS, POLA_GAMBAR, baca, get };
+    global.UndianOpsi = { PALET, FONT_LOKAL, FONT_JUDUL, FORMAT, EFEK_TEKS, EFEK_ULANG, EFEK, MODE_STOP, MODE_UKURAN, BAWAAN, BATAS, POLA_GAMBAR, baca, get };
 })(window);

@@ -399,46 +399,29 @@ class Peserta extends BaseController
         return redirect()->to('/peserta')->with($imported > 0 ? 'success' : 'warning', $message);
     }
 
+    /**
+     * Export peserta acara aktif ke Excel (kontak & kupon sebagai teks, tanggal Excel asli).
+     * Judul kolom di baris 1 agar berkas bisa diimpor ulang (ImportPesertaService).
+     */
     public function export()
     {
-        $peserta = $this->pesertaModel->findAll();
+        $peserta = $this->pesertaModel->orderBy('id', 'ASC')->findAll();
+        $acara   = acara_aktif();
+        $excel   = service('eksporExcel');
 
-        $spreadsheet = new Spreadsheet();
-        $sheet       = $spreadsheet->getActiveSheet();
+        $ss = $excel->buku('Data Peserta — ' . ($acara['nama'] ?? 'Acara'), 'Export peserta undian');
+        $excel->lembar($ss, 'Peserta', 'DATA PESERTA — ' . mb_strtoupper((string) ($acara['nama'] ?? 'Acara')), count($peserta) . ' peserta · diekspor ' . date('d/m/Y H:i'), [
+            ['judul' => 'No', 'kunci' => 'no', 'jenis' => 'angka', 'lebar' => 7],
+            ['judul' => 'Nama', 'kunci' => 'nama', 'lebar' => 34],
+            ['judul' => 'Kontak', 'kunci' => 'kontak', 'lebar' => 24],
+            ['judul' => 'Kupon Undian', 'kunci' => 'kupon_undian', 'lebar' => 18],
+            ['judul' => 'Status', 'kunci' => 'status', 'lebar' => 11],
+            ['judul' => 'Tanggal Dibuat', 'kunci' => 'created_at', 'jenis' => 'waktu', 'lebar' => 17],
+        ], array_map(static fn (array $p, int $i): array => $p + ['no' => $i + 1, 'status' => $p['aktif'] ? 'Aktif' : 'Nonaktif'], $peserta, array_keys($peserta)), [
+            'tanpaJudul' => true, // baris 1 = judul kolom: hasil export bisa langsung diimpor ulang
+        ]);
 
-        // Set headers
-        $sheet->setCellValue('A1', 'No');
-        $sheet->setCellValue('B1', 'Nama');
-        $sheet->setCellValue('C1', 'Kontak');
-        $sheet->setCellValue('D1', 'Kupon Undian');
-        $sheet->setCellValue('E1', 'Status');
-        $sheet->setCellValue('F1', 'Tanggal Dibuat');
-
-        // Style headers
-        $sheet->getStyle('A1:F1')->getFont()->setBold(true);
-        $sheet->getStyle('A1:F1')->getFill()
-            ->setFillType(Fill::FILL_SOLID)
-            ->getStartColor()->setARGB('FFE0E0E0');
-
-        // Add data
-        $row = 2;
-
-        foreach ($peserta as $index => $p) {
-            $sheet->setCellValue('A' . $row, $index + 1);
-            $sheet->setCellValue('B' . $row, $p['nama']);
-            $sheet->setCellValue('C' . $row, $p['kontak'] ?? '');
-            $sheet->setCellValue('D' . $row, $p['kupon_undian'] ?? '');
-            $sheet->setCellValue('E' . $row, $p['aktif'] ? 'Aktif' : 'Nonaktif');
-            $sheet->setCellValue('F' . $row, $p['created_at']);
-            $row++;
-        }
-
-        // Auto size columns
-        foreach (range('A', 'F') as $column) {
-            $sheet->getColumnDimension($column)->setAutoSize(true);
-        }
-
-        return $this->unduhSpreadsheet($spreadsheet, 'data_peserta_' . date('YmdHis') . '.xlsx');
+        return $this->unduhSpreadsheet($ss, 'data_peserta_' . date('YmdHis') . '.xlsx');
     }
 
     public function exportTemplate()

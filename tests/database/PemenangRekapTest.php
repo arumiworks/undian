@@ -9,7 +9,7 @@ use CodeIgniter\Test\FeatureTestTrait;
 use Tests\Support\ButuhMysql;
 
 /**
- * Backlog: export PDF pemenang (dompdf) & data kartu hasil PNG per hadiah —
+ * Backlog: export PDF pemenang (mPDF) & data kartu hasil PNG per hadiah —
  * hanya pemenang aktif acara aktif, filter export berlaku, kontak disamarkan.
  * Butuh MySQL/MariaDB — lihat UndianServiceTest.
  *

@@ -274,10 +274,11 @@ class SiaranService
         return [
             'font'       => in_array($font, self::FONT, true) ? $font : 'Montserrat',
             'kolom'      => max(0, min(12, $kolom)),
-            'rasioKotak' => round(max(1.6, min(5.0, (float) $ambil('layout', 'boxAspect', 3.2) ?: 3.2)), 2),
+            'rasioKotak' => round(max(1.0, min(6.0, (float) $ambil('layout', 'boxAspect', 3.2) ?: 3.2)), 2),
             'gambar'     => $bool($ambil('scene', 'showPrizeImage', true)),
-            'efek'       => in_array($efek, ['both', 'confetti', 'fireworks', 'none'], true) ? $efek : 'both',
-            'redup'      => max(0, min(80, (int) round((float) $ambil('scene', 'bgDim', 30)))), // penggelap latar, % (R-20)
+            // Layar publik 2D hanya punya confetti & kembang api: efek 3D baru (koin, air mancur, mega) → keduanya
+            'efek'  => in_array($efek, ['both', 'confetti', 'fireworks', 'none'], true) ? $efek : 'both',
+            'redup' => max(0, min(80, (int) round((float) $ambil('scene', 'bgDim', 30)))), // penggelap latar, % (R-20)
         ];
     }
 

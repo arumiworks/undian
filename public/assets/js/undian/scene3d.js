@@ -15,7 +15,11 @@
  *   dengan kepala lampu terpotong tepi atas + berkas + debu (R-22), partikel
  *   bintang, ledakan partikel saat nama pemenang tampil, kembang api dengan roket
  *   & crossette, confetti 4 sisi 3 gelombang (SolidParticleSystem) (R-23);
- *   jumlah partikel menyesuaikan fps (faktorPartikel, statFps).
+ *   jumlah partikel menyesuaikan fps (faktorPartikel, statFps). Efek tambahan
+ *   (`animation.particleEffect`): hujan koin emas 3D (SPS + lampu kilap), air mancur
+ *   partikel GPU (GPUParticleSystem, cadangan ParticleSystem), cincin cahaya; `mega` = semua.
+ * - Nama pemenang dapat terus beranimasi setelah efek tampil (`animation.textLoop`:
+ *   denyut / kilau / melayang / pendar) — tickUlang().
  *   Warna dari satu palet bawaan (UndianOpsi.PALET) — tema warna dihapus (R-13).
  *
  * - Kotak kosong (tahap SIAP, R-17): bidang `tanya` kecil berisi "?" (teks
@@ -662,7 +666,7 @@
             n = Math.max(1, n | 0);
 
             const tl = this.opsi.tataLetak;
-            const g = tl.mode === 'manual'
+            const g = tl.mode !== 'auto' // manual & rasio: ukuran tetap (rasio: tinggi = lebar ÷ rasio, UndianOpsi)
                 ? UndianStage.manualGrid(n, area.width, area.height, { boxW: tl.lebar, boxH: tl.tinggi, gapX: tl.jarakX, gapY: tl.jarakY, cols: tl.kolom })
                 : UndianStage.bestGrid(n, area.width, area.height, tl.rasioKotak, { cols: tl.kolom, gapX: tl.jarakX, gapY: tl.jarakY });
             const gw = g.cols * g.boxW + (g.cols - 1) * g.gapX;
@@ -983,11 +987,60 @@
             card.tanya.setEnabled(false);
             card.label.setEnabled(true);
             card.label.material = mat;
+            card.menang = { tex, text, fase: Math.random() * Math.PI * 2, ulang: false, kilauBerikut: 0 };
             this.setLabelUV(card, -1);
             if (opts.onStop) opts.onStop();
 
             this.burst(card);
-            return this.efekTeks(card, mat, tex, text);
+            return this.efekTeks(card, mat, tex, text).then(() => this.mulaiUlang(card));
+        }
+
+        // --- Animasi nama pemenang berulang (animation.textLoop) ---------------
+
+        /** Setelah efek teks selesai: nama terus beranimasi sesuai opsi.efekUlang (none = diam). */
+        mulaiUlang(card) {
+            if (!card.menang || card.state !== 'revealed' || this.opsi.efekUlang === 'none') return;
+            card.menang.ulang = true;
+            card.menang.mulai = this.time;
+            card.menang.kilauBerikut = this.time + 0.4 + (card.index % 8) * 0.18; // kilau bergiliran antar kotak
+        }
+
+        /**
+         * Dipanggil tiap frame: denyut (skala), melayang (naik-turun), pendar (glow bernapas),
+         * kilau (sapuan cahaya tiap ±2,8 s, tekstur digambar ulang hanya selama sapuan).
+         * Hanya transformasi/glow label — kotak tetap diam (R-08).
+         */
+        tickUlang(dt) {
+            const jenis = this.opsi.efekUlang;
+            if (jenis === 'none') return;
+            const t = this.time;
+            for (const card of this.cards) {
+                const m = card.menang;
+                if (!m || !m.ulang || card.state !== 'revealed') continue;
+                const label = card.label;
+                const masuk = Math.min(1, (t - m.mulai) / 0.6); // mulai halus dari posisi diam
+                if (jenis === 'denyut') {
+                    label.scaling.setAll(1 + Math.sin(t * 3.2 + m.fase) * 0.065 * masuk);
+                } else if (jenis === 'melayang') {
+                    label.position.y = Math.sin(t * 2 + m.fase) * card.h * 0.07 * masuk;
+                    label.rotation.z = Math.sin(t * 1.3 + m.fase) * 0.025 * masuk;
+                } else if (jenis === 'pendar') {
+                    label.metadata.glow = (0.3 + 0.3 * Math.sin(t * 2.4 + m.fase)) * masuk;
+                } else if (jenis === 'kilau') {
+                    if (m.sapu === undefined && t >= m.kilauBerikut) m.sapu = 0;
+                    if (m.sapu !== undefined) {
+                        m.sapu += dt / 0.8;
+                        label.metadata.glow = Math.sin(Math.min(1, m.sapu) * Math.PI) * 0.45;
+                        if (m.sapu >= 1) {
+                            this.drawWinnerText(m.tex, m.text);
+                            m.sapu = undefined;
+                            m.kilauBerikut = t + 2.4 + Math.random() * 0.8;
+                        } else {
+                            this.drawWinnerText(m.tex, m.text, m.sapu);
+                        }
+                    }
+                }
+            }
         }
 
         /** Efek teks pemenang (K-23): punch (bawaan), shine, fade — masing-masing + glow sesaat. */
@@ -1029,7 +1082,10 @@
             card.label.setEnabled(!!opts.statis);
             card.label.material = this.placeholderMat;
             card.label.scaling.setAll(1);
+            card.label.position.y = 0;
+            card.label.rotation.z = 0;
             card.label.metadata.glow = 0;
+            card.menang = null;
             this.setLabelUV(card, -1);
         }
 
@@ -1258,7 +1314,7 @@
          * crossette, masing-masing didahului roket dari bawah.
          */
         fireworksShow(count = 21, durasi = 4800) {
-            if (this.opsi.efek === 'none' || this.opsi.efek === 'confetti') return;
+            if (!this.pakaiEfek('fireworks')) return;
             const n = Math.max(10, Math.min(24, Math.round(count * Math.sqrt(this.opsi.intensitas))));
             const zona = {
                 kiri: () => [this.W * (0.04 + Math.random() * 0.24), this.H * (0.1 + Math.random() * 0.42)],
@@ -1290,7 +1346,7 @@
          * panggung × intensitas × fps.
          */
         confetti(seconds = 7) {
-            if (this.opsi.efek === 'none' || this.opsi.efek === 'fireworks') return;
+            if (!this.pakaiEfek('confetti')) return;
             const n = Math.round(Math.min(2500, (700 + this.W * 0.56) * this.opsi.intensitas) * this.faktorPartikel());
             const hujan = Math.max(2, seconds - 3);
             this.semburConfetti([
@@ -1450,11 +1506,196 @@
             });
         }
 
+        /**
+         * Efek perayaan yang aktif untuk opsi.efek: both = confetti + kembang api,
+         * mega = semua efek (confetti, kembang api, koin, air mancur, cincin cahaya).
+         */
+        pakaiEfek(jenis) {
+            const e = this.opsi.efek;
+            if (e === 'none') return false;
+            if (e === 'mega' || e === jenis) return true;
+            return e === 'both' && (jenis === 'confetti' || jenis === 'fireworks');
+        }
+
         celebrate() {
             this.mulaiStatFps(8);
             this.rayakanSinar(8);
             this.confetti(7);
             this.fireworksShow(21, 4800);
+            this.hujanKoin(7);
+            this.airMancur(4.5);
+            if (this.pakaiEfek('koin') || this.pakaiEfek('airmancur')) this.cincinCahaya();
+        }
+
+        // --- Hujan koin emas 3D ------------------------------------------------
+
+        /**
+         * Koin emas 3D (SolidParticleSystem, material berpencahayaan + lampu kilap):
+         * semburan dari bawah tengah lalu hujan dari atas, berputar sehingga berkilat.
+         * Jumlah menurut ukuran panggung × intensitas × fps.
+         */
+        hujanKoin(seconds = 7) {
+            if (!this.pakaiEfek('koin')) return;
+            const total = Math.round(Math.min(900, (180 + this.W * 0.12) * this.opsi.intensitas) * this.faktorPartikel());
+            if (total < 8) return;
+            if (!this.lampuKoin) {
+                // Lampu hanya memengaruhi material berpencahayaan (koin); latar, kotak & teks unlit
+                this.lampuKoin = new B.DirectionalLight('lampuKoin', new B.Vector3(-0.4, -0.6, 1), this.scene);
+                this.lampuKoin.intensity = 1.6;
+                this.lampuKoin.specular = new B.Color3(1, 0.95, 0.75);
+            }
+            const sps = new B.SolidParticleSystem('koin', this.scene, { updatable: true, isPickable: false });
+            const bentuk = B.MeshBuilder.CreateCylinder('koinBentuk', { diameter: 0.34, height: 0.045, tessellation: 28 }, this.scene);
+            sps.addShape(bentuk, total);
+            bentuk.dispose();
+            const mesh = sps.buildMesh();
+            const mat = new B.StandardMaterial('koinMat', this.scene);
+            mat.diffuseColor = new B.Color3(1, 0.78, 0.25);
+            mat.specularColor = new B.Color3(1, 0.93, 0.6);
+            mat.specularPower = 28;
+            mat.emissiveColor = new B.Color3(0.32, 0.22, 0.03);
+            mat.backFaceCulling = false;
+            mesh.material = mat;
+            mesh.alwaysSelectAsActiveMesh = true;
+            this.tanpaGlow(mesh);
+            sps.computeBoundingBox = false;
+
+            const hw = this.W / PX / 2, hh = this.H / PX / 2;
+            const G = 5.2;
+            const rnd = (a, b) => a + Math.random() * (b - a);
+            const emas = [new B.Color4(1, 0.84, 0.3, 1), new B.Color4(1, 0.74, 0.18, 1), new B.Color4(1, 0.9, 0.5, 1), new B.Color4(0.95, 0.66, 0.12, 1)];
+            const batch = { sps, mesh, mat, mulai: this.tEfek, sampai: this.tEfek + seconds + 4, faktor: 1, dt: 0 };
+            sps.initParticles = () => {
+                sps.particles.forEach((p, i) => {
+                    const z = rnd(-4, -0.6);
+                    const k = (CAM_DIST + z) / CAM_DIST;
+                    const sembur = i < total * 0.35;
+                    let x, y, vx, vy, lahir;
+                    if (sembur) { // air mancur koin dari bawah tengah
+                        x = hw * rnd(-0.08, 0.08); y = -hh * 1.05;
+                        vx = rnd(-3.2, 3.2); vy = rnd(7, 10.5) * Math.sqrt(hh / 5.4);
+                        lahir = Math.random() * 0.9;
+                    } else { // hujan dari atas
+                        x = hw * rnd(-1.05, 1.05); y = hh * rnd(1.05, 1.3);
+                        vx = rnd(-0.4, 0.4); vy = -rnd(0.5, 2);
+                        lahir = 0.6 + Math.random() * (seconds - 2.5);
+                    }
+                    p.position.set(x * k, y * k, z);
+                    p.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+                    p.scaling.setAll(rnd(0.75, 1.25));
+                    p.color = emas[i % emas.length].clone();
+                    p.isVisible = false;
+                    p.kn = { lahir, hidup: false, mati: false, k, vx: vx * k, vy: vy * k, spin: new B.Vector3(rnd(4, 11) * (Math.random() < 0.5 ? -1 : 1), rnd(-2, 2), rnd(-3, 3)), bawah: -(hh * k) * 1.15 };
+                });
+            };
+            sps.updateParticle = p => {
+                const c = p.kn;
+                if (c.mati) return p;
+                if (!c.hidup) {
+                    if (this.tEfek - batch.mulai < c.lahir) return p;
+                    if (Math.random() > batch.faktor) { c.mati = true; return p; }
+                    c.hidup = true;
+                    p.isVisible = true;
+                }
+                const dt = batch.dt;
+                c.vy -= G * c.k * dt;
+                c.vx *= Math.exp(-0.25 * dt);
+                c.vy = Math.max(c.vy, -9 * c.k); // kecepatan jatuh terbatas (hambatan udara)
+                p.position.x += c.vx * dt;
+                p.position.y += c.vy * dt;
+                p.rotation.x += c.spin.x * dt;
+                p.rotation.y += c.spin.y * dt;
+                p.rotation.z += c.spin.z * dt;
+                if (p.position.y < c.bawah && c.vy < 0) { c.mati = true; p.isVisible = false; }
+                return p;
+            };
+            sps.initParticles();
+            sps.setParticles();
+            this.cfBatches.push(batch);
+        }
+
+        // --- Air mancur partikel GPU -------------------------------------------
+
+        /**
+         * Air mancur partikel dari sudut kiri-bawah, kanan-bawah & tengah bawah:
+         * GPUParticleSystem (WebGL2, puluhan ribu partikel) atau ParticleSystem biasa
+         * bila GPU tidak mendukung. Berhenti memancar setelah `detik`, lalu dibuang.
+         */
+        airMancur(detik = 4.5) {
+            if (!this.pakaiEfek('airmancur')) return;
+            const gpu = !!(B.GPUParticleSystem && B.GPUParticleSystem.IsSupported);
+            const faktor = this.faktorPartikel() * this.opsi.intensitas;
+            const skala = Math.min(this.W, this.H) / 1080;
+            const pal = this.opsi.palet;
+            const sumber = [
+                { x: this.W * 0.06, y: this.H * 1.02, arah: 0.42, warna: pal.emas },
+                { x: this.W * 0.94, y: this.H * 1.02, arah: -0.42, warna: pal.kembangApi[4] || pal.putih },
+                { x: this.W * 0.5, y: this.H * 1.02, arah: 0, warna: pal.putih },
+            ];
+            sumber.forEach((sb, i) => {
+                const kapasitas = Math.round((gpu ? 16000 : 2200) * faktor);
+                if (kapasitas < 50) return;
+                const ps = gpu
+                    ? new B.GPUParticleSystem('airMancur' + i, { capacity: kapasitas }, this.scene)
+                    : new B.ParticleSystem('airMancur' + i, kapasitas, this.scene);
+                ps.particleTexture = this.sparkleTex;
+                ps.emitter = this.toWorldAt(sb.x, sb.y, 1.5);
+                ps.updateSpeed = 1 / 60;
+                // Pancaran ke atas, dimiringkan ke tengah panggung (arah) dengan sebaran kecil
+                ps.createPointEmitter(new B.Vector3(sb.arah - 0.17, 1, -0.06), new B.Vector3(sb.arah + 0.17, 1, 0.06));
+                const warna = hexToColor4(sb.warna, 1);
+                ps.color1 = new B.Color4(1, 1, 1, 1);
+                ps.color2 = warna;
+                ps.colorDead = new B.Color4(warna.r, warna.g, warna.b, 0);
+                ps.minSize = 0.03 * skala; ps.maxSize = 0.11 * skala;
+                ps.minLifeTime = 1.4; ps.maxLifeTime = 2.6;
+                ps.minEmitPower = 8.5 * skala; ps.maxEmitPower = 12.5 * skala;
+                ps.gravity = new B.Vector3(0, -7.5 * skala, 0);
+                ps.emitRate = Math.round((gpu ? 5200 : 700) * faktor);
+                ps.blendMode = B.ParticleSystem.BLENDMODE_ADD;
+                ps.targetStopDuration = detik;
+                if (!gpu) this.buangSetelahSelesai(ps);
+                this.nanti(i * 250, () => ps.start());
+                // GPU: dibuang setelah partikel terakhir mati (CPU dibuang buangSetelahSelesai)
+                if (gpu) this.nanti(i * 250 + (detik + 3) * 1000, () => ps.dispose(false));
+            });
+        }
+
+        // --- Cincin cahaya -------------------------------------------------------
+
+        /** Gelombang cincin cahaya dari tengah panggung (3 cincin bergiliran) di belakang kotak. */
+        cincinCahaya() {
+            const gsap = global.gsap;
+            if (!gsap) return;
+            if (!this.cincinTex) {
+                const S = 256;
+                const t = new B.DynamicTexture('cincinTex', { width: S, height: S }, this.scene, false);
+                const c = t.getContext();
+                const g = c.createRadialGradient(S / 2, S / 2, S * 0.36, S / 2, S / 2, S / 2);
+                g.addColorStop(0, 'rgba(0,0,0,0)');
+                g.addColorStop(0.55, 'rgba(0,0,0,1)');
+                g.addColorStop(1, 'rgba(0,0,0,0)');
+                c.clearRect(0, 0, S, S);
+                c.fillStyle = g;
+                c.fillRect(0, 0, S, S);
+                t.hasAlpha = true;
+                t.update();
+                this.cincinTex = t;
+            }
+            const ukuran = Math.max(this.W, this.H) / PX;
+            for (let i = 0; i < 3; i++) {
+                const bidang = B.MeshBuilder.CreatePlane('cincin' + i, { size: 1 }, this.scene);
+                bidang.position = this.toWorldAt(this.W / 2, this.H * 0.55, 1.2);
+                bidang.isPickable = false;
+                const mat = this.materialTetap('cincinMat' + i, this.cincinTex, { tint: i === 1 ? this.opsi.palet.putih : this.opsi.palet.emas, additive: true });
+                mat.alpha = 0;
+                bidang.material = mat;
+                this.tanpaGlow(bidang);
+                const tl = gsap.timeline({ delay: i * 0.45, onComplete: () => { this.tweenEfek.delete(tl); bidang.dispose(); mat.dispose(); } });
+                tl.fromTo(bidang.scaling, { x: 0.2, y: 0.2 }, { x: ukuran * 1.3, y: ukuran * 1.3, duration: 1.8, ease: 'power2.out' }, 0)
+                  .fromTo(mat, { alpha: 0.95 * Math.min(1, this.opsi.intensitas) }, { alpha: 0, duration: 1.8, ease: 'power1.in' }, 0);
+                this.tweenEfek.add(tl);
+            }
         }
 
         /** Hentikan semua efek yang sedang/akan berjalan (timer, tween roket, confetti). */
@@ -1474,6 +1715,7 @@
         tick(dt) {
             this.time += dt;
             this.tickEfek(dt);
+            this.tickUlang(Math.min(dt, 0.1));
             // Mengacak: tiap kotak berganti nama tiap 60–90 ms (interval acak per kotak)
             for (const card of this.cards) {
                 if (card.state !== 'spinning') continue;

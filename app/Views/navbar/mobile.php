@@ -7,7 +7,7 @@
  * agar halaman lama yang memanggil view('navbar/mobile') tetap jalan.
  */
 ?>
-<footer class="mx-auto mt-10 max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+<footer class="mt-10 w-full px-4 pb-8 sm:px-6 lg:px-8">
     <div class="flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-6 text-sm text-slate-500 sm:flex-row">
         <p>&copy; <?= date('Y') ?> Sistem Undian · ArumiForge</p>
         <p class="flex items-center gap-4">

@@ -143,12 +143,13 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
                     <?php foreach ([
                         'gambar'     => ['Gambar Hadiah', upload_url($hadiah['gambar_url']), 'fa-camera', 'Ganti Gambar', 'Upload Gambar', 'Belum ada gambar', 'maks. 20 MB · disarankan persegi 1:1, minimal 800×800 px'],
                         'background' => ['Latar Layar Undian', upload_url($hadiah['bg_image_url']), 'fa-image', 'Ganti Latar', 'Upload Latar', 'Belum ada latar — memakai latar acara', 'maks. 50 MB · layar ' . $latarSaran['label'] . ': disarankan ' . $teksSaran],
+                        'judul'      => ['Gambar Judul di Layar', upload_url($hadiah['judul_gambar_url'] ?? null), 'fa-heading', 'Ganti Gambar Judul', 'Upload Gambar Judul', 'Belum ada — layar menampilkan teks nama hadiah', 'maks. 5 MB · PNG transparan mendatar, disarankan 2400×600 px (4:1), lebar min. 1200 px, rasio 1,5:1 – 10:1'],
                     ] as $tipe => [$label, $url, $icon, $ganti, $upload, $kosong, $batas]): ?>
                         <div>
                             <span class="form-label"><?= $label ?></span>
                             <?php if ($url): ?>
                                 <div class="image-container group relative overflow-hidden rounded-md border border-slate-200 bg-white">
-                                    <img src="<?= esc($url, 'attr') ?>?t=<?= time() ?>" alt="<?= esc($label) ?>" class="h-44 w-full object-contain">
+                                    <img src="<?= esc($url, 'attr') ?>?t=<?= time() ?>" alt="<?= esc($label) ?>" class="h-44 w-full object-contain<?= $tipe === 'judul' ? ' bg-slate-800 p-3' : '' ?>">
                                     <div class="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 transition-opacity group-hover:opacity-100">
                                         <button type="button" onclick="showUploadModal('<?= $tipe ?>')" class="btn btn-light btn-sm"><i class="fas <?= $icon ?>"></i><?= $ganti ?></button>
                                     </div>
@@ -161,6 +162,9 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
                                 </button>
                             <?php endif; ?>
                             <p class="form-help">Format: JPG, PNG (<?= esc($batas) ?>)</p>
+                            <?php if ($tipe === 'judul' && $url): ?>
+                                <button type="button" onclick="hapusJudul()" class="btn btn-outline-danger btn-sm mt-2"><i class="fas fa-trash"></i>Lepas gambar judul</button>
+                            <?php endif; ?>
                             <?php if ($tipe === 'background' && ($latarCek['status'] ?? null) === 'rasio'): ?>
                                 <div class="alert alert-warning mb-0 mt-2"><i class="fas fa-triangle-exclamation mt-0.5"></i><div><p class="font-medium">Latar tidak cocok dengan layar acara</p><p class="mt-1"><?= esc($latarCek['pesan']) ?></p></div></div>
                             <?php endif; ?>
@@ -257,6 +261,7 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
 
 <?= $this->section('scripts') ?>
 <script src="<?= base_url('assets/js/latar-layar.js') ?>"></script>
+<script src="<?= base_url('assets/js/judul-hadiah.js') ?>"></script>
 <script>
     // Saran ukuran latar untuk layar acara aktif (AcaraModel::ukuranLatarDisarankan)
     const LATAR_SARAN = <?= json_encode($latarSaran, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
@@ -406,7 +411,7 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
         }
 
         // Validate file size based on type
-        const maxSize = currentUploadType === 'background' ? 50 : 20; // in MB
+        const maxSize = { background: 50, judul: 5 }[currentUploadType] || 20; // in MB
         if (file.size > maxSize * 1024 * 1024) {
             showToast(`Ukuran file terlalu besar. Maksimal ${maxSize}MB.`, 'warning');
             return;
@@ -415,6 +420,21 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
         // Latar: rasio harus cocok dengan layar acara aktif (R-21), dicek sebelum unggah
         const pesan = document.getElementById('latarPesan');
         pesan.hidden = true;
+        if (currentUploadType === 'judul') {
+            const hasil = await JudulHadiah.periksa(file);
+            if (hasil.pesan) {
+                pesan.hidden = false;
+                pesan.textContent = hasil.pesan;
+                pesan.className = 'alert mb-0 mt-4 ' + (hasil.status === 'rasio' ? 'alert-danger' : 'alert-warning');
+            }
+            if (hasil.status === 'rasio') {
+                selectedFile = null;
+                document.getElementById('fileInput').value = '';
+                document.getElementById('previewContainer').classList.add('hidden');
+                document.getElementById('uploadButton').disabled = true;
+                return;
+            }
+        }
         if (currentUploadType === 'background') {
             let hasil;
             try {
@@ -469,6 +489,9 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
         if (type === 'background') {
             title.textContent = 'Upload Latar Layar';
             fileDesc.textContent = LATAR_TEKS;
+        } else if (type === 'judul') {
+            title.textContent = 'Upload Gambar Judul';
+            fileDesc.textContent = 'Menggantikan teks nama hadiah di layar. JPG/PNG maks. 5 MB; ' + JudulHadiah.SARAN + ' Lebar minimal 1200 px, rasio 1,5:1 – 10:1.';
         } else {
             title.textContent = 'Upload Gambar Hadiah';
             fileDesc.textContent = 'Format: JPG, PNG (Maks. 20MB)';
@@ -487,7 +510,7 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
         if (!selectedFile) return;
 
         const formData = new FormData();
-        formData.append(currentUploadType, selectedFile);
+        formData.append(currentUploadType === 'judul' ? 'judul_gambar' : currentUploadType, selectedFile);
         formData.append('<?= csrf_token() ?>', '<?= csrf_hash() ?>');
 
         const progressBar = document.getElementById('progressBar');
@@ -499,9 +522,10 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
         uploadButton.disabled = true;
 
         // Determine endpoint
-        const endpoint = currentUploadType === 'background'
-            ? '<?= base_url('hadiah/upload-bg/' . $hadiah['id']) ?>'
-            : '<?= base_url('hadiah/upload-gambar/' . $hadiah['id']) ?>';
+        const endpoint = {
+            background: '<?= base_url('hadiah/upload-bg/' . $hadiah['id']) ?>',
+            judul: '<?= base_url('hadiah/upload-judul/' . $hadiah['id']) ?>',
+        }[currentUploadType] || '<?= base_url('hadiah/upload-gambar/' . $hadiah['id']) ?>';
 
         // Send AJAX request
         const xhr = new XMLHttpRequest();
@@ -539,6 +563,18 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
 
         xhr.open('POST', endpoint, true);
         xhr.send(formData);
+    }
+
+    // Lepas gambar judul → layar kembali memakai teks nama hadiah
+    async function hapusJudul() {
+        if (!(await konfirmasi('Lepas gambar judul? Layar undian akan menampilkan teks nama hadiah.', { judul: 'Lepas gambar judul', tombol: 'Lepas', bahaya: true }))) return;
+        try {
+            const res = await fetch('<?= base_url('hadiah/hapus-judul/' . $hadiah['id']) ?>', { method: 'POST' }).then(r => r.json());
+            showToast(res.message || (res.success ? 'Gambar judul dilepas' : 'Gagal melepas gambar judul'), res.success ? 'success' : 'error');
+            if (res.success) setTimeout(() => location.reload(), 800);
+        } catch (e) {
+            showToast('Gagal melepas gambar judul', 'error');
+        }
     }
 
     // Form validation

@@ -12,9 +12,7 @@
         <h2 class="page-title">Dashboard</h2>
         <p class="page-subtitle">Ringkasan acara aktif — peserta, hadiah, ronde, dan pemenang</p>
     </div>
-    <div class="page-actions">
-        <a href="<?= base_url('undian') ?>" class="btn btn-primary"><i class="fas fa-play"></i>Mulai Undian</a>
-    </div>
+    <?php // Tombol "Mulai Undian" sudah ada di menu atas & Aksi Cepat — tidak diulang di sini ?>
 </div>
 
 <!-- Statistik -->
@@ -53,7 +51,7 @@
                 <div class="empty-state">
                     <i class="fas fa-gift"></i>
                     <p class="empty-state__title">Belum ada hadiah</p>
-                    <a href="<?= base_url('hadiah/tambah') ?>" class="btn btn-primary mt-4"><i class="fas fa-plus"></i>Tambah Hadiah</a>
+                    <p class="empty-state__text">Tambahkan lewat tombol <b>Tambah Hadiah</b> di Aksi Cepat.</p>
                 </div>
             <?php else: ?>
                 <ul class="divide-y divide-slate-200/60">

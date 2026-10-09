@@ -18,6 +18,8 @@ $asset = static function (string $path): string {
 };
 $libs ??= [];
 ?>
+    <link rel="icon" type="image/svg+xml" href="<?= $asset('assets/logo/logo.svg') ?>">
+    <link rel="icon" sizes="any" href="<?= $asset('favicon.ico') ?>">
     <meta name="csrf-name" content="<?= esc(csrf_token(), 'attr') ?>">
     <meta name="csrf-hash" content="<?= esc(csrf_hash(), 'attr') ?>">
     <meta name="csrf-header" content="<?= esc(csrf_header(), 'attr') ?>">

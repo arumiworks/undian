@@ -10,6 +10,35 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 
 ## [Belum dirilis]
 
+### Ditambahkan
+- **Judul hadiah di layar bisa diatur** di preset/Persiapan: jenis font (9 font lokal — baru: Anton, Oswald, Playfair Display,
+  Poppins, Cinzel), warna polos atau gradien emas, dan ukuran 50–200 %.
+- **Gambar judul per hadiah** (form hadiah) yang menggantikan teks nama hadiah sepenuhnya. Batas ideal: PNG transparan mendatar,
+  disarankan 2400×600 px (4:1), rasio 1,5:1–10:1 (di luar itu ditolak), lebar < 1200 px diterima dengan peringatan, maks. 5 MB.
+  Migrasi 000014 (`hadiah.judul_gambar_url`).
+- **Mode ukuran kotak "Rasio terkunci"**: pilih bentuk (1:1, 4:3, 16:9, 2:1, 3:1 … 6:1 atau kustom); lebar & tinggi saling mengikuti.
+- **Animasi nama pemenang yang terus berjalan** setelah efek tampil: berdenyut, kilau berulang, melayang, atau berpendar.
+- **Efek perayaan baru (Babylon.js/WebGL)**: hujan koin emas 3D, air mancur partikel GPU (puluhan ribu partikel; cadangan CPU),
+  gelombang cincin cahaya, dan mode **Mega** (semua efek sekaligus).
+- Export Excel pemenang berisi lembar Semua Pemenang, Ringkasan per hadiah, dan satu lembar per hadiah; filter otomatis,
+  judul kolom dibekukan, siap cetak A4.
+
+### Diubah
+- Gambar hadiah di layar undian tanpa latar kaca/bayangan, sedikit lebih kecil, dan gambar + nama hadiah turun sedikit setelah
+  kotak nama tampil.
+- Panel admin selebar layar (full width); logo situs & favicon diganti logo Apple (ikon Font Awesome).
+- Export PDF memakai **mPDF** (menggantikan dompdf); export Excel memakai satu pembuat lembar bersama untuk Pemenang, Peserta, Pra-Pemenang.
+
+### Dihapus
+- Export CSV pemenang (route `pemenang/export-csv` & tombolnya). Import peserta dari CSV tetap didukung.
+
+### Diperbaiki
+- Menu Export di halaman Pemenang memakai `href="#"` + `location.href` yang bisa membatalkan unduhan — kini tautan biasa.
+- Kontak & kupon di Excel tidak lagi berubah menjadi angka (0 di depan hilang / notasi ilmiah); waktu menang jadi tanggal Excel
+  asli tanpa pergeseran zona waktu; judul Excel tidak lagi bertuliskan "RUCIKA" tetap.
+- Export pra-pemenang dengan filter ronde "Belum ditentukan" kosong.
+- Panel kiri halaman login menabrak formulir di lebar 1280–1500 px; tombol "Tambah Hadiah"/"Mulai Undian" ganda di dashboard.
+
 ## [1.0.0] — 2026-10-09
 
 Rilis bernomor pertama setelah perombakan multi-acara dan Batch R (layar undian baru, latar, gladi, layar publik); bagian

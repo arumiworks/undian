@@ -337,6 +337,22 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
 
 ---
 
+## Permintaan pengguna 2026-10-09 — layar, judul hadiah, efek, admin & export
+
+- [x] Gambar hadiah di layar (setelah kotak nama tampil) sedikit lebih kecil; gambar + nama hadiah turun sedikit (area kotak ikut turun)
+- [x] Gambar hadiah polos — tanpa latar kaca/bayangan
+- [x] Judul hadiah: warna, ukuran, jenis font (preset/Persiapan); atau gambar judul per hadiah dengan batas ukuran ideal (migrasi 000014)
+- [x] Mode ukuran kotak "Rasio terkunci" (bentuk + lebar & tinggi saling mengikuti)
+- [x] Animasi nama pemenang berulang (denyut/kilau/melayang/pendar)
+- [x] Efek pemenang baru di Babylon.js: koin emas 3D, air mancur partikel GPU, cincin cahaya, mode Mega — Babylon sudah mesin WebGL 3D
+  proyek, jadi three.js tidak ditambahkan (dua mesin WebGL = beban GPU ganda di laptop operator)
+- [x] Dashboard: tombol ganda dihapus; panel admin selebar layar
+- [x] Login: panel kiri tidak lagi menabrak formulir
+- [x] Logo situs & favicon → logo Apple (ikon Font Awesome; merek dagang Apple Inc. — lihat catatan PR)
+- [x] Export: CSV dihapus; PDF → mPDF (GPL — lihat `THIRD_PARTY_NOTICES.md`); Excel diperbaiki (`EksporExcelService`, PhpSpreadsheet 5.10 tetap
+  dipakai — pustaka spreadsheet PHP terlengkap); menu export, tipe kontak/kupon, zona waktu, filter pra-pemenang `__belum__`
+- [ ] Uji di Laragon: `update.bat` (migrasi 000014 + `composer install`), layar undian di videotron, buka Excel/PDF hasil export
+
 ## Keputusan
 
 | Topik | Fakta | Pilihan |
@@ -350,6 +366,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-09 | (PR ini) | Permintaan pengguna: header & judul hadiah (font/warna/ukuran/gambar), mode kotak rasio, animasi nama berulang, efek koin/air mancur/cincin/mega, admin full width, login, logo, export (mPDF, Excel, tanpa CSV) |
 | 2026-10-09 | [#24](https://github.com/arumiforge/undian/pull/24), [#25](https://github.com/arumiforge/undian/pull/25) | Rilis 1.0.0 di `CHANGELOG.md` (#24, tag `v1.0.0`); perapian dokumen setelah UAT (#25): Tahap 1/2/8 di `TAHAPAN_PERBAIKAN.md` §6, catatan fps R-23 & LAN layar publik, "belum diuji" Dokumen 4 |
 | 2026-10-09 | [#23](https://github.com/arumiforge/undian/pull/23) | UAT ulang A–J di Laragon setelah migrasi 000013 (`update.bat`): semua OK |
 | 2026-10-09 | [#22](https://github.com/arumiforge/undian/pull/22) | Pembersihan skema setelah UAT: hapus `peserta.external_code` (K-21), FK `pemenang.dibatalkan_by` & `pra_pemenang.ronde_id` — migrasi 000013 |

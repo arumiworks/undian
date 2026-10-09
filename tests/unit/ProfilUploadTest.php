@@ -38,4 +38,14 @@ final class ProfilUploadTest extends CIUnitTestCase
         // Berkas lama hasil profil hadiah_bg masih bisa ada di DB/disk
         $this->assertContains('hadiah_bg', ResetService::UPLOAD_DIRS);
     }
+
+    public function testUkuranGambarJudul(): void
+    {
+        $this->assertSame('ok', UploadService::periksaJudul(2400, 600)['status']);
+        $this->assertSame('kecil', UploadService::periksaJudul(800, 200)['status'], 'lebar < 1200 px: diterima dengan peringatan');
+        $this->assertSame('rasio', UploadService::periksaJudul(800, 800)['status'], 'gambar persegi ditolak');
+        $this->assertSame('rasio', UploadService::periksaJudul(4000, 300)['status'], 'lebih dari 10:1 ditolak');
+        $this->assertStringContainsString('2400×600', (string) UploadService::periksaJudul(800, 800)['pesan']);
+        $this->assertArrayHasKey('judul_gambar', (new UploadService())->aturanJudul('judul_gambar'));
+    }
 }

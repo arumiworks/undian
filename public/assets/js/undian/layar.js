@@ -115,9 +115,16 @@
     // ------------------------------------------------------------------
     // Tata letak panggung
     // ------------------------------------------------------------------
+    /** Ketebalan judul per font: font display satu ketebalan (Bebas, Anton) tetap 400. */
+    const TEBAL_JUDUL = { 'Bebas Neue': 400, Anton: 400, Oswald: 700 };
+
     function applyStage() {
         stageEl.style.setProperty('--gold', opsi.palet.emas);
         stageEl.style.setProperty('--title-font', `"${opsi.fontJudul}"`);
+        stageEl.style.setProperty('--title-weight', TEBAL_JUDUL[opsi.fontJudul] || 800);
+        stageEl.style.setProperty('--title-color', opsi.judul.warna);
+        stageEl.style.setProperty('--title-scale', opsi.judul.skala / 100);
+        stageEl.classList.toggle('judul-warna', opsi.judul.gaya === 'polos');
         stageEl.style.background = opsi.palet.bg[2];
         const img = document.querySelector('.prize-image');
         if (img) img.style.display = opsi.tampilGambar ? '' : 'none';
@@ -130,7 +137,10 @@
         stageEl.classList.toggle('is-portrait', portrait);
 
         const headerH = Math.round(spec.baseHeight * (portrait ? 0.16 : ratio >= 2.5 ? 0.24 : 0.19));
+        // Header (gambar + judul) sedikit turun dari tepi atas; kotak nama ikut bergeser sejauh itu
+        const turun = Math.round(Math.min(spec.baseWidth, spec.baseHeight) * 0.022);
         stageEl.style.setProperty('--header-h', headerH + 'px');
+        stageEl.style.setProperty('--header-turun', turun + 'px');
         stageEl.style.setProperty('--title-size', Math.round(headerH * (portrait ? 0.32 : 0.5)) + 'px');
         // Judul tahap intro (R-16): besar, tetap satu baris di layar sempit
         stageEl.style.setProperty('--title-size-intro', Math.round(Math.min(spec.baseHeight * 0.16, spec.baseWidth * 0.08)) + 'px');
@@ -138,7 +148,7 @@
         const box = stage.contentBox();
         const gapTop = Math.round(spec.baseHeight * 0.025);
         const footer = Math.round(spec.baseHeight * 0.04);
-        return { x: box.x, y: box.y + headerH + gapTop, width: box.width, height: box.height - headerH - gapTop - footer };
+        return { x: box.x, y: box.y + turun + headerH + gapTop, width: box.width, height: box.height - turun - headerH - gapTop - footer };
     }
 
     /** Boleh mengundi: gladi selalu boleh (tidak memakai kuota), selain itu butuh sisa kuota. */

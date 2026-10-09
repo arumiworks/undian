@@ -104,7 +104,7 @@ Pakai salinan database server lama (jangan database produksi asli).
 
 | # | Langkah | Hasil yang diharapkan | OK? | Catatan |
 |---|---|---|---|---|
-| I1 | Export pemenang Excel & CSV | Terbuka di Excel; kolom Kupon Undian (tanpa kode eksternal) | | |
+| I1 | Export pemenang Excel (CSV sudah dihapus) | Terbuka di Excel; kontak/kupon dengan 0 di depan utuh; lembar Semua Pemenang, Ringkasan & per hadiah; jam sesuai waktu menang | | |
 | I2 | Export PDF | Per hadiah, kop acara, nomor halaman; **kontak disamarkan** | | |
 | I3 | Export → "PDF + kontak lengkap" | Kontak lengkap + label "hanya untuk arsip panitia" | | |
 | I4 | Rekaman Hasil → PNG 16:9 & 1:1 per hadiah | Gambar rapi, tanpa kontak | | |

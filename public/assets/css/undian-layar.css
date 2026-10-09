@@ -4,31 +4,36 @@
 .stage { background: #000; }
 .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
 
-/* Header hadiah */
+/* Header hadiah — gambar polos (tanpa kotak kaca/latar/bayangan), sedikit lebih kecil
+   dan turun dari tepi atas setelah kotak nama tampil (tahap siap → rayakan). */
 .stage-header {
-    position: absolute; left: var(--safe); right: var(--safe); top: var(--safe);
+    position: absolute; left: var(--safe); right: var(--safe); top: calc(var(--safe) + var(--header-turun, calc(var(--su) * 2.2)));
     height: var(--header-h, 18%);
     display: flex; align-items: center; gap: calc(var(--su) * 3);
     pointer-events: none; z-index: 2;
 }
-.prize-image { height: 100%; aspect-ratio: 1; flex: none; border-radius: calc(var(--su) * 2); overflow: hidden;
-    background: rgba(255,255,255,.08); box-shadow: 0 0 calc(var(--su) * 3) rgba(0,0,0,.4); }
+.prize-image { height: 80%; aspect-ratio: 1; flex: none; background: none; box-shadow: none; border: 0; }
 .prize-image img { width: 100%; height: 100%; object-fit: contain; }
 .prize-text { flex: 1; min-width: 0; text-align: center; }
 .stage-header:has(.prize-image) .prize-text { text-align: left; }
 .prize-title {
     margin: 0;
-    font-family: var(--title-font, "Bebas Neue"), "Bebas Neue", sans-serif; font-weight: 400;
-    font-size: var(--title-size, calc(var(--su) * 9)); line-height: 1; letter-spacing: .03em;
+    font-family: var(--title-font, "Bebas Neue"), "Bebas Neue", sans-serif; font-weight: var(--title-weight, 400);
+    font-size: calc(var(--title-size, calc(var(--su) * 9)) * var(--title-scale, 1)); line-height: 1; letter-spacing: .03em;
     background: linear-gradient(180deg, #fff 10%, var(--gold, #f5c451) 95%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 calc(var(--su) * .5) calc(var(--su) * 1.5) rgba(0,0,0,.55));
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* Warna judul dari preset (typography.titleColor) — teks polos tanpa gradien emas */
+.stage.judul-warna .prize-title { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--title-color, #fff); }
+/* Judul berupa gambar (hadiah.judul_gambar_url): menggantikan teks sepenuhnya */
+.prize-title-img { display: block; height: calc(var(--title-size, calc(var(--su) * 9)) * 1.35 * var(--title-scale, 1)); max-width: 100%; width: auto; object-fit: contain; object-position: left center; }
+.stage-header:not(:has(.prize-image)) .prize-title-img, .stage.is-portrait .prize-title-img { margin: 0 auto; object-position: center; }
 
 /* Layar portrait: header bertumpuk di tengah */
 .stage.is-portrait .stage-header { flex-direction: column; justify-content: center; gap: calc(var(--su) * 1.5); }
-.stage.is-portrait .prize-image { height: 45%; }
+.stage.is-portrait .prize-image { height: 38%; }
 .stage.is-portrait .prize-text { text-align: center !important; }
 
 /* Tahap 1 INTRO (R-16): gambar & nama hadiah besar di tengah panggung. Ke tahap 2 (SIAP)
@@ -36,13 +41,14 @@
    jadi kedua posisi cukup ditulis sebagai CSS biasa. Judul inline-block agar kotaknya
    memeluk teks (skala FLIP = rasio tinggi). */
 .stage-header { transform-origin: 50% 50%; }
-.prize-image, .prize-title { transform-origin: 0 0; }
+.prize-image, .prize-title, .prize-title-img { transform-origin: 0 0; }
 .prize-title { display: inline-block; max-width: 100%; vertical-align: top; }
 .stage[data-tahap="intro"] .stage-header { top: var(--safe); bottom: var(--safe); height: auto;
     flex-direction: column; justify-content: center; gap: calc(var(--su) * 4); }
 .stage[data-tahap="intro"] .prize-image { height: 56%; }
 .stage[data-tahap="intro"] .prize-text { flex: none; width: 100%; text-align: center !important; }
-.stage[data-tahap="intro"] .prize-title { font-size: var(--title-size-intro, calc(var(--su) * 15)); }
+.stage[data-tahap="intro"] .prize-title { font-size: calc(var(--title-size-intro, calc(var(--su) * 15)) * var(--title-scale, 1)); }
+.stage[data-tahap="intro"] .prize-title-img { height: calc(var(--title-size-intro, calc(var(--su) * 15)) * 1.35 * var(--title-scale, 1)); margin: 0 auto; object-position: center; }
 
 /* Gladi (R-19, K-25): penanda kecil di sudut panggung — tetap tampil walau panel disembunyikan */
 .gladi-badge { position: absolute; top: calc(var(--su) * 2); right: calc(var(--su) * 2); z-index: 6; pointer-events: none;
@@ -108,3 +114,4 @@
 
 body.is-preview { cursor: default; }
 body.hide-cursor { cursor: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

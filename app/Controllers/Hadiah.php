@@ -72,6 +72,7 @@ class Hadiah extends BaseController
         $rules += $upload->aturanOpsional($this->request, 'gambar', 'hadiah');
         // Latar per hadiah (R-20/R-21): divalidasi terhadap layar acara aktif
         $rules += $upload->aturanLatarOpsional($this->request, 'background', acara_aktif());
+        $rules += $upload->aturanJudulOpsional($this->request, 'judul_gambar');
 
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $validation->getErrors());
@@ -82,12 +83,16 @@ class Hadiah extends BaseController
         $peringatan = UploadService::adaBerkas($background) ? $upload->peringatanLatar($background, acara_aktif()) : null;
         $gambarUrl  = UploadService::adaBerkas($gambar) ? $upload->simpan($gambar, 'hadiah') : null;
         $bgUrl      = UploadService::adaBerkas($background) ? $this->simpanLatar($background) : null;
+        $judul      = $this->request->getFile('judul_gambar');
+        $peringatan = UploadService::adaBerkas($judul) ? ($upload->peringatanJudul($judul) ?? $peringatan) : $peringatan;
+        $judulUrl   = UploadService::adaBerkas($judul) ? $upload->simpan($judul, 'judul') : null;
 
         $data = [
             'nama'                     => $this->request->getPost('nama'),
             'deskripsi'                => $this->request->getPost('deskripsi'),
             'gambar_url'               => $gambarUrl,
             'bg_image_url'             => $bgUrl,
+            'judul_gambar_url'         => $judulUrl,
             'jumlah_default'           => $this->request->getPost('jumlah_default'),
             'bolehMenangLebihDariSatu' => $this->request->getPost('bolehMenangLebihDariSatu') ? 1 : 0,
             'bolehMenangLagiSamaPrize' => $this->request->getPost('bolehMenangLagiSamaPrize') ? 1 : 0,
@@ -230,6 +235,7 @@ class Hadiah extends BaseController
         $upload = service('upload');
         $upload->hapus($hadiah['gambar_url']);
         $upload->hapus($hadiah['bg_image_url']);
+        $upload->hapus($hadiah['judul_gambar_url'] ?? null);
 
         $this->hadiahModel->delete($id);
 
@@ -319,6 +325,68 @@ class Hadiah extends BaseController
     }
 
     /**
+     * Unggah gambar judul hadiah (AJAX, form edit) — menggantikan teks judul di layar undian.
+     *
+     * @param mixed $id
+     */
+    public function uploadJudul($id)
+    {
+        $hadiah = $this->hadiahModel->find($id);
+
+        if (! $hadiah) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Hadiah tidak ditemukan']);
+        }
+
+        $upload = service('upload');
+
+        if (! $this->validate($upload->aturanJudul('judul_gambar'))) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => implode(', ', $this->validator->getErrors()),
+            ]);
+        }
+
+        $file       = $this->request->getFile('judul_gambar');
+        $peringatan = $upload->peringatanJudul($file);
+        $url        = $upload->simpan($file, 'judul');
+        $upload->hapus($hadiah['judul_gambar_url'] ?? null);
+
+        $this->hadiahModel->update($id, ['judul_gambar_url' => $url]);
+
+        $this->auditModel->insert([
+            'admin_id' => session()->get('admin_id'),
+            'aksi'     => 'UPLOAD_JUDUL_HADIAH',
+            'detail'   => json_encode(['hadiah_id' => (int) $id, 'nama' => $hadiah['nama'], 'url' => $url]),
+        ]);
+
+        return $this->response->setJSON([
+            'success'    => true,
+            'message'    => 'Gambar judul berhasil diupload',
+            'url'        => upload_url($url),
+            'peringatan' => $peringatan,
+        ]);
+    }
+
+    /**
+     * Lepas gambar judul — layar kembali menampilkan teks nama hadiah.
+     *
+     * @param mixed $id
+     */
+    public function hapusJudul($id)
+    {
+        $hadiah = $this->hadiahModel->find($id);
+
+        if (! $hadiah) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Hadiah tidak ditemukan']);
+        }
+
+        service('upload')->hapus($hadiah['judul_gambar_url'] ?? null);
+        $this->hadiahModel->update($id, ['judul_gambar_url' => null]);
+
+        return $this->response->setJSON(['success' => true, 'message' => 'Gambar judul dilepas — layar memakai teks nama hadiah']);
+    }
+
+    /**
      * Bulk delete hadiah (AJAX)
      */
     public function bulkDelete()
@@ -375,6 +443,7 @@ class Hadiah extends BaseController
         foreach ($hapus as $h) {
             $upload->hapus($h['gambar_url']);
             $upload->hapus($h['bg_image_url']);
+            $upload->hapus($h['judul_gambar_url'] ?? null);
         }
 
         $this->auditModel->insert([
