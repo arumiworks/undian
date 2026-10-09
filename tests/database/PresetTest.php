@@ -150,7 +150,8 @@ final class PresetTest extends CIUnitTestCase
         $this->assertArrayNotHasKey('theme', $gala['config']['scene'], 'tema warna dihapus (R-13)');
         $this->assertFalse($gala['config']['scene']['rays']);
         $this->assertArrayNotHasKey('jahat', $gala['config']);
-        $this->assertSame('modern', $gala['config']['styling']['theme'], 'kunci lain dari config bawaan');
+        $this->assertSame(90, $gala['config']['styling']['boxOpacity'], 'kunci lain dari config bawaan');
+        $this->assertArrayNotHasKey('theme', $gala['config']['styling'], 'sisa tema lama dibuang (R-24)');
         $this->assertSame(1, (int) $gala['is_default']);
         $this->assertSame($this->admin, (int) $gala['author_id']);
 

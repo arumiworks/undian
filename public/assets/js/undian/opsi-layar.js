@@ -14,6 +14,7 @@
     const PALET = {
         bg: ['#0f1424', '#1b2134', '#06080f'],       // latar gradien (cadangan bila tanpa gambar latar)
         sinar: ['#fff3d6', '#ffe6b0', '#fffaf0'],    // sinar panggung putih-hangat
+        sinarAksen: ['#f5c451', '#93c5fd'],          // lampu aksen (tiap lampu ke-3), R-22
         emas: '#f5c451',
         putih: '#ffffff',
         bintang: ['#fff3d6', '#f5c451'],
@@ -25,6 +26,7 @@
     const FORMAT = ['nama', 'kupon', 'both'];
     const EFEK_TEKS = ['punch', 'shine', 'fade'];
     const EFEK = ['both', 'confetti', 'fireworks', 'none'];
+    const MODE_STOP = ['manual', 'otomatis', 'semua']; // animation.stopMode (R-18)
 
     /** Bawaan kotak & tata letak (sama dengan PresetModel::getDefaultConfig()). */
     const BAWAAN = {
@@ -108,13 +110,18 @@
             countdown: get(config, 'animation.countdownEnabled', true) !== false,
             suara: get(config, 'sound.enabled', true) !== false,
             volume: Math.min(100, Math.max(0, parseInt(get(config, 'sound.volume', 70), 10) || 0)) / 100,
+            // Alur layar (R-16, R-18, K-24)
+            intro: get(config, 'animation.intro', true) !== false,
+            stopMode: pilih(get(config, 'animation.stopMode', 'manual'), MODE_STOP, 'manual'),
+            jedaOtomatis: angka(get(config, 'animation.autoStopDelay', 1.5), [0.5, 10], 1.5), // detik
+            tickUlang: get(config, 'sound.tickUlang', true) !== false,
             sinar: get(config, 'scene.rays', true) !== false,
             bintang: get(config, 'scene.stars', true) !== false,
             intensitas: angka(get(config, 'scene.intensity', 1), [0.3, 1.5], 1),
-            redupLatar: Math.round(angka(get(config, 'scene.bgDim', 30), [0, 80], 30)), // % penggelap gambar latar (R-20; dirender gelombang R-D)
+            redupLatar: Math.round(angka(get(config, 'scene.bgDim', 30), [0, 80], 30)), // % penggelap gambar latar (R-20; scene3d gambarLatar())
             tampilGambar: get(config, 'scene.showPrizeImage', true) !== false,
         };
     }
 
-    global.UndianOpsi = { PALET, FONT_LOKAL, FORMAT, EFEK_TEKS, BAWAAN, BATAS, POLA_GAMBAR, baca, get };
+    global.UndianOpsi = { PALET, FONT_LOKAL, FORMAT, EFEK_TEKS, MODE_STOP, BAWAAN, BATAS, POLA_GAMBAR, baca, get };
 })(window);

@@ -20,9 +20,10 @@
         return (p && p.config) || {};
     }
 
-    function layarUrl(preview) {
+    function layarUrl(preview, gladi) {
         const q = new URLSearchParams();
         if (preview) q.set('preview', '1');
+        if (gladi) q.set('gladi', '1'); // R-19: pemenang tampil tetapi tidak disimpan
         if (state.preset) q.set('preset', state.preset);
         q.set('tampilan', JSON.stringify(override()));
         return `${P.api}/layar/${state.hadiah}/${state.ronde}?${q}`;
@@ -41,6 +42,7 @@
         const ready = state.hadiah && state.ronde;
         $('btnStart').disabled = !ready;
         $('btnStartWindow').disabled = !ready;
+        $('btnGladi').disabled = !ready;
         $('previewEmpty').classList.toggle('hidden', !!ready);
         if (!ready) return;
 
@@ -92,6 +94,7 @@
     });
 
     $('btnStart').onclick = () => { location.href = layarUrl(false); };
+    $('btnGladi').onclick = () => { location.href = layarUrl(false, true); };
     $('btnStartWindow').onclick = () => {
         const w = window.open(layarUrl(false), 'undian_layar', 'popup=yes,width=1280,height=720');
         if (!w) showToast('Pop-up diblokir browser. Izinkan pop-up untuk situs ini.', 'warning');

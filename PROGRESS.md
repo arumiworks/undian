@@ -29,7 +29,7 @@ Status terakhir diperiksa langsung di kode: **2026-10-08** (setelah PR #15).
 | 6 — Pengamanan | ✅ selesai (PR #9) *(uji di Laragon ikut Tahap 1)* |
 | 7 — Optimasi kode & performa | ✅ selesai (PR #11) |
 | 8 — Testing, QA & dokumentasi | 🟡 otomatis selesai (PR #12), **sisa UAT di Laragon** — butuh pengguna |
-| R — Perubahan layar undian & data (Dokumen 5) | 🟡 dikerjakan — R-A ✅, R-B ✅, R-20 (data/admin) & R-21 ✅ (PR #17/#18); R-C & R-D visual berjalan |
+| R — Perubahan layar undian & data (Dokumen 5) | ✅ selesai (PR #17–#19) *(uji nyata di videotron & fps ikut UAT)* |
 
 ---
 
@@ -228,7 +228,7 @@ Kriteria selesai: semua test hijau, UAT disetujui pengguna.
 
 ---
 
-## Batch R — Perubahan layar undian & data (Dokumen 5) 🟡
+## Batch R — Perubahan layar undian & data (Dokumen 5) ✅
 
 Rencana lengkap, kondisi kode sekarang, dan kriteria terima per butir:
 [`docs/perombakan/05-RENCANA-PERUBAHAN-LAYAR.md`](docs/perombakan/05-RENCANA-PERUBAHAN-LAYAR.md).
@@ -256,22 +256,30 @@ Keputusan K-19…K-27 (Dokumen 5 §8): dipakai **usulan bawaan** (dokumen: dipak
 - [x] R-15 Hitung mundur 3-2-1 dengan lapisan gelap 72 % + `backdrop-filter: blur` (PR #18)
 
 **PR R-C — Alur layar baru**
-- [ ] R-16 Tahapan intro (hadiah besar di tengah) → siap (foto & judul kiri atas, kotak kosong) → 3-2-1 → acak
-- [ ] R-17 Animasi tanda tanya 3D di kotak kosong
-- [ ] R-18 Stop otomatis satu per satu (tombol `O`, jeda bisa diatur, preset `stopMode`)
-- [ ] R-19 Gladi/preview undian di layar sebenarnya — pemenang tampil, tidak tersimpan, tanpa lock
+- [x] R-16 Tahapan intro (hadiah besar di tengah) → siap (foto & judul kiri atas, kotak kosong) → 3-2-1 → acak (PR #19): `POST start`
+      di awal hitung mundur (gagal → kembali ke siap + toast), `R` undi lagi ke tahap siap, opsi `animation.intro`, tombol utama
+      panel mengikuti tahap; pratinjau iframe memutar tahap 1→6 (K-27)
+- [x] R-17 Animasi tanda tanya 3D di kotak kosong — "?" berputar/berdenyut di bidang kecil di depan kotak yang tetap diam, tanpa pass glow (PR #19)
+- [x] R-18 Stop otomatis satu per satu (tombol `O`, jeda `animation.autoStopDelay`, preset `animation.stopMode` manual/otomatis/semua);
+      server tetap menentukan semua pemenang sekali; tick ulang setelah reveal bisa dimatikan (`sound.tickUlang`, K-24) (PR #19)
+- [x] R-19 Gladi/preview undian di layar sebenarnya — `POST undian/gladi` → `UndianService::gladi()` memakai `pilihPemenang()` yang sama
+      dengan `draw()` tanpa menyimpan/lock/siaran (audit `UNDIAN_GLADI`); layar `?gladi=1` dengan badge GLADI & panel jingga (K-25);
+      tombol Gladi di Persiapan. Test: `tests/database/GladiUndianTest.php` (PR #19)
 
 **PR R-D — Visual panggung**
-- [ ] R-20 Gambar latar layar per acara (+ latar per hadiah yang sudah bisa diunggah tetapi belum dipakai) — *sebagian (PR #17):*
-      data/admin/layar publik selesai (migrasi 000012 `acara.bg_layar_url`, profil upload `latar`, unggah/hapus di form Acara,
-      K-19 hadiah → acara → gradien, `UNDIAN.latar` di layar operator, `latar` + `tampilan.redup` di layar publik, opsi `scene.bgDim`).
-      Sisa: render tekstur latar di `scene3d.js` + kontrol `scene.bgDim` (R-D visual)
+- [x] R-20 Gambar latar layar per acara (+ latar per hadiah) — data/admin/layar publik (PR #17) + render di scene (PR #19): tekstur
+      cover + penggelap `scene.bgDim` (`gambarLatar()`), dimuat sebelum boot (`UndianScene3D.muatLatar`), gagal → gradien; pratinjau ikut
 - [x] R-21 Ukuran gambar yang disarankan + validasi rasio terhadap layar acara (PR #17): `AcaraModel::ukuranLatarDisarankan()`,
       aturan `rasio_layar` (> 3 % ditolak dengan saran ukuran, di bawah minimal → peringatan), cek di browser (`latar-layar.js`),
       peringatan saat rasio acara diubah, saran ukuran gambar hadiah. Test: `LatarLayarTest`, `UkuranLatarTest`
-- [ ] R-22 Sinar panggung realistis: kepala lampu di tepi atas, sebagian terpotong
-- [ ] R-23 Kembang api & confetti lebih banyak dari kiri, kanan, atas, bawah
-- [ ] R-24 Bersihkan opsi lama (`external`, `scene.theme`) & perluas `PresetConfigTest`
+- [x] R-22 Sinar panggung realistis (PR #19): kepala lampu moving-head di tepi atas (±40 % terpotong) + lens flare, berkas Gaussian
+      additive di belakang kotak + debu, sapuan tak serempak, perayaan lebih cepat & berganti warna; 16:9 → 6 lampu, 3:1 → 10
+- [x] R-23 Kembang api & confetti 4 sisi (PR #19): confetti SPS (atas, meriam sudut bawah, sisi kiri/kanan, bawah tengah; 3 gelombang;
+      ≤ 2.500 keping; persegi/pita/lingkaran), 18–24 kembang api dengan roket/crossette/sparkle, semburan kecil kiri-kanan saat buka
+      satu-satu, jumlah partikel adaptif dari fps (`undianScene.statFps`). *Target ≥ 50 fps di Iris Xe belum terbukti — ukur saat UAT.*
+- [x] R-24 Bersihkan opsi lama (PR #18/#19): `scene.theme`/`styling.theme`/`autoGrid` dibuang `tanpaKunciLama()`, format `external` →
+      `nama` (`NILAI_LAMA`, migrasi 000011), profil upload `hadiah_bg` dihapus, reset `--uploads` mencakup `latar/` & `kotak/`;
+      `PresetConfigTest` diperluas
 
 ---
 
@@ -321,6 +329,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): dipakai **usulan bawaan** (dokumen: dipak
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-09 | [#19](https://github.com/arumiforge/undian/pull/19) | Batch R-C: alur intro → siap → 3-2-1 → acak, "?" 3D, stop otomatis 1-1, gladi tanpa simpan (R-16…R-19). Batch R-D visual: latar gambar di scene, sinar panggung dengan kepala lampu, perayaan 4 sisi + kembang api roket, sisa R-24; perbaikan `sparkleTex` terbuang `disposeOnStop` |
 | 2026-10-09 | [#18](https://github.com/arumiforge/undian/pull/18) | Batch R R-B: tampilan dasar layar undian R-04…R-15 (kotak polos & diam, nama berganti di tempat, efek teks, ukuran/jarak kotak, latar kotak gambar, tema dihapus, suara berhenti seketika, hitung mundur gelap+blur). Batch R PR R-A: hapus permanen pemenang batal (K-20), kode eksternal dihapus dari UI/import/export/format tampil (K-21, migrasi 000011, import mengenali kolom dari judul), uji layar tanpa keterangan & tombol F (K-22); perbaikan XSS tersimpan (nama peserta di modal verifikasi & judul dialog) |
 | 2026-10-09 | [#17](https://github.com/arumiforge/undian/pull/17) | Batch R-D (server/admin): latar layar per acara/hadiah + ukuran disarankan & validasi rasio (R-20 sebagian, R-21) — migrasi 000012 |
 | 2026-10-08 | [#16](https://github.com/arumiforge/undian/pull/16) | Backlog: export PDF pemenang (dompdf 3) & kartu hasil PNG per hadiah; migrasi Tailwind CSS 4.3 (`npm audit` dev bersih, tampilan identik); layar publik read-only `/tayang/{token}` (migrasi 000010); perbaikan migrasi D-05 di MySQL 8.4; dokumen untuk PR #15 |

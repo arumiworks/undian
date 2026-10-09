@@ -27,6 +27,10 @@ class PresetModel extends Model
         'typography.slotFont'        => ['Montserrat', 'Inter', 'Orbitron', 'Bebas Neue'],
         'typography.displayFormat'   => ['nama', 'kupon', 'both'],
         'animation.particleEffect'   => ['both', 'confetti', 'fireworks', 'none'],
+        'animation.intro'            => 'bool',                         // tahap intro hadiah besar (R-16)
+        'animation.stopMode'         => ['manual', 'otomatis', 'semua'], // perilaku tombol Stop (R-18)
+        'animation.autoStopDelay'    => 'float:0.5:10',                 // jeda stop otomatis, detik (R-18)
+        'sound.tickUlang'            => 'bool',                         // tick lagi setelah tiap reveal 1-1 (K-24)
         'animation.countdownEnabled' => 'bool',
         'animation.textEffect'       => ['punch', 'shine', 'fade'],
         'layout.sizeMode'            => ['auto', 'manual'],
@@ -105,7 +109,6 @@ class PresetModel extends Model
                 'bgDim'          => 30,           // penggelap gambar latar layar, % (R-20)
             ],
             'styling' => [
-                'theme'         => 'modern',
                 'boxBgColor'    => '#ffffff',
                 'boxOpacity'    => 90,
                 'borderColor'   => '#3b82f6',
@@ -118,6 +121,9 @@ class PresetModel extends Model
                 'glowIntensity' => 50,
             ],
             'animation' => [
+                'intro'             => true,     // tahap 1: gambar & nama hadiah besar di tengah (R-16)
+                'stopMode'          => 'manual', // manual (S per kotak) | otomatis (1-1 berjeda) | semua (R-18)
+                'autoStopDelay'     => 1.5,      // detik antar pemenang pada stop otomatis (R-18)
                 'spinType'          => 'smooth',
                 'spinSpeed'         => 100,
                 'spinEasing'        => 'power2.inOut',
@@ -158,6 +164,7 @@ class PresetModel extends Model
             ],
             'sound' => [
                 'enabled'     => true,
+                'tickUlang'   => true,   // mode 1-1: tick berbunyi lagi untuk kotak yang masih mengacak (K-24)
                 'startSound'  => 'bell',
                 'spinSound'   => 'tick',
                 'revealSound' => 'win',
@@ -227,7 +234,8 @@ class PresetModel extends Model
 
     /**
      * Rapikan kunci format lama (tanpa migrasi DB — config preset tersimpan tetap terbaca):
-     *  - `scene.theme` (tema warna, dihapus R-13) dibuang;
+     *  - `scene.theme` (tema warna, dihapus R-13) & `styling.theme` (sisa tema lama,
+     *    tidak pernah dibaca layar) dibuang;
      *  - `layout.autoGrid` digabung ke `layout.gridCols` (0 = otomatis).
      *
      * @param array<string, mixed> $config
@@ -236,8 +244,10 @@ class PresetModel extends Model
      */
     public static function tanpaKunciLama(array $config): array
     {
-        if (is_array($config['scene'] ?? null)) {
-            unset($config['scene']['theme']);
+        foreach (['scene', 'styling'] as $grup) {
+            if (is_array($config[$grup] ?? null)) {
+                unset($config[$grup]['theme']);
+            }
         }
         if (is_array($config['layout'] ?? null) && array_key_exists('autoGrid', $config['layout'])) {
             if (! in_array($config['layout']['autoGrid'], [false, 0, '0', 'false'], true)) {
