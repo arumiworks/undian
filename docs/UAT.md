@@ -13,6 +13,8 @@ Setiap ✘ → laporkan nomor langkahnya. Bila semua ✔, centang butir Tahap 1 
 > **Hasil UAT 2026-10-09: LULUS** — pengguna melaporkan semua pemeriksaan bagian A–J OK, dan semua keputusan
 > K-19…K-27 di bagian K disetujui. Tahap 1 & 8 di `PROGRESS.md` ditutup. Tabel di bawah tetap dipakai untuk UAT
 > berikutnya (mis. sebelum acara besar atau setelah pembaruan).
+>
+> **UAT ulang 2026-10-09 setelah `update.bat` (PR #22, migrasi 000013): LULUS** — bagian A–J semua OK.
 
 ---
 
