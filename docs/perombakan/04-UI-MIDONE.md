@@ -133,7 +133,8 @@ Dijalankan 2026-10-08 di container Linux (PHP 8.3, **MariaDB 10.11**, bukan MySQ
 Belum diuji: Laragon/Nginx di Windows, MySQL 8.4, browser selain Chromium, alur simpan/hapus
 tiap form (hanya tampilan yang diuji), dan layar undian 3D (tidak diubah). Perbandingan
 piksel-per-piksel dengan tampilan lama (CDN) tidak dilakukan — selisih kecil di isi
-halaman mungkin ada.
+halaman mungkin ada. *(Terjawab: Laragon/Nginx di Windows, MySQL 8.4, alur simpan/hapus dan layar
+undian 3D lulus UAT di Laragon 2026-10-09 — [`docs/UAT.md`](../UAT.md).)*
 
 ---
 
@@ -187,7 +188,7 @@ Lingkungan sama dengan §6 (PHP 8.3, MariaDB 10.11, Chromium/Playwright).
 - Uji hapus: ronde (modal konfirmasi; ronde *dibuka* ditolak server sesuai aturan, setelah ditutup
   terhapus), peserta (hapus massal SweetAlert2), hadiah (`confirm()`).
 - Belum diuji: Laragon/Windows & MySQL 8.4, import Excel, export PDF/Excel, layar undian 3D
-  (tidak diubah).
+  (tidak diubah). *(Terjawab: semuanya lulus UAT di Laragon 2026-10-09 — [`docs/UAT.md`](../UAT.md) A–J.)*
 
 ---
 

@@ -433,11 +433,11 @@ Tidak ada — semua keputusan mengikuti jawaban pengguna atau usulan default.
 > kode, 2026-10-08). Daftar di bawah hanya ringkasan; bila berbeda, `PROGRESS.md` yang berlaku.
 
 - [x] Tahap 0 — Persiapan & Baseline *(dump skema, `.gitignore`, `vendor/`/sesi/log keluar dari git; poin 4 & 6 digabung ke tahap berikutnya)*
-- [ ] Tahap 1 — Environment Laragon + Nginx *(implementasi selesai, menunggu uji di Laragon)*
-- [x] Tahap 2 — Update CodeIgniter & Dependency Composer *(CI 4.7.4 via Composer, dependency dirapikan; menunggu `composer install` & uji di Laragon)*
+- [x] Tahap 1 — Environment Laragon + Nginx *(lulus UAT di Laragon 2026-10-09 (`docs/UAT.md`))*
+- [x] Tahap 2 — Update CodeIgniter & Dependency Composer *(CI 4.7.4 via Composer, dependency dirapikan; lulus UAT di Laragon 2026-10-09 (`docs/UAT.md`))*
 - [x] Tahap 3 — Skema Database & Migrasi *(3 migrasi idempoten + tabel `acara`, `undian:install`, `DemoSeeder` — lihat `docs/perombakan/02-DESAIN-PEROMBAKAN.md` §2)*
 - [x] Tahap 4 — Perbaikan Bug Kritis Alur Undian *(B-01–B-11, lock per acara, undi ulang — Dokumen 2 §3 & §7)*
 - [x] Tahap 5 — Perbaikan Bug Modul CRUD & Routing *(B-12–B-29 selesai; status rinci di `PROGRESS.md`)*
 - [x] Tahap 6 — Pengamanan *(selesai PR #9; status rinci di `PROGRESS.md`)*
 - [x] Tahap 7 — Optimasi Kode & Performa *(selesai PR #11; status rinci di `PROGRESS.md`)*
-- [ ] Tahap 8 — Testing, QA & Dokumentasi *(bagian otomatis selesai PR #12: feature test, CI GitHub Actions, `CHANGELOG.md`; sisa UAT)*
+- [x] Tahap 8 — Testing, QA & Dokumentasi *(bagian otomatis selesai PR #12: feature test, CI GitHub Actions, `CHANGELOG.md`; lulus UAT di Laragon 2026-10-09 (`docs/UAT.md`))*
