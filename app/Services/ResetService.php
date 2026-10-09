@@ -38,9 +38,11 @@ class ResetService
     ];
 
     /**
-     * Folder upload yang dikosongkan bila diminta (scope semua).
+     * Folder upload yang dikosongkan bila diminta (scope semua): semua folder profil
+     * UploadService (termasuk `latar` & `kotak`) + `hadiah_bg` (berkas lama, profilnya
+     * sudah diganti `latar`) + `sounds`.
      */
-    public const UPLOAD_DIRS = ['hadiah', 'hadiah_bg', 'avatars', 'template_hadiah', 'template_hadiah_bg', 'sounds'];
+    public const UPLOAD_DIRS = ['hadiah', 'hadiah_bg', 'latar', 'kotak', 'avatars', 'template_hadiah', 'template_hadiah_bg', 'sounds'];
 
     private BaseConnection $db;
 

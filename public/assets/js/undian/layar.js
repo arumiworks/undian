@@ -172,6 +172,7 @@
                     new Promise(r => setTimeout(r, 2500)),
                 ]);
             }
+            await UndianScene3D.muatLatar(CFG.latar); // gambar latar siap sebelum scene dibangun (R-20)
             build();
         } catch (e) {
             console.error(e);

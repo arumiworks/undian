@@ -56,14 +56,13 @@ class UploadService
     public const PROFIL = [
         // Latar layar undian per acara & per hadiah (R-20/R-21): ukuran videotron bisa
         // sangat lebar (3:1, 4K) → tidak diperkecil di bawah lebar target acara (simpan()).
+        // Menggantikan profil lama `hadiah_bg` (diperkecil ke 1920 px; berkas lama di
+        // uploads/hadiah_bg/ tetap terbaca lewat path di DB).
         'latar' => [
             'folder' => 'latar', 'label' => 'Latar', 'max_kb' => 51200, 'max_px' => 16384, 'lebar' => 3840, 'kualitas' => 90,
         ],
         'hadiah' => [
             'folder' => 'hadiah', 'label' => 'Gambar', 'max_kb' => 20480, 'max_px' => 6000, 'lebar' => 800, 'kualitas' => 90,
-        ],
-        'hadiah_bg' => [
-            'folder' => 'hadiah_bg', 'label' => 'Background', 'max_kb' => 51200, 'max_px' => 8000, 'lebar' => 1920, 'kualitas' => 85,
         ],
         'template' => [
             'folder' => 'template_hadiah', 'label' => 'Gambar', 'max_kb' => 20480, 'max_px' => 6000, 'lebar' => 800, 'kualitas' => 90,

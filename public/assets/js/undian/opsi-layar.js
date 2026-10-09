@@ -14,6 +14,7 @@
     const PALET = {
         bg: ['#0f1424', '#1b2134', '#06080f'],       // latar gradien (cadangan bila tanpa gambar latar)
         sinar: ['#fff3d6', '#ffe6b0', '#fffaf0'],    // sinar panggung putih-hangat
+        sinarAksen: ['#f5c451', '#93c5fd'],          // lampu aksen (tiap lampu ke-3), R-22
         emas: '#f5c451',
         putih: '#ffffff',
         bintang: ['#fff3d6', '#f5c451'],
@@ -111,7 +112,7 @@
             sinar: get(config, 'scene.rays', true) !== false,
             bintang: get(config, 'scene.stars', true) !== false,
             intensitas: angka(get(config, 'scene.intensity', 1), [0.3, 1.5], 1),
-            redupLatar: Math.round(angka(get(config, 'scene.bgDim', 30), [0, 80], 30)), // % penggelap gambar latar (R-20; dirender gelombang R-D)
+            redupLatar: Math.round(angka(get(config, 'scene.bgDim', 30), [0, 80], 30)), // % penggelap gambar latar (R-20; scene3d gambarLatar())
             tampilGambar: get(config, 'scene.showPrizeImage', true) !== false,
         };
     }
