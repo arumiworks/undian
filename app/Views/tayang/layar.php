@@ -4,7 +4,7 @@
  * Di luar layout admin, tanpa sesi/CSRF, tanpa request eksternal.
  *
  * Tampilan 2D (DOM + GSAP + kanvas 2D untuk confetti) yang berdiri sendiri:
- * tidak memakai scene3d.js/tema.js layar operator, hanya stage.js (panggung
+ * tidak memakai scene3d.js/opsi-layar.js layar operator, hanya stage.js (panggung
  * rasio acara, aturan domain #5). Ringan untuk laptop/PC layar kedua.
  *
  * Semua URL ditulis dari akar situs (tanpa host baseURL) agar halaman tetap

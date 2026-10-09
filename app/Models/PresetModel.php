@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\UploadService;
 use CodeIgniter\Model;
 
 class PresetModel extends Model
@@ -10,10 +11,14 @@ class PresetModel extends Model
      * Nilai yang boleh diubah dari UI (halaman Preset & Persiapan Undian):
      * path config => jenis/daftar nilai. Kunci lain di config dibiarkan apa adanya.
      *
+     * Jenis aturan: daftar nilai, `bool`, `int:min:maks`, `float:min:maks`,
+     * `hex` (warna `#rrggbb`), `upload:<folder>` (path relatif `uploads/<folder>/…`
+     * yang berkasnya ada; string kosong = tanpa berkas).
+     * Ukuran `layout.*` dalam unit panggung (sisi pendek layar = 1080).
+     *
      * @var array<string, list<string>|string>
      */
     public const OPSI_UI = [
-        'scene.theme'                => ['galaxy', 'gold', 'festive', 'ocean', 'corporate', 'neon'],
         'scene.rays'                 => 'bool',
         'scene.stars'                => 'bool',
         'scene.showPrizeImage'       => 'bool',
@@ -22,9 +27,20 @@ class PresetModel extends Model
         'typography.displayFormat'   => ['nama', 'kupon', 'both', 'external'],
         'animation.particleEffect'   => ['both', 'confetti', 'fireworks', 'none'],
         'animation.countdownEnabled' => 'bool',
-        'layout.autoGrid'            => 'bool',
-        'layout.gridCols'            => 'int:1:12',
+        'animation.textEffect'       => ['punch', 'shine', 'fade'],
+        'layout.sizeMode'            => ['auto', 'manual'],
+        'layout.gridCols'            => 'int:0:12',
         'layout.boxAspect'           => 'float:1.6:5',
+        'layout.boxW'                => 'int:120:2400',
+        'layout.boxH'                => 'int:40:600',
+        'layout.gapX'                => 'int:0:200',
+        'layout.gapY'                => 'int:0:200',
+        'box.bgType'                 => ['polos', 'gambar'],
+        'box.bgColor'                => 'hex',
+        'box.textColor'              => 'hex',
+        'box.winnerColor'            => 'hex',
+        'box.bgImage'                => 'upload:kotak',
+        'box.radius'                 => 'int:0:60',
         'sound.enabled'              => 'bool',
         'sound.volume'               => 'int:0:100',
     ];
@@ -51,18 +67,26 @@ class PresetModel extends Model
     {
         return [
             'layout' => [
-                'gridCols'      => 3,
+                'gridCols'      => 0,         // 0 = otomatis (ikut rasio layar acara)
                 'maxWidth'      => 1400,
-                'gridGap'       => 3,
-                'boxWidth'      => 420,
-                'boxHeight'     => 140,
                 'alignment'     => 'center',
                 'autoFillDummy' => true,
-                'autoGrid'      => true,      // kolom dihitung otomatis dari rasio layar acara
-                'boxAspect'     => 3.2,       // rasio lebar:tinggi kotak pemenang
+                'sizeMode'      => 'auto',    // auto = kotak terbesar yang muat | manual = boxW × boxH
+                'boxAspect'     => 3.2,       // rasio lebar:tinggi kotak (mode auto)
+                'boxW'          => 600,       // unit panggung (mode manual)
+                'boxH'          => 140,
+                'gapX'          => 24,        // jarak antar kotak, unit panggung (kedua mode)
+                'gapY'          => 24,
+            ],
+            'box' => [
+                'bgType'      => 'polos',     // polos | gambar
+                'bgColor'     => '#ffffff',
+                'bgImage'     => '',          // uploads/kotak/… (UploadService profil `kotak`)
+                'textColor'   => '#111827',   // teks saat mengacak
+                'winnerColor' => '#b45309',   // teks pemenang
+                'radius'      => 12,          // sudut kotak, unit panggung (0 = persegi)
             ],
             'scene' => [
-                'theme'          => 'galaxy',     // galaxy|gold|festive|ocean|corporate|neon (lihat assets/js/undian/tema.js)
                 'rays'           => true,
                 'stars'          => true,
                 'intensity'      => 1,
@@ -92,6 +116,7 @@ class PresetModel extends Model
                 'particleEffect'    => 'both', // confetti|fireworks|both|none
                 'particleIntensity' => 'medium',
                 'countdownEnabled'  => true,
+                'textEffect'        => 'punch', // punch|shine|fade — efek teks pemenang (K-23)
             ],
             'typography' => [
                 'titleFont'           => 'Bebas Neue',
@@ -150,6 +175,9 @@ class PresetModel extends Model
      */
     public static function rapikanConfig(array $input, array $dasar): array
     {
+        $input = self::tanpaKunciLama($input);
+        $dasar = self::tanpaKunciLama($dasar);
+
         foreach (self::OPSI_UI as $path => $aturan) {
             [$grup, $kunci] = explode('.', $path);
             if (! is_array($input[$grup] ?? null) || ! array_key_exists($kunci, $input[$grup])) {
@@ -167,6 +195,30 @@ class PresetModel extends Model
     }
 
     /**
+     * Rapikan kunci format lama (tanpa migrasi DB — config preset tersimpan tetap terbaca):
+     *  - `scene.theme` (tema warna, dihapus R-13) dibuang;
+     *  - `layout.autoGrid` digabung ke `layout.gridCols` (0 = otomatis).
+     *
+     * @param array<string, mixed> $config
+     *
+     * @return array<string, mixed>
+     */
+    public static function tanpaKunciLama(array $config): array
+    {
+        if (is_array($config['scene'] ?? null)) {
+            unset($config['scene']['theme']);
+        }
+        if (is_array($config['layout'] ?? null) && array_key_exists('autoGrid', $config['layout'])) {
+            if (! in_array($config['layout']['autoGrid'], [false, 0, '0', 'false'], true)) {
+                $config['layout']['gridCols'] = 0;
+            }
+            unset($config['layout']['autoGrid']);
+        }
+
+        return $config;
+    }
+
+    /**
      * @param list<string>|string $aturan
      */
     private static function nilaiSah(mixed $nilai, array|string $aturan): bool|float|int|string|null
@@ -176,6 +228,12 @@ class PresetModel extends Model
         }
         if ($aturan === 'bool') {
             return is_bool($nilai) ? $nilai : (in_array($nilai, [0, 1, '0', '1'], true) ? (bool) $nilai : null);
+        }
+        if ($aturan === 'hex') {
+            return is_string($nilai) && preg_match('/^#[0-9a-f]{6}$/i', $nilai) ? strtolower($nilai) : null;
+        }
+        if (str_starts_with($aturan, 'upload:')) {
+            return self::pathUnggahanSah($nilai, substr($aturan, 7));
         }
         if (! is_numeric($nilai)) {
             return null;
@@ -188,6 +246,27 @@ class PresetModel extends Model
     }
 
     /**
+     * Path relatif berkas unggahan di `public/uploads/<folder>/` yang benar-benar ada
+     * (URL absolut lama dijadikan relatif dulu). '' = tanpa berkas; lainnya null.
+     */
+    private static function pathUnggahanSah(mixed $nilai, string $folder): ?string
+    {
+        if (! is_string($nilai)) {
+            return null;
+        }
+        if (trim($nilai) === '') {
+            return '';
+        }
+
+        $path = UploadService::relatifkan($nilai);
+        if ($path === null || ! preg_match('#^uploads/' . preg_quote($folder, '#') . '/[A-Za-z0-9_-]+\.(jpe?g|png)$#', $path)) {
+            return null;
+        }
+
+        return is_file(FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $path)) ? $path : null;
+    }
+
+    /**
      * Config preset (array) — config rusak/kosong diganti bawaan.
      *
      * @return array<string, mixed>
@@ -196,7 +275,7 @@ class PresetModel extends Model
     {
         $config = $preset ? json_decode((string) $preset['config'], true) : null;
 
-        return is_array($config) && $config !== [] ? $config : $this->getDefaultConfig();
+        return is_array($config) && $config !== [] ? self::tanpaKunciLama($config) : $this->getDefaultConfig();
     }
 
     /**
@@ -269,7 +348,8 @@ class PresetModel extends Model
         }
 
         // Decode JSON configs
-        $preset['config']             = json_decode($preset['config'], true) ?? $this->getDefaultConfig();
+        $config                       = json_decode((string) $preset['config'], true);
+        $preset['config']             = is_array($config) ? self::tanpaKunciLama($config) : $this->getDefaultConfig();
         $preset['animation_config']   = json_decode($preset['animation_config'] ?? '', true) ?? [];
         $preset['sound_config']       = json_decode($preset['sound_config'] ?? '', true) ?? [];
         $preset['ui_config']          = json_decode($preset['ui_config'] ?? '', true) ?? [];

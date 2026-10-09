@@ -94,13 +94,20 @@ class Preset extends BaseController
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $nama = trim((string) $this->request->getPost('name'));
+        $nama       = trim((string) $this->request->getPost('name'));
+        $configLama = $this->presetModel->configDari($preset);
+        $configBaru = $this->configDariPost($configLama);
         $this->presetModel->saveWithConfigs([
             'id'      => (int) $id,
             'name'    => $nama,
-            'config'  => $this->configDariPost($this->presetModel->configDari($preset)),
+            'config'  => $configBaru,
             'version' => (int) $preset['version'] + 1,
         ]);
+
+        // Gambar kotak diganti/dihapus → berkas lama dibuang bila tidak dipakai preset lain
+        if (self::gambarKotak($configLama) !== self::gambarKotak($configBaru)) {
+            $this->hapusGambarKotakTakTerpakai(self::gambarKotak($configLama));
+        }
 
         $jadiDefault = (bool) $this->request->getPost('is_default');
         if ($jadiDefault !== (bool) $preset['is_default']) {
@@ -123,6 +130,7 @@ class Preset extends BaseController
         // FK: hadiah.preset_id & acara.preset_id → NULL (kembali otomatis),
         // riwayat preset_usage ikut terhapus (CASCADE).
         $this->presetModel->delete($id);
+        $this->hapusGambarKotakTakTerpakai(self::gambarKotak($this->presetModel->configDari($preset)));
         $this->audit('HAPUS_PRESET', ['preset_id' => (int) $id, 'name' => $preset['name']]);
 
         return $this->response->setJSON(['success' => true, 'message' => 'Preset dihapus']);
@@ -192,6 +200,25 @@ class Preset extends BaseController
         ]);
     }
 
+    /**
+     * Unggah gambar latar kotak nama (R-12) dari kontrol tampilan (form Preset &
+     * Persiapan). Mengembalikan path relatif untuk `box.bgImage` + URL pratinjau;
+     * path baru tersimpan saat preset disimpan (disaring lagi oleh rapikanConfig()).
+     */
+    public function uploadKotak()
+    {
+        $upload = service('upload');
+
+        if (! $this->validate($upload->aturan('gambar', 'kotak'))) {
+            return $this->response->setJSON(['success' => false, 'message' => implode(' ', $this->validator->getErrors())]);
+        }
+
+        $path = $upload->simpan($this->request->getFile('gambar'), 'kotak');
+        $this->audit('UNGGAH_GAMBAR_KOTAK', ['path' => $path]);
+
+        return $this->response->setJSON(['success' => true, 'path' => $path, 'url' => upload_url($path)]);
+    }
+
     private function form(?array $preset)
     {
         $acara = acara_aktif();
@@ -227,6 +254,33 @@ class Preset extends BaseController
         $input = json_decode((string) $this->request->getPost('config'), true);
 
         return PresetModel::rapikanConfig(is_array($input) ? $input : [], $dasar);
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private static function gambarKotak(array $config): string
+    {
+        $path = $config['box']['bgImage'] ?? '';
+
+        return is_string($path) ? $path : '';
+    }
+
+    /**
+     * Hapus berkas `uploads/kotak/…` bila tidak lagi dirujuk preset mana pun
+     * (preset hasil duplikat memakai berkas yang sama).
+     */
+    private function hapusGambarKotakTakTerpakai(string $path): void
+    {
+        if (! str_starts_with($path, 'uploads/kotak/')) {
+            return;
+        }
+
+        // Nama berkas acak (hex) → cukup dicari di JSON config (garis miring bisa di-escape)
+        $dipakai = $this->presetModel->builder()->like('config', basename($path))->countAllResults();
+        if ($dipakai === 0) {
+            service('upload')->hapus($path);
+        }
     }
 
     private function audit(string $aksi, array $detail): void

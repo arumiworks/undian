@@ -574,17 +574,15 @@ class UndianService
     }
 
     /**
-     * Teks kecil di bawah nama pemenang (sama dengan layar operator).
+     * Teks kecil di bawah nama pemenang untuk siaran layar publik. Layar operator
+     * tidak lagi menampilkan teks kedua (R-07: satu baris sesuai format tampil),
+     * jadi siaran juga tidak (aturan domain 10) — selalu kosong.
      *
      * @param array{display: string, nama: string, kupon: string|null} $winner
      */
     public static function subTampilan(array $winner, string $format): string
     {
-        if ($format === 'nama') {
-            return (string) ($winner['kupon'] ?? '');
-        }
-
-        return $winner['display'] !== $winner['nama'] ? (string) $winner['nama'] : '';
+        return '';
     }
 
     /**

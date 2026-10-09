@@ -31,6 +31,7 @@ $config   = [
     'api'         => rtrim(base_url('undian'), '/'),
     'kembali'     => base_url('undian'),
     'sounds'      => base_url('assets/sounds/'),
+    'base'        => base_url(), // + path relatif `uploads/kotak/…` = URL gambar kotak (sama dengan upload_url())
     'csrf'        => ['name' => csrf_token(), 'hash' => csrf_hash(), 'header' => config('Security')->headerName],
 ];
 ?>
@@ -55,17 +56,13 @@ $config   = [
                 <div class="prize-image"><img src="<?= esc(upload_url($hadiah['gambar_url'])) ?>" alt=""></div>
             <?php endif; ?>
             <div class="prize-text">
-                <div class="prize-eyebrow" id="eyebrow"><?= esc($ronde['nama']) ?> · <?= esc($acara['nama']) ?><?= $acara['kota'] ? ' · ' . esc($acara['kota']) : '' ?></div>
                 <h1 class="prize-title" id="prizeTitle"><?= esc($hadiah['nama']) ?></h1>
-            </div>
-            <div class="prize-count">
-                <span class="count-num" id="slotCount"><?= (int) $hadiah['sisa_kuota'] ?></span>
-                <span class="count-label">pemenang</span>
             </div>
         </header>
 
-        <div class="stage-status" id="stageStatus"></div>
-        <div class="countdown" id="countdown" hidden></div>
+        <?php // Panggung hanya berisi gambar & nama hadiah + kotak nama (R-04…R-06): tanpa jumlah pemenang,
+        // ronde/acara/kota, atau teks status — status ada di panel operator (#opStatus). ?>
+        <div class="countdown" id="countdown" hidden><span class="countdown-num" id="countdownNum"></span></div>
     </div>
 </div>
 
@@ -73,8 +70,10 @@ $config   = [
 <div class="operator" id="operator">
     <div class="op-info">
         <strong><?= esc($hadiah['nama']) ?></strong>
+        <span><?= esc($ronde['nama']) ?></span>
         <span>Sisa kuota <b id="opSisa"><?= (int) $hadiah['sisa_kuota'] ?></b> · Eligible <b><?= (int) $eligible ?></b><?= $praPemenang ? ' · Pra-pemenang <b>' . (int) $praPemenang . '</b>' : '' ?> · Rasio <?= esc($stage['label']) ?></span>
     </div>
+    <div class="op-status" id="opStatus" aria-live="polite"></div>
     <div class="op-buttons">
         <button class="op-btn primary" id="btnStart" title="Mulai (Spasi)"><span>▶</span> Mulai <kbd>Spasi</kbd></button>
         <button class="op-btn" id="btnOne" title="Buka satu (S)" disabled><span>➊</span> Buka 1 <kbd>S</kbd></button>
@@ -98,7 +97,7 @@ $config   = [
 <script src="<?= base_url('assets/vendor/howler/howler.min.js') ?>"></script>
 <script src="<?= base_url('assets/vendor/babylon/babylon.js') ?>"></script>
 <script src="<?= base_url('assets/js/undian/stage.js') ?>"></script>
-<script src="<?= base_url('assets/js/undian/tema.js') ?>"></script>
+<script src="<?= base_url('assets/js/undian/opsi-layar.js') ?>"></script>
 <script src="<?= base_url('assets/js/undian/scene3d.js') ?>"></script>
 <script src="<?= base_url('assets/js/undian/layar.js') ?>"></script>
 </body>

@@ -113,6 +113,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->post('default/(:num)', 'Preset::jadikanDefault/$1');
         $routes->post('duplikat/(:num)', 'Preset::duplikat/$1');
         $routes->get('pratinjau', 'Preset::pratinjau');
+        $routes->post('upload-kotak', 'Preset::uploadKotak');
     });
 
     // Pemenang

@@ -1,48 +1,153 @@
 /*!
  * Kontrol opsi tampilan layar undian (partial undian/_opsi_tampilan.php).
- * Dipakai halaman Persiapan Undian & form Preset. Butuh UndianTema (tema.js).
+ * Dipakai halaman Persiapan Undian & form Preset. Butuh UndianOpsi (opsi-layar.js).
  *
  *   const opsi = OpsiTampilan(() => { ... });  // dipanggil tiap kontrol berubah
  *   opsi.muat(config);                         // isi kontrol dari config preset
  *   opsi.ambil();                              // → override config (lihat PresetModel::OPSI_UI)
+ *
+ * Pratinjau (iframe layar undian, mode preview) mengirim balik ukuran kotak
+ * sebenarnya (`undian:tata-letak`) → saran ukuran gambar kotak & peringatan
+ * "kotak diperkecil agar muat" pada mode manual.
  */
 (function (global) {
     'use strict';
 
-    const INPUT = ['optFormat', 'optFont', 'optEfek', 'optKolom', 'optAspect', 'optCountdown', 'optSound', 'optRays', 'optStars', 'optImage', 'optIntensity', 'optVolume'];
+    const INPUT = ['optFormat', 'optFont', 'optTextEffect', 'optEfek', 'optKolom', 'optAspect',
+        'optBgColor', 'optTextColor', 'optWinnerColor',
+        'optCountdown', 'optSound', 'optRays', 'optStars', 'optImage', 'optIntensity', 'optVolume', 'optBgDim'];
+    /** Slider + kotak angka yang saling mengikuti. */
+    const PASANGAN = ['optBoxW', 'optBoxH', 'optGapX', 'optGapY', 'optRadius'];
+    const MAKS_KB = 5120;
+    const MAKS_PX = 4000;
 
     function OpsiTampilan(onChange) {
         const $ = id => document.getElementById(id);
-        const temaBox = $('optTema');
-        let tema = 'galaxy';
+        const root = $('opsiTampilan');
+        const O = global.UndianOpsi;
+        let gambar = '';      // box.bgImage (path relatif uploads/kotak/…)
+        let laporan = null;   // ukuran kotak terakhir dari pratinjau
 
-        const markTema = () => temaBox.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('is-selected', b.dataset.tema === tema));
-        const label = () => {
+        const radio = name => (document.querySelector(`input[name="${name}"]:checked`) || {}).value;
+        const setRadio = (name, v) => document.querySelectorAll(`input[name="${name}"]`).forEach(r => { r.checked = r.value === v; });
+        const nilai = id => parseInt($(id).value, 10) || 0;
+        const setPasangan = (id, v) => { $(id).value = v; $(id + 'Num').value = v; };
+
+        function tampilkanBagian() {
+            const mode = radio('optSizeMode') || 'auto';
+            const latar = radio('optBgType') || 'polos';
+            root.querySelectorAll('[data-mode]').forEach(el => el.classList.toggle('hidden', el.dataset.mode !== mode));
+            root.querySelectorAll('[data-latar]').forEach(el => el.classList.toggle('hidden', el.dataset.latar !== latar));
+
+            const thumb = $('optKotakThumb');
+            thumb.classList.toggle('hidden', !gambar);
+            $('optKotakKosong').classList.toggle('hidden', !!gambar);
+            if (gambar && thumb.getAttribute('src') !== root.dataset.base + gambar) thumb.src = root.dataset.base + gambar;
+            $('btnKotakHapus').classList.toggle('hidden', !gambar);
+        }
+
+        function label() {
             $('lblAspect').textContent = '(' + Number($('optAspect').value).toFixed(1) + ':1)';
             $('lblVolume').textContent = $('optVolume').value + '%';
-        };
-        const changed = () => { label(); if (onChange) onChange(); };
+            $('lblBgDim').textContent = $('optBgDim').value + '%';
+        }
 
-        Object.entries(UndianTema.TEMA).forEach(([key, t]) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'pick border-2 rounded-lg p-1';
-            b.dataset.tema = key;
-            b.title = t.nama;
-            b.innerHTML = `<div class="swatch" style="background:linear-gradient(135deg,${t.bg[0]},${t.bg[1]})"><span style="background:linear-gradient(${t.winner[0]},${t.winner[1]});color:${t.winnerText};padding:2px 6px;border-radius:4px">Aa</span></div><div class="text-[11px] mt-1 text-slate-600 text-center">${t.nama}</div>`;
-            b.onclick = () => { tema = key; markTema(); changed(); };
-            temaBox.appendChild(b);
-        });
+        /** Ukuran kotak acuan: manual = lebar×tinggi; otomatis = hasil pratinjau. */
+        function ukuranKotak() {
+            if ((radio('optSizeMode') || 'auto') === 'manual') return { w: nilai('optBoxW'), h: nilai('optBoxH') };
+            return laporan && laporan.mode === 'auto' ? { w: laporan.boxW, h: laporan.boxH } : null;
+        }
+
+        function saran() {
+            const u = ukuranKotak();
+            let teks = 'JPG/PNG, maks. 5 MB. Gambar mengisi kotak & dipotong di tengah (cover) bila rasionya berbeda.';
+            if (u && u.w && u.h) {
+                const k = Math.min(2, MAKS_PX / Math.max(u.w, u.h));
+                teks = `Ukuran disarankan ${Math.round(u.w * k)} × ${Math.round(u.h * k)} px (rasio sama dengan kotak ${u.w} × ${u.h}, 2× agar tajam di layar 4K), minimal ${u.w} × ${u.h} px. ` + teks;
+                if ((radio('optSizeMode') || 'auto') === 'auto') teks += ' Mode otomatis: ukuran kotak mengikuti jumlah pemenang — angka ini dari pratinjau.';
+            }
+            $('saranKotak').textContent = teks;
+
+            const info = $('infoSkala');
+            const kecil = laporan && laporan.mode === 'manual' && (radio('optSizeMode') || 'auto') === 'manual' && laporan.skala < 0.999;
+            info.classList.toggle('hidden', !kecil);
+            if (kecil) info.querySelector('span').textContent = `Kotak diperkecil menjadi ${Math.round(laporan.skala * 100)}% agar muat di layar (pratinjau ${laporan.cols} kolom × ${laporan.rows} baris). Kurangi ukuran/jarak atau tambah kolom.`;
+        }
+
+        const changed = () => { label(); tampilkanBagian(); saran(); if (onChange) onChange(); };
+
         INPUT.forEach(id => $(id).addEventListener('input', changed));
+        document.querySelectorAll('input[name="optSizeMode"], input[name="optBgType"]').forEach(r => r.addEventListener('change', changed));
+        PASANGAN.forEach(id => {
+            $(id).addEventListener('input', () => { $(id + 'Num').value = $(id).value; changed(); });
+            $(id + 'Num').addEventListener('change', () => {
+                const el = $(id + 'Num');
+                const v = Math.min(Number(el.max), Math.max(Number(el.min), parseInt(el.value, 10) || Number(el.min)));
+                setPasangan(id, v);
+                changed();
+            });
+        });
+
+        // Unggah gambar latar kotak (UploadService profil `kotak`, POST preset/upload-kotak)
+        $('btnKotakPilih').addEventListener('click', () => $('optKotakFile').click());
+        $('optKotakFile').addEventListener('change', async e => {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            const toast = global.showToast || (() => {});
+            if (!['image/jpeg', 'image/png'].includes(file.type)) { toast('Format gambar harus JPG atau PNG.', 'error'); return; }
+            if (file.size > MAKS_KB * 1024) { toast('Ukuran gambar kotak maksimal 5 MB.', 'error'); return; }
+
+            const body = new FormData();
+            body.append('gambar', file);
+            if (global.csrf) body.append(global.csrf.name, global.csrf.hash);
+            const tombol = $('btnKotakPilih');
+            tombol.disabled = true;
+            try {
+                const res = await fetch(root.dataset.upload, { method: 'POST', body, headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(r => r.json());
+                if (!res.success) throw new Error(res.message || 'Gagal mengunggah gambar');
+                gambar = res.path;
+                setRadio('optBgType', 'gambar');
+                toast('Gambar kotak diunggah — simpan preset agar tersimpan.', 'success');
+                changed();
+            } catch (err) {
+                toast(err.message || 'Gagal mengunggah gambar', 'error');
+            } finally {
+                tombol.disabled = false;
+            }
+        });
+        $('btnKotakHapus').addEventListener('click', () => {
+            gambar = '';
+            setRadio('optBgType', 'polos');
+            changed();
+        });
+
+        global.addEventListener('message', e => {
+            if (e.origin !== location.origin || !e.data || e.data.type !== 'undian:tata-letak') return;
+            laporan = e.data;
+            saran();
+        });
 
         function muat(config) {
-            const o = UndianTema.opsi(config);
-            tema = UndianTema.TEMA[o.tema] ? o.tema : 'galaxy';
-            $('optFormat').value = ['nama', 'kupon', 'both', 'external'].includes(o.formatTampil) ? o.formatTampil : 'nama';
-            $('optFont').value = UndianTema.FONT_LOKAL.includes(o.fontNama) ? o.fontNama : 'Montserrat';
+            const o = O.baca(config);
+            const tl = o.tataLetak, k = o.kotak;
+            $('optFormat').value = o.formatTampil;
+            $('optFont').value = o.fontNama;
+            $('optTextEffect').value = o.efekTeks;
             $('optEfek').value = o.efek;
-            $('optKolom').value = o.autoKolom ? '0' : String(o.kolom || 0);
-            $('optAspect').value = o.rasioKotak;
+            setRadio('optSizeMode', tl.mode);
+            $('optKolom').value = String(tl.kolom);
+            $('optAspect').value = tl.rasioKotak;
+            setPasangan('optBoxW', tl.lebar);
+            setPasangan('optBoxH', tl.tinggi);
+            setPasangan('optGapX', tl.jarakX);
+            setPasangan('optGapY', tl.jarakY);
+            setPasangan('optRadius', k.radius);
+            gambar = k.gambar;
+            setRadio('optBgType', k.latar);
+            $('optBgColor').value = k.warna;
+            $('optTextColor').value = k.warnaTeks;
+            $('optWinnerColor').value = k.warnaPemenang;
             $('optCountdown').checked = o.countdown;
             $('optSound').checked = o.suara;
             $('optRays').checked = o.sinar;
@@ -50,23 +155,39 @@
             $('optImage').checked = o.tampilGambar;
             $('optIntensity').value = o.intensitas;
             $('optVolume').value = Math.round(o.volume * 100);
-            markTema();
+            $('optBgDim').value = o.redupLatar;
+            laporan = null;
             label();
+            tampilkanBagian();
+            saran();
         }
 
         function ambil() {
-            const kolom = parseInt($('optKolom').value, 10) || 0;
             return {
                 scene: {
-                    theme: tema,
                     rays: $('optRays').checked,
                     stars: $('optStars').checked,
                     intensity: parseFloat($('optIntensity').value),
                     showPrizeImage: $('optImage').checked,
+                    bgDim: parseInt($('optBgDim').value, 10),
                 },
                 typography: { slotFont: $('optFont').value, displayFormat: $('optFormat').value },
-                animation: { particleEffect: $('optEfek').value, countdownEnabled: $('optCountdown').checked },
-                layout: { autoGrid: kolom === 0, gridCols: kolom || 3, boxAspect: parseFloat($('optAspect').value) },
+                animation: { particleEffect: $('optEfek').value, countdownEnabled: $('optCountdown').checked, textEffect: $('optTextEffect').value },
+                layout: {
+                    sizeMode: radio('optSizeMode') || 'auto',
+                    gridCols: parseInt($('optKolom').value, 10) || 0,
+                    boxAspect: parseFloat($('optAspect').value),
+                    boxW: nilai('optBoxW'), boxH: nilai('optBoxH'),
+                    gapX: nilai('optGapX'), gapY: nilai('optGapY'),
+                },
+                box: {
+                    bgType: radio('optBgType') || 'polos',
+                    bgColor: $('optBgColor').value,
+                    textColor: $('optTextColor').value,
+                    winnerColor: $('optWinnerColor').value,
+                    bgImage: gambar,
+                    radius: nilai('optRadius'),
+                },
                 sound: { enabled: $('optSound').checked, volume: parseInt($('optVolume').value, 10) },
             };
         }

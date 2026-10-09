@@ -8,7 +8,7 @@
  *
  * Berdiri sendiri: DOM + GSAP + kanvas 2D (confetti/kembang api). Hanya
  * memakai UndianStage (stage.js) untuk panggung rasio acara (aturan #5);
- * tidak bergantung pada scene3d.js/tema.js layar operator. Opsi tampilan
+ * tidak bergantung pada scene3d.js/opsi-layar.js layar operator. Opsi tampilan
  * (`tampilan`) sudah dinormalkan server (SiaranService::configTampilan).
  */
 (function () {

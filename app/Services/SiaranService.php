@@ -263,9 +263,10 @@ class SiaranService
             ? $config[$grup][$kunci] : $bawaan;
         $bool = static fn (mixed $v): bool => ! in_array($v, [false, 0, '0', 'false'], true);
 
+        // gridCols 0 = otomatis; preset lama: autoGrid true juga berarti otomatis
         $font  = $ambil('typography', 'slotFont', 'Montserrat');
         $efek  = $ambil('animation', 'particleEffect', 'both');
-        $kolom = $bool($ambil('layout', 'autoGrid', true)) ? 0 : (int) $ambil('layout', 'gridCols', 0);
+        $kolom = $bool($ambil('layout', 'autoGrid', false)) ? 0 : (int) $ambil('layout', 'gridCols', 0);
 
         return [
             'font'       => in_array($font, self::FONT, true) ? $font : 'Montserrat',

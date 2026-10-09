@@ -1,6 +1,8 @@
 <?php
 
+use App\Services\UploadService;
 use CodeIgniter\Config\Services;
+use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
@@ -29,6 +31,11 @@ final class PresetTest extends CIUnitTestCase
     private int $admin;
     private int $acara;
 
+    /**
+     * @var list<string> isi public/uploads/kotak sebelum test
+     */
+    private array $kotakAwal = [];
+
     protected function setUp(): void
     {
         $this->butuhMysql();
@@ -49,6 +56,53 @@ final class PresetTest extends CIUnitTestCase
     {
         parent::tearDown();
         session()->destroy();
+        service('superglobals')->setFilesArray([]);
+
+        // Berkas uploads/kotak/ buatan test
+        foreach (glob(FCPATH . 'uploads/kotak/*') ?: [] as $berkas) {
+            if (! in_array($berkas, $this->kotakAwal, true)) {
+                @unlink($berkas);
+            }
+        }
+    }
+
+    /**
+     * UploadService tiruan: move_uploaded_file() tidak jalan di CLI, jadi berkas
+     * disalin ke public/uploads/kotak/ dengan nama acak (validasi tetap asli).
+     */
+    private function tiruanUpload(): void
+    {
+        $this->kotakAwal = glob(FCPATH . 'uploads/kotak/*') ?: [];
+        Services::injectMock('upload', new class () extends UploadService {
+            public function simpan(UploadedFile $file, string $profil): string
+            {
+                $folder = self::PROFIL[$profil]['folder'];
+                $dir    = FCPATH . 'uploads' . DIRECTORY_SEPARATOR . $folder . DIRECTORY_SEPARATOR;
+                if (! is_dir($dir)) {
+                    mkdir($dir, 0755, true);
+                }
+                $nama = bin2hex(random_bytes(16)) . '.png';
+                copy($file->getTempName(), $dir . $nama);
+
+                return 'uploads/' . $folder . '/' . $nama;
+            }
+        });
+    }
+
+    /**
+     * Siapkan berkas unggahan 'gambar' (service superglobals) berisi PNG w×h (atau berkas teks bila $bukanGambar).
+     */
+    private function berkasUnggah(int $w = 1200, int $h = 280, bool $bukanGambar = false): void
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'kotak');
+        if ($bukanGambar) {
+            file_put_contents($tmp, 'bukan gambar');
+        } else {
+            $img = imagecreatetruecolor($w, $h);
+            imagefill($img, 0, 0, imagecolorallocate($img, 250, 240, 200));
+            imagepng($img, $tmp);
+        }
+        service('superglobals')->setFilesArray(['gambar' => ['name' => 'kotak.png', 'type' => 'image/png', 'tmp_name' => $tmp, 'error' => UPLOAD_ERR_OK, 'size' => filesize($tmp)]]);
     }
 
     private function sebagaiAdmin(): self
@@ -88,11 +142,12 @@ final class PresetTest extends CIUnitTestCase
         $this->sebagaiAdmin()->get('preset/tambah')->assertOK();
 
         $this->simpan('', [])->assertSessionHas('errors');
-        $this->simpan('Gala Emas', ['scene' => ['theme' => 'gold', 'rays' => false], 'jahat' => ['x' => 1]], true)
+        $this->simpan('Gala Emas', ['box' => ['bgColor' => '#fde68a'], 'scene' => ['theme' => 'gold', 'rays' => false], 'jahat' => ['x' => 1]], true)
             ->assertRedirectTo(site_url('preset'));
 
         $gala = $this->preset('Gala Emas');
-        $this->assertSame('gold', $gala['config']['scene']['theme']);
+        $this->assertSame('#fde68a', $gala['config']['box']['bgColor']);
+        $this->assertArrayNotHasKey('theme', $gala['config']['scene'], 'tema warna dihapus (R-13)');
         $this->assertFalse($gala['config']['scene']['rays']);
         $this->assertArrayNotHasKey('jahat', $gala['config']);
         $this->assertSame('modern', $gala['config']['styling']['theme'], 'kunci lain dari config bawaan');
@@ -100,22 +155,22 @@ final class PresetTest extends CIUnitTestCase
         $this->assertSame($this->admin, (int) $gala['author_id']);
 
         // Nama kembar ditolak
-        $this->simpan('Gala Emas', ['scene' => ['theme' => 'neon']])->assertSessionHas('errors');
+        $this->simpan('Gala Emas', ['box' => ['bgColor' => '#000000']])->assertSessionHas('errors');
         $this->assertSame(1, $this->db->table('presets')->where('name', 'Gala Emas')->countAllResults());
 
         // Preset default kedua → yang pertama dilepas
-        $this->simpan('Samudra', ['scene' => ['theme' => 'ocean']], true)->assertRedirect();
+        $this->simpan('Samudra', ['box' => ['bgColor' => '#ccfbf1']], true)->assertRedirect();
         $this->assertSame(0, (int) $this->preset('Gala Emas')['is_default']);
         $this->assertSame(1, $this->db->table('presets')->where('is_default', 1)->countAllResults());
 
         // Edit: config lama dipertahankan di luar kunci UI, versi naik
         $this->sebagaiAdmin()->get("preset/edit/{$gala['id']}")->assertSee('Gala Emas');
         $this->sebagaiAdmin()->post("preset/update/{$gala['id']}", [
-            'name' => 'Gala Emas Videotron', 'config' => json_encode(['layout' => ['autoGrid' => false, 'gridCols' => 5]]),
+            'name' => 'Gala Emas Videotron', 'config' => json_encode(['layout' => ['gridCols' => 5]]),
         ])->assertRedirectTo(site_url('preset'));
 
         $baru = $this->preset('Gala Emas Videotron');
-        $this->assertSame('gold', $baru['config']['scene']['theme']);
+        $this->assertSame('#fde68a', $baru['config']['box']['bgColor']);
         $this->assertSame(5, $baru['config']['layout']['gridCols']);
         $this->assertSame((int) $gala['version'] + 1, (int) $baru['version']);
         $this->assertSame('EDIT_PRESET', $this->db->table('audit_log')->orderBy('id', 'DESC')->get(1)->getRow()->aksi);
@@ -139,7 +194,7 @@ final class PresetTest extends CIUnitTestCase
 
     public function testDuplikatHapusDanPratinjau(): void
     {
-        $this->simpan('Neon', ['scene' => ['theme' => 'neon']], true);
+        $this->simpan('Neon', ['box' => ['winnerColor' => '#c026d3']], true);
         $neon = $this->preset('Neon');
 
         $this->db->table('hadiah')->insert(['acara_id' => $this->acara, 'nama' => 'TV', 'jumlah_default' => 1, 'preset_id' => $neon['id']]);
@@ -148,15 +203,18 @@ final class PresetTest extends CIUnitTestCase
         $dup     = $this->sebagaiAdmin()->post("preset/duplikat/{$neon['id']}");
         $salinan = $this->preset('Salinan Neon');
         $dup->assertRedirectTo(site_url("preset/edit/{$salinan['id']}"));
-        $this->assertSame('neon', $salinan['config']['scene']['theme']);
+        $this->assertSame('#c026d3', $salinan['config']['box']['winnerColor']);
         $this->assertSame(0, (int) $salinan['is_default']);
 
         // Pratinjau: layar mode preview dengan hadiah contoh + override
-        $pratinjau = $this->sebagaiAdmin()->get('preset/pratinjau?preset=' . $neon['id'] . '&tampilan=' . urlencode(json_encode(['scene' => ['theme' => 'ocean']])));
+        $pratinjau = $this->sebagaiAdmin()->get('preset/pratinjau?preset=' . $neon['id'] . '&tampilan=' . urlencode(json_encode(['box' => ['bgColor' => '#0e7490'], 'scene' => ['theme' => 'ocean']])));
         $pratinjau->assertOK();
         $pratinjau->assertSee('Contoh Hadiah');
         $pratinjau->assertSee('"preview":true', null, false);
-        $pratinjau->assertSee('"theme":"ocean"', null, false);
+        $pratinjau->assertSee('"bgColor":"#0e7490"', null, false);
+        $pratinjau->assertDontSee('"theme":"ocean"', null, false);
+        $pratinjau->assertDontSee('prize-count', null, false);
+        $pratinjau->assertDontSee('stageStatus', null, false);
         $this->sebagaiAdmin()->get('preset/pratinjau')->assertOK();
 
         // Hapus: hadiah kembali otomatis
@@ -168,7 +226,7 @@ final class PresetTest extends CIUnitTestCase
 
     public function testPresetDiFormHadiah(): void
     {
-        $this->simpan('Korporat', ['scene' => ['theme' => 'corporate']]);
+        $this->simpan('Korporat', ['box' => ['bgColor' => '#e0f2fe']]);
         $preset = (int) $this->preset('Korporat')['id'];
 
         $this->sebagaiAdmin()->get('hadiah/tambah')->assertSee('Korporat');
@@ -189,20 +247,76 @@ final class PresetTest extends CIUnitTestCase
 
     public function testSimpanSebagaiPresetDariPersiapan(): void
     {
-        $this->simpan('Dasar Merah', ['scene' => ['theme' => 'festive'], 'layout' => ['autoGrid' => false, 'gridCols' => 6]]);
+        $this->simpan('Dasar Merah', ['box' => ['bgColor' => '#fee2e2'], 'layout' => ['gridCols' => 6]]);
         $dasar = $this->preset('Dasar Merah');
 
         $res = $this->json($this->sebagaiAdmin()->post('undian/save-preset', [
-            'name' => 'Dari Persiapan', 'preset_id' => $dasar['id'], 'config' => json_encode(['typography' => ['displayFormat' => 'both'], 'scene' => ['theme' => 'x']]),
+            'name' => 'Dari Persiapan', 'preset_id' => $dasar['id'], 'config' => json_encode(['typography' => ['displayFormat' => 'both'], 'box' => ['bgColor' => 'merah']]),
         ]));
         $this->assertTrue($res['success']);
 
         $baru = $this->preset('Dari Persiapan');
-        $this->assertSame('festive', $baru['config']['scene']['theme'], 'nilai tidak sah → tetap dari preset dasar');
+        $this->assertSame('#fee2e2', $baru['config']['box']['bgColor'], 'nilai tidak sah → tetap dari preset dasar');
         $this->assertSame(6, $baru['config']['layout']['gridCols']);
         $this->assertSame('both', $baru['config']['typography']['displayFormat']);
 
         $kembar = $this->json($this->sebagaiAdmin()->post('undian/save-preset', ['name' => 'Dari Persiapan', 'config' => '{}']));
         $this->assertFalse($kembar['success']);
+    }
+
+    public function testUnggahGambarKotakDariFormPreset(): void
+    {
+        $this->tiruanUpload();
+
+        // Halaman form memuat kontrol unggah gambar kotak
+        $this->sebagaiAdmin()->get('preset/tambah')->assertSee('preset/upload-kotak', null, false);
+
+        // Tanpa berkas / bukan gambar → ditolak (aturan UploadService profil `kotak`)
+        service('superglobals')->setFilesArray([]);
+        $this->assertFalse($this->json($this->sebagaiAdmin()->post('preset/upload-kotak'))['success']);
+        $this->berkasUnggah(bukanGambar: true);
+        $tolak = $this->json($this->sebagaiAdmin()->post('preset/upload-kotak'));
+        $this->assertFalse($tolak['success']);
+        $this->assertStringContainsString('Gambar kotak', $tolak['message']);
+
+        // Gambar sah → path relatif uploads/kotak/… + URL pratinjau
+        $this->berkasUnggah();
+        $res = $this->json($this->sebagaiAdmin()->post('preset/upload-kotak'));
+        $this->assertTrue($res['success'], $res['message'] ?? '');
+        $this->assertMatchesRegularExpression('#^uploads/kotak/[0-9a-f]{32}\\.png$#', $res['path']);
+        $this->assertFileExists(FCPATH . $res['path']);
+        $this->assertSame(base_url($res['path']), $res['url']);
+        $this->assertSame('UNGGAH_GAMBAR_KOTAK', $this->db->table('audit_log')->orderBy('id', 'DESC')->get(1)->getRow()->aksi);
+        $pertama = $res['path'];
+
+        // Disimpan di config preset (disaring rapikanConfig: hanya uploads/kotak/ yang ada)
+        $this->simpan('Kotak Gambar', ['box' => ['bgType' => 'gambar', 'bgImage' => $pertama]])->assertRedirectTo(site_url('preset'));
+        $preset = $this->preset('Kotak Gambar');
+        $this->assertSame('gambar', $preset['config']['box']['bgType']);
+        $this->assertSame($pertama, $preset['config']['box']['bgImage']);
+        $this->simpan('Kotak Luar', ['box' => ['bgType' => 'gambar', 'bgImage' => 'uploads/hadiah/x.png']]);
+        $this->assertSame('', $this->preset('Kotak Luar')['config']['box']['bgImage']);
+
+        // Daftar preset & pratinjau menampilkan gambar lewat upload_url()
+        $this->sebagaiAdmin()->get('preset')->assertSee(base_url($pertama), null, false);
+        $this->sebagaiAdmin()->get('preset/pratinjau?preset=' . $preset['id'])->assertSee(basename($pertama), null, false);
+
+        // Ganti gambar → berkas lama dihapus (tidak dipakai preset lain)
+        $this->berkasUnggah(800, 400);
+        $kedua = $this->json($this->sebagaiAdmin()->post('preset/upload-kotak'))['path'];
+        $this->sebagaiAdmin()->post("preset/update/{$preset['id']}", [
+            'name' => 'Kotak Gambar', 'config' => json_encode(['box' => ['bgType' => 'gambar', 'bgImage' => $kedua]]),
+        ])->assertRedirectTo(site_url('preset'));
+        $this->assertSame($kedua, $this->preset('Kotak Gambar')['config']['box']['bgImage']);
+        $this->assertFileDoesNotExist(FCPATH . $pertama);
+        $this->assertFileExists(FCPATH . $kedua);
+
+        // Duplikat memakai berkas yang sama → baru dihapus setelah preset terakhir dihapus
+        $this->sebagaiAdmin()->post("preset/duplikat/{$preset['id']}");
+        $salinan = $this->preset('Salinan Kotak Gambar');
+        $this->assertTrue($this->json($this->sebagaiAdmin()->delete("preset/hapus/{$preset['id']}"))['success']);
+        $this->assertFileExists(FCPATH . $kedua, 'masih dipakai salinan');
+        $this->assertTrue($this->json($this->sebagaiAdmin()->delete("preset/hapus/{$salinan['id']}"))['success']);
+        $this->assertFileDoesNotExist(FCPATH . $kedua);
     }
 }

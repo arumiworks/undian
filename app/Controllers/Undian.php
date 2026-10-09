@@ -98,10 +98,11 @@ class Undian extends BaseController
         $presetParam = $this->request->getGet('preset');
         $preset      = $this->service->resolvePreset($presetParam ? (int) $presetParam : null, $hadiah, $acara);
 
-        // Override tampilan sekali pakai dari halaman persiapan (tidak disimpan)
+        // Override tampilan sekali pakai dari halaman persiapan (tidak disimpan),
+        // disaring sama dengan preset tersimpan (mis. box.bgImage hanya uploads/kotak/…)
         $override = json_decode((string) $this->request->getGet('tampilan'), true);
         if (is_array($override)) {
-            $preset['config'] = array_replace_recursive($preset['config'], $override);
+            $preset['config'] = PresetModel::rapikanConfig($override, $preset['config']);
         }
 
         return view('undian/layar', [
