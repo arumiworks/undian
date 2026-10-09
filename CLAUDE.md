@@ -24,7 +24,7 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `app/Services/UndianService.php` | inti undian: lock per acara, `draw()` dalam satu transaksi, CSPRNG + Fisher–Yates |
 | `app/Config/Services.php` | service aplikasi: `service('undian')`, `upload`, `importPeserta`, `resetData`, `loginThrottle` — pakai ini di controller, bukan `new ...Service()` |
 | `app/Services/ResetService.php` | reset data (scope `hasil`/`data`/`semua`, per acara) |
-| `app/Services/UploadService.php` | **semua** unggahan gambar: aturan validasi (`aturan()`/`aturanOpsional()`), `simpan()` (→ path relatif `uploads/...`), `hapus()`, `relatifkanDatabase()` |
+| `app/Services/UploadService.php` | **semua** unggahan gambar: aturan validasi (`aturan()`/`aturanOpsional()`), `simpan()` (→ path relatif `uploads/...`), `hapus()`, `relatifkanDatabase()`; profil `latar` (layar acara/hadiah) & `kotak` (gambar kotak nama — path di config preset `box.bgImage`, bukan kolom DB; `POST preset/upload-kotak`) |
 | `app/Services/ImportPesertaService.php` | import peserta XLSX/XLS/CSV (jenis dari isi berkas), validasi baris = `PesertaModel::aturanForm()`, simpan `insertBatch` per 500 dalam satu transaksi |
 | `app/Config/Undian.php` | pengaturan aplikasi (`sessionTimeout`); timpa lewat `.env` `undian.*` |
 | `app/Config/Optimize.php` | cache config & FileLocator otomatis untuk web saat `production` (setara `spark optimize`); ubah `.env` di production → `php spark cache:clear` |
@@ -41,8 +41,8 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `public/assets/js/latar-layar.js` | cek ukuran/rasio latar sebelum unggah (cermin `AcaraModel::ukuranLatarDisarankan()` + `UploadService::periksaLatar()`; pesan identik) |
 | `public/assets/js/kartu-hasil.js` | kartu hasil PNG per hadiah digambar di `<canvas>` dari `GET pemenang/hasil/<id>` (tombol `data-kartu-hasil="<url>"`); API `KartuHasil.unduh(url, rasio)` |
 | `app/Views/` | halaman admin `extend('layout/admin')`; partial bersama di `layout/` (`admin`, `head_assets`, `flash`) & `navbar/` |
-| `public/assets/js/undian/` | layar undian 3D: `scene3d.js`, `layar.js`, `stage.js`, `tema.js`, `persiapan.js`, `opsi-tampilan.js` (kontrol tampilan bersama Persiapan & Preset, markup `undian/_opsi_tampilan.php`) |
-| `app/Models/PresetModel.php` | preset tampilan (global): `getDefaultConfig()`, `rapikanConfig()` — **semua** config preset yang disimpan lewat sini (hanya kunci `OPSI_UI`), `jadikanDefault()` (satu default), urutan pakai di `UndianService::resolvePreset()` |
+| `public/assets/js/undian/` | layar undian 3D: `scene3d.js` (kotak = node diam `box` + `label`; acak = UV atlas melompat; efek teks), `layar.js` (state `idle → starting → spinning → drawing → revealing → done`, status di panel operator), `stage.js` (`bestGrid()`/`manualGrid()`), `opsi-layar.js` (`UndianOpsi.baca()`: config preset → opsi layar, satu palet bawaan; tema warna dihapus), `persiapan.js`, `opsi-tampilan.js` (kontrol tampilan bersama Persiapan & Preset, markup `undian/_opsi_tampilan.php`) |
+| `app/Models/PresetModel.php` | preset tampilan (global): `getDefaultConfig()`, `rapikanConfig()` — **semua** config preset yang disimpan lewat sini (hanya kunci `OPSI_UI`), `jadikanDefault()` (satu default), urutan pakai di `UndianService::resolvePreset()`; jenis aturan `hex` & `upload:<folder>`; `tanpaKunciLama()` (buang `scene.theme`, `autoGrid` → `gridCols` 0) & `NILAI_LAMA` dipanggil di `rapikanConfig()` |
 | `resources/midone/` | sumber CSS admin (turunan Midone; Tailwind 4 lewat `@tailwindcss/postcss`, Node 22+: tema `@theme` di `src/css/tailwind/theme.css`, warna `:root` di `src/css/base/_tema.css`, `@source`/`@plugin` di `src/css/app.css`, perilaku v3 di `compat-v3*.css`) + skrip salin vendor |
 | `deploy/laragon/` | `install.bat`, `update.bat`, `menu.bat` |
 | `public/assets/sounds/*.mp3` | suara layar; nama file dirangkai di `layar.js` (`CFG.sounds + n + '.mp3'`) — grep nama file tidak akan menemukannya |
@@ -188,6 +188,11 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-09 — Batch R tampilan dasar (R-B)** (PR #18): kotak nama = node diam `box` (latar polos/gambar, satu tekstur) + `label`
+  (teks); mengacak = UV atlas melompat, pemenang tanpa flip dengan efek teks (glow hanya untuk label); ukuran kotak dalam unit
+  panggung (`layout.sizeMode/boxW/boxH/gapX/gapY`, `UndianStage.manualGrid`); status hanya di panel operator; siaran layar publik
+  tanpa teks kedua; `tema.js` → `opsi-layar.js`. Test upload: CI 4.7 membaca berkas dari `service('superglobals')->setFilesArray()`,
+  dan `simpan()` perlu tiruan (`move_uploaded_file` tidak jalan di CLI).
 - **2026-10-09 — Batch R PR R-A** (PR #18): hapus permanen pemenang batal (satuan/massal/semua per filter, audit `salinan`, K-20);
   kode eksternal peserta dihapus dari UI/import/export/pencarian/format tampil (kolom DB tetap, K-21) — import memetakan kolom dari
   judul (`ImportPesertaService::JUDUL_KOLOM`, tanpa judul dikenal = urutan A/B/C); `PresetModel::NILAI_LAMA` (`external`→`nama`) +

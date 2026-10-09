@@ -10,6 +10,8 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 ## [Belum dirilis]
 
 ### Ditambahkan
+- Ukuran & jarak kotak nama bisa diatur (otomatis/manual, unit panggung) dan latar kotak putih polos atau **gambar** (unggah di
+  Preset/Persiapan, dengan saran ukuran); efek nama pemenang `punch`/`shine`/`fade`; slider "Redupkan latar". (R-11, R-12, R-10)
 - Pemenang berstatus dibatalkan bisa **dihapus permanen**: per baris, massal (bar aksi), dan "Hapus yang dibatalkan" (acara aktif,
   mengikuti filter hadiah/ronde). Pemenang aktif ditolak; salinan data tersimpan di log audit (`HAPUS_PEMENANG_BATAL` /
   `BULK_HAPUS_PEMENANG_BATAL`). (R-01)
@@ -57,6 +59,10 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 - `CHANGELOG.md` ini.
 
 ### Diubah
+- **Layar undian** (Batch R, R-04…R-15): panggung hanya gambar & nama hadiah + kotak nama — jumlah pemenang, ronde/acara/kota,
+  nomor & teks status dihapus (status di panel operator). Kotak nama polos & diam (sudut membulat 12, bisa 0); saat mengacak nama
+  berganti di tempat; nama pemenang tampil tanpa flip dengan efek teks. Suara putaran berhenti seketika saat pemenang tampil/batal.
+  Hitung mundur 3-2-1 dengan latar gelap + blur. Layar publik ikut tanpa teks kedua.
 - Kode eksternal peserta tidak lagi dibuat, ditampilkan, dicari, atau diekspor; export pemenang & pra-pemenang menampilkan Kupon
   Undian. Kolom DB `peserta.external_code` masih disimpan (K-21). Format tampil "Kode eksternal" dihapus — preset lama otomatis
   memakai "Nama" (migrasi 000011). (R-02)
@@ -84,6 +90,8 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
   `npm audit` termasuk dev: 0 kerentanan.
 
 ### Dihapus
+- Pilihan **tema warna** layar undian (`scene.theme`, `tema.js`); preset lama tetap terbaca (nilai tema diabaikan, `autoGrid` →
+  `gridCols` 0). (R-13)
 - Tabel `animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view
   `v_winner_statistics`, dan trigger `before_pemenang_insert` di database hasil upgrade (D-02/K-12); isi tabel
   yang tidak kosong dibackup ke `writable/backups/d02-tabel-lama-*.json`.
