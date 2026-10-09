@@ -667,10 +667,9 @@
             <div class="space-y-1 text-xs text-slate-600 max-h-32 overflow-y-auto">
     `;
             auditTrail.forEach(audit => {
-                const detail = JSON.parse(audit.detail);
                 auditHtml += `
             <div class="border-l-2 border-yellow-400 pl-2">
-                <div class="font-medium">${audit.aksi}</div>
+                <div class="font-medium">${escHtml(audit.aksi)}</div>
                 <div class="text-slate-500">${new Date(audit.created_at).toLocaleString('id-ID')}</div>
             </div>
         `;
@@ -684,19 +683,19 @@
         <div class="space-y-2 text-sm">
             <div class="flex justify-between">
                 <span class="text-slate-600">Nama:</span>
-                <span class="font-medium">${data.peserta_nama}</span>
+                <span class="font-medium">${escHtml(data.peserta_nama)}</span>
             </div>
             <div class="flex justify-between">
                 <span class="text-slate-600">Hadiah:</span>
-                <span class="font-medium">${data.hadiah_nama}</span>
+                <span class="font-medium">${escHtml(data.hadiah_nama)}</span>
             </div>
             <div class="flex justify-between">
                 <span class="text-slate-600">Ronde:</span>
-                <span class="font-medium">${data.ronde_nama || '-'}</span>
+                <span class="font-medium">${escHtml(data.ronde_nama || '-')}</span>
             </div>
             <div class="flex justify-between">
                 <span class="text-slate-600">Token:</span>
-                <span class="font-mono bg-slate-200 px-2 py-1 rounded-sm">${data.display_token}</span>
+                <span class="font-mono bg-slate-200 px-2 py-1 rounded-sm">${escHtml(data.display_token)}</span>
             </div>
             <div class="flex justify-between items-center">
                 <span class="text-slate-600">Status:</span>

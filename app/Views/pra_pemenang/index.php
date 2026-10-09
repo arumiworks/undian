@@ -531,8 +531,8 @@ $uniquePeserta = array_unique(array_column($praPemenang, 'peserta_nama'));
                         // biarkan created apa adanya
                     }
                     const li = document.createElement('li');
-                    li.innerHTML = '<strong>' + (peserta) + '</strong> — ' + (hadiah) +
-                        ' <span class="text-xs text-slate-400">(' + (created || '-') + ')</span>';
+                    li.innerHTML = '<strong>' + escHtml(peserta) + '</strong> — ' + escHtml(hadiah) +
+                        ' <span class="text-xs text-slate-400">(' + escHtml(created || '-') + ')</span>';
                     ulRecent.appendChild(li);
                 });
             }
