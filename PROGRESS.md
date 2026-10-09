@@ -328,10 +328,12 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
 
 ## Perapian dokumen & rilis 1.0.0 (2026-10-09)
 
-- [x] Samakan catatan yang belum diperbarui dengan hasil UAT 2026-10-09 (PR ini): Tahap 1, 2 & 8 di
+- [x] Samakan catatan yang belum diperbarui dengan hasil UAT 2026-10-09 (PR #25): Tahap 1, 2 & 8 di
       `docs/TAHAPAN_PERBAIKAN.md` §6, catatan fps R-23 (UAT F6) & akses LAN layar publik (UAT G3) di file ini,
       catatan "belum diuji" di Dokumen 4 §6–§7
-- [x] Rilis 1.0.0: `CHANGELOG.md` *Belum dirilis* → `[1.0.0] — 2026-10-09` (PR terpisah); tag `v1.0.0` dibuat setelah PR itu merge
+- [x] Rilis 1.0.0: `CHANGELOG.md` *Belum dirilis* → `[1.0.0] — 2026-10-09` (PR #24)
+- [ ] Tag `v1.0.0` di commit merge PR #25 (`1477434`) — dibuat pengguna (GitHub → Releases → *Draft a new release*, atau
+      `git tag -a v1.0.0 1477434 && git push origin v1.0.0`); sesi Claude tidak diizinkan mem-push tag
 
 ---
 
@@ -348,7 +350,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
 
 | Tanggal | PR | Isi |
 |---|---|---|
-| 2026-10-09 | — | Perapian dokumen setelah UAT: Tahap 1/2/8 di `TAHAPAN_PERBAIKAN.md` §6, catatan fps R-23 & LAN layar publik, "belum diuji" Dokumen 4; rilis 1.0.0 di PR terpisah |
+| 2026-10-09 | [#24](https://github.com/arumiforge/undian/pull/24), [#25](https://github.com/arumiforge/undian/pull/25) | Rilis 1.0.0 di `CHANGELOG.md` (#24, tag `v1.0.0`); perapian dokumen setelah UAT (#25): Tahap 1/2/8 di `TAHAPAN_PERBAIKAN.md` §6, catatan fps R-23 & LAN layar publik, "belum diuji" Dokumen 4 |
 | 2026-10-09 | [#23](https://github.com/arumiforge/undian/pull/23) | UAT ulang A–J di Laragon setelah migrasi 000013 (`update.bat`): semua OK |
 | 2026-10-09 | [#22](https://github.com/arumiforge/undian/pull/22) | Pembersihan skema setelah UAT: hapus `peserta.external_code` (K-21), FK `pemenang.dibatalkan_by` & `pra_pemenang.ronde_id` — migrasi 000013 |
 | 2026-10-09 | [#21](https://github.com/arumiforge/undian/pull/21) | UAT di Laragon lulus (semua pemeriksaan `docs/UAT.md` OK); keputusan K-19…K-27 disetujui; Tahap 1 & 8 ditutup |
