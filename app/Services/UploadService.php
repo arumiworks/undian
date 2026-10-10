@@ -75,9 +75,26 @@ class UploadService
         'kotak' => [
             'folder' => 'kotak', 'label' => 'Gambar kotak', 'max_kb' => 5120, 'max_px' => 4000, 'lebar' => 2400, 'kualitas' => 90,
         ],
+        // Gambar judul hadiah (pengganti teks nama hadiah di layar undian) — PNG transparan paling rapi.
+        // Batas ideal lihat JUDUL; disimpan selebar 2400 px (tajam di 4K, ringan dimuat).
+        'judul' => [
+            'folder' => 'judul', 'label' => 'Gambar judul', 'max_kb' => 5120, 'max_px' => 6000, 'lebar' => 2400, 'kualitas' => 90,
+        ],
         'avatar' => [
             'folder' => 'avatars', 'label' => 'Foto', 'max_kb' => 2048, 'max_px' => 4000, 'lebar' => 400, 'kualitas' => 90,
         ],
+    ];
+
+    /**
+     * Ukuran ideal gambar judul hadiah: banner mendatar. Rasio di luar rentang ditolak
+     * (gambar tegak akan tampak sangat kecil di baris judul); di bawah lebar minimal
+     * tetap diterima dengan peringatan. Cermin di `hadiah/edit.php` & `hadiah/tambah.php` (JS).
+     */
+    public const JUDUL = [
+        'rasio_min'  => 1.5,   // 3:2
+        'rasio_maks' => 10.0,  // 10:1
+        'lebar_min'  => 1200,  // px
+        'disarankan' => [2400, 600], // 4:1
     ];
 
     /**
@@ -85,7 +102,7 @@ class UploadService
      */
     public const KOLOM_DB = [
         'acara'            => ['bg_layar_url'],
-        'hadiah'           => ['gambar_url', 'bg_image_url'],
+        'hadiah'           => ['gambar_url', 'bg_image_url', 'judul_gambar_url'],
         'hadiah_templates' => ['image_url', 'bg_image_url'],
         'peserta'          => ['avatar_url'],
         'preset_assets'    => ['url'],
@@ -178,6 +195,100 @@ class UploadService
         $aturan[$field]['errors']['rasio_layar'] = 'Ukuran latar tidak dapat dibaca.';
 
         return $aturan;
+    }
+
+    /**
+     * Aturan berkas gambar judul hadiah (profil `judul`) + aturan `rasio_judul`:
+     * rasio harus di antara JUDUL rasio_min…rasio_maks (banner mendatar).
+     *
+     * @return array<string, array{label: string, rules: array<int|string, Closure|string>, errors: array<string, string>}>
+     */
+    public function aturanJudul(string $field): array
+    {
+        $aturan                  = $this->aturan($field, 'judul');
+        $aturan[$field]['rules'] = explode('|', $aturan[$field]['rules']);
+
+        $aturan[$field]['rules']['rasio_judul'] = static function ($value, array $data, ?string &$error = null) use ($field): bool {
+            $file   = service('request')->getFile($field);
+            $ukuran = $file !== null && $file->getTempName() !== '' ? @getimagesize($file->getTempName()) : false;
+            if ($ukuran === false) {
+                return false;
+            }
+
+            $hasil = self::periksaJudul((int) $ukuran[0], (int) $ukuran[1]);
+            if ($hasil['status'] === 'rasio') {
+                $error = $hasil['pesan'];
+
+                return false;
+            }
+
+            return true;
+        };
+        $aturan[$field]['errors']['rasio_judul'] = 'Ukuran gambar judul tidak dapat dibaca.';
+
+        return $aturan;
+    }
+
+    /**
+     * @return array<string, array{label: string, rules: array<int|string, Closure|string>, errors: array<string, string>}>
+     */
+    public function aturanJudulOpsional(IncomingRequest $request, string $field): array
+    {
+        return self::adaBerkas($request->getFile($field)) ? $this->aturanJudul($field) : [];
+    }
+
+    /**
+     * Periksa ukuran gambar judul terhadap JUDUL: `rasio` = ditolak, `kecil` = diterima
+     * dengan peringatan, `ok`.
+     *
+     * @return array{status: 'kecil'|'ok'|'rasio', pesan: string|null}
+     */
+    public static function periksaJudul(int $w, int $h): array
+    {
+        $j     = self::JUDUL;
+        $saran = sprintf('Disarankan %d×%d px (4:1), PNG berlatar transparan.', $j['disarankan'][0], $j['disarankan'][1]);
+
+        if ($w <= 0 || $h <= 0) {
+            return ['status' => 'rasio', 'pesan' => 'Ukuran gambar judul tidak dapat dibaca.'];
+        }
+
+        $rasio = $w / $h;
+        if ($rasio < $j['rasio_min'] || $rasio > $j['rasio_maks']) {
+            return ['status' => 'rasio', 'pesan' => sprintf(
+                'Gambar judul %d×%d (rasio %s:1) harus mendatar, rasio antara 1,5:1 dan 10:1. %s',
+                $w,
+                $h,
+                number_format($rasio, 2, ',', ''),
+                $saran,
+            )];
+        }
+
+        if ($w < $j['lebar_min']) {
+            return ['status' => 'kecil', 'pesan' => sprintf(
+                'Gambar judul %d×%d px lebih kecil dari lebar minimal %d px — bisa tampak buram di layar besar. %s',
+                $w,
+                $h,
+                $j['lebar_min'],
+                $saran,
+            )];
+        }
+
+        return ['status' => 'ok', 'pesan' => null];
+    }
+
+    /**
+     * Peringatan (bukan penolakan) untuk gambar judul yang lolos validasi tetapi kecil.
+     */
+    public function peringatanJudul(UploadedFile $file): ?string
+    {
+        $ukuran = @getimagesize($file->hasMoved() ? '' : $file->getTempName());
+        if ($ukuran === false) {
+            return null;
+        }
+
+        $hasil = self::periksaJudul((int) $ukuran[0], (int) $ukuran[1]);
+
+        return $hasil['status'] === 'kecil' ? $hasil['pesan'] : null;
     }
 
     /**

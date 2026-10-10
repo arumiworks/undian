@@ -61,7 +61,12 @@ $config   = [
                 <div class="prize-image" id="prizeImage"><img src="<?= esc(upload_url($hadiah['gambar_url'])) ?>" alt=""></div>
             <?php endif; ?>
             <div class="prize-text">
-                <h1 class="prize-title" id="prizeTitle"><?= esc($hadiah['nama']) ?></h1>
+                <?php if (! empty($hadiah['judul_gambar_url'])): // gambar judul menggantikan teks sepenuhnya ?>
+                    <h1 class="sr-only"><?= esc($hadiah['nama']) ?></h1>
+                    <img class="prize-title-img" id="prizeTitle" src="<?= esc(upload_url($hadiah['judul_gambar_url']), 'attr') ?>" alt="">
+                <?php else: ?>
+                    <h1 class="prize-title" id="prizeTitle"><?= esc($hadiah['nama']) ?></h1>
+                <?php endif; ?>
             </div>
         </header>
 

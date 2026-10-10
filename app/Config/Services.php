@@ -3,6 +3,7 @@
 namespace Config;
 
 use App\Models\PesertaModel;
+use App\Services\EksporExcelService;
 use App\Services\ImportPesertaService;
 use App\Services\LoginThrottle;
 use App\Services\RekapHasilService;
@@ -79,6 +80,18 @@ class Services extends BaseService
         }
 
         return new RekapHasilService();
+    }
+
+    /**
+     * Pembuat lembar Excel seragam untuk semua export (Pemenang, Peserta, Pra-Pemenang).
+     */
+    public static function eksporExcel(bool $getShared = true): EksporExcelService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('eksporExcel');
+        }
+
+        return new EksporExcelService();
     }
 
     /**

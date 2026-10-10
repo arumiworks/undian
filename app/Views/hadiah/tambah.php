@@ -97,6 +97,17 @@
                         <p class="form-help">Menimpa latar acara saat hadiah ini diundi. Rasio harus sama dengan layar acara (toleransi 3%); area aman 4% di tepi jangan berisi teks penting.</p>
                         <div class="alert mb-0 mt-2" id="bgPesan" role="status" hidden></div>
                     </div>
+                    <div class="md:col-span-2">
+                        <span class="form-label">Gambar Judul di Layar (opsional)</span>
+                        <input type="file" name="judul_gambar" id="judul_gambar" accept="image/jpeg,image/png" class="hidden">
+                        <label for="judul_gambar" class="upload-zone">
+                            <span id="judulPreviewContainer" class="mb-3 hidden"><img id="judulPreview" class="mx-auto max-h-24 rounded-md bg-slate-800 p-2" alt="Pratinjau gambar judul"></span>
+                            <i class="fas fa-heading mb-2 text-3xl text-slate-400"></i>
+                            <span class="block text-sm text-slate-600">Klik untuk upload gambar judul</span>
+                            <span class="form-help block">Menggantikan teks nama hadiah di layar undian. PNG transparan, mendatar: disarankan 2400×600 px (4:1), lebar minimal 1200 px, rasio 1,5:1 – 10:1, maks. 5 MB</span>
+                        </label>
+                        <div class="alert mb-0 mt-2" id="judulPesan" role="status" hidden></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -166,8 +177,26 @@
 
 <?= $this->section('scripts') ?>
 <script src="<?= base_url('assets/js/latar-layar.js') ?>"></script>
+<script src="<?= base_url('assets/js/judul-hadiah.js') ?>"></script>
 <script>
     const MB = 1024 * 1024;
+
+    // Gambar judul: rasio/ukuran dicek sebelum diunggah (UploadService::periksaJudul)
+    document.getElementById('judul_gambar').addEventListener('change', async function () {
+        const pesan = document.getElementById('judulPesan');
+        const file = this.files && this.files[0];
+        pesan.hidden = true;
+        document.getElementById('judulPreviewContainer').classList.add('hidden');
+        if (!file) return;
+        const hasil = await JudulHadiah.periksa(file);
+        if (hasil.pesan) {
+            pesan.hidden = false;
+            pesan.textContent = hasil.pesan;
+            pesan.className = 'alert mb-0 mt-2 ' + (hasil.status === 'rasio' ? 'alert-danger' : 'alert-warning');
+        }
+        if (hasil.status === 'rasio') { this.value = ''; return; }
+        previewImage(this, 'judulPreview');
+    });
 
     // Latar per hadiah: dicek terhadap layar acara aktif sebelum diunggah (R-21)
     LatarLayar.pasang(document.getElementById('background'), {

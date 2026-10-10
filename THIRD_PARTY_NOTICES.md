@@ -18,6 +18,7 @@ masing-masing. Versi dan lisensi diperiksa dari berkas/paket itu sendiri pada 20
 | flatpickr | 4.6.13 | MIT | `public/assets/vendor/flatpickr/` | `LICENSE.md` |
 | Alpine.js | 3.14.9 | MIT | `public/assets/vendor/alpinejs/` | `package.json` paket npm |
 | Inter, Montserrat, Orbitron, Bebas Neue | subset latin | SIL OFL 1.1 | `public/assets/fonts/` | Google Fonts |
+| Anton, Oswald, Playfair Display, Poppins (800), Cinzel | @fontsource 5.3.0, subset latin | SIL OFL 1.1 | `public/assets/fonts/` | npm `@fontsource/*` (font judul hadiah) |
 | Template **Midone** (LEFT4CODE, ThemeForest 26366820, tema Enigma) | — | **Lisensi komersial ThemeForest** | turunan di `resources/midone/` → `public/assets/css/admin.css`, `public/assets/images/midone/` | [`resources/midone/README.md`](resources/midone/README.md) |
 
 Catatan Midone: hak pakai mengikuti lisensi ThemeForest yang dibeli pemilik proyek.
@@ -31,18 +32,22 @@ Turunannya tidak boleh dipublikasikan atau dibagikan di luar ketentuan lisensi t
 | PhpSpreadsheet (`phpoffice/phpspreadsheet`) | 5.10.0 | MIT |
 | Intervention Image (`intervention/image`) | 3.11.9 | MIT |
 | laminas-escaper | ^2.18 | BSD-3-Clause |
-| dompdf (`dompdf/dompdf`, export PDF pemenang) | 3.1.6 | LGPL-2.1 |
-| php-font-lib (`dompdf/php-font-lib`, dependensi dompdf) | 1.0.2 | LGPL-2.1-or-later |
-| php-svg-lib (`dompdf/php-svg-lib`, dependensi dompdf) | 1.0.2 | LGPL-3.0-or-later |
-| HTML5 (`masterminds/html5`, dependensi dompdf) | 2.11.0 | MIT |
-| PHP CSS Parser (`sabberworm/php-css-parser`, dependensi dompdf) | 9.5.0 | MIT |
-| Font DejaVu (dibawa dompdf, `vendor/dompdf/dompdf/lib/fonts/`) | — | Bitstream Vera / DejaVu (bebas pakai & sebar) |
+| mPDF (`mpdf/mpdf`, export PDF pemenang) | 8.3.1 | **GPL-2.0-only** (lihat catatan) |
+| FPDI (`setasign/fpdi`, dependensi mPDF) | 2.6.8 | MIT |
+| DeepCopy (`myclabs/deep-copy`, dependensi mPDF) | 1.14.0 | MIT |
+| random_compat (`paragonie/random_compat`, dependensi mPDF) | 9.99.100 | MIT |
+| `psr/http-message`, `mpdf/psr-http-message-shim`, `mpdf/psr-log-aware-trait` (dependensi mPDF) | 2.0 / 2.0.1 / 3.0.0 | MIT |
+| Font DejaVu (dibawa mPDF, `vendor/mpdf/mpdf/ttfonts/`) | — | Bitstream Vera / DejaVu (bebas pakai & sebar) |
 | Tailwind CSS + `@tailwindcss/postcss` (build saja) | 4.3.3 | MIT |
 | `@tailwindcss/forms` (build saja) | 0.5.11 | MIT |
 
-Catatan dompdf & pustakanya (LGPL): dipakai sebagai pustaka **tanpa diubah**, dipasang terpisah
-lewat Composer di `vendor/` (tidak digabung ke kode proyek), sehingga dapat diganti/diperbarui
-pengguna sesuai ketentuan LGPL. Jangan menyalin/mengubah kode dompdf ke dalam `app/`.
+Catatan mPDF (GPL-2.0-only) — **perlu diputuskan pemilik proyek**: mPDF menggantikan dompdf (LGPL)
+atas permintaan pengguna (2026-10-09). GPL tidak membatasi pemakaian sendiri/internal, tetapi bila
+aplikasi ini **didistribusikan** (mis. diserahkan/dijual ke klien bersama folder `vendor/`), GPL
+mewajibkan kode sumber karya gabungan ikut tersedia dengan lisensi GPL — bertentangan dengan lisensi
+proprietary proyek. Bila aplikasi akan didistribusikan, minta pendapat hukum atau kembali ke dompdf
+(cukup `RekapHasilService::pdf()` + template `pemenang/pdf.php`). mPDF dipasang lewat Composer di
+`vendor/` tanpa diubah; jangan menyalin kodenya ke `app/`.
 
 Daftar lengkap termasuk dependensi tidak langsung: `composer licenses` (PHP) dan
 `resources/midone/package-lock.json` (npm).

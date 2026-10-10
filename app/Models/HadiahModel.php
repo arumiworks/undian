@@ -20,6 +20,7 @@ class HadiahModel extends Model
         'deskripsi',
         'gambar_url',
         'bg_image_url',
+        'judul_gambar_url',  // gambar pengganti teks judul di layar undian
         'template_id',       // Tambahkan ini
         'preset_id',         // Tambahkan ini
         'jumlah_default',

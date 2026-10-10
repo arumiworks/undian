@@ -99,7 +99,7 @@ final class KodeEksternalTest extends CIUnitTestCase
 
     public function testExportPemenangTanpaKodeEksternal(): void
     {
-        foreach (['pemenang/export-csv', 'pemenang/export-excel'] as $uri) {
+        foreach (['pemenang/export-excel'] as $uri) { // export CSV dihapus
             $isi = $this->teks($this->unduh($uri));
 
             $this->assertStringContainsString('Andi Lama', $isi, $uri);

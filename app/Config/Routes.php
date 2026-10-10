@@ -56,6 +56,8 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->delete('hapus/(:num)', 'Hadiah::hapus/$1');
         $routes->post('upload-gambar/(:num)', 'Hadiah::uploadGambar/$1');
         $routes->post('upload-bg/(:num)', 'Hadiah::uploadBackground/$1');
+        $routes->post('upload-judul/(:num)', 'Hadiah::uploadJudul/$1');
+        $routes->post('hapus-judul/(:num)', 'Hadiah::hapusJudul/$1');
         $routes->post('bulk-delete', 'Hadiah::bulkDelete');
     });
 
@@ -127,7 +129,6 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->post('hapus-dibatalkan', 'Pemenang::hapusDibatalkan'); // semua yang dibatalkan (filter hadiah/ronde)
         $routes->get('verifikasi/(:num)', 'Pemenang::verifikasi/$1');
         $routes->post('bulk-action', 'Pemenang::bulkAction');
-        $routes->get('export-csv', 'Pemenang::exportCsv');
         $routes->get('export-pdf', 'Pemenang::exportPdf');
         $routes->get('export-excel', 'Pemenang::exportExcel');
         $routes->get('hasil/(:num)', 'Pemenang::hasilHadiah/$1'); // data kartu hasil PNG

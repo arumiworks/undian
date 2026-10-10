@@ -29,7 +29,7 @@ $inisial  = mb_strtoupper(mb_substr(trim($nama) !== '' ? trim($nama) : 'A', 0, 1
 <div class="md:hidden" data-mobile-menu>
     <div class="fixed inset-x-0 top-0 z-[60] flex h-16 items-center justify-between border-b border-white/10 bg-theme-1/95 px-4 backdrop-blur-sm">
         <a href="<?= base_url('dashboard') ?>" class="flex items-center gap-2 text-white">
-            <img src="<?= base_url('assets/logo/logo.png') ?>" alt="" class="h-8 w-8 rounded-md bg-white/90 object-contain p-0.5">
+            <img src="<?= base_url('assets/logo/logo.svg') ?>" alt="" class="h-8 w-8 rounded-md bg-white/90 object-contain p-1">
             <span class="font-semibold">Sistem Undian</span>
         </a>
         <button type="button" class="rounded-lg p-2 text-white hover:bg-white/10" data-mobile-menu-toggle aria-expanded="false" aria-label="Buka menu">
@@ -81,10 +81,10 @@ $inisial  = mb_strtoupper(mb_substr(trim($nama) !== '' ? trim($nama) : 'A', 0, 1
 </div>
 
 <!-- Top bar + top menu (desktop) -->
-<header class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+<header class="w-full px-4 pt-4 sm:px-6 lg:px-8">
     <div class="top-bar flex h-[65px] items-center gap-3 px-4 text-white sm:px-6">
         <a href="<?= base_url('dashboard') ?>" class="hidden items-center gap-3 md:flex">
-            <img src="<?= base_url('assets/logo/logo.png') ?>" alt="Logo Sistem Undian" class="h-9 w-9 rounded-lg bg-white/90 object-contain p-0.5">
+            <img src="<?= base_url('assets/logo/logo.svg') ?>" alt="Logo Sistem Undian" class="h-9 w-9 rounded-lg bg-white/90 object-contain p-1.5">
             <span class="hidden text-lg font-semibold lg:inline">Sistem Undian</span>
         </a>
         <span class="mx-2 hidden h-8 w-px bg-white/20 md:block"></span>

@@ -243,4 +243,36 @@ final class PresetConfigTest extends CIUnitTestCase
         $this->assertSame(0, $hasil['layout']['gridCols']);
         $this->assertSame(12, PresetModel::rapikanConfig(['layout' => ['gridCols' => 12]], $this->dasar())['layout']['gridCols']);
     }
+
+    public function testOpsiJudulRasioEfekDanAnimasiBerulang(): void
+    {
+        $hasil = PresetModel::rapikanConfig([
+            'typography' => ['titleFont' => 'Cinzel', 'titleStyle' => 'polos', 'titleColor' => '#FF4D6D', 'titleScale' => '140'],
+            'layout'     => ['sizeMode' => 'rasio', 'boxAspect' => 1],
+            'animation'  => ['particleEffect' => 'mega', 'textLoop' => 'kilau'],
+        ], $this->dasar());
+
+        $this->assertSame('Cinzel', $hasil['typography']['titleFont']);
+        $this->assertSame('polos', $hasil['typography']['titleStyle']);
+        $this->assertSame('#ff4d6d', $hasil['typography']['titleColor']);
+        $this->assertSame(140, $hasil['typography']['titleScale']);
+        $this->assertSame('rasio', $hasil['layout']['sizeMode']);
+        $this->assertSame(1.0, (float) $hasil['layout']['boxAspect'], 'bentuk persegi 1:1 kini sah');
+        $this->assertSame('mega', $hasil['animation']['particleEffect']);
+        $this->assertSame('kilau', $hasil['animation']['textLoop']);
+
+        $tolak = PresetModel::rapikanConfig([
+            'typography' => ['titleFont' => 'Comic Sans', 'titleStyle' => 'pelangi', 'titleColor' => 'merah', 'titleScale' => 400],
+            'layout'     => ['boxAspect' => 0.5],
+            'animation'  => ['particleEffect' => 'nuklir', 'textLoop' => 'putar'],
+        ], $this->dasar());
+
+        $this->assertSame('Bebas Neue', $tolak['typography']['titleFont']);
+        $this->assertSame('gradien', $tolak['typography']['titleStyle']);
+        $this->assertSame('#ffffff', $tolak['typography']['titleColor']);
+        $this->assertSame(100, $tolak['typography']['titleScale']);
+        $this->assertSame(3.2, (float) $tolak['layout']['boxAspect']);
+        $this->assertSame('both', $tolak['animation']['particleEffect']);
+        $this->assertSame('none', $tolak['animation']['textLoop'], 'bawaan: animasi berhenti setelah efek');
+    }
 }

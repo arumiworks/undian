@@ -19,23 +19,31 @@ class PresetModel extends Model
      * @var array<string, list<string>|string>
      */
     public const OPSI_UI = [
-        'scene.rays'                 => 'bool',
-        'scene.stars'                => 'bool',
-        'scene.showPrizeImage'       => 'bool',
-        'scene.intensity'            => 'float:0.3:1.5',
-        'scene.bgDim'                => 'int:0:80',
-        'typography.slotFont'        => ['Montserrat', 'Inter', 'Orbitron', 'Bebas Neue'],
-        'typography.displayFormat'   => ['nama', 'kupon', 'both'],
-        'animation.particleEffect'   => ['both', 'confetti', 'fireworks', 'none'],
+        'scene.rays'               => 'bool',
+        'scene.stars'              => 'bool',
+        'scene.showPrizeImage'     => 'bool',
+        'scene.intensity'          => 'float:0.3:1.5',
+        'scene.bgDim'              => 'int:0:80',
+        'typography.slotFont'      => ['Montserrat', 'Inter', 'Orbitron', 'Bebas Neue'],
+        'typography.displayFormat' => ['nama', 'kupon', 'both'],
+        // Judul hadiah di layar: font lokal, gaya (gradien emas bawaan | warna polos), warna, skala %
+        'typography.titleFont'  => self::FONT_JUDUL,
+        'typography.titleStyle' => ['gradien', 'polos'],
+        'typography.titleColor' => 'hex',
+        'typography.titleScale' => 'int:50:200',
+        // Efek perayaan: koin = hujan koin emas 3D, airmancur = air mancur partikel GPU, mega = semua efek
+        'animation.particleEffect' => ['both', 'confetti', 'fireworks', 'koin', 'airmancur', 'mega', 'none'],
+        // Animasi nama pemenang yang terus berjalan setelah efek tampil (none = berhenti)
+        'animation.textLoop'         => ['none', 'denyut', 'kilau', 'melayang', 'pendar'],
         'animation.intro'            => 'bool',                         // tahap intro hadiah besar (R-16)
         'animation.stopMode'         => ['manual', 'otomatis', 'semua'], // perilaku tombol Stop (R-18)
         'animation.autoStopDelay'    => 'float:0.5:10',                 // jeda stop otomatis, detik (R-18)
         'sound.tickUlang'            => 'bool',                         // tick lagi setelah tiap reveal 1-1 (K-24)
         'animation.countdownEnabled' => 'bool',
         'animation.textEffect'       => ['punch', 'shine', 'fade'],
-        'layout.sizeMode'            => ['auto', 'manual'],
+        'layout.sizeMode'            => ['auto', 'manual', 'rasio'], // rasio = lebar×tinggi terkunci pada boxAspect
         'layout.gridCols'            => 'int:0:12',
-        'layout.boxAspect'           => 'float:1.6:5',
+        'layout.boxAspect'           => 'float:1:6',
         'layout.boxW'                => 'int:120:2400',
         'layout.boxH'                => 'int:40:600',
         'layout.gapX'                => 'int:0:200',
@@ -48,6 +56,15 @@ class PresetModel extends Model
         'box.radius'                 => 'int:0:60',
         'sound.enabled'              => 'bool',
         'sound.volume'               => 'int:0:100',
+    ];
+
+    /**
+     * Font lokal (public/assets/fonts/fonts.css) yang boleh dipakai judul hadiah.
+     *
+     * @var list<string>
+     */
+    public const FONT_JUDUL = [
+        'Bebas Neue', 'Anton', 'Oswald', 'Montserrat', 'Poppins', 'Inter', 'Orbitron', 'Playfair Display', 'Cinzel',
     ];
 
     /**
@@ -86,8 +103,8 @@ class PresetModel extends Model
                 'maxWidth'      => 1400,
                 'alignment'     => 'center',
                 'autoFillDummy' => true,
-                'sizeMode'      => 'auto',    // auto = kotak terbesar yang muat | manual = boxW × boxH
-                'boxAspect'     => 3.2,       // rasio lebar:tinggi kotak (mode auto)
+                'sizeMode'      => 'auto',    // auto = kotak terbesar yang muat | manual = boxW × boxH | rasio = boxW, tinggi = boxW / boxAspect
+                'boxAspect'     => 3.2,       // rasio lebar:tinggi kotak (mode auto & rasio)
                 'boxW'          => 600,       // unit panggung (mode manual)
                 'boxH'          => 140,
                 'gapX'          => 24,        // jarak antar kotak, unit panggung (kedua mode)
@@ -131,13 +148,17 @@ class PresetModel extends Model
                 'revealDuration'    => 600,
                 'revealEasing'      => 'back.out(1.7)',
                 'staggerDelay'      => 100,
-                'particleEffect'    => 'both', // confetti|fireworks|both|none
+                'particleEffect'    => 'both', // both|confetti|fireworks|koin|airmancur|mega|none
                 'particleIntensity' => 'medium',
                 'countdownEnabled'  => true,
                 'textEffect'        => 'punch', // punch|shine|fade — efek teks pemenang (K-23)
+                'textLoop'          => 'none',  // none|denyut|kilau|melayang|pendar — animasi nama yang terus berjalan
             ],
             'typography' => [
-                'titleFont'           => 'Bebas Neue',
+                'titleFont'           => 'Bebas Neue', // FONT_JUDUL
+                'titleStyle'          => 'gradien',    // gradien (putih → emas) | polos (titleColor)
+                'titleColor'          => '#ffffff',
+                'titleScale'          => 100,          // % ukuran judul bawaan layar
                 'titleSize'           => 96,
                 'titleWeight'         => 700,
                 'titleGradient'       => true,

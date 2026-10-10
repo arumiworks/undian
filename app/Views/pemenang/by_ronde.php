@@ -32,7 +32,8 @@ if ($ronde['started_at'] && $ronde['ended_at']) {
     </div>
     <div class="page-actions">
         <a href="<?= base_url('pemenang') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i>Kembali</a>
-        <a href="<?= base_url('pemenang/export-csv?ronde=' . $ronde['id']) ?>" class="btn btn-primary"><i class="fas fa-file-csv"></i>Export CSV</a>
+        <a href="<?= base_url('pemenang/export-excel?ronde=' . $ronde['id']) ?>" class="btn btn-primary"><i class="fas fa-file-excel"></i>Export Excel</a>
+        <a href="<?= base_url('pemenang/export-pdf?ronde=' . $ronde['id']) ?>" class="btn btn-outline-secondary"><i class="fas fa-file-pdf"></i>PDF</a>
     </div>
 </div>
 

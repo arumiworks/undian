@@ -129,12 +129,11 @@
         <span class="text-sm text-slate-500"><span id="selected-count">0</span> dipilih</span>
         <div class="flex flex-wrap gap-2 sm:ml-auto">
             <div class="relative">
-                <button onclick="toggleExportMenu()" class="btn btn-outline-secondary"><i class="fas fa-download"></i>Export<i class="fas fa-caret-down"></i></button>
+                <button type="button" id="btn-export" class="btn btn-outline-secondary" aria-haspopup="true" aria-controls="export-menu"><i class="fas fa-download"></i>Export<i class="fas fa-caret-down"></i></button>
                 <div id="export-menu" class="export-menu box absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden p-1 shadow-lg">
-                    <a href="#" onclick="exportSelected('excel')" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"><i class="fas fa-file-excel w-4 text-lime-700"></i>Export ke Excel</a>
-                    <a href="#" onclick="exportSelected('csv')" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"><i class="fas fa-file-csv w-4 text-primary"></i>Export ke CSV</a>
-                    <a href="#" onclick="exportSelected('pdf')" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"><i class="fas fa-file-pdf w-4 text-danger"></i>Export ke PDF</a>
-                    <a href="#" onclick="exportSelected('pdf-kontak')" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100" title="Untuk arsip panitia — jangan ditempel di tempat umum"><i class="fas fa-file-shield w-4 text-danger"></i>PDF + kontak lengkap</a>
+                    <a href="<?= base_url('pemenang/export-excel') ?>" data-export class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"><i class="fas fa-file-excel w-4 text-lime-700"></i>Export ke Excel</a>
+                    <a href="<?= base_url('pemenang/export-pdf') ?>" data-export class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"><i class="fas fa-file-pdf w-4 text-danger"></i>Export ke PDF</a>
+                    <a href="<?= base_url('pemenang/export-pdf') ?>" data-export data-kontak="1" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100" title="Untuk arsip panitia — jangan ditempel di tempat umum"><i class="fas fa-file-shield w-4 text-danger"></i>PDF + kontak lengkap</a>
                 </div>
             </div>
             <button onclick="verifySelected()" class="btn btn-primary"><i class="fas fa-check-double"></i>Verifikasi</button>
@@ -360,67 +359,39 @@
         }
     }
 
-    // Toggle export menu
-    function toggleExportMenu() {
-        const menu = document.getElementById('export-menu');
-        menu.classList.toggle('active');
-    }
-
-    // Close export menu when clicking outside
-    document.addEventListener('click', function(e) {
-        const menu = document.getElementById('export-menu');
-        const button = e.target.closest('button');
-
-        if (!button || !button.onclick || !button.onclick.toString().includes('toggleExportMenu')) {
-            if (!menu.contains(e.target)) {
-                menu.classList.remove('active');
-            }
-        }
+    // Menu export: tautan biasa (bukan href="#" + location.href, yang bisa membatalkan unduhan).
+    // Filter halaman (hadiah, ronde, tanggal) & pemenang terpilih ditambahkan ke URL saat diklik.
+    const exportMenu = document.getElementById('export-menu');
+    document.getElementById('btn-export').addEventListener('click', e => {
+        e.stopPropagation();
+        exportMenu.classList.toggle('active');
+    });
+    document.addEventListener('click', e => {
+        if (!exportMenu.contains(e.target)) exportMenu.classList.remove('active');
     });
 
-    // Export selected data
-    function exportSelected(format) {
-        let url = '<?= base_url('pemenang/export-') ?>';
-
-        if (format === 'excel') {
-            url = '<?= base_url('pemenang/export-excel') ?>';
-        } else if (format === 'csv') {
-            url = '<?= base_url('pemenang/export-csv') ?>';
-        } else if (format === 'pdf' || format === 'pdf-kontak') {
-            url = '<?= base_url('pemenang/export-pdf') ?>';
-        }
-
-        // Add current filters
-        const params = new URLSearchParams(window.location.search);
-        if (format === 'pdf-kontak') {
-            params.set('kontak', '1');
-        }
-
-        if (selectedWinners.size > 0) {
-            selectedWinners.forEach(id => {
-                params.append('ids[]', id);
-            });
-        }
-
-        window.location.href = url + '?' + params.toString();
-
-        // Close menu
-        document.getElementById('export-menu').classList.remove('active');
+    function urlExport(dasar, kontak) {
+        const asal = new URLSearchParams(window.location.search);
+        const params = new URLSearchParams();
+        ['hadiah', 'ronde', 'date_from', 'date_to'].forEach(k => { if (asal.get(k)) params.set(k, asal.get(k)); });
+        if (kontak) params.set('kontak', '1');
+        selectedWinners.forEach(id => params.append('ids[]', id));
+        const q = params.toString();
+        return dasar + (q ? '?' + q : '');
     }
 
-    // Bulk export to Excel
+    exportMenu.querySelectorAll('[data-export]').forEach(a => a.addEventListener('click', () => {
+        a.href = urlExport(a.href.split('?')[0], a.dataset.kontak === '1');
+        exportMenu.classList.remove('active');
+    }));
+
+    // Export Excel pemenang terpilih (tombol aksi massal)
     function bulkExportExcel() {
         if (selectedWinners.size === 0) {
             showToast('Pilih minimal satu pemenang untuk export', 'warning');
             return;
         }
-
-        const params = new URLSearchParams();
-        selectedWinners.forEach(id => {
-            params.append('ids[]', id);
-        });
-
-        window.location.href = '<?= base_url('pemenang/export-excel') ?>?' + params.toString();
+        window.location.assign(urlExport('<?= base_url('pemenang/export-excel') ?>', false));
     }
 
     // Bulk cancel winners

@@ -24,7 +24,7 @@
 <body class="min-h-screen bg-slate-100 text-slate-700">
     <?= view('navbar/navbar', ['activePage' => $activePage ?? '']) ?>
 
-    <main class="mx-auto max-w-7xl px-4 pb-6 pt-6 sm:px-6 lg:px-8">
+    <main class="w-full px-4 pb-6 pt-6 sm:px-6 lg:px-8"><?php // panel admin selebar layar (full width) ?>
         <?php if (! empty($breadcrumb)): ?>
             <?= view('navbar/breadcrumb', ['items' => $breadcrumb]) ?>
         <?php endif; ?>

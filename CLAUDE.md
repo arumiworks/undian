@@ -33,16 +33,18 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `app/Helpers/acara_helper.php` | `acara_aktif()`, `acara_aktif_id()`, `set_acara_aktif()`, `pastikan_acara_aktif()`, `filter_acara($builder)` |
 | `app/Helpers/upload_helper.php` | `upload_url($path)` — URL lengkap berkas unggahan dari nilai DB (autoload bersama `acara`) |
 | `app/Commands/` | `undian:install`, `admin:password`, `undian:reset`, `undian:backup`, `undian:fix-urls` |
-| `app/Database/Migrations/` | 12 migrasi idempoten (base tables, acara, pembatalan pemenang + index, URL upload relatif, hapus tabel lama D-02, `verified_by`/FK ronde, unique pra-pemenang, `admin.role`, layar publik 000010, format tampil tanpa kode eksternal 000011, latar layar 000012, pembersihan skema K-21 000013); migrasi baru memakai trait `App\Database\InfoSkema` |
+| `app/Database/Migrations/` | 13 migrasi idempoten (+ 000014 gambar judul hadiah) (base tables, acara, pembatalan pemenang + index, URL upload relatif, hapus tabel lama D-02, `verified_by`/FK ronde, unique pra-pemenang, `admin.role`, layar publik 000010, format tampil tanpa kode eksternal 000011, latar layar 000012, pembersihan skema K-21 000013); migrasi baru memakai trait `App\Database\InfoSkema` |
 | `app/Services/SiaranService.php` | siaran layar publik (`service('siaran')`): token `acara.token_layar`, status `undian_siaran` (menunggu/siap/mengundi/pemenang/batal), `payload()`, `configTampilan()` (opsi tampilan dinormalkan di server); diperbarui `UndianService` (start, draw **setelah commit**, cancel, `lepasKunciPaksa`) |
 | `app/Controllers/Tayang.php` · `tayang/layar.php` · `assets/js/undian/tayang.js` | layar publik read-only `GET /tayang/{token}` (+ `/status` JSON, ETag/304, `no-store`), tanpa login/sesi (CSRF `except tayang/*`); 2D mandiri (hanya `stage.js` + GSAP), tidak memakai scene3d/tema |
 | `app/Controllers/LayarPublik.php` | aktif/buat ulang/nonaktif token (`POST acara/layar-publik/{id}[/cabut]`), `POST undian/tayang` (aksi `siap`/`buka` dari layar operator) |
-| `app/Services/RekapHasilService.php` | `service('rekapHasil')`: export PDF pemenang (dompdf — remote mati, protokol `data://`/`file://`, chroot `public/`, font DejaVu, gambar via `gambarPdf()` data URI, cache `writable/cache/dompdf`), `kelompokkanPerHadiah()`, `samarkanKontak()`; template `app/Views/pemenang/pdf.php` |
+| `app/Services/RekapHasilService.php` | `service('rekapHasil')`: export PDF pemenang (**mPDF** — `whitelistStreamWrappers` kosong = tanpa jaringan/berkas, font DejaVu, gambar via `gambarPdf()` data URI yang ditulis **tanpa** `esc()` setelah dicek polanya (mPDF tidak membaca entitas di `src`), kaki halaman `<htmlpagefooter>` `{PAGENO}/{nbpg}`, temp `writable/cache/mpdf`), `kelompokkanPerHadiah()`, `samarkanKontak()`; template `app/Views/pemenang/pdf.php` (CSS sederhana: kelas, tanpa selektor `>`) |
+| `app/Services/EksporExcelService.php` | `service('eksporExcel')`: semua export Excel (Pemenang, Peserta, Pra-Pemenang) — `buku()` + `lembar()` (judul, header dibekukan, filter otomatis, belang via conditional formatting, cetak A4); jenis kolom `teks` (kontak/kupon — 0 di depan aman), `angka`, `waktu`/`tanggal` (tanggal Excel asli, jam dinding — jangan `PHPToExcel()` yang menggeser zona waktu); `tanpaJudul` untuk berkas yang diimpor ulang (export peserta) |
+| `public/assets/js/judul-hadiah.js` | cek gambar judul hadiah sebelum unggah (cermin `UploadService::JUDUL`/`periksaJudul()`: rasio 1,5:1–10:1 ditolak di luar itu, lebar < 1200 px = peringatan, disarankan 2400×600); kolom `hadiah.judul_gambar_url` (migrasi 000014, profil upload `judul`) menggantikan teks judul di layar |
 | `public/assets/js/latar-layar.js` | cek ukuran/rasio latar sebelum unggah (cermin `AcaraModel::ukuranLatarDisarankan()` + `UploadService::periksaLatar()`; pesan identik) |
 | `public/assets/js/kartu-hasil.js` | kartu hasil PNG per hadiah digambar di `<canvas>` dari `GET pemenang/hasil/<id>` (tombol `data-kartu-hasil="<url>"`); API `KartuHasil.unduh(url, rasio)` |
 | `app/Views/` | halaman admin `extend('layout/admin')`; partial bersama di `layout/` (`admin`, `head_assets`, `flash`) & `navbar/` |
 | `public/assets/js/undian/` | layar undian 3D: `scene3d.js` (kotak = node diam `box` + `label`; acak = UV atlas melompat; efek teks), `layar.js` (state `idle → starting → spinning → drawing → revealing → done`, status di panel operator), `stage.js` (`bestGrid()`/`manualGrid()`), `opsi-layar.js` (`UndianOpsi.baca()`: config preset → opsi layar, satu palet bawaan; tema warna dihapus); tahap layar intro → siap → hitung → acak → buka → rayakan (R-16), gladi `?gladi=1`; `scene3d.js` juga latar gambar/gradien, lampu panggung, perayaan 4 sisi (R-20/22/23), `persiapan.js`, `opsi-tampilan.js` (kontrol tampilan bersama Persiapan & Preset, markup `undian/_opsi_tampilan.php`) |
-| `app/Models/PresetModel.php` | preset tampilan (global): `getDefaultConfig()`, `rapikanConfig()` — **semua** config preset yang disimpan lewat sini (hanya kunci `OPSI_UI`), `jadikanDefault()` (satu default), urutan pakai di `UndianService::resolvePreset()`; jenis aturan `hex` & `upload:<folder>`; `tanpaKunciLama()` (buang `scene.theme`, `autoGrid` → `gridCols` 0) & `NILAI_LAMA` dipanggil di `rapikanConfig()` |
+| `app/Models/PresetModel.php` | preset tampilan (global; judul hadiah `typography.titleFont/titleStyle/titleColor/titleScale`, font dari `FONT_JUDUL`; `layout.sizeMode` `rasio` = tinggi = `boxW / boxAspect`; `animation.textLoop`; efek `koin`/`airmancur`/`mega`): `getDefaultConfig()`, `rapikanConfig()` — **semua** config preset yang disimpan lewat sini (hanya kunci `OPSI_UI`), `jadikanDefault()` (satu default), urutan pakai di `UndianService::resolvePreset()`; jenis aturan `hex` & `upload:<folder>`; `tanpaKunciLama()` (buang `scene.theme`, `autoGrid` → `gridCols` 0) & `NILAI_LAMA` dipanggil di `rapikanConfig()` |
 | `resources/midone/` | sumber CSS admin (turunan Midone; Tailwind 4 lewat `@tailwindcss/postcss`, Node 22+: tema `@theme` di `src/css/tailwind/theme.css`, warna `:root` di `src/css/base/_tema.css`, `@source`/`@plugin` di `src/css/app.css`, perilaku v3 di `compat-v3*.css`) + skrip salin vendor |
 | `deploy/laragon/` | `install.bat`, `update.bat`, `menu.bat` |
 | `public/assets/sounds/*.mp3` | suara layar; nama file dirangkai di `layar.js` (`CFG.sounds + n + '.mp3'`) — grep nama file tidak akan menemukannya |
@@ -78,7 +80,7 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
    (view, JSON, layar) — jangan `base_url()` saat menyimpan, jangan echo kolom `*_url` mentah.
    Latar layar (acara & hadiah) lewat `aturanLatar()` + profil `latar` dengan acara tujuan; urutan pakai
    latar hadiah → latar acara → gradien (`AcaraModel::latarLayar()`, K-19).
-8. **Unduhan (export Excel/CSV/PDF) lewat Response**: `return $this->unduhSpreadsheet($ss, $nama[, 'Csv'])` /
+8. **Unduhan (export Excel/PDF; export CSV dihapus) lewat Response**: `return $this->unduhSpreadsheet($ss, $nama)` (XLSX, lembar dari `service('eksporExcel')`) /
    `return $this->unduhPdf(service('rekapHasil')->pdf($html), $nama)` (`BaseController`). Jangan `header()` + `exit`.
    Gambar di HTML PDF = data URI dari `gambarPdf()` (bukan URL). Dokumen cetak/tempel menyamarkan kontak (`samarkanKontak()`).
 9. **Pra-pemenang lewat `PraPemenangModel::tambah()`** (null = sudah ada; unique `peserta+hadiah+ronde`).
@@ -192,6 +194,14 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-10-09 — Layar, judul hadiah, efek & export (permintaan pengguna)**: header hadiah tanpa latar kaca, gambar 80 % & turun
+  `--header-turun` (area kotak ikut turun, `cardArea()`); judul: font (9 font lokal, 5 baru @fontsource OFL), warna polos/gradien,
+  skala, atau **gambar judul per hadiah** (`hadiah.judul_gambar_url`, migrasi 000014, endpoint `hadiah/upload-judul`/`hapus-judul`);
+  mode kotak `rasio` (lebar & tinggi terkunci, `boxAspect` 1–6); `animation.textLoop` (denyut/kilau/melayang/pendar, `tickUlang()`);
+  efek Babylon baru: koin emas 3D (SPS + `DirectionalLight` khusus), air mancur `GPUParticleSystem` (cadangan CPU), cincin cahaya,
+  `mega` = semua (`pakaiEfek()`). Admin selebar layar, login 2 kolom grid (bukan lapisan fixed), tombol ganda dashboard dihapus,
+  logo = ikon apple Font Awesome (`assets/logo/logo.svg` + `logo.png`/`favicon.ico` hasil render). Export: CSV dihapus, PDF dompdf → **mPDF**
+  (GPL — lihat `THIRD_PARTY_NOTICES.md`), Excel lewat `EksporExcelService`; menu export tidak lagi `href="#"`; filter pra-pemenang `__belum__`.
 - **2026-10-09 — Rilis 1.0.0 & perapian dokumen setelah UAT** (PR #24, #25): catatan "menunggu uji"/"ikut UAT" di `PROGRESS.md`,
   `docs/TAHAPAN_PERBAIKAN.md` §6 (Tahap 1/2/8 dicentang) dan Dokumen 4 disamakan dengan hasil UAT 2026-10-09.
   Rilis 1.0.0: `CHANGELOG.md` → `[1.0.0] — 2026-10-09` (#24), tag `v1.0.0` di `1477434` dibuat pengguna (sesi Claude tidak bisa push tag); rilis berikutnya memindahkan *Belum dirilis* ke versi baru + tag `vX.Y.Z`.

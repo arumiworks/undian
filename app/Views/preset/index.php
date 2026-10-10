@@ -11,7 +11,7 @@
  * @var list<array<string, mixed>> $presets  (config sudah array, + jumlah_hadiah/acara/undian)
  */
 $format = ['nama' => 'Nama', 'kupon' => 'Nomor kupon', 'both' => 'Nama (kupon)', 'external' => 'Nama']; // external = nilai lama (R-02)
-$efek   = ['both' => 'Confetti + kembang api', 'confetti' => 'Confetti', 'fireworks' => 'Kembang api', 'none' => 'Tanpa efek'];
+$efek   = ['both' => 'Confetti + kembang api', 'confetti' => 'Confetti', 'fireworks' => 'Kembang api', 'koin' => 'Hujan koin emas 3D', 'airmancur' => 'Air mancur partikel', 'mega' => 'Mega (semua efek)', 'none' => 'Tanpa efek'];
 ?>
 
 <?= $this->section('content') ?>
@@ -50,11 +50,14 @@ $efek   = ['both' => 'Confetti + kembang api', 'confetti' => 'Confetti', 'firewo
             $box    = $c['box'] ?? [];
             $warna  = static fn (string $k, string $bawaan): string => preg_match('/^#[0-9a-f]{6}$/i', (string) ($box[$k] ?? '')) ? $box[$k] : $bawaan;
             $gambar = ($box['bgType'] ?? 'polos') === 'gambar' && ! empty($box['bgImage']) ? upload_url($box['bgImage']) : '';
-            $manual = ($layout['sizeMode'] ?? 'auto') === 'manual';
+            $mode   = $layout['sizeMode'] ?? 'auto';
+            $rasio  = (float) ($layout['boxAspect'] ?? 3.2) ?: 3.2;
             $kolom  = (int) ($layout['gridCols'] ?? 0);
-            $ukuran = $manual
-                ? (int) ($layout['boxW'] ?? 600) . ' × ' . (int) ($layout['boxH'] ?? 140)
-                : 'Otomatis (' . number_format((float) ($layout['boxAspect'] ?? 3.2), 1) . ':1)';
+            $ukuran = match ($mode) {
+                'manual' => (int) ($layout['boxW'] ?? 600) . ' × ' . (int) ($layout['boxH'] ?? 140),
+                'rasio'  => (int) ($layout['boxW'] ?? 600) . ' × ' . (int) round((int) ($layout['boxW'] ?? 600) / $rasio) . ' (rasio ' . number_format($rasio, 2) . ':1 terkunci)',
+                default  => 'Otomatis (' . number_format($rasio, 1) . ':1)',
+            };
             $dipakai = array_filter([
                 (int) $p['jumlah_hadiah'] ? $p['jumlah_hadiah'] . ' hadiah' : null,
                 (int) $p['jumlah_acara'] ? $p['jumlah_acara'] . ' acara' : null,

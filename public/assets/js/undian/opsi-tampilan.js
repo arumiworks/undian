@@ -13,7 +13,8 @@
 (function (global) {
     'use strict';
 
-    const INPUT = ['optFormat', 'optFont', 'optTextEffect', 'optEfek', 'optKolom', 'optAspect',
+    const INPUT = ['optFormat', 'optFont', 'optTextEffect', 'optTextLoop', 'optEfek', 'optKolom',
+        'optTitleFont', 'optTitleStyle', 'optTitleColor', 'optTitleScale',
         'optBgColor', 'optTextColor', 'optWinnerColor',
         'optCountdown', 'optSound', 'optRays', 'optStars', 'optImage', 'optIntensity', 'optVolume', 'optBgDim',
         'optIntro', 'optStopMode', 'optAutoDelay', 'optTickUlang'];
@@ -34,10 +35,34 @@
         const nilai = id => parseInt($(id).value, 10) || 0;
         const setPasangan = (id, v) => { $(id).value = v; $(id + 'Num').value = v; };
 
+        const mode = () => radio('optSizeMode') || 'auto';
+        const batas = id => [Number($(id).min), Number($(id).max)];
+        const jepit = (v, [min, max]) => Math.min(max, Math.max(min, Math.round(v)));
+
+        /**
+         * Mode rasio: lebar & tinggi terkunci pada rasio bentuk. `dari` = kontrol yang
+         * diubah pengguna ('w' | 'h' | 'rasio'); sisi lain dihitung ulang. Bila sisi
+         * hasil terpotong batas, sisi asal ikut disesuaikan agar rasio tetap tepat.
+         */
+        function kunciRasio(dari) {
+            if (mode() !== 'rasio') return;
+            const r = parseFloat($('optAspect').value) || 3.2;
+            let w = nilai('optBoxW'), h = nilai('optBoxH');
+            if (dari === 'h') {
+                w = jepit(h * r, batas('optBoxW'));
+                h = jepit(w / r, batas('optBoxH'));
+            } else {
+                h = jepit(w / r, batas('optBoxH'));
+                w = jepit(h * r, batas('optBoxW'));
+            }
+            setPasangan('optBoxW', w);
+            setPasangan('optBoxH', h);
+        }
+
         function tampilkanBagian() {
-            const mode = radio('optSizeMode') || 'auto';
             const latar = radio('optBgType') || 'polos';
-            root.querySelectorAll('[data-mode]').forEach(el => el.classList.toggle('hidden', el.dataset.mode !== mode));
+            root.querySelectorAll('[data-mode]').forEach(el => el.classList.toggle('hidden', !el.dataset.mode.split(' ').includes(mode())));
+            root.querySelectorAll('[data-judul]').forEach(el => el.classList.toggle('hidden', el.dataset.judul !== $('optTitleStyle').value));
             root.querySelectorAll('[data-latar]').forEach(el => el.classList.toggle('hidden', el.dataset.latar !== latar));
 
             const thumb = $('optKotakThumb');
@@ -48,7 +73,11 @@
         }
 
         function label() {
-            $('lblAspect').textContent = '(' + Number($('optAspect').value).toFixed(1) + ':1)';
+            const r = Number($('optAspect').value);
+            $('lblAspect').textContent = '(' + r.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ':1)';
+            const preset = Array.from($('optAspectPreset').options).find(o => o.value && Math.abs(Number(o.value) - r) < 0.02);
+            $('optAspectPreset').value = preset ? preset.value : '';
+            $('lblTitleScale').textContent = '(' + $('optTitleScale').value + '%)';
             $('lblVolume').textContent = $('optVolume').value + '%';
             $('lblBgDim').textContent = $('optBgDim').value + '%';
             $('lblAutoDelay').textContent = '(' + Number($('optAutoDelay').value).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' detik)';
@@ -56,7 +85,7 @@
 
         /** Ukuran kotak acuan: manual = lebar×tinggi; otomatis = hasil pratinjau. */
         function ukuranKotak() {
-            if ((radio('optSizeMode') || 'auto') === 'manual') return { w: nilai('optBoxW'), h: nilai('optBoxH') };
+            if (mode() !== 'auto') return { w: nilai('optBoxW'), h: nilai('optBoxH') };
             return laporan && laporan.mode === 'auto' ? { w: laporan.boxW, h: laporan.boxH } : null;
         }
 
@@ -66,12 +95,12 @@
             if (u && u.w && u.h) {
                 const k = Math.min(2, MAKS_PX / Math.max(u.w, u.h));
                 teks = `Ukuran disarankan ${Math.round(u.w * k)} × ${Math.round(u.h * k)} px (rasio sama dengan kotak ${u.w} × ${u.h}, 2× agar tajam di layar 4K), minimal ${u.w} × ${u.h} px. ` + teks;
-                if ((radio('optSizeMode') || 'auto') === 'auto') teks += ' Mode otomatis: ukuran kotak mengikuti jumlah pemenang — angka ini dari pratinjau.';
+                if (mode() === 'auto') teks += ' Mode otomatis: ukuran kotak mengikuti jumlah pemenang — angka ini dari pratinjau.';
             }
             $('saranKotak').textContent = teks;
 
             const info = $('infoSkala');
-            const kecil = laporan && laporan.mode === 'manual' && (radio('optSizeMode') || 'auto') === 'manual' && laporan.skala < 0.999;
+            const kecil = laporan && laporan.mode !== 'auto' && laporan.mode === mode() && laporan.skala < 0.999;
             info.classList.toggle('hidden', !kecil);
             if (kecil) info.querySelector('span').textContent = `Kotak diperkecil menjadi ${Math.round(laporan.skala * 100)}% agar muat di layar (pratinjau ${laporan.cols} kolom × ${laporan.rows} baris). Kurangi ukuran/jarak atau tambah kolom.`;
         }
@@ -79,13 +108,23 @@
         const changed = () => { label(); tampilkanBagian(); saran(); if (onChange) onChange(); };
 
         INPUT.forEach(id => $(id).addEventListener('input', changed));
-        document.querySelectorAll('input[name="optSizeMode"], input[name="optBgType"]').forEach(r => r.addEventListener('change', changed));
+        document.querySelectorAll('input[name="optBgType"]').forEach(r => r.addEventListener('change', changed));
+        document.querySelectorAll('input[name="optSizeMode"]').forEach(r => r.addEventListener('change', () => { kunciRasio('w'); changed(); }));
+        $('optAspect').addEventListener('input', () => { kunciRasio('rasio'); changed(); });
+        $('optAspectPreset').addEventListener('change', () => {
+            if (!$('optAspectPreset').value) return;
+            $('optAspect').value = $('optAspectPreset').value;
+            kunciRasio('rasio');
+            changed();
+        });
+        const sisi = { optBoxW: 'w', optBoxH: 'h' };
         PASANGAN.forEach(id => {
-            $(id).addEventListener('input', () => { $(id + 'Num').value = $(id).value; changed(); });
+            $(id).addEventListener('input', () => { $(id + 'Num').value = $(id).value; if (sisi[id]) kunciRasio(sisi[id]); changed(); });
             $(id + 'Num').addEventListener('change', () => {
                 const el = $(id + 'Num');
                 const v = Math.min(Number(el.max), Math.max(Number(el.min), parseInt(el.value, 10) || Number(el.min)));
                 setPasangan(id, v);
+                if (sisi[id]) kunciRasio(sisi[id]);
                 changed();
             });
         });
@@ -136,6 +175,11 @@
             $('optFormat').value = o.formatTampil;
             $('optFont').value = o.fontNama;
             $('optTextEffect').value = o.efekTeks;
+            $('optTextLoop').value = o.efekUlang;
+            $('optTitleFont').value = o.fontJudul;
+            $('optTitleStyle').value = o.judul.gaya;
+            $('optTitleColor').value = o.judul.warna;
+            $('optTitleScale').value = o.judul.skala;
             $('optEfek').value = o.efek;
             setRadio('optSizeMode', tl.mode);
             $('optKolom').value = String(tl.kolom);
@@ -177,8 +221,15 @@
                     showPrizeImage: $('optImage').checked,
                     bgDim: parseInt($('optBgDim').value, 10),
                 },
-                typography: { slotFont: $('optFont').value, displayFormat: $('optFormat').value },
-                animation: { particleEffect: $('optEfek').value, countdownEnabled: $('optCountdown').checked, textEffect: $('optTextEffect').value },
+                typography: {
+                    slotFont: $('optFont').value, displayFormat: $('optFormat').value,
+                    titleFont: $('optTitleFont').value, titleStyle: $('optTitleStyle').value,
+                    titleColor: $('optTitleColor').value, titleScale: parseInt($('optTitleScale').value, 10),
+                },
+                animation: {
+                    particleEffect: $('optEfek').value, countdownEnabled: $('optCountdown').checked,
+                    textEffect: $('optTextEffect').value, textLoop: $('optTextLoop').value,
+                },
                 layout: {
                     sizeMode: radio('optSizeMode') || 'auto',
                     gridCols: parseInt($('optKolom').value, 10) || 0,

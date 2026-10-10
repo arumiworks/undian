@@ -11,10 +11,6 @@ use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\Services;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
-use PhpOffice\PhpSpreadsheet\Style\Border;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
 use Psr\Log\LoggerInterface;
 
 class Pemenang extends BaseController
@@ -473,70 +469,77 @@ class Pemenang extends BaseController
         ]);
     }
 
-    public function exportCsv()
-    {
-        $filter   = $this->getExportFilters();
-        $pemenang = $this->getFilteredPemenang($filter);
-
-        // Create spreadsheet
-        $spreadsheet = new Spreadsheet();
-        $sheet       = $spreadsheet->getActiveSheet();
-
-        // Set headers
-        $headers = [
-            'No', 'Nama Peserta', 'Kontak', 'Kupon Undian',
-            'Hadiah', 'Ronde', 'Token Display', 'Urutan Ke',
-            'Preselected', 'Waktu Undian',
-        ];
-
-        $col = 'A';
-
-        foreach ($headers as $header) {
-            $sheet->setCellValue($col . '1', $header);
-            $col++;
-        }
-
-        // Add data
-        $row = 2;
-        $no  = 1;
-
-        foreach ($pemenang as $p) {
-            $sheet->setCellValue('A' . $row, $no++);
-            $sheet->setCellValue('B' . $row, $p['peserta_nama']);
-            $sheet->setCellValue('C' . $row, $p['kontak'] ?? '-');
-            $sheet->setCellValue('D' . $row, $p['kupon_undian'] ?? '-');
-            $sheet->setCellValue('E' . $row, $p['hadiah_nama']);
-            $sheet->setCellValue('F' . $row, $p['ronde_nama'] ?? '-');
-            $sheet->setCellValue('G' . $row, $p['display_token']);
-            $sheet->setCellValue('H' . $row, $p['urutan_ke']);
-            $sheet->setCellValue('I' . $row, $p['is_preselected'] ? 'Ya' : 'Tidak');
-            $sheet->setCellValue('J' . $row, date('d/m/Y H:i', strtotime($p['created_at'])));
-            $row++;
-        }
-
-        // Log audit
-        $this->auditModel->insert([
-            'admin_id' => session()->get('admin_id'),
-            'aksi'     => 'EXPORT_PEMENANG_CSV',
-            'detail'   => json_encode([
-                'total_records' => count($pemenang),
-                'filters'       => $filter,
-            ]),
-        ]);
-
-        return $this->unduhSpreadsheet($spreadsheet, 'pemenang_undian_' . date('YmdHis') . '.csv', 'Csv');
-    }
-
+    /**
+     * Export Excel pemenang aktif acara aktif (filter sama dengan PDF): lembar
+     * "Semua Pemenang", "Ringkasan" per hadiah, dan satu lembar per hadiah
+     * (bila ≤ 40 hadiah). Kontak lengkap — dokumen arsip panitia.
+     */
     public function exportExcel()
     {
-        $filter   = $this->getExportFilters();
-        $pemenang = $this->getFilteredPemenang($filter);
+        $filter     = $this->getExportFilters();
+        $pemenang   = $this->getFilteredPemenang($filter);
+        $rekap      = service('rekapHasil');
+        $excel      = service('eksporExcel');
+        $acara      = $this->acaraAktif();
+        $namaAcara  = (string) ($acara['nama'] ?? 'Acara');
+        $grup       = $rekap->kelompokkanPerHadiah($pemenang);
+        $filterTeks = $this->keteranganFilter($filter);
+        $info       = implode(' · ', array_filter([
+            $rekap->keteranganAcara($acara),
+            $filterTeks !== '' ? 'Filter: ' . $filterTeks : null,
+            'Diekspor ' . $rekap->tanggal(date('Y-m-d H:i:s'), true) . (session()->get('nama') ? ' oleh ' . session()->get('nama') : ''),
+        ]));
 
-        // Create spreadsheet with styling
-        $spreadsheet = new Spreadsheet();
-        $this->createExcelReport($spreadsheet, $pemenang);
+        $baris = static function (array $rows): array {
+            return array_map(static fn (array $p, int $i): array => [
+                'no'           => $i + 1,
+                'id'           => 'WIN-' . str_pad((string) $p['id'], 6, '0', STR_PAD_LEFT),
+                'nama'         => $p['peserta_nama'],
+                'kontak'       => $p['kontak'] ?? '',
+                'kupon'        => $p['kupon_undian'] ?? '',
+                'hadiah'       => $p['hadiah_nama'],
+                'brand'        => $p['brand_nama'] ?? '',
+                'ronde'        => $p['ronde_nama'] ?? '',
+                'urutan'       => $p['urutan_ke'] ?? '',
+                'pra'          => ! empty($p['is_preselected']) ? 'Ya' : 'Tidak',
+                'verifikasi'   => ! empty($p['verified_at']) ? 'Terverifikasi' : 'Belum',
+                'diverifikasi' => $p['verified_at'] ?? '',
+                'waktu'        => $p['created_at'],
+            ], $rows, array_keys($rows));
+        };
+        $kolom = [
+            ['judul' => 'No', 'kunci' => 'no', 'jenis' => 'angka', 'lebar' => 6],
+            ['judul' => 'ID', 'kunci' => 'id', 'lebar' => 12],
+            ['judul' => 'Nama Peserta', 'kunci' => 'nama', 'lebar' => 30],
+            ['judul' => 'Kontak', 'kunci' => 'kontak', 'lebar' => 20],
+            ['judul' => 'Kupon Undian', 'kunci' => 'kupon', 'lebar' => 16],
+            ['judul' => 'Hadiah', 'kunci' => 'hadiah', 'lebar' => 26],
+            ['judul' => 'Brand', 'kunci' => 'brand', 'lebar' => 14],
+            ['judul' => 'Ronde', 'kunci' => 'ronde', 'lebar' => 16],
+            ['judul' => 'Urutan', 'kunci' => 'urutan', 'jenis' => 'angka', 'lebar' => 8],
+            ['judul' => 'Pra-pemenang', 'kunci' => 'pra', 'lebar' => 12],
+            ['judul' => 'Verifikasi', 'kunci' => 'verifikasi', 'lebar' => 14],
+            ['judul' => 'Diverifikasi', 'kunci' => 'diverifikasi', 'jenis' => 'waktu', 'lebar' => 17],
+            ['judul' => 'Waktu Menang', 'kunci' => 'waktu', 'jenis' => 'waktu', 'lebar' => 17],
+        ];
 
-        // Log audit
+        $ss   = $excel->buku('Daftar Pemenang — ' . $namaAcara, 'Export pemenang undian', 'Rekap hasil');
+        $urut = array_merge(...array_map(static fn (array $g): array => $g['pemenang'], $grup ?: [['pemenang' => []]]));
+        $excel->lembar($ss, 'Semua Pemenang', 'DAFTAR PEMENANG — ' . mb_strtoupper($namaAcara), $info, $kolom, $baris($urut));
+
+        $excel->lembarRingkas($ss, 'Ringkasan', 'RINGKASAN PER HADIAH — ' . mb_strtoupper($namaAcara), ['Hadiah', 'Pemenang', 'Terverifikasi', 'Belum diverifikasi'], array_map(static function (array $g): array {
+            $ok = count(array_filter($g['pemenang'], static fn (array $p): bool => ! empty($p['verified_at'])));
+
+            return [$g['hadiah']['nama'], count($g['pemenang']), $ok, count($g['pemenang']) - $ok];
+        }, $grup));
+
+        if (count($grup) <= 40) {
+            foreach ($grup as $g) {
+                $excel->lembar($ss, $g['hadiah']['nama'], mb_strtoupper($g['hadiah']['nama']), count($g['pemenang']) . ' pemenang · ' . $namaAcara, $kolom, $baris($g['pemenang']));
+            }
+        }
+        $ss->setActiveSheetIndex(0);
+
         $this->auditModel->insert([
             'admin_id' => session()->get('admin_id'),
             'aksi'     => 'EXPORT_PEMENANG_EXCEL',
@@ -546,13 +549,15 @@ class Pemenang extends BaseController
             ]),
         ]);
 
-        return $this->unduhSpreadsheet($spreadsheet, 'pemenang_undian_' . date('YmdHis') . '.xlsx');
+        $nama = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($namaAcara)), '-') ?: 'acara';
+
+        return $this->unduhSpreadsheet($ss, 'pemenang_' . $nama . '_' . date('YmdHis') . '.xlsx');
     }
 
     /**
-     * Export PDF pemenang aktif acara aktif, dikelompokkan per hadiah (dompdf).
+     * Export PDF pemenang aktif acara aktif, dikelompokkan per hadiah (mPDF).
      *
-     * Filter sama dengan export Excel/CSV (`hadiah`, `ronde`, `date_from`,
+     * Filter sama dengan export Excel (`hadiah`, `ronde`, `date_from`,
      * `date_to`, `ids[]`). Kontak disamarkan (dokumen biasanya dicetak/ditempel);
      * `?kontak=1` menampilkan kontak lengkap untuk arsip internal panitia.
      */
@@ -818,77 +823,5 @@ class Pemenang extends BaseController
         }
 
         return implode(' · ', $bagian);
-    }
-
-    private function createExcelReport($spreadsheet, $pemenang)
-    {
-        $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('Pemenang');
-
-        // Title
-        $sheet->mergeCells('A1:L1');
-        $sheet->setCellValue('A1', 'DAFTAR PEMENANG UNDIAN RUCIKA');
-        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(16);
-        $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-
-        // Export info
-        $sheet->mergeCells('A2:L2');
-        $sheet->setCellValue('A2', 'Diekspor: ' . date('d F Y H:i') . ' oleh ' . session()->get('nama'));
-        $sheet->getStyle('A2')->getFont()->setItalic(true)->setSize(10);
-
-        // Headers
-        $headers = ['No', 'ID', 'Nama Peserta', 'Kontak', 'Kupon Undian', 'Hadiah',
-            'Deskripsi', 'Ronde', 'Token', 'Urutan', 'Preselected', 'Waktu'];
-
-        $col = 'A';
-
-        foreach ($headers as $header) {
-            $sheet->setCellValue($col . '4', $header);
-            $col++;
-        }
-
-        // Style headers
-        $sheet->getStyle('A4:L4')->getFont()->setBold(true);
-        $sheet->getStyle('A4:L4')->getFill()
-            ->setFillType(Fill::FILL_SOLID)
-            ->getStartColor()->setARGB('FF6366F1');
-        $sheet->getStyle('A4:L4')->getFont()->getColor()->setARGB('FFFFFFFF');
-
-        // Add data
-        $row = 5;
-        $no  = 1;
-
-        foreach ($pemenang as $p) {
-            $sheet->setCellValue('A' . $row, $no++);
-            $sheet->setCellValue('B' . $row, 'WIN-' . str_pad($p['id'], 6, '0', STR_PAD_LEFT));
-            $sheet->setCellValue('C' . $row, $p['peserta_nama']);
-            $sheet->setCellValue('D' . $row, $p['kontak'] ?? '-');
-            $sheet->setCellValue('E' . $row, $p['kupon_undian'] ?? '-');
-            $sheet->setCellValue('F' . $row, $p['hadiah_nama']);
-            $sheet->setCellValue('G' . $row, $p['hadiah_deskripsi'] ?? '-');
-            $sheet->setCellValue('H' . $row, $p['ronde_nama'] ?? '-');
-            $sheet->setCellValue('I' . $row, $p['display_token']);
-            $sheet->setCellValue('J' . $row, $p['urutan_ke']);
-            $sheet->setCellValue('K' . $row, $p['is_preselected'] ? 'Ya' : 'Tidak');
-            $sheet->setCellValue('L' . $row, date('d/m/Y H:i:s', strtotime($p['created_at'])));
-
-            // Alternate row colors
-            if ($row % 2 == 0) {
-                $sheet->getStyle('A' . $row . ':L' . $row)->getFill()
-                    ->setFillType(Fill::FILL_SOLID)
-                    ->getStartColor()->setARGB('FFF3F4F6');
-            }
-
-            $row++;
-        }
-
-        // Auto size columns
-        foreach (range('A', 'L') as $col) {
-            $sheet->getColumnDimension($col)->setAutoSize(true);
-        }
-
-        // Add borders
-        $sheet->getStyle('A4:L' . ($row - 1))->getBorders()->getAllBorders()
-            ->setBorderStyle(Border::BORDER_THIN);
     }
 }

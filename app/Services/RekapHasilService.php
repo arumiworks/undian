@@ -2,11 +2,11 @@
 
 namespace App\Services;
 
-use Dompdf\Dompdf;
-use Dompdf\Options;
+use Mpdf\Mpdf;
+use Mpdf\Output\Destination;
 
 /**
- * Rekap hasil undian untuk dokumen: export PDF pemenang (dompdf) dan data
+ * Rekap hasil undian untuk dokumen: export PDF pemenang (mPDF) dan data
  * "kartu hasil" PNG per hadiah (digambar di browser, `assets/js/kartu-hasil.js`).
  *
  * Fungsi tata letak/format di sini murni (tanpa DB) agar mudah diuji;
@@ -187,7 +187,7 @@ class RekapHasilService
     }
 
     /**
-     * Path berkas lokal (di dalam `public/`) untuk disematkan dompdf, atau null.
+     * Path berkas lokal (di dalam `public/`) untuk disematkan ke PDF, atau null.
      * Hanya path di bawah FCPATH dengan ekstensi gambar yang dikenal.
      */
     public function gambarLokal(?string $path): ?string
@@ -214,7 +214,7 @@ class RekapHasilService
      * (sisi terpanjang $sisi px) untuk disematkan ke PDF, atau null.
      *
      * Diperkecil dulu dengan GD: logo 1300 px atau foto hadiah 800 px yang
-     * disematkan utuh membuat PDF lambat & besar (dompdf memproses alfa per piksel).
+     * disematkan utuh membuat PDF lambat & besar.
      */
     public function gambarPdf(?string $path, int $sisi = 160): ?string
     {
@@ -253,44 +253,47 @@ class RekapHasilService
     }
 
     /**
-     * Render HTML menjadi PDF A4 (string biner) — tanpa akses jaringan.
+     * Render HTML menjadi PDF A4 (string biner) dengan mPDF — tanpa akses jaringan.
      *
-     * - `isRemoteEnabled` = false & protokol hanya `data://`/`file://`: tanpa request
-     *   jaringan; gambar disematkan sebagai data URI (`gambarPdf()`) atau path lokal
-     * - `chroot` = public/: dompdf tidak bisa membaca berkas di luar folder itu
-     * - font bawaan dompdf (DejaVu Sans) — mendukung huruf non-latin pada nama
-     * - nomor halaman "Halaman X dari Y" di kanan bawah setiap halaman
+     * - gambar disematkan sebagai data URI (`gambarPdf()`); `whitelistStreamWrappers`
+     *   kosong sehingga URL http(s)/file di HTML tidak pernah diambil (gambar diabaikan)
+     * - font DejaVu Sans bawaan mPDF (subset tertanam) — mendukung huruf non-latin pada nama
+     * - kaki halaman & "Halaman X dari Y" lewat `<htmlpagefooter>` di template
+     *   (`{PAGENO}` / `{nbpg}`); bila template tidak punya, kaki bawaan dipasang di sini
+     * - berkas sementara & cache font di `writable/cache/mpdf`, bukan di vendor/
      */
     public function pdf(string $html, string $orientasi = 'portrait'): string
     {
-        $options = new Options();
-        $options->setIsRemoteEnabled(false);
-        $options->setAllowedProtocols(['data://', 'file://']); // file:// tetap divalidasi chroot
-        $options->setIsPhpEnabled(false);
-        $options->setIsJavascriptEnabled(false);
-        $options->setChroot([realpath(FCPATH) ?: FCPATH]);
-        $options->setDefaultFont('DejaVu Sans');
-        $options->setDefaultPaperSize('a4');
-        $options->setDefaultPaperOrientation($orientasi);
-
-        // Cache metrik font & berkas sementara di writable/, bukan di vendor/ (bisa read-only)
-        $cache = WRITEPATH . 'cache' . DIRECTORY_SEPARATOR . 'dompdf';
-        if (is_dir($cache) || @mkdir($cache, 0775, true)) {
-            $options->setFontCache($cache);
-            $options->setTempDir($cache);
+        $temp = WRITEPATH . 'cache' . DIRECTORY_SEPARATOR . 'mpdf';
+        if (! is_dir($temp)) {
+            @mkdir($temp, 0775, true);
         }
 
-        $dompdf = new Dompdf($options);
-        $dompdf->loadHtml($html, 'UTF-8');
-        $dompdf->render();
+        $mpdf = new Mpdf([
+            'mode'                    => 'utf-8',
+            'format'                  => 'A4',
+            'orientation'             => $orientasi === 'landscape' ? 'L' : 'P',
+            'tempDir'                 => $temp,
+            'default_font'            => 'dejavusans',
+            'margin_left'             => 14,
+            'margin_right'            => 14,
+            'margin_top'              => 14,
+            'margin_bottom'           => 20,
+            'margin_footer'           => 8,
+            'whitelistStreamWrappers' => [],
+            'showImageErrors'         => false,
+            'debug'                   => false,
+        ]);
+        $mpdf->SetCompression($this->kompres);
+        $mpdf->SetCreator('Sistem Undian');
+        $mpdf->SetDisplayMode('fullpage');
 
-        $canvas = $dompdf->getCanvas();
-        $font   = $dompdf->getFontMetrics()->getFont('DejaVu Sans');
-        $teks   = 'Halaman {PAGE_NUM} dari {PAGE_COUNT}';
-        $ukuran = 7.5;
-        $lebar  = $dompdf->getFontMetrics()->getTextWidth('Halaman 00 dari 00', $font, $ukuran);
-        $canvas->page_text($canvas->get_width() - 40 - $lebar, $canvas->get_height() - 39, $teks, $font, $ukuran, [0.39, 0.45, 0.55]);
+        if (! str_contains($html, '<htmlpagefooter')) {
+            $mpdf->SetHTMLFooter('<div style="text-align:right;font-size:7.5pt;color:#64748b">Halaman {PAGENO} dari {nbpg}</div>');
+        }
 
-        return (string) $dompdf->output(['compress' => $this->kompres ? 1 : 0]);
+        $mpdf->WriteHTML($html);
+
+        return $mpdf->Output('', Destination::STRING_RETURN);
     }
 }

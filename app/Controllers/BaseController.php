@@ -52,11 +52,12 @@ abstract class BaseController extends Controller
      * Jangan `header()` + `$writer->save('php://output')` + `exit`: cara itu
      * melewati filter `after` (secureheaders, toolbar) dan penutupan sesi.
      *
-     * @param string $format Nama writer PhpSpreadsheet: 'Xlsx' atau 'Csv'
+     * Selalu XLSX (export CSV dihapus — kontak/kupon & tanggal rusak saat dibuka Excel).
      */
-    protected function unduhSpreadsheet(Spreadsheet $spreadsheet, string $filename, string $format = 'Xlsx'): DownloadResponse
+    protected function unduhSpreadsheet(Spreadsheet $spreadsheet, string $filename): DownloadResponse
     {
-        $writer = IOFactory::createWriter($spreadsheet, $format);
+        $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+        $writer->setPreCalculateFormulas(false);
 
         ob_start();
 

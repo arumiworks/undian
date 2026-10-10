@@ -29,7 +29,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
     </div>
     <div class="page-actions">
         <a href="<?= base_url('pemenang') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i>Kembali</a>
-        <a href="<?= base_url('pemenang/export-csv?hadiah=' . $hadiah['id']) ?>" class="btn btn-outline-secondary"><i class="fas fa-file-csv"></i>CSV</a>
+        <a href="<?= base_url('pemenang/export-excel?hadiah=' . $hadiah['id']) ?>" class="btn btn-outline-secondary"><i class="fas fa-file-excel"></i>Excel</a>
         <a href="<?= base_url('pemenang/export-pdf?hadiah=' . $hadiah['id']) ?>" class="btn btn-outline-secondary"><i class="fas fa-file-pdf"></i>PDF</a>
         <?php if ($total > 0): ?>
             <button type="button" class="btn btn-outline-primary" data-kartu-hasil="<?= esc(base_url('pemenang/hasil/' . $hadiah['id']), 'attr') ?>" data-rasio="1:1" title="Kartu hasil persegi untuk media sosial"><i class="fas fa-image"></i>PNG 1:1</button>
