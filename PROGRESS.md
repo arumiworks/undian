@@ -348,7 +348,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
   proyek, jadi three.js tidak ditambahkan (dua mesin WebGL = beban GPU ganda di laptop operator)
 - [x] Dashboard: tombol ganda dihapus; panel admin selebar layar
 - [x] Login: panel kiri tidak lagi menabrak formulir
-- [x] Logo situs & favicon → logo Apple (ikon Font Awesome; merek dagang Apple Inc. — lihat catatan PR)
+- [x] Logo situs & favicon → logo Apple (ikon Font Awesome; dipakai karena acara privat & non-komersial — lihat *Keputusan*)
 - [x] Export: CSV dihapus; PDF → mPDF (GPL — lihat `THIRD_PARTY_NOTICES.md`); Excel diperbaiki (`EksporExcelService`, PhpSpreadsheet 5.10 tetap
   dipakai — pustaka spreadsheet PHP terlengkap); menu export, tipe kontak/kupon, zona waktu, filter pra-pemenang `__belum__`
 - [ ] Uji di Laragon: `update.bat` (migrasi 000014 + `composer install`), layar undian di videotron, buka Excel/PDF hasil export
@@ -359,6 +359,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
 |---|---|---|
 | `public/uploads/` lama (30 berkas, ±17 MB) | Tidak dirujuk kode maupun `DemoSeeder`; 10 berkas latar 958 KB identik isinya. Menghapusnya dari git ikut menghapusnya di laptop operator saat `update.bat`. | **Dibiarkan** (2026-10-08, menguatkan K-03b) |
 | Lisensi repo | `LICENSE` lama = MIT bawaan appstarter CodeIgniter, `composer.json` `"MIT"` — bertentangan dengan repo private & turunan Midone komersial. | **Proprietary** (2026-10-08); teks MIT CodeIgniter dipindah ke `THIRD_PARTY_NOTICES.md` |
+| mPDF (GPL-2.0-only) & logo Apple | mPDF menggantikan dompdf (LGPL) dan logo situs = ikon apple Font Awesome (PR #27). GPL baru mewajibkan sumber terbuka bila aplikasi didistribusikan; logo Apple merek dagang Apple Inc. | **Dipakai** (2026-10-10, keputusan pengguna): aplikasi tidak dijual/diserahkan ke klien, acara selalu privat & non-komersial. Tinjau ulang bila hal itu berubah |
 
 ---
 
@@ -366,6 +367,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-10-10 | (PR ini) | Keputusan pengguna: mPDF (GPL) & logo Apple tetap dipakai — aplikasi tidak didistribusikan, acara privat & non-komersial |
 | 2026-10-09 | (PR ini) | Permintaan pengguna: header & judul hadiah (font/warna/ukuran/gambar), mode kotak rasio, animasi nama berulang, efek koin/air mancur/cincin/mega, admin full width, login, logo, export (mPDF, Excel, tanpa CSV) |
 | 2026-10-09 | [#24](https://github.com/arumiforge/undian/pull/24), [#25](https://github.com/arumiforge/undian/pull/25) | Rilis 1.0.0 di `CHANGELOG.md` (#24, tag `v1.0.0`); perapian dokumen setelah UAT (#25): Tahap 1/2/8 di `TAHAPAN_PERBAIKAN.md` §6, catatan fps R-23 & LAN layar publik, "belum diuji" Dokumen 4 |
 | 2026-10-09 | [#23](https://github.com/arumiforge/undian/pull/23) | UAT ulang A–J di Laragon setelah migrasi 000013 (`update.bat`): semua OK |
