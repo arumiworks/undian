@@ -41,13 +41,16 @@ Turunannya tidak boleh dipublikasikan atau dibagikan di luar ketentuan lisensi t
 | Tailwind CSS + `@tailwindcss/postcss` (build saja) | 4.3.3 | MIT |
 | `@tailwindcss/forms` (build saja) | 0.5.11 | MIT |
 
-Catatan mPDF (GPL-2.0-only) — **perlu diputuskan pemilik proyek**: mPDF menggantikan dompdf (LGPL)
-atas permintaan pengguna (2026-10-09). GPL tidak membatasi pemakaian sendiri/internal, tetapi bila
-aplikasi ini **didistribusikan** (mis. diserahkan/dijual ke klien bersama folder `vendor/`), GPL
-mewajibkan kode sumber karya gabungan ikut tersedia dengan lisensi GPL — bertentangan dengan lisensi
-proprietary proyek. Bila aplikasi akan didistribusikan, minta pendapat hukum atau kembali ke dompdf
-(cukup `RekapHasilService::pdf()` + template `pemenang/pdf.php`). mPDF dipasang lewat Composer di
-`vendor/` tanpa diubah; jangan menyalin kodenya ke `app/`.
+Catatan mPDF (GPL-2.0-only): mPDF menggantikan dompdf (LGPL) atas permintaan pengguna (PR #27). GPL tidak
+membatasi pemakaian sendiri; kewajiban membuka kode sumber baru berlaku bila aplikasi **didistribusikan**.
+**Keputusan pengguna 2026-10-10:** aplikasi tidak dijual/diserahkan ke klien dan acara selalu privat &
+non-komersial → mPDF tetap dipakai. Bila suatu saat aplikasi akan didistribusikan, minta pendapat hukum atau
+kembali ke dompdf (cukup `RekapHasilService::pdf()` + template `pemenang/pdf.php`). mPDF dipasang lewat Composer
+di `vendor/` tanpa diubah; jangan menyalin kodenya ke `app/`.
+
+Logo situs (`public/assets/logo/logo.svg`, `logo.png`, `favicon.ico`) = ikon "apple" Font Awesome Free 6.7.2
+(CC BY 4.0). Logo Apple adalah merek dagang Apple Inc.; dipakai karena acara privat & non-komersial
+(keputusan pengguna 2026-10-10).
 
 Daftar lengkap termasuk dependensi tidak langsung: `composer licenses` (PHP) dan
 `resources/midone/package-lock.json` (npm).
