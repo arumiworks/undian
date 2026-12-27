@@ -1,116 +1,116 @@
-# Dokumen 1 — Analisis Kode & Temuan
+# Document 1 — Code Analysis & Findings
 
-> Bagian dari dokumen perombakan Sistem Undian (`arumiforge/undian`):
-> **1. Analisis** · [2. Desain Perombakan](02-DESAIN-PEROMBAKAN.md) · [3. Deploy Laragon](03-DEPLOY-LARAGON.md) · [4. UI Midone](04-UI-MIDONE.md) · [5. Rencana Perubahan Layar](05-RENCANA-PERUBAHAN-LAYAR.md)
+> Part of the Sistem Undian overhaul documents (`arumiforge/undian`):
+> **1. Analysis** · [2. Overhaul Design](02-DESAIN-PEROMBAKAN.md) · [3. Laragon Deploy](03-DEPLOY-LARAGON.md) · [4. Midone UI](04-UI-MIDONE.md) · [5. Screen Change Plan](05-RENCANA-PERUBAHAN-LAYAR.md)
 >
-> Tanggal: 2026-10-08 · Basis: `efdb699` (setelah Tahap 2, CodeIgniter 4.7.4) · Rencana induk: [`docs/TAHAPAN_PERBAIKAN.md`](../TAHAPAN_PERBAIKAN.md)
+> Date: 2026-10-08 · Base: `efdb699` (after Stage 2, CodeIgniter 4.7.4) · Master plan: [`docs/TAHAPAN_PERBAIKAN.md`](../TAHAPAN_PERBAIKAN.md)
 
 ---
 
-## 1. Gambaran aplikasi sebelum perombakan
+## 1. Application overview before the overhaul
 
-| Lapisan | Isi | Catatan |
+| Layer | Contents | Notes |
 |---|---|---|
-| Framework | CodeIgniter 4.7.4 (Composer), PHP ≥ 8.2 | sudah dirapikan di Tahap 2 |
-| Database | `rucika_undian`, 17 tabel + 1 view (dump `docs/schema-baseline.sql`) | tidak bisa dibangun ulang dari migrasi |
-| Modul admin | Peserta, Hadiah, Template Hadiah, Brand, Ronde, Pra-pemenang, Pemenang, Dashboard | Tailwind Play CDN di setiap view |
-| Undian | `Undian` controller → `UndianService` → `wizard.php` (2.151 baris) → `layar_fullscreen.php` (1.155 baris) + 4 modul JS + `undian.js` (790 baris, duplikat) | GSAP/Howler/particles.js/SweetAlert dari CDN |
-| Konsep acara | **tidak ada** — satu database = satu acara | lock undian global (`draw_lock` id=1) |
+| Framework | CodeIgniter 4.7.4 (Composer), PHP ≥ 8.2 | already cleaned up in Stage 2 |
+| Database | `rucika_undian`, 17 tables + 1 view (dump `docs/schema-baseline.sql`) | cannot be rebuilt from migrations |
+| Admin modules | Peserta, Hadiah, Template Hadiah, Brand, Ronde, Pra-pemenang, Pemenang, Dashboard | Tailwind Play CDN in every view |
+| Undian | `Undian` controller → `UndianService` → `wizard.php` (2,151 lines) → `layar_fullscreen.php` (1,155 lines) + 4 JS modules + `undian.js` (790 lines, duplicate) | GSAP/Howler/particles.js/SweetAlert from CDN |
+| Acara concept | **none** — one database = one acara | global undian lock (`draw_lock` id=1) |
 
-Alur lama: wizard (pilih hadiah → ronde → preset → kustomisasi) → layar fullscreen 16:9 → `start` → `stopOne/stopAll` → simpan pemenang.
+Old flow: wizard (pick hadiah → ronde → preset → customization) → 16:9 fullscreen screen → `start` → `stopOne/stopAll` → save pemenang.
 
 ---
 
-## 2. Temuan baru (analisis ini)
+## 2. New findings (this analysis)
 
-Tingkat: 🔴 kritis · 🟠 tinggi · 🟡 sedang · ⚪ rendah
+Severity: 🔴 critical · 🟠 high · 🟡 medium · ⚪ low
 
-| ID | Sev | Lokasi | Temuan |
+| ID | Sev | Location | Finding |
 |---|---|---|---|
-| A-01 | 🔴 | `wizard.php:1574-1578` | Navigasi langkah wizard rusak: JS menyembunyikan `.step-content` (tidak ada di HTML) dan menampilkan `#step-N` yang ternyata **indikator**, bukan konten (`#content-step-N`). Wizard tidak pernah pindah dari langkah 1. |
-| A-02 | 🔴 | `layar_fullscreen.php:46-56`, `renderer.js` | Layar dikunci **16:9** (`max-width: calc(100vh*16/9)`), ukuran kotak dalam **piksel tetap** (400×140, font 28px). Di videotron 3:1 / 32:9 / portrait, tampilan terpotong atau kosong; di layar 4K tampil kecil. |
-| A-03 | 🔴 | `UndianService::acquireLock` | Lock **global** (`draw_lock` id=1): hanya satu undian di seluruh sistem; tidak atomik (SELECT lalu UPDATE). |
-| A-04 | 🟠 | skema DB | Tidak ada dimensi **acara/tempat**. Data Semarang dan Surabaya bercampur; kupon unik global sehingga daftar kupon yang sama tidak bisa dipakai di dua acara. |
-| A-05 | 🟠 | `app/Database/Migrations` | Hanya satu migrasi, nama file ≠ nama class (B-25), dan tidak membuat tabel inti → `php spark migrate` tidak bisa membangun database. |
-| A-06 | 🟠 | — | Tidak ada perintah untuk mengatur password admin (harus `password_hash` manual + SQL) dan tidak ada cara aman mereset data antar-acara. |
-| A-07 | 🟠 | `layar_fullscreen.php:9-24` | 11 aset dari CDN (Tailwind Play, GSAP + 4 plugin, Howler, canvas-confetti, SweetAlert2, animate.css, particles.js, Font Awesome, Google Fonts). Venue tanpa internet = layar undian rusak. |
-| A-08 | 🟡 | `public/assets/js` | Dua controller JS (`undian.js` vs `modules/*`), animasi berbasis `setInterval` per kotak + CSS keyframe; banyak efek (particles.js, animate.css) dimuat tapi tidak dipakai. |
-| A-09 | 🟡 | `UndianService::executeDrawWithAnimation` | `urutan_ke` selalu mulai dari 1 tiap undian → nomor pemenang **ganda** setelah undi ulang. (Ditemukan ulang oleh test integrasi pada kode baru dan diperbaiki dengan `MAX(urutan_ke)+1`.) |
-| A-10 | 🟡 | `Pemenang::batalkan` | Alasan pembatalan hanya masuk audit log; kolom `alasan_batal/dibatalkan_at/dibatalkan_by` tidak ada (D-03). |
-| A-11 | ⚪ | `admin_footer.php` | Memuat `undian.js` padahal layout ini tidak dipakai view mana pun. |
+| A-01 | 🔴 | `wizard.php:1574-1578` | Wizard step navigation is broken: JS hides `.step-content` (not in the HTML) and shows `#step-N`, which is actually the **indicator**, not the content (`#content-step-N`). The wizard never leaves step 1. |
+| A-02 | 🔴 | `layar_fullscreen.php:46-56`, `renderer.js` | The screen is locked to **16:9** (`max-width: calc(100vh*16/9)`), with **fixed pixel** box sizes (400×140, font 28px). On a 3:1 / 32:9 / portrait videotron the view is cropped or empty; on a 4K screen it appears small. |
+| A-03 | 🔴 | `UndianService::acquireLock` | **Global** lock (`draw_lock` id=1): only one undian in the whole system; not atomic (SELECT then UPDATE). |
+| A-04 | 🟠 | DB schema | There is no **acara/venue** dimension. Semarang and Surabaya data are mixed; coupons are globally unique, so the same coupon list cannot be used at two acara. |
+| A-05 | 🟠 | `app/Database/Migrations` | Only one migration, file name ≠ class name (B-25), and it does not create the core tables → `php spark migrate` cannot build the database. |
+| A-06 | 🟠 | — | There is no command to set the admin password (requires manual `password_hash` + SQL) and no safe way to reset data between acara. |
+| A-07 | 🟠 | `layar_fullscreen.php:9-24` | 11 assets from CDN (Tailwind Play, GSAP + 4 plugins, Howler, canvas-confetti, SweetAlert2, animate.css, particles.js, Font Awesome, Google Fonts). A venue without internet = a broken undian screen. |
+| A-08 | 🟡 | `public/assets/js` | Two JS controllers (`undian.js` vs `modules/*`), animation based on per-box `setInterval` + CSS keyframes; many effects (particles.js, animate.css) are loaded but unused. |
+| A-09 | 🟡 | `UndianService::executeDrawWithAnimation` | `urutan_ke` always starts from 1 on each undian → **duplicate** pemenang numbers after a redraw. (Rediscovered by an integration test on the new code and fixed with `MAX(urutan_ke)+1`.) |
+| A-10 | 🟡 | `Pemenang::batalkan` | The cancellation reason only goes into the audit log; the columns `alasan_batal/dibatalkan_at/dibatalkan_by` do not exist (D-03). |
+| A-11 | ⚪ | `admin_footer.php` | Loads `undian.js` even though this layout is not used by any view. |
 
 ---
 
-## 3. Status temuan lama (dari `TAHAPAN_PERBAIKAN.md`) setelah perombakan ini
+## 3. Status of older findings (from `TAHAPAN_PERBAIKAN.md`) after this overhaul
 
-✅ = selesai di perombakan ini · ⏳ = masih terbuka (lihat roadmap di Dokumen 2 §9)
+✅ = done in this overhaul · ⏳ = still open (see the roadmap in Document 2 §9)
 
-### 3.1 Alur undian
+### 3.1 Undian flow
 
-| ID | Status | Penyelesaian |
+| ID | Status | Resolution |
 |---|---|---|
-| B-01 endpoint camelCase 404 | ✅ | JS lama dihapus; layar baru memakai `start`, `stop`, `release-lock` (route `stop-one`/`stop-all` tetap ada) |
-| B-02 indeks bolong → pemenang `null` | ✅ | `UndianService::ambilAcak()` — partial Fisher–Yates, `array_values` + `random_int`; ada test regresi |
-| B-03 kuota terlampaui | ✅ | jumlah diundi = `jumlah_default − pemenang aktif`, dihitung ulang di transaksi dengan `SELECT … FOR UPDATE` |
-| B-04 pra-pemenang abaikan aturan | ✅ | `praPemenangBerlaku()` memakai query eligibility yang sama (flag hadiah, peserta aktif, belum menang) |
-| B-05 preset tidak dimuat | ✅ | `resolvePreset()`: pilihan → preset hadiah → preset acara → default |
-| B-06 lock tidak atomik | ✅ | `undian_lock` per acara, `UPDATE … WHERE token IS NULL OR kedaluwarsa` + token sesi |
-| B-07 `version` di-increment | ✅ | dihapus; pemakaian dicatat di `preset_usage` saja |
-| B-08 sesi lama diprioritaskan | ✅ | sesi undian bertoken; request tanpa token valid ditolak |
-| B-09 semua peserta dikirim ke browser | ✅ | hanya sampel acak ≤150 nama untuk animasi; pemenang ditentukan server |
-| B-10 `$rondeId` diabaikan | ✅ | pra-pemenang per ronde (`ronde_id = ? OR NULL`); aturan menang mengikuti flag hadiah (K-04) |
-| B-11 endpoint wizard salah | ✅ | wizard diganti halaman Persiapan |
+| B-01 camelCase endpoint 404 | ✅ | Old JS removed; the new screen uses `start`, `stop`, `release-lock` (routes `stop-one`/`stop-all` remain) |
+| B-02 holey index → pemenang `null` | ✅ | `UndianService::ambilAcak()` — partial Fisher–Yates, `array_values` + `random_int`; regression test exists |
+| B-03 quota exceeded | ✅ | number drawn = `jumlah_default − active pemenang`, recalculated in the transaction with `SELECT … FOR UPDATE` |
+| B-04 pra-pemenang ignore rules | ✅ | `praPemenangBerlaku()` uses the same eligibility query (hadiah flags, active peserta, not yet won) |
+| B-05 preset not loaded | ✅ | `resolvePreset()`: choice → hadiah preset → acara preset → default |
+| B-06 lock not atomic | ✅ | `undian_lock` per acara, `UPDATE … WHERE token IS NULL OR kedaluwarsa` + session token |
+| B-07 `version` incremented | ✅ | removed; usage is recorded in `preset_usage` only |
+| B-08 old session prioritized | ✅ | tokenized undian session; requests without a valid token are rejected |
+| B-09 all peserta sent to the browser | ✅ | only a random sample of ≤150 names for animation; pemenang are decided by the server |
+| B-10 `$rondeId` ignored | ✅ | pra-pemenang per ronde (`ronde_id = ? OR NULL`); win rules follow hadiah flags (K-04) |
+| B-11 wrong wizard endpoint | ✅ | wizard replaced by the Preparation page |
 
-### 3.2 Modul lain, routing, skema
+### 3.2 Other modules, routing, schema
 
-| ID | Status | Catatan |
+| ID | Status | Notes |
 |---|---|---|
 | B-13 `getMethod() !== 'post'` | ✅ | `is('post')` |
 | B-14 route `hadiah/hadiah/bulk-delete` | ✅ | `hadiah/bulk-delete` |
-| B-15 route ke controller tidak ada | ✅ | route `templates`, `reports`, `settings`, `audit`, `api/*`, `public/*`, `dev/*`, `hadiah/upload-image|apply-template|by-ronde` dihapus |
-| B-16 modul Preset tanpa view | ✅ (sementara) | route `preset/*` dihapus; preset dibuat dari halaman Persiapan |
-| B-18 dashboard ambil semua pemenang | ✅ | `getLatest(10)` |
-| B-19 view `dashboard/ringkasan` | ✅ | route dihapus |
-| B-20 `Api\Stats` | ✅ | `countAllResults`, `ronde.status = open`; route dipindah ke dalam filter `auth` (S-03) |
-| B-25 migrasi rusak | ✅ | 3 migrasi baru, idempoten |
-| B-26 seeder `InitialSeeder` | ✅ | `DemoSeeder` + `php spark undian:install` |
-| B-28 `Views/Auth` vs `auth` | ✅ | folder diganti `auth` (penting untuk Linux) |
-| D-01 MariaDB → MySQL 8 | ✅ | migrasi tanpa trigger/view/`DEFINER`; diuji di MySQL 8.0 |
-| D-02 tabel tak terpakai | ✅ | tidak dibuat di instalasi baru; di DB lama dibiarkan (`draw_lock` dihapus) |
-| D-03 kolom pembatalan | ✅ | `alasan_batal`, `dibatalkan_at`, `dibatalkan_by`, `updated_at` |
-| D-07 engine/charset | ✅ | instalasi baru `InnoDB utf8mb4` |
-| D-08 / O-05 index gabungan | ✅ | `pemenang(hadiah_id,dibatalkan)`, `(peserta_id,dibatalkan)`, `(acara_id,dibatalkan)`, `pra_pemenang(hadiah_id,ronde_id)`, `peserta(acara_id,aktif)` |
-| O-07 / O-08 JS ganda & CDN (layar undian) | ✅ | layar undian 100% aset lokal (Babylon.js, GSAP, Howler, font) |
-| O-09 file catatan di `Views` | ✅ | dipindah ke `docs/catatan-desain/`, lalu dihapus (PR #7) |
-| B-12 | ✅ | kolom `is_active`/`category` ada di migrasi `CreateBaseTables` |
-| B-17 | ✅ | PR #5 — upload di edit hadiah memakai route yang benar |
-| B-21–B-24, B-27, B-29, D-04–D-06 | ⏳ | di luar cakupan perombakan ini — lihat [`PROGRESS.md`](../../PROGRESS.md) |
-| S-01 CSRF global, S-04 throttle login, S-05–S-09 | ⏳ | Tahap 6 (keamanan) — layar baru sudah mengirim token CSRF di body & header agar siap saat filter diaktifkan |
-| O-08 Tailwind CDN di halaman admin | ✅ | PR #4 — build Tailwind lokal (`resources/midone`), semua library admin lokal |
+| B-15 routes to missing controllers | ✅ | routes `templates`, `reports`, `settings`, `audit`, `api/*`, `public/*`, `dev/*`, `hadiah/upload-image|apply-template|by-ronde` removed |
+| B-16 Preset module without views | ✅ (temporary) | `preset/*` routes removed; presets are created from the Preparation page |
+| B-18 dashboard loads all pemenang | ✅ | `getLatest(10)` |
+| B-19 view `dashboard/ringkasan` | ✅ | route removed |
+| B-20 `Api\Stats` | ✅ | `countAllResults`, `ronde.status = open`; route moved inside the `auth` filter (S-03) |
+| B-25 broken migration | ✅ | 3 new idempotent migrations |
+| B-26 `InitialSeeder` seeder | ✅ | `DemoSeeder` + `php spark undian:install` |
+| B-28 `Views/Auth` vs `auth` | ✅ | folder renamed to `auth` (important on Linux) |
+| D-01 MariaDB → MySQL 8 | ✅ | migrations without trigger/view/`DEFINER`; tested on MySQL 8.0 |
+| D-02 unused tables | ✅ | not created on a new install; left in place on old DBs (`draw_lock` removed) |
+| D-03 cancellation columns | ✅ | `alasan_batal`, `dibatalkan_at`, `dibatalkan_by`, `updated_at` |
+| D-07 engine/charset | ✅ | new installs `InnoDB utf8mb4` |
+| D-08 / O-05 composite indexes | ✅ | `pemenang(hadiah_id,dibatalkan)`, `(peserta_id,dibatalkan)`, `(acara_id,dibatalkan)`, `pra_pemenang(hadiah_id,ronde_id)`, `peserta(acara_id,aktif)` |
+| O-07 / O-08 duplicate JS & CDN (undian screen) | ✅ | undian screen 100% local assets (Babylon.js, GSAP, Howler, fonts) |
+| O-09 note files in `Views` | ✅ | moved to `docs/catatan-desain/`, then deleted (PR #7) |
+| B-12 | ✅ | columns `is_active`/`category` exist in the `CreateBaseTables` migration |
+| B-17 | ✅ | PR #5 — upload on hadiah edit uses the correct route |
+| B-21–B-24, B-27, B-29, D-04–D-06 | ⏳ | outside the scope of this overhaul — see [`PROGRESS.md`](../../PROGRESS.md) |
+| S-01 global CSRF, S-04 login throttle, S-05–S-09 | ⏳ | Stage 6 (security) — the new screen already sends the CSRF token in the body & header so it is ready when the filter is enabled |
+| O-08 Tailwind CDN on admin pages | ✅ | PR #4 — local Tailwind build (`resources/midone`), all admin libraries local |
 
 ---
 
-## 4. Pemetaan permintaan → solusi
+## 4. Request → solution mapping
 
-| Permintaan | Solusi | Detail |
+| Request | Solution | Detail |
 |---|---|---|
-| Deploy di Laragon Windows | `deploy/laragon/install.bat`, `update.bat`, `menu.bat`, vhost Nginx | Dokumen 3 |
-| `php spark` migrate semua tabel | `php spark migrate --all` (3 migrasi) atau `php spark undian:install` (buat DB + migrasi + admin) | Dokumen 3 §3 |
-| Atur password admin | `php spark admin:password [username] [--password]` | membuat akun bila belum ada |
-| Reset semua data | `php spark undian:reset --scope hasil|data|semua [--acara ID]`, `--fresh`, backup JSON otomatis | juga dari halaman Acara |
-| Undian tidak dikunci untuk 1 acara | Multi-acara + lock **per acara** | Dokumen 2 §2–3 |
-| Tempat acara (mis. Semarang) + spesifikasi layar/videotron | Tabel `acara` (kota, venue, jenis layar, rasio, resolusi, ukuran fisik, pixel pitch, margin aman) + halaman Persiapan langkah 1 | Dokumen 2 §4 |
-| Tampilan akhir mengikuti rasio, berapa pun ukurannya | Panggung logis (sisi pendek 1080) + skala uniform + letterbox, WebGL dirender di resolusi asli | Dokumen 2 §5 |
-| Perbaiki animasi & CSS usang, library 3D | Babylon.js 9.27 (pilihan wawancara): kartu 3D reel-slot, flip, glow, partikel, kembang api, confetti 3D | Dokumen 2 §6 |
-| Dokumen perombakan 3 bagian | Dokumen 1–3 ini | — |
+| Deploy on Windows Laragon | `deploy/laragon/install.bat`, `update.bat`, `menu.bat`, Nginx vhost | Document 3 |
+| `php spark` migrate all tables | `php spark migrate --all` (3 migrations) or `php spark undian:install` (create DB + migrate + admin) | Document 3 §3 |
+| Set admin password | `php spark admin:password [username] [--password]` | creates the account if it does not exist |
+| Reset all data | `php spark undian:reset --scope hasil|data|semua [--acara ID]`, `--fresh`, automatic JSON backup | also from the Acara page |
+| Undian not locked to 1 acara | Multi-acara + **per-acara** lock | Document 2 §2–3 |
+| Acara venue (e.g. Semarang) + screen/videotron specs | Table `acara` (city, venue, screen type, ratio, resolution, physical size, pixel pitch, safe margin) + Preparation page step 1 | Document 2 §4 |
+| Final display follows the ratio, at any size | Logical stage (short side 1080) + uniform scale + letterbox, WebGL rendered at native resolution | Document 2 §5 |
+| Fix outdated animation & CSS, 3D library | Babylon.js 9.27 (interview choice): 3D slot-reel cards, flip, glow, particles, fireworks, 3D confetti | Document 2 §6 |
+| Overhaul document in 3 parts | These Documents 1–3 | — |
 
 ---
 
-## 5. Keputusan dari sesi wawancara
+## 5. Decisions from the interview session
 
-| ID | Pertanyaan | Jawaban |
+| ID | Question | Answer |
 |---|---|---|
-| K-15 | Cakupan data "acara" | **Terpisah per acara** — peserta, hadiah, ronde, pra-pemenang, pemenang punya `acara_id`; data lama masuk "Acara Utama" |
-| K-16 | Arti "tidak dikunci untuk 1 acara" | **Lock per acara** — beberapa acara bisa mengundi bersamaan; di dalam satu acara hanya satu undian berjalan |
-| K-17 | Library 3D | **Babylon.js** |
-| K-18 | Pembagian dokumen | **Analisis / Desain / Deploy** |
+| K-15 | Scope of "acara" data | **Separate per acara** — peserta, hadiah, ronde, pra-pemenang, pemenang have `acara_id`; old data goes into "Acara Utama" |
+| K-16 | Meaning of "not locked to 1 acara" | **Lock per acara** — several acara can draw at the same time; within one acara only one undian runs |
+| K-17 | 3D library | **Babylon.js** |
+| K-18 | Document split | **Analysis / Design / Deploy** |

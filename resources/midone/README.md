@@ -1,110 +1,110 @@
-# UI panel admin (turunan Midone)
+# Admin panel UI (derived from Midone)
 
-Sumber CSS panel admin Sistem Undian. Diturunkan dari template **Midone – jQuery
-Tailwind HTML Admin Template** (LEFT4CODE, ThemeForest item 26366820, tema
-*Enigma*), lalu dibersihkan. Hanya bagian yang dipakai yang disimpan di sini;
-halaman demo, gambar contoh, file desain (.xd), dan dependensi yang tidak
-dipakai **tidak** dibawa. Hasil audit: [docs/perombakan/04-UI-MIDONE.md](../../docs/perombakan/04-UI-MIDONE.md).
+CSS source for the Sistem Undian admin panel. Derived from the template **Midone – jQuery
+Tailwind HTML Admin Template** (LEFT4CODE, ThemeForest item 26366820, theme
+*Enigma*), then cleaned up. Only the parts that are used are kept here;
+demo pages, sample images, design files (.xd), and unused dependencies
+are **not** included. Audit results: [docs/perombakan/04-UI-MIDONE.md](../../docs/perombakan/04-UI-MIDONE.md).
 
-> Lisensi Midone adalah lisensi komersial ThemeForest (bukan open source).
-> Repo ini private; jangan publikasikan folder ini atau hasil turunannya
-> tanpa memeriksa ketentuan lisensi yang dibeli.
+> The Midone license is a commercial ThemeForest license (not open source).
+> This repo is private; do not publish this folder or its derivatives
+> without checking the terms of the purchased license.
 
-## Isi
+## Contents
 
-| Berkas | Fungsi |
+| File | Role |
 |---|---|
-| `postcss.config.js` | build lewat `@tailwindcss/postcss` (import, nesting, prefix & minify ditangani Tailwind) |
-| `src/css/app.css` | entry: preflight → base → komponen → utilitas; daftar `@source` (berkas yang dipindai) & plugin forms |
-| `src/css/tailwind/theme.css` | `@theme`: palet warna Tailwind 3 (hex), token Midone (`primary`, `theme-1/2`, `success`, …), font Inter lokal |
-| `src/css/tailwind/compat-v3*.css` | perilaku Tailwind 3 yang berubah di v4 (warna border, placeholder, kursor tombol, `space-*`, `divide-*`) |
-| `src/css/base/` | `_tema.css` (warna tema `:root`), `box`, `image-fit`, `zoom-in`, `scrollbar-hidden`, global |
-| `src/css/themes/enigma/top-nav.css` | top bar bertumpuk + top menu (ditulis ulang tanpa `@left4code/tw-starter`) |
-| `src/css/components/mobile-menu.css` | menu geser mobile |
-| `scripts/copy-vendor.mjs` | salin library (versi dipin) ke `public/assets/vendor/` |
+| `postcss.config.js` | build via `@tailwindcss/postcss` (import, nesting, prefix & minify handled by Tailwind) |
+| `src/css/app.css` | entry: preflight → base → components → utilities; `@source` list (files that are scanned) & forms plugin |
+| `src/css/tailwind/theme.css` | `@theme`: Tailwind 3 color palette (hex), Midone tokens (`primary`, `theme-1/2`, `success`, …), local Inter font |
+| `src/css/tailwind/compat-v3*.css` | Tailwind 3 behavior that changed in v4 (border color, placeholder, button cursor, `space-*`, `divide-*`) |
+| `src/css/base/` | `_tema.css` (theme colors `:root`), `box`, `image-fit`, `zoom-in`, `scrollbar-hidden`, global |
+| `src/css/themes/enigma/top-nav.css` | stacked top bar + top menu (rewritten without `@left4code/tw-starter`) |
+| `src/css/components/mobile-menu.css` | mobile slide-out menu |
+| `scripts/copy-vendor.mjs` | copy libraries (pinned versions) to `public/assets/vendor/` |
 
-Hasil build (di-commit agar Laragon tidak butuh Node):
+Build output (committed so Laragon does not need Node):
 
 - `public/assets/css/admin.css`
 - `public/assets/vendor/{fontawesome,sweetalert2,jquery,select2,flatpickr,alpinejs}/`
 
-`public/assets/js/admin.js` (menu mobile & dropdown) ditulis langsung, tanpa build.
+`public/assets/js/admin.js` (mobile menu & dropdown) is written directly, with no build.
 
 ## Build
 
-Butuh **Node 22+** (`postcss-cli` 12). Tailwind CSS **4.3.3** (dipin persis).
+Requires **Node 22+** (`postcss-cli` 12). Tailwind CSS **4.3.3** (pinned exactly).
 
 ```bash
 cd resources/midone
 npm ci
-npm run build        # CSS + salin vendor
-npm run build:css    # hanya CSS
-npm run watch        # CSS, mode pantau saat mengedit view
+npm run build        # CSS + copy vendor
+npm run build:css    # CSS only
+npm run watch        # CSS, watch mode while editing views
 ```
 
-**Wajib build ulang CSS setiap kali menambah kelas Tailwind baru di view
-(`app/Views/**/*.php`) atau `public/assets/js/**`.** Tailwind hanya
-menghasilkan kelas yang ditemukan saat build; kelas baru yang belum di-build
-tidak akan berpengaruh. Berkas yang dipindai diatur dengan `@source` di `src/css/app.css`
-(`app/Views`, `app/Helpers`, `public/assets/js`). Kelas yang dirangkai di JavaScript (mis.
-`` `bg-${warna}-100` ``) tidak terdeteksi — daftarkan lengkap dengan
-`@source inline("bg-red-100 bg-lime-100");` di `src/css/app.css` (pengganti `safelist` v3).
-`npm run watch` membangun ulang saat view yang sudah ada diubah; setelah menambah **berkas**
-baru, jalankan ulang `watch` atau `npm run build:css`.
+**You must rebuild CSS every time you add a new Tailwind class in a view
+(`app/Views/**/*.php`) or in `public/assets/js/**`.** Tailwind only
+emits classes found at build time; a new class that has not been built
+will have no effect. Scanned files are set with `@source` in `src/css/app.css`
+(`app/Views`, `app/Helpers`, `public/assets/js`). Classes assembled in JavaScript (for example
+`` `bg-${warna}-100` ``) are not detected — register them in full with
+`@source inline("bg-red-100 bg-lime-100");` in `src/css/app.css` (replacement for the v3 `safelist`).
+`npm run watch` rebuilds when an existing view is changed; after adding a **new file**,
+run `watch` again or `npm run build:css`.
 
-## Memakai di view
+## Using in views
 
-Halaman admin meng-`extend` layout `app/Views/layout/admin.php`; contoh lengkap dan daftar
-komponen ada di [`CLAUDE.md`](../../CLAUDE.md#aturan-ui-panel-admin). Layout memanggil
-`layout/head_assets` (CSS, font, ikon, library opsional lewat `$this->setVar('libs', [...])`).
+Admin pages `extend` the layout `app/Views/layout/admin.php`; a full example and the component list
+are in [`CLAUDE.md`](../../CLAUDE.md#admin-panel-ui-rules). The layout calls
+`layout/head_assets` (CSS, fonts, icons, optional libraries via `$this->setVar('libs', [...])`).
 
-Komponen ada di `src/css/components/ui.css` (tombol, form, tabel, badge, alert, kartu
-statistik, modal, empty state, pager CodeIgniter, tema SweetAlert2) dan
-`src/css/themes/enigma/top-nav.css` (navbar). Komponen ditulis sebagai CSS biasa (tanpa
-`@layer`) sehingga selalu ikut terbangun; `@apply` hanya boleh memakai utilitas Tailwind, bukan
-kelas komponen lain (dasar `.box` dipakai bersama `.report-box`/`.modal-box` lewat selektor di
+Components live in `src/css/components/ui.css` (buttons, forms, tables, badges, alerts, stat
+cards, modals, empty states, CodeIgniter pager, SweetAlert2 theme) and
+`src/css/themes/enigma/top-nav.css` (navbar). Components are written as plain CSS (without
+`@layer`) so they always make it into the build; `@apply` may only use Tailwind utilities, not
+other component classes (the `.box` base is shared with `.report-box`/`.modal-box` via selectors in
 `base/_box.css`).
 
-Ganti warna tema: ubah nilai `:root` di `src/css/base/_tema.css` (format `R G B`; lihat juga tema
-`theme-1` s.d. `theme-4` di template asli), lalu `npm run build:css`.
+To change theme colors: edit the `:root` values in `src/css/base/_tema.css` (`R G B` format; see also themes
+`theme-1` through `theme-4` in the original template), then `npm run build:css`.
 
-## Tailwind 4 — catatan migrasi dari v3
+## Tailwind 4 — notes on migrating from v3
 
-Dimigrasikan dari Tailwind 3.4.19 dengan tampilan dipertahankan (dibandingkan piksel per
-piksel di 1440 px & 390 px, semua halaman admin). Hal yang perlu diketahui saat menulis kelas:
+Migrated from Tailwind 3.4.19 with the look preserved (compared pixel by
+pixel at 1440 px & 390 px, all admin pages). Things to know when writing classes:
 
-- **Browser minimum:** Chrome/Edge 111+, Safari 16.4+, Firefox 128+ (Tailwind 4 memakai
-  `@property`, `color-mix()`, cascade layer untuk variabel). Laptop operator (Windows +
-  Laragon) memakai Chrome/Edge terbaru — aman; browser lama akan menampilkan panel tanpa
-  sebagian warna transparan/bayangan.
-- **Nama kelas yang berganti di v4** (pakai nama baru): `shadow-sm` → `shadow-xs`,
+- **Minimum browsers:** Chrome/Edge 111+, Safari 16.4+, Firefox 128+ (Tailwind 4 uses
+  `@property`, `color-mix()`, cascade layers for variables). The operator laptop (Windows +
+  Laragon) uses the latest Chrome/Edge — safe; older browsers will show the panel without
+  some transparent colors/shadows.
+- **Class names that changed in v4** (use the new names): `shadow-sm` → `shadow-xs`,
   `shadow` → `shadow-sm`, `rounded-sm` → `rounded-xs`, `rounded` → `rounded-sm`,
   `blur-sm` → `blur-xs`, `blur`/`backdrop-blur` → `blur-sm`/`backdrop-blur-sm`,
   `drop-shadow-sm` → `drop-shadow-xs`, `outline-none` → `outline-hidden`,
   `ring` → `ring-3`, `bg-gradient-to-*` → `bg-linear-to-*`, `flex-shrink-*`/`flex-grow-*` →
-  `shrink-*`/`grow-*`, `bg-opacity-*` dkk. → `bg-black/50`, `bg-[--x]` → `bg-(--x)`.
-  `shadow-sm`, `rounded-sm`, `blur-sm` **tetap ada tetapi ukurannya berbeda** dari v3.
-- **Palet warna = palet v3 (hex)**, bukan oklch v4 (`src/css/tailwind/theme.css`); gradien
-  baru diinterpolasi di oklab (`bg-linear-to-*`, beda tipis dari v3 sRGB; tambahkan `/srgb`
-  bila perlu sama persis).
-- **Dipertahankan seperti v3** (`compat-v3*.css`): warna border bawaan `gray-200`, placeholder
-  `gray-400`, kursor pointer di tombol, `ring` 3 px biru, dan `space-x/y-*` (margin-top di anak
-  kedua dst. — jadi `csrf_field()` tetap aman di akhir form `space-y-*`, dan margin anak seperti
-  `.form-actions` tetap kalah). `divide-x/y-*` memakai cara v4 + koreksi elemen tak tampil di akhir.
-- `hover:` di v4 hanya aktif pada perangkat yang mendukung hover (`@media (hover: hover)`) —
-  di ponsel/tablet tidak ada lagi efek hover yang "menempel" setelah disentuh. Di laptop sama.
-- Di `@apply` dalam komponen, hindari `leading-*` bila view mungkin menimpa ukuran teks
-  dengan `text-*`: di v4 `leading-*` menang atas line-height bawaan `text-*` (tulis
-  `line-height` biasa, lihat `.report-box__value`).
-- Tanpa cascade layer: komponen & utilitas sengaja tidak dibungkus `@layer` agar CSS vendor
-  (Font Awesome, Select2, Flatpickr, SweetAlert2) dan `<style>` di view bersaing dengan
-  spesifisitas seperti di v3. Jangan menambah `@layer components` di berkas CSS ini.
+  `shrink-*`/`grow-*`, `bg-opacity-*` etc. → `bg-black/50`, `bg-[--x]` → `bg-(--x)`.
+  `shadow-sm`, `rounded-sm`, `blur-sm` **still exist but their sizes differ** from v3.
+- **Color palette = the v3 palette (hex)**, not v4 oklch (`src/css/tailwind/theme.css`); new
+  gradients are interpolated in oklab (`bg-linear-to-*`, a slight difference from v3 sRGB; add `/srgb`
+  if you need an exact match).
+- **Kept as in v3** (`compat-v3*.css`): default border color `gray-200`, placeholder
+  `gray-400`, pointer cursor on buttons, 3 px blue `ring`, and `space-x/y-*` (margin-top on the
+  second child and so on — so `csrf_field()` is still safe at the end of a `space-y-*` form, and child margins such as
+  `.form-actions` still lose). `divide-x/y-*` uses the v4 approach + a correction for hidden elements at the end.
+- `hover:` in v4 is only active on devices that support hover (`@media (hover: hover)`) —
+  on phones/tablets there is no longer a hover effect that "sticks" after a tap. On a laptop it is the same.
+- In `@apply` inside a component, avoid `leading-*` if the view may override text size
+  with `text-*`: in v4 `leading-*` wins over the default line-height of `text-*` (write
+  a plain `line-height`, see `.report-box__value`).
+- No cascade layers: components & utilities are deliberately not wrapped in `@layer` so vendor CSS
+  (Font Awesome, Select2, Flatpickr, SweetAlert2) and `<style>` in views compete on
+  specificity as in v3. Do not add `@layer components` in these CSS files.
 
-## Catatan keamanan dependensi
+## Dependency security notes
 
-`npm audit` (termasuk dev) → **0 kerentanan** (per 2026-10-08). Advisory `braces` /
-`postcss-selector-parser` dari `tailwindcss@3.4.x` hilang setelah migrasi ke Tailwind 4.
+`npm audit` (including dev) → **0 vulnerabilities** (as of 2026-10-08). The `braces` /
+`postcss-selector-parser` advisories from `tailwindcss@3.4.x` disappeared after migrating to Tailwind 4.
 
-Catatan: build memakai `@tailwindcss/postcss` + `postcss-cli`, **bukan** `@tailwindcss/cli` —
-`@tailwindcss/cli@4.3.3` mengunci `@parcel/watcher@2.5.1` yang masih membawa
-`micromatch` → `braces` (advisory high, belum ada versi perbaikan).
+Note: the build uses `@tailwindcss/postcss` + `postcss-cli`, **not** `@tailwindcss/cli` —
+`@tailwindcss/cli@4.3.3` pins `@parcel/watcher@2.5.1`, which still carries
+`micromatch` → `braces` (high advisory, no patched version yet).

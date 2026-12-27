@@ -1,23 +1,23 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'ronde') ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Ronde', 'url' => base_url('ronde')],
-    ['label' => 'Edit', 'url' => null],
+    ['label' => 'Ubah', 'url' => null],
 ]) ?>
 
 <?= $this->section('content') ?>
 <?php
 [$statusClass, $statusText] = [
-    'draft'  => ['badge-secondary', 'Draft'],
+    'draft'  => ['badge-secondary', 'Draf'],
     'open'   => ['badge-success', 'Dibuka'],
     'closed' => ['badge-danger', 'Ditutup'],
 ][$ronde['status']] ?? ['badge-secondary', $ronde['status']];
 ?>
 <div class="page-header">
     <div>
-        <h2 class="page-title">Edit Ronde</h2>
-        <p class="page-subtitle">Edit informasi ronde undian</p>
+        <h2 class="page-title">Ubah Ronde</h2>
+        <p class="page-subtitle">Ubah informasi ronde undian</p>
     </div>
     <div class="page-actions">
         <a href="<?= base_url('ronde') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i>Kembali</a>

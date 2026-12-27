@@ -36,7 +36,7 @@ class Dashboard extends BaseController
     public function index()
     {
         $data = [
-            'title'            => 'Dashboard',
+            'title'            => 'Beranda',
             'statistik'        => $this->getStatistik(),
             'hadiah_list'      => $this->hadiahModel->getWithPemenangCount(),
             'ronde_aktif'      => $this->rondeModel->getActiveRonde(),
@@ -61,7 +61,7 @@ class Dashboard extends BaseController
             ->where('dibatalkan', 0)
             ->countAllResults();
 
-        // Hitung preselected aktif
+        // Hitung pra-pemenang aktif
         $preselectedAktif = filter_acara($this->db->table('pra_pemenang pp'), 'pp.acara_id')
             ->join('ronde r', 'r.id = pp.ronde_id')
             ->where('r.status', 'open')

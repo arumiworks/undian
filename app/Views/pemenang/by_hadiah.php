@@ -2,7 +2,7 @@
 <?php $this->setVar('activePage', 'pemenang') ?>
 <?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Pemenang', 'url' => base_url('pemenang')],
     ['label' => $hadiah['nama'], 'url' => null],
 ]) ?>
@@ -57,7 +57,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
     <div class="report-box">
         <div class="report-box__icon bg-warning/25 text-yellow-700"><i class="fas fa-star"></i></div>
         <div class="report-box__value"><?= $jumlahPre ?> <span class="text-base font-normal text-slate-400">/ <?= $jumlahAcak ?></span></div>
-        <div class="report-box__label">Preselected / acak</div>
+        <div class="report-box__label">Pra-pemenang / acak</div>
     </div>
 </div>
 
@@ -81,7 +81,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
                         <div class="flex items-center gap-1.5">
                             <h3 class="truncate font-medium text-slate-800"><?= esc($p['peserta_nama']) ?></h3>
                             <?php if ($p['is_preselected']): ?>
-                                <i class="fas fa-star text-xs text-yellow-500" title="Preselected"></i>
+                                <i class="fas fa-star text-xs text-yellow-500" title="Pra-pemenang"></i>
                             <?php endif; ?>
                         </div>
                         <p class="truncate text-sm text-slate-500"><?= esc($p['kontak'] ?? 'Tidak ada kontak') ?></p>
@@ -208,7 +208,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
                     </li>
                     <li class="flex items-center">
                         <i class="fas ${v.is_preselected_db ? 'fa-star text-yellow-500' : 'fa-dice text-blue-600'} mr-2"></i>
-                        ${v.is_preselected_db ? 'Preselected Winner' : 'Random Selection'}
+                        ${v.is_preselected_db ? 'Pra-pemenang' : 'Undian acak'}
                     </li>
                     <li class="flex items-center">
                         <i class="fas ${!v.dibatalkan ? 'fa-check text-green-600' : 'fa-times text-red-600'} mr-2"></i>
@@ -221,7 +221,7 @@ $jumlahAcak  = count($pemenang) - $jumlahPre;
         if (data.audit_trail && data.audit_trail.length > 0) {
             html += `
                 <div class="bg-yellow-50 rounded-lg p-4">
-                    <h4 class="font-semibold text-yellow-800 mb-2">Audit Trail</h4>
+                    <h4 class="font-semibold text-yellow-800 mb-2">Jejak audit</h4>
                     <ul class="space-y-1 text-xs text-slate-600">
             `;
             data.audit_trail.forEach(audit => {

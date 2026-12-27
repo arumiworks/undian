@@ -2,30 +2,30 @@
 <?php $this->setVar('activePage', 'hadiah') ?>
 <?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
-    ['label' => 'Template Hadiah', 'url' => base_url('hadiahtemplate')],
-    ['label' => 'Edit', 'url' => null],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
+    ['label' => 'Templat Hadiah', 'url' => base_url('templat-hadiah')],
+    ['label' => 'Ubah', 'url' => null],
 ]) ?>
 
 <?= $this->section('content') ?>
 <div class="page-header">
     <div>
-        <h2 class="page-title">Edit Template Hadiah</h2>
+        <h2 class="page-title">Ubah Templat Hadiah</h2>
         <p class="page-subtitle">Mengubah: <?= esc($template['name']) ?></p>
     </div>
     <div class="page-actions">
-        <a href="<?= base_url('hadiahtemplate') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i>Kembali</a>
+        <a href="<?= base_url('templat-hadiah') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i>Kembali</a>
     </div>
 </div>
 
 <?php if ($usedCount > 0): ?>
     <div class="alert alert-warning">
         <i class="fas fa-triangle-exclamation mt-0.5"></i>
-        <div>Template ini dipakai oleh <?= $usedCount ?> hadiah. Perubahan akan mempengaruhi semua hadiah yang memakai template ini.</div>
+        <div>Templat ini dipakai oleh <?= $usedCount ?> hadiah. Perubahan akan mempengaruhi semua hadiah yang memakai templat ini.</div>
     </div>
 <?php endif; ?>
 
-<form id="templateForm" action="<?= base_url('hadiahtemplate/update/' . $template['id']) ?>" method="post">
+<form id="templateForm" action="<?= base_url('templat-hadiah/update/' . $template['id']) ?>" method="post">
     <?= csrf_field() ?>
 
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -34,34 +34,34 @@
                 <div class="box-header"><h3 class="section-title"><i class="fas fa-info-circle text-primary"></i>Informasi Dasar</h3></div>
                 <div class="box-body space-y-5">
                     <div>
-                        <label for="name" class="form-label">Nama Template <span class="text-danger">*</span></label>
-                        <input type="text" name="name" id="name" value="<?= old('name', $template['name']) ?>" required class="form-control" placeholder="Contoh: Template Elektronik Premium">
+                        <label for="name" class="form-label">Nama Templat <span class="text-danger">*</span></label>
+                        <input type="text" name="name" id="name" value="<?= old('name', $template['name']) ?>" required class="form-control" placeholder="Contoh: Templat Elektronik Premium">
                     </div>
                     <div>
                         <label for="slug" class="form-label">Slug</label>
                         <input type="text" name="slug" id="slug" value="<?= old('slug', $template['slug']) ?>" readonly class="form-control" placeholder="Terisi otomatis">
-                        <p class="form-help">Identifier unik untuk template (otomatis dari nama)</p>
+                        <p class="form-help">Pengenal unik untuk templat (otomatis dari nama)</p>
                     </div>
                     <div>
                         <label for="description" class="form-label">Deskripsi</label>
-                        <textarea name="description" id="description" rows="3" class="form-control" placeholder="Deskripsi singkat template (opsional)"><?= old('description', $template['description']) ?></textarea>
+                        <textarea name="description" id="description" rows="3" class="form-control" placeholder="Deskripsi singkat templat (opsional)"><?= old('description', $template['description']) ?></textarea>
                         <p class="form-help">Maksimal 500 karakter</p>
                     </div>
                     <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                         <div>
                             <label for="jumlah_default" class="form-label">Jumlah Default <span class="text-danger">*</span></label>
                             <input type="number" name="jumlah_default" id="jumlah_default" value="<?= old('jumlah_default', $template['jumlah_default']) ?>" min="1" required class="form-control">
-                            <p class="form-help">Jumlah pemenang default untuk template ini</p>
+                            <p class="form-help">Jumlah pemenang default untuk templat ini</p>
                         </div>
                         <div>
-                            <label for="brand_id" class="form-label">Brand</label>
+                            <label for="brand_id" class="form-label">Merek</label>
                             <select name="brand_id" id="brand_id" class="form-select">
-                                <option value="">— Pilih Brand —</option>
+                                <option value="">— Pilih Merek —</option>
                                 <?php foreach ($brands as $brand): ?>
                                     <option value="<?= $brand['id'] ?>" <?= (old('brand_id', $template['brand_id']) == $brand['id']) ? 'selected' : '' ?>><?= esc($brand['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <p class="form-help">Brand yang terkait dengan template ini</p>
+                            <p class="form-help">Merek yang terkait dengan templat ini</p>
                         </div>
                     </div>
                 </div>
@@ -71,8 +71,8 @@
                 <div class="box-header"><h3 class="section-title"><i class="fas fa-image text-primary"></i>Media Saat Ini</h3></div>
                 <div class="box-body grid grid-cols-1 gap-5 md:grid-cols-2">
                     <?php foreach ([
-                        ['Gambar Template', upload_url($template['image_url'] ?? null), 'uploadImage', 'fa-camera', 'Ganti Gambar', 'Upload Gambar', 'Belum ada gambar'],
-                        ['Background Layar', upload_url($template['bg_image_url'] ?? null), 'uploadBackground', 'fa-image', 'Ganti Background', 'Upload Background', 'Belum ada background'],
+                        ['Gambar Templat', upload_url($template['image_url'] ?? null), 'uploadImage', 'fa-camera', 'Ganti Gambar', 'Unggah Gambar', 'Belum ada gambar'],
+                        ['Latar Layar', upload_url($template['bg_image_url'] ?? null), 'uploadBackground', 'fa-image', 'Ganti Latar', 'Unggah Latar', 'Belum ada latar'],
                     ] as [$label, $url, $fn, $icon, $ganti, $upload, $kosong]): ?>
                         <div>
                             <span class="form-label"><?= $label ?></span>
@@ -98,7 +98,7 @@
 
         <div class="space-y-5">
             <div class="box p-5">
-                <h3 class="section-title mb-3">Status Template</h3>
+                <h3 class="section-title mb-3">Status Templat</h3>
                 <dl class="divide-y divide-slate-200/60 text-sm">
                     <div class="flex justify-between py-2"><dt class="text-slate-500">Dibuat</dt><dd class="font-medium"><?= $template['created_at'] ? date('d/m/Y', strtotime($template['created_at'])) : '-' ?></dd></div>
                     <?php if ($template['updated_at']): ?>
@@ -112,12 +112,12 @@
                 <h3 class="section-title mb-3">Aksi Cepat</h3>
                 <div class="flex flex-col gap-2">
                     <a href="<?= base_url('hadiah/tambah?template=' . $template['id']) ?>" class="btn btn-outline-secondary w-full"><i class="fas fa-plus text-lime-700"></i>Buat Hadiah Baru</a>
-                    <button type="button" onclick="duplicateTemplate(<?= $template['id'] ?>)" class="btn btn-outline-secondary w-full"><i class="fas fa-copy text-primary"></i>Duplikasi Template</button>
+                    <button type="button" onclick="duplicateTemplate(<?= $template['id'] ?>)" class="btn btn-outline-secondary w-full"><i class="fas fa-copy text-primary"></i>Duplikasi Templat</button>
                 </div>
             </div>
 
             <div class="box p-5">
-                <h3 class="section-title mb-3">Pratinjau Template</h3>
+                <h3 class="section-title mb-3">Pratinjau Templat</h3>
                 <div class="overflow-hidden rounded-md border border-slate-200">
                     <div class="h-28 bg-linear-to-br from-theme-1 to-theme-2">
                         <?php if (! empty($template['image_url'])): ?>
@@ -128,7 +128,7 @@
                     </div>
                     <div class="p-3">
                         <h4 id="previewName" class="font-medium text-slate-800"><?= esc($template['name']) ?></h4>
-                        <p id="previewDescription" class="mt-0.5 line-clamp-2 text-xs text-slate-500"><?= esc($template['description'] ?? 'Deskripsi template') ?></p>
+                        <p id="previewDescription" class="mt-0.5 line-clamp-2 text-xs text-slate-500"><?= esc($template['description'] ?? 'Deskripsi templat') ?></p>
                         <div class="mt-2 flex items-center justify-between text-xs">
                             <span class="text-slate-500">Jumlah default</span>
                             <span id="previewJumlah" class="font-medium text-slate-800"><?= esc($template['jumlah_default']) ?></span>
@@ -139,9 +139,9 @@
 
             <div class="sticky top-4 flex flex-col gap-2">
                 <button type="submit" class="btn btn-primary btn-lg w-full"><i class="fas fa-save"></i>Simpan Perubahan</button>
-                <a href="<?= base_url('hadiahtemplate') ?>" class="btn btn-outline-secondary w-full">Batal</a>
+                <a href="<?= base_url('templat-hadiah') ?>" class="btn btn-outline-secondary w-full">Batal</a>
                 <?php if ($usedCount === 0): ?>
-                    <button type="button" onclick="hapusTemplate(<?= $template['id'] ?>)" class="btn btn-outline-danger w-full"><i class="fas fa-trash"></i>Hapus Template</button>
+                    <button type="button" onclick="hapusTemplate(<?= $template['id'] ?>)" class="btn btn-outline-danger w-full"><i class="fas fa-trash"></i>Hapus Templat</button>
                 <?php endif; ?>
             </div>
         </div>
@@ -153,7 +153,7 @@
     <div class="modal-box max-w-md">
         <form id="uploadImageForm" enctype="multipart/form-data">
             <div class="modal-header">
-                <h3 class="section-title">Upload Gambar Template</h3>
+                <h3 class="section-title">Unggah Gambar Templat</h3>
                 <button type="button" onclick="closeUploadModal('uploadImageModal')" class="text-slate-400 hover:text-slate-600" aria-label="Tutup"><i class="fas fa-xmark"></i></button>
             </div>
             <div class="modal-body">
@@ -163,7 +163,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="closeUploadModal('uploadImageModal')" class="btn btn-outline-secondary">Batal</button>
-                <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i>Upload</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i>Unggah</button>
             </div>
             <?= csrf_field() ?>
         </form>
@@ -175,7 +175,7 @@
     <div class="modal-box max-w-md">
         <form id="uploadBgForm" enctype="multipart/form-data">
             <div class="modal-header">
-                <h3 class="section-title">Upload Background Template</h3>
+                <h3 class="section-title">Unggah Latar Templat</h3>
                 <button type="button" onclick="closeUploadModal('uploadBgModal')" class="text-slate-400 hover:text-slate-600" aria-label="Tutup"><i class="fas fa-xmark"></i></button>
             </div>
             <div class="modal-body">
@@ -185,7 +185,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="closeUploadModal('uploadBgModal')" class="btn btn-outline-secondary">Batal</button>
-                <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i>Upload</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i>Unggah</button>
             </div>
             <?= csrf_field() ?>
         </form>
@@ -220,12 +220,12 @@
             .replace(/-+/g, '-');
         
         document.getElementById('slug').value = slug;
-        document.getElementById('previewName').textContent = name || 'Nama Template';
+        document.getElementById('previewName').textContent = name || 'Nama Templat';
     });
 
     // Live preview update
     document.getElementById('description').addEventListener('input', function() {
-        document.getElementById('previewDescription').textContent = this.value || 'Deskripsi template';
+        document.getElementById('previewDescription').textContent = this.value || 'Deskripsi templat';
     });
     
     document.getElementById('jumlah_default').addEventListener('input', function() {
@@ -239,7 +239,7 @@
         
         if (name.length < 3) {
             e.preventDefault();
-            showToast('Nama template minimal 3 karakter', 'warning');
+            showToast('Nama templat minimal 3 karakter', 'warning');
             return false;
         }
         
@@ -252,11 +252,11 @@
     
     // Delete template
     async function hapusTemplate(id) {
-        if (!(await konfirmasi('Template ini akan dihapus permanen.', { judul: 'Hapus template?', tombol: 'Hapus', bahaya: true }))) {
+        if (!(await konfirmasi('Templat ini akan dihapus permanen.', { judul: 'Hapus templat?', tombol: 'Hapus', bahaya: true }))) {
             return;
         }
         
-        fetch(`${baseUrl}/hadiahtemplate/hapus/${id}`, {
+        fetch(`${baseUrl}/templat-hadiah/hapus/${id}`, {
             method: 'DELETE',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
@@ -267,9 +267,9 @@
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                window.location.href = '<?= base_url('hadiahtemplate') ?>';
+                window.location.href = '<?= base_url('templat-hadiah') ?>';
             } else {
-                showToast(data.message || 'Gagal menghapus template', 'error');
+                showToast(data.message || 'Gagal menghapus templat', 'error');
             }
         })
         .catch(error => {
@@ -290,16 +290,16 @@
         const formData = new FormData(e.target);
         const templateId = formData.get('template_id');
         try {
-            const response = await fetch(`${baseUrl}/hadiahtemplate/upload-gambar/${templateId}`, {
+            const response = await fetch(`${baseUrl}/templat-hadiah/upload-gambar/${templateId}`, {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 body: formData
             });
             const result = await response.json();
             if (result.success) location.reload();
-            else showToast(result.message || 'Gagal upload gambar', 'error');
+            else showToast(result.message || 'Gagal mengunggah gambar', 'error');
         } catch (err) {
-            console.error(err); showToast('Terjadi kesalahan saat upload', 'error');
+            console.error(err); showToast('Terjadi kesalahan saat mengunggah', 'error');
         }
     });
 
@@ -308,16 +308,16 @@
         const formData = new FormData(e.target);
         const templateId = formData.get('template_id');
         try {
-            const response = await fetch(`${baseUrl}/hadiahtemplate/upload-background/${templateId}`, {
+            const response = await fetch(`${baseUrl}/templat-hadiah/upload-background/${templateId}`, {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 body: formData
             });
             const result = await response.json();
             if (result.success) location.reload();
-            else showToast(result.message || 'Gagal upload background', 'error');
+            else showToast(result.message || 'Gagal mengunggah latar', 'error');
         } catch (err) {
-            console.error(err); showToast('Terjadi kesalahan saat upload', 'error');
+            console.error(err); showToast('Terjadi kesalahan saat mengunggah', 'error');
         }
     });
 

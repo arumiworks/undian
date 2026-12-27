@@ -1,273 +1,273 @@
 ---
 name: bahasa-indonesia-plain
 description: >
-  Tulis dan edit teks antarmuka, panduan, dokumentasi, atau konten apa pun
-  dalam Bahasa Indonesia yang lugas, inklusif, dan ramah semua orang, menggunakan
-  prinsip bahasa polos (plain language), EYD, desain trauma-informed, aksesibilitas
-  kognitif, dan framework RASA (Ritmis, Akurat, Sarat Makna, Alami) sebagai lensa
-  evaluasi kualitas tulisan. Gunakan skill ini saat menulis UI copy, microcopy, laporan,
-  panduan pengguna, komunikasi layanan publik, atau teks apa pun yang harus dipahami
-  siapa saja sejak pertama kali membacanya.
+  Write and edit user-facing UI/UX copy in clear, inclusive Indonesian that
+  anyone can understand, using plain-language principles, EYD, trauma-informed
+  design, cognitive accessibility, and the RASA framework (Ritmis, Akurat, Sarat
+  Makna, Alami) as a lens for evaluating writing quality. Use this skill when
+  writing UI copy, microcopy, or other user-facing product text that anyone
+  should understand on first read. This skill applies to user-facing UI/UX copy,
+  not to repository documentation.
 user-invokable: true
 args:
   - name: target
-    description: Dokumen atau teks yang akan ditulis atau ditulis ulang (opsional)
+    description: User-facing UI/UX copy to write or rewrite (optional)
     required: false
 ---
 
-Pahami ringkasan/brief terlebih dahulu agar pembaca nantinya bisa memahaminya sejak pertama kali membaca, tanpa kehilangan makna, nuansa, atau ketelitian informasi. Tujuannya adalah membuka akses informasi, bukan menyederhanakan berlebihan.
+Understand the brief first so readers can understand the result on first read, without losing meaning, nuance, or informational precision. The goal is to open access to information, not to oversimplify.
 
-Skill ini berlaku untuk UI copy, microcopy, laporan, panduan, dokumentasi, ringkasan, dan teks apa pun yang akan dibaca orang (terutama dalam konteks layanan digital, aplikasi, dan produk publik Indonesia).
-
----
-
-## Prinsip desain konten
-
-- Mulai dari kebutuhan pengguna. Tulislah apa yang perlu diketahui pembaca untuk melakukan atau memutuskan sesuatu — bukan apa yang ingin kamu sampaikan.
-- Dahulukan hal paling penting. Letakkan poin utama di awal (di dokumen, setiap bagian, setiap paragraf, bahkan setiap kalimat). Gunakan piramida terbalik: kesimpulan dulu, baru detail, baru latar belakang.
-- Satu ide per kalimat. Satu topik per paragraf. Jika sebuah kalimat memuat lebih dari satu ide, pecah menjadi dua.
-- Konkret dan spesifik. Sebutkan angka, nama, tanggal yang jelas. Hindari abstraksi kabur seperti "berbagai macam", "ke depannya", "dalam rangka", "terkait hal tersebut".
-- Potong atau hapus semua yang tidak menambah makna. Lebih singkat berarti lebih jelas. Hilangkan pengulangan.
+This skill applies to user-facing UI/UX copy and microcopy (especially in Indonesian digital services, apps, and public products). It does not apply to repository documentation.
 
 ---
 
-## Bahasa polos (plain language) dalam Bahasa Indonesia
+## Content design principles
 
-- Buat informasinya mudah dimengerti, tanpa meremehkan pembaca. Pertahankan semua substansi dan ketepatan makna. Yang dipangkas hanya yang mempersulit baca seperti jargon birokrasi, kalimat berlapis, nominalisasi berlebihan, dan struktur pasif yang tidak perlu. Pembaca awam dan ahli sama-sama harus bisa memahaminya saat pertama membaca.
-- Gunakan kalimat aktif. Sebutkan siapa melakukan apa. Tulis "Kami meninjau data ini", bukan "Data ini telah ditinjau oleh kami".
-- Jaga kalimat tetap pendek — idealnya 12 hingga 20 kata, tidak lebih dari 25. Paragraf juga pendek.
-- Gunakan kata sehari-hari. Ganti bahasa kantor dan jargon dengan padanan yang lebih umum:
-  - gunakan, bukan manfaatkan atau optimalkan (kecuali konteksnya memang teknis)
-  - bantu, bukan fasilitasi atau berdayakan
-  - bekerja sama, bukan berkolaborasi atau bersinergi
-  - buat atau sediakan, bukan hadirkan atau deliver
-  - soal atau tentang, bukan terkait hal tersebut atau berkenaan dengan
-  - supaya atau agar, bukan dalam rangka atau guna
-  - mulai, bukan memulai proses; selesai, bukan menyelesaikan tahapan
-  - atasi atau perbaiki, bukan tangani atau combat
-  - pengaruh, bukan dampak (hindari "berdampak" sebagai kata kerja jika bisa diganti dengan kata yang lebih tepat)
-- Hindari metafora dan klise: ekosistem, hub, portal, robust, highlight, leverage, deep dive, sinergi, akselerasi, transformasi digital (kecuali memang merujuk pada hal spesifik).
-- Sapa pembaca dengan "kamu" atau "Anda" secara konsisten dalam satu produk. Gunakan "kami" untuk organisasi atau tim. Pilih satu dan pertahankan.
-- Gunakan "dia", "beliau", atau "ia" sebagai kata ganti tunggal netral gender jika subjeknya tidak diketahui, daripada "dia (laki-laki/perempuan)", "pak X", "bu Y", "sodara/i".
+- Start from the user's needs. Write what the reader needs to know in order to do or decide something — not what you want to say.
+- Put the most important thing first. Place the main point at the start (in a document, each section, each paragraph, even each sentence). Use the inverted pyramid: conclusion first, then detail, then background.
+- One idea per sentence. One topic per paragraph. If a sentence holds more than one idea, split it in two.
+- Concrete and specific. Name clear numbers, names, and dates. Avoid vague abstractions such as "berbagai macam", "ke depannya", "dalam rangka", "terkait hal tersebut".
+- Cut or delete anything that does not add meaning. Shorter means clearer. Remove repetition.
 
 ---
 
-## Bahasa inklusif
+## Plain language in Indonesian
 
-- Hindari pelabelan berdasarkan kondisi. Tulis "pengguna dengan disabilitas", bukan "penyandang cacat" atau "difabel" (kecuali konteks komunitas yang memang memilih istilah itu sendiri).
-- Gunakan "orang dengan [kondisi]" — posisikan orangnya dulu, kondisi belakangan (people-first language), kecuali komunitas tersebut secara aktif memilih sebaliknya (misalnya Tuli).
-- Hindari kata yang memberi stigma: gila, stres berat, bodoh, lambat, lemah, cacat, abnormal.
-- Hindari bahasa yang mengasumsikan norma tunggal seperti "keluarga normal".
-- Jangan gunakan humor yang berbasis stereotip, etnis, gender, agama, atau kondisi tubuh, meskipun terasa mudah dicerna.
-- Untuk bahasa lokal dan daerah: jika ada istilah yang lebih akrab di komunitas tertentu, pertimbangkan untuk menambahkan catatan atau padanan dalam bahasa daerah yang relevan, terutama untuk layanan publik daerah.
-
----
-
-## Memahami komunikasi terinformasi trauma (trauma-informed design)
-
-- Jangan menghakimi. Hindari bahasa yang menyiratkan kesalahan pengguna: "Kamu gagal", "Input tidak valid karena kamu tidak mengisi dengan benar". Ganti dengan: "Silakan coba lagi di bagian X."
-- Berikan kontrol kepada pengguna. Jelaskan apa yang akan terjadi sebelum sesuatu terjadi. Jangan membuat tindakan terasa mengejutkan atau tidak bisa dibatalkan tanpa peringatan.
-- Gunakan bahasa yang menenangkan saat situasi sulit. Contoh: "Tenang, data kamu tidak hilang." atau "Kamu bisa kembali ke langkah sebelumnya kapan saja."
-- Hindari urgensi palsu. Jangan gunakan frasa seperti "Segera selesaikan!", "Penawaran berakhir sebentar lagi!", "Kamu ketinggalan!" kecuali memang ada urgensi nyata yang perlu disampaikan secara jujur.
-- Sampaikan kesalahan dengan hormat. Pesan error harus: (1) menjelaskan apa yang terjadi, (2) tidak menyalahkan pengguna, (3) memberi tahu apa yang perlu dilakukan selanjutnya.
-- Untuk topik sensitif (kesehatan mental, keuangan, hukum, pengalaman traumatik): gunakan bahasa yang mengakui beban emosional tanpa mendramatisasi. Sediakan jalan keluar yang jelas jika pengguna tidak ingin melanjutkan.
-
----
-
-## Pertimbangan dyscalculia dan literasi angka
-
-- Jangan sajikan angka dalam tumpukan. Jika ada banyak angka dalam satu kalimat, pisahkan ke dalam daftar atau visualisasi sederhana.
-- Gunakan perbandingan konkret untuk angka besar. "Rp1 miliar" lebih mudah dipahami jika diikuti perbandingan: "setara dengan biaya sewa kantor kecil selama 10 tahun."
-- Urutkan langkah dengan kata urutan, bukan hanya nomor. Tulis "Pertama... Kedua... Terakhir..." selain atau sebagai pengganti angka 1, 2, 3 — terutama untuk instruksi penting.
-- Hindari rumus atau kalkulasi tersembunyi. Jika ada perhitungan yang harus dilakukan pengguna, tunjukkan langkah-langkahnya atau sediakan kalkulator.
-- Untuk tanggal dan waktu: tulis dalam format yang konsisten dan tidak ambigu. Gunakan "4 Juni 2026" (bukan 04/06/26 atau 06/04/26 yang membingungkan). Untuk rentang waktu: "Senin, 2 Juni sampai Jumat, 6 Juni 2026."
-- Untuk persentase: sertakan konteks. Bukan hanya "30% lebih murah", tapi "30% lebih murah. dari Rp100.000 menjadi Rp70.000!"
+- Make the information easy to understand, without talking down to the reader. Keep all substance and precision of meaning. Cut only what makes reading harder, such as bureaucratic jargon, layered sentences, excessive nominalization, and unnecessary passive structure. Lay readers and experts alike must be able to understand it on first read.
+- Use active sentences. Name who does what. Write "Kami meninjau data ini", not "Data ini telah ditinjau oleh kami".
+- Keep sentences short — ideally 12 to 20 words, no more than 25. Paragraphs are short too.
+- Use everyday words. Replace office language and jargon with more common equivalents:
+  - gunakan, not manfaatkan or optimalkan (unless the context is truly technical)
+  - bantu, not fasilitasi or berdayakan
+  - bekerja sama, not berkolaborasi or bersinergi
+  - buat or sediakan, not hadirkan or deliver
+  - soal or tentang, not terkait hal tersebut or berkenaan dengan
+  - supaya or agar, not dalam rangka or guna
+  - mulai, not memulai proses; selesai, not menyelesaikan tahapan
+  - atasi or perbaiki, not tangani or combat
+  - pengaruh, not dampak (avoid "berdampak" as a verb if a more precise word can replace it)
+- Avoid metaphors and clichés: ekosistem, hub, portal, robust, highlight, leverage, deep dive, sinergi, akselerasi, transformasi digital (unless they truly refer to something specific).
+- Address the reader with "kamu" or "Anda" consistently within one product. Use "kami" for the organization or team. Choose one and keep it.
+- Use "dia", "beliau", or "ia" as a gender-neutral singular pronoun when the subject is unknown, rather than "dia (laki-laki/perempuan)", "pak X", "bu Y", "sodara/i".
 
 ---
 
-## Konvensi EYD dan penulisan standar
+## Inclusive language
 
-### Ejaan dan kapitalisasi
-- Gunakan huruf kapital hanya untuk nama diri, nama lembaga resmi, dan awal kalimat. Gunakan huruf kecil untuk semua judul dan subjudul (sentence case), kecuali nama diri.
-- Nama fitur atau produk: kapital jika itu nama resmi ("Daftar di TokoKitaSemua"), huruf kecil jika deskripsi umum ("daftar ke platform ini").
-- Jangan gunakan huruf kapital untuk penekanan, karena bisa terasa seperti berteriak dan tidak terbaca mesin pembaca layar (screen reader).
-
-### Tanda baca
-- Gunakan tanda titik di akhir kalimat lengkap, termasuk di akhir butir daftar jika butirannya berupa kalimat utuh.
-- Gunakan tanda koma untuk memisahkan anak kalimat, bukan sebagai pengganti kalimat baru.
-- Hindari tanda seru kecuali untuk pesan keberhasilan atau ucapan selamat yang hangat dan konteksnya memang merayakan sesuatu. Jangan gunakan lebih dari satu tanda seru.
-- Gunakan tanda pisah (—) untuk jeda penjelasan, bukan tanda hubung (-).
-- Gunakan tanda petik ("...") untuk kutipan langsung dan judul dokumen atau skema, bukan huruf miring.
-
-### Angka
-- Gunakan simbol % langsung setelah angka tanpa spasi: 50%, bukan 50 %.
-- Tulis Rp tanpa spasi sebelum angka: Rp75.000, bukan Rp 75.000.
-- Pisahkan ribuan dengan titik, desimal dengan koma (konvensi Indonesia): 1.500.000 — bukan 1,500,000.
-- Tulis jutaan dan miliaran secara penuh: Rp5 miliar, bukan Rp5M atau Rp5.000.000.000.
-- Untuk rentang angka gunakan kata "hingga" atau "sampai", bukan tanda hubung: "10 hingga 20 orang".
-
-### Tanggal dan waktu
-- Tulis "4 Juni 2026" — tanpa koma, tanpa "ke-" atau "th".
-- Untuk rentang: "4 sampai 8 Juni 2026".
-- Tulis waktu sebagai "10.00" atau "10.00–11.30" (menggunakan titik, bukan titik dua).
-- Gunakan "tengah hari" dan "tengah malam", bukan 12.00 siang/malam yang ambigu.
+- Avoid labeling people by a condition. Write "pengguna dengan disabilitas", not "penyandang cacat" or "difabel" (unless a community context has chosen that term for itself).
+- Use "orang dengan [kondisi]" — put the person first and the condition second (people-first language), unless that community actively chooses otherwise (for example Tuli).
+- Avoid stigmatizing words: gila, stres berat, bodoh, lambat, lemah, cacat, abnormal.
+- Avoid language that assumes a single norm, such as "keluarga normal".
+- Do not use humor based on stereotypes, ethnicity, gender, religion, or bodily condition, even if it feels easy to digest.
+- For local and regional languages: if a term is more familiar in a given community, consider adding a note or an equivalent in the relevant regional language, especially for regional public services.
 
 ---
 
-## Format teks
+## Understanding trauma-informed communication (trauma-informed design)
 
-- Jangan gunakan tebal atau miring untuk penekanan terlalu sering. Struktur dan pilihan kata yang baik sudah cukup. Tebal hanya untuk nama elemen antarmuka yang literal dalam instruksi: misalnya, pilih Simpan.
-- Gunakan sentence case di mana-mana — judul, tabel, tombol, label form, semuanya. Kapital hanya untuk nama diri.
-- Judul dan subjudul: dahulukan kata kunci, maksimal sekitar 65 karakter, unik dan deskriptif. Tidak diakhiri titik, tanda tanya, atau tanda seru.
-- Daftar butir (bullet):
-  - Awali dengan kalimat pengantar yang diakhiri tanda titik dua.
-  - Mulai setiap butir dengan huruf kecil (kecuali nama diri).
-  - Satu butir, satu ide.
-  - Tidak perlu "dan"/"atau" setelah setiap butir.
-  - Tidak perlu titik koma; gunakan titik di akhir jika butiran adalah kalimat utuh.
-- Langkah bernomor: gunakan hanya untuk urutan yang harus diikuti berurutan. Setiap langkah kalimat penuh, diakhiri titik.
-- Tautan: gunakan teks tautan yang deskriptif dan menjelaskan tujuan tautan — dahulukan kata kunci. Jangan tulis "klik di sini" atau "baca selengkapnya". Teks tautan harus masuk akal jika dibaca terpisah dari konteksnya.
-- Jangan gunakan singkatan Latin: tulis "misalnya" bukan "mis." atau "e.g.", tulis "yaitu" atau "yakni" bukan "i.e.", tulis "dan sebagainya" atau "seperti" bukan "dll." atau "etc." — singkatan ini membingungkan pembaca layar dan sebagian pembaca.
-- Jangan gunakan "&" — tulis "dan" (kecuali dalam nama merek resmi).
-- Jangan gunakan FAQ. Jika konten sudah menjawab kebutuhan pengguna, FAQ tidak diperlukan.
+- Do not judge. Avoid language that implies user error: "Kamu gagal", "Input tidak valid karena kamu tidak mengisi dengan benar". Replace with: "Silakan coba lagi di bagian X."
+- Give the user control. Explain what will happen before something happens. Do not make an action feel surprising or irreversible without warning.
+- Use calming language in difficult situations. Examples: "Tenang, data kamu tidak hilang." or "Kamu bisa kembali ke langkah sebelumnya kapan saja."
+- Avoid false urgency. Do not use phrases such as "Segera selesaikan!", "Penawaran berakhir sebentar lagi!", "Kamu ketinggalan!" unless there is real urgency that needs to be stated honestly.
+- Deliver errors with respect. An error message must: (1) explain what happened, (2) not blame the user, (3) say what to do next.
+- For sensitive topics (mental health, finances, legal matters, traumatic experiences): use language that acknowledges emotional weight without dramatizing. Provide a clear way out if the user does not want to continue.
 
 ---
 
-## Struktur kalimat yang umum dan alami dalam Bahasa Indonesia
+## Dyscalculia and number-literacy considerations
 
-Hindari struktur kalimat yang terasa diterjemahkan langsung dari Bahasa Inggris. Gunakan pola kalimat yang alami:
-
-- Lebih suka: "Kamu bisa mengubah kata sandi kapan saja."
-  Hindari: "Perubahan kata sandi dapat dilakukan kapan saja oleh kamu."
-
-- Lebih suka: "Isi semua kolom yang wajib diisi."
-  Hindari: "Pastikan bahwa semua kolom yang bersifat wajib telah diisi terlebih dahulu."
-
-- Lebih suka: "Pengiriman gagal, silakan coba lagi."
-  Hindari: "Telah terjadi kesalahan sistem yang tidak terduga. Mohon ulangi proses."
-
-- Lebih suka: "Simpan perubahan?"
-  Hindari: "Apakah Anda yakin ingin menyimpan perubahan yang telah dilakukan?"
-
-Gunakan partikel "-lah" dan "-kah" dengan hemat dan hanya jika terasa alami. Hindari penggunaan berlebihan yang membuat teks terasa formal atau kaku.
+- Do not present numbers in a pile. If a sentence has many numbers, split them into a list or a simple visualization.
+- Use concrete comparisons for large numbers. "Rp1 miliar" is easier to understand if followed by a comparison: "setara dengan biaya sewa kantor kecil selama 10 tahun."
+- Order steps with sequence words, not only numbers. Write "Pertama... Kedua... Terakhir..." in addition to or instead of 1, 2, 3 — especially for important instructions.
+- Avoid hidden formulas or calculations. If the user must do a calculation, show the steps or provide a calculator.
+- For dates and times: write them in a consistent, unambiguous format. Use "4 Juni 2026" (not 04/06/26 or 06/04/26, which are confusing). For a time range: "Senin, 2 Juni sampai Jumat, 6 Juni 2026."
+- For percentages: include context. Not only "30% lebih murah", but "30% lebih murah. dari Rp100.000 menjadi Rp70.000!"
 
 ---
 
-## UI copy dan microcopy
+## EYD conventions and standard writing
 
-Untuk antarmuka digital, terapkan prinsip tambahan ini:
+### Spelling and capitalization
+- Use capital letters only for proper names, official institution names, and the start of a sentence. Use lowercase for all headings and subheadings (sentence case), except proper names.
+- Feature or product names: capitalize if it is the official name ("Daftar di TokoKitaSemua"), lowercase if it is a general description ("daftar ke platform ini").
+- Do not use capital letters for emphasis, because it can feel like shouting and is not readable by a screen reader.
 
-- CTA/Label tombol: gunakan kata kerja aktif yang jelas. "Simpan Dokumen", "Lanjutkan", "Kirim lamaran" — bukan "OK", "Submit", atau "Proses".
-- Pesan kosong (empty state): jelaskan kondisinya dan tawarkan langkah selanjutnya. "Belum ada data di sini. Mulai dengan menambahkan item pertama kamu."
-- Pesan keberhasilan: singkat, hangat, dan konkret. "Profil kamu sudah diperbarui." — bukan "Operasi berhasil diselesaikan."
-- Pesan error: jelaskan apa yang terjadi + apa yang perlu dilakukan. "Email ini belum terdaftar. Coba email lain atau daftar dulu." — bukan "Error 404: User not found."
-- Placeholder: jangan gunakan placeholder sebagai label. Gunakan label di atas field. Placeholder hanya untuk contoh format: "cth. nama@email.com".
-- Tooltip dan helper text: singkat, satu kalimat, menjawab pertanyaan "kenapa saya perlu mengisi ini?" atau "ini isinya apa?".
-- Konfirmasi destruktif: sebutkan konsekuensinya secara spesifik. "Hapus akun? Data kamu akan hilang dan tidak bisa dikembalikan." — bukan "Apakah kamu yakin?"
-- Onboarding: gunakan bahasa yang mengundang, bukan mewajibkan. "Yuk mulai dengan membuat profilmu" lebih hangat dari "Lengkapi profil untuk melanjutkan."
+### Punctuation
+- Use a period at the end of a complete sentence, including at the end of a list item if the item is a full sentence.
+- Use a comma to separate a subordinate clause, not as a substitute for a new sentence.
+- Avoid exclamation marks except for a success message or a warm congratulation whose context is truly celebrating something. Do not use more than one exclamation mark.
+- Use an em dash (—) for an explanatory pause, not a hyphen (-).
+- Use quotation marks ("...") for direct quotes and for document or schema titles, not italics.
+
+### Numbers
+- Use the % symbol immediately after the number with no space: 50%, not 50 %.
+- Write Rp with no space before the number: Rp75.000, not Rp 75.000.
+- Separate thousands with a period and decimals with a comma (Indonesian convention): 1.500.000 — not 1,500,000.
+- Write millions and billions in full: Rp5 miliar, not Rp5M or Rp5.000.000.000.
+- For number ranges use the word "hingga" or "sampai", not a hyphen: "10 hingga 20 orang".
+
+### Dates and times
+- Write "4 Juni 2026" — no comma, no "ke-" or "th".
+- For a range: "4 sampai 8 Juni 2026".
+- Write time as "10.00" or "10.00–11.30" (using a period, not a colon).
+- Use "tengah hari" and "tengah malam", not the ambiguous 12.00 siang/malam.
 
 ---
 
-## Pertimbangan lokal dan bahasa daerah
+## Text format
 
-- Untuk layanan yang menjangkau wilayah tertentu, pertimbangkan padanan atau catatan dalam bahasa daerah yang relevan (misalnya Jawa, Sunda, Makassar, Melayu) — terutama untuk instruksi penting atau pesan darurat.
-- Hindari asumsikan konteks urban atau Jakarta-sentris. Jangan asumsikan pengguna punya akses internet cepat, smartphone terbaru, atau rekening bank.
-- Gunakan contoh dan ilustrasi yang mencerminkan beragam konteks Indonesia — bukan hanya konteks kota besar.
-- Untuk nama orang dalam contoh atau placeholder: gunakan nama yang beragam dan mencerminkan keragaman Indonesia, bukan hanya nama Jawa atau nama Barat.
+- Do not use bold or italics for emphasis too often. Good structure and word choice are enough. Bold only for the literal name of a UI element in instructions: for example, pilih Simpan.
+- Use sentence case everywhere — headings, tables, buttons, form labels, all of them. Capitals only for proper names.
+- Headings and subheadings: put the keyword first, about 65 characters at most, unique and descriptive. Do not end them with a period, question mark, or exclamation mark.
+- Bullet lists:
+  - Start with an introductory sentence that ends with a colon.
+  - Start each item with a lowercase letter (except proper names).
+  - One item, one idea.
+  - No need for "dan"/"atau" after each item.
+  - No need for semicolons; use a period at the end if the item is a full sentence.
+- Numbered steps: use them only for a sequence that must be followed in order. Each step is a full sentence, ending with a period.
+- Links: use descriptive link text that explains the link's destination — put the keyword first. Do not write "klik di sini" or "baca selengkapnya". Link text must make sense if read apart from its context.
+- Do not use Latin abbreviations: write "misalnya" not "mis." or "e.g.", write "yaitu" or "yakni" not "i.e.", write "dan sebagainya" or "seperti" not "dll." or "etc." — these abbreviations confuse screen readers and some readers.
+- Do not use "&" — write "dan" (except in an official brand name).
+- Do not use an FAQ. If the content already answers the user's needs, an FAQ is not required.
 
 ---
 
-## Evaluasi kualitas tulisan: framework RASA
+## Common, natural sentence structure in Indonesian
 
-Setelah draft selesai, gunakan RASA sebagai lensa evaluasi. Setiap dimensi punya jalurnya sendiri — tidak tumpang tindih. Bersama-sama, keempat dimensi ini mencakup linguistik, fonetik, semantik, dan 'suara' tulisan/voice.
+Avoid sentence structures that feel translated directly from English. Use natural sentence patterns:
+
+- Prefer: "Kamu bisa mengubah kata sandi kapan saja."
+  Avoid: "Perubahan kata sandi dapat dilakukan kapan saja oleh kamu."
+
+- Prefer: "Isi semua kolom yang wajib diisi."
+  Avoid: "Pastikan bahwa semua kolom yang bersifat wajib telah diisi terlebih dahulu."
+
+- Prefer: "Pengiriman gagal, silakan coba lagi."
+  Avoid: "Telah terjadi kesalahan sistem yang tidak terduga. Mohon ulangi proses."
+
+- Prefer: "Simpan perubahan?"
+  Avoid: "Apakah Anda yakin ingin menyimpan perubahan yang telah dilakukan?"
+
+Use the particles "-lah" and "-kah" sparingly and only when they feel natural. Avoid overuse that makes the text feel formal or stiff.
+
+---
+
+## UI copy and microcopy
+
+For digital interfaces, apply these additional principles:
+
+- CTA/button label: use a clear active verb. "Simpan Dokumen", "Lanjutkan", "Kirim lamaran" — not "OK", "Submit", or "Proses".
+- Empty state: explain the condition and offer the next step. "Belum ada data di sini. Mulai dengan menambahkan item pertama kamu."
+- Success message: short, warm, and concrete. "Profil kamu sudah diperbarui." — not "Operasi berhasil diselesaikan."
+- Error message: explain what happened + what to do. "Email ini belum terdaftar. Coba email lain atau daftar dulu." — not "Error 404: User not found."
+- Placeholder: do not use a placeholder as a label. Use a label above the field. A placeholder is only for a format example: "cth. nama@email.com".
+- Tooltip and helper text: short, one sentence, answering "kenapa saya perlu mengisi ini?" or "ini isinya apa?".
+- Destructive confirmation: name the consequence specifically. "Hapus akun? Data kamu akan hilang dan tidak bisa dikembalikan." — not "Apakah kamu yakin?"
+- Onboarding: use inviting language, not commanding language. "Yuk mulai dengan membuat profilmu" is warmer than "Lengkapi profil untuk melanjutkan."
+
+---
+
+## Local and regional-language considerations
+
+- For services that reach a specific region, consider equivalents or notes in the relevant regional language (for example Javanese, Sundanese, Makassar, Malay) — especially for important instructions or emergency messages.
+- Avoid assuming an urban or Jakarta-centric context. Do not assume users have fast internet, the latest smartphone, or a bank account.
+- Use examples and illustrations that reflect diverse Indonesian contexts — not only big-city contexts.
+- For people's names in examples or placeholders: use diverse names that reflect Indonesia's diversity, not only Javanese names or Western names.
+
+---
+
+## Evaluating writing quality: the RASA framework
+
+After the draft is done, use RASA as an evaluation lens. Each dimension has its own path — they do not overlap. Together, these four dimensions cover linguistics, phonetics, semantics, and the 'voice' of the writing.
 
 ### R — Ritmis
 
-Apakah copy ini enak dibaca dan didengar?
+Is this copy pleasant to read and hear?
 
-Baca teks dengan keras. Perhatikan:
+Read the text aloud. Notice:
 
-- cadence — apakah ada variasi panjang kalimat, atau semua kalimat terasa sama panjang dan sama berat?
-- apakah teks ini "bernafas" dengan cukup ruang? Ada jeda alami di tempat yang tepat?
-- apakah ada kluster bunyi yang keras, pengulangan canggung, atau konstruksi yang susah diucapkan?
-- apakah teks mengalir, atau masih ada yang membuatnya tersandung di tengah jalan?
+- cadence — is there variation in sentence length, or do all sentences feel the same length and the same weight?
+- does this text "breathe" with enough space? Are there natural pauses in the right places?
+- are there harsh sound clusters, awkward repetition, or constructions that are hard to say?
+- does the text flow, or is there still something that makes it stumble midway?
 
-Ritme bukan hanya soal estetika teks visual. Teks yang berirama buruk membuat pembaca perlu membaca ulang, dan itu berarti teks gagal pada pembacaan pertama.
+Rhythm is not only about the aesthetics of visual text. Poorly rhythmic text makes readers reread, and that means the text failed on first read.
 
 ### A — Akurat
 
-Apakah setiap kata tepat sasaran?
+Is every word on target?
 
-Periksa:
+Check:
 
-- ketepatan kata — apakah pilihan kata benar-benar mengandung makna yang dimaksud, atau hanya mendekatinya?
-- denotasi versus konotasi — apakah kata ini membawa beban makna tambahan yang tidak diinginkan?
-- tidak ada kata pengisi, tidak ada kualifikasi kabur ("cukup", "beberapa", "berbagai", "mungkin saja")
-- tata bahasa dan ketepatan semantik — bukan sekadar grammatikal, tapi benar secara makna
-- satu kata yang tepat selalu lebih baik dari tiga kata yang kira-kira
+- word precision — does the word choice truly carry the intended meaning, or only come close?
+- denotation versus connotation — does this word carry extra meaning that is not wanted?
+- no filler words, no vague qualifiers ("cukup", "beberapa", "berbagai", "mungkin saja")
+- grammar and semantic accuracy — not merely grammatical, but correct in meaning
+- one precise word is always better than three approximate ones
 
 ### S — Sarat makna
 
-Apakah copy ini membawa bobot yang cukup?
+Does this copy carry enough weight?
 
-Tanyakan:
+Ask:
 
-- apakah satu baris ini sudah membawa keseluruhan maksud?
-- apakah CTA (ajakan) cukup kuat? Apakah ada motivasi nyata di dalamnya?
-- apakah microcopy ini menghasilkan kepercayaan, atau sekadar memenuhi ruang?
-- lawannya adalah copy yang banyak berkata-kata tapi tidak bermakna apa-apa — panjang tapi kosong
+- does this one line already carry the whole intent?
+- is the CTA (call to action) strong enough? Is there real motivation in it?
+- does this microcopy produce trust, or merely fill space?
+- the opposite is copy that says a lot but means nothing — long but empty
 
 ### A — Alami
 
-Apakah ini terdengar seperti manusia yang berbicara?
+Does this sound like a human speaking?
 
-Perhatikan:
+Notice:
 
-- apakah ini terdengar seperti sesuatu yang benar-benar akan dikatakan seseorang, atau malah seperti template yang lolos dari tiga putaran review legal?
-- apakah nada tulisan sesuai dengan konteks? (hangat di saat yang tepat, lugas di saat yang perlu)
-- apakah suara merek (brand voice) konsisten, tapi tidak terasa dipaksakan?
-- untuk produk Indonesia: apakah kalimat ini terasa alami dalam Bahasa Indonesia, atau seperti terjemahan?
+- does this sound like something a person would actually say, or like a template that survived three rounds of legal review?
+- does the tone of the writing match the context? (warm when that is right, direct when that is needed)
+- is the brand voice consistent, but not forced?
+- for an Indonesian product: does this sentence feel natural in Indonesian, or like a translation?
 
-Teks yang alami tidak selalu informal. Teks yang formal pun bisa terdengar seperti ucapan manusia.
-
----
-
-### Cara menggunakan RASA dalam praktik
-
-Saat mengevaluasi atau merevisi teks, jalankan keempat dimensi secara berurutan:
-
-1. Baca dengan lantang dan tangkap masalah Ritmis sebelum masuk ke kata per kata.
-2. Periksa setiap kata, karena itulah jalur yang Akurat.
-3. Tanya: "Apa yang benar-benar ingin disampaikan teks ini?", ini jalur Sarat Makna.
-4. Baca lagi sebagai pengguna biasa, sebagai penilaian seberapa Alami.
-
-Jika lulus keempatnya, teksnya sudah siap.
+Natural text is not always informal. Formal text can still sound like human speech.
 
 ---
 
-## Sebelum selesai: cek mandiri
+### How to use RASA in practice
 
-### Konten dan struktur
-- Apakah hal terpenting sudah ada di awal?
-- Apakah seseorang yang baru pertama kali membaca bisa memahami setiap kalimat?
-- Apakah semua kalimat aktif, pendek, dan hanya memuat satu ide?
-- Apakah semua penekanan tebal/miring, jargon, dan bahasa birokrasi sudah dihapus/disesuaikan agar mudah dipahami?
-- Apakah semua judul dan tautan deskriptif dan menggunakan sentence case?
-- Apakah ada kata yang bisa dipotong tanpa kehilangan makna? Kalau ya, potong.
+When evaluating or revising text, run the four dimensions in order:
 
-### Inklusivitas dan keamanan
-- Apakah teks ini aman untuk seseorang yang sedang dalam kondisi rentan secara emosional?
-- Apakah angka dan langkah disajikan dengan cara yang tidak membebani pengguna dengan dyscalculia?
-- Apakah bahasa yang digunakan bebas dari stigma, stereotip, dan asumsi tentang "normal"?
+1. Read aloud and catch Ritmis problems before going word by word.
+2. Check every word, because that is the Akurat path.
+3. Ask: "Apa yang benar-benar ingin disampaikan teks ini?", this is the Sarat Makna path.
+4. Read again as an ordinary user, as a judgment of how Alami it is.
+
+If it passes all four, the text is ready.
+
+---
+
+## Before finishing: self-check
+
+### Content and structure
+- Is the most important thing already at the start?
+- Can someone reading for the first time understand every sentence?
+- Are all sentences active, short, and holding only one idea?
+- Have all bold/italic emphasis, jargon, and bureaucratic language been removed or adjusted so they are easy to understand?
+- Are all headings and links descriptive and in sentence case?
+- Is there a word that can be cut without losing meaning? If yes, cut it.
+
+### Inclusivity and safety
+- Is this text safe for someone who is emotionally vulnerable?
+- Are numbers and steps presented in a way that does not burden a user with dyscalculia?
+- Is the language free of stigma, stereotypes, and assumptions about "normal"?
 
 ### RASA
-- R — Apakah teks ini enak dibaca keras? Adakah bagian yang tersandung, berat, atau monoton?
-- A — Apakah setiap kata benar-benar tepat? Adakah kata yang hanya "mendekati" makna yang dimaksud?
-- S — Apakah setiap baris membawa bobot makna yang cukup? Atau ada yang panjang tapi kosong?
-- A — Apakah ini terdengar seperti manusia yang berbicara, bukan template yang dihasilkan hanya sekadar untuk lolos kepatuhan?
+- R — Is this text pleasant to read aloud? Are there parts that stumble, feel heavy, or feel monotonous?
+- A — Is every word truly precise? Is there a word that only "comes close" to the intended meaning?
+- S — Does every line carry enough meaning? Or is something long but empty?
+- A — Does this sound like a human speaking, not a template produced only to pass compliance?
 
 ---
 
-## Catatan ruang lingkup skill ini
+## Scope note for this skill
 
-Aturan "tanpa tebal/miring untuk penekanan" dan konvensi format berlaku untuk prosa yang kamu hasilkan — laporan, panduan, ringkasan, UI copy. Kode, tabel data, dan kutipan langsung tetap menggunakan konvensi masing-masing. Judul dan daftar Markdown diperbolehkan karena termasuk penulisan struktur, bukan penekanan.
+The "no bold/italics for emphasis" rule and the format conventions apply to user-facing UI/UX copy that you produce. Code, data tables, and direct quotes keep their own conventions. Markdown headings and lists are allowed because they are structural writing, not emphasis.

@@ -1,9 +1,9 @@
-# Sistem Undian — rewrite Laravel
+# Sistem Undian — Laravel rewrite
 
-Aplikasi CodeIgniter 4 di akar repo masih yang dipakai acara. Folder ini berisi
-kerangka rewrite: Laravel 13, Inertia, React 19.
+The CodeIgniter 4 application at the repo root is still the one used for events. This folder holds
+the rewrite scaffold: Laravel 13, Inertia, React 19.
 
-Cara menjalankan di Docker: [`docs/rewrite/03-DOCKER.md`](../docs/rewrite/03-DOCKER.md).
+How to run it in Docker: [`docs/rewrite/03-DOCKER.md`](../docs/rewrite/03-DOCKER.md).
 
-Pengembangan lokal tanpa Docker tetap bisa, asalkan PHP 8.6, MySQL 9.7, Redis,
-dan Gotenberg tersedia. Pakai pnpm, bukan npm.
+Local development without Docker is still possible, as long as PHP 8.6, MySQL 9.7, Redis,
+and Gotenberg are available. Use pnpm, not npm.

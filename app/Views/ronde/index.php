@@ -1,7 +1,7 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'ronde') ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Ronde', 'url' => null],
 ]) ?>
 
@@ -57,7 +57,7 @@
                     <th scope="col">Urutan</th>
                     <th scope="col">Status</th>
                     <th scope="col">Pemenang</th>
-                    <th scope="col">Preselected</th>
+                    <th scope="col">Pra-pemenang</th>
                     <th scope="col">Dibuat</th>
                     <th scope="col" class="text-right">Aksi</th>
                 </tr>
@@ -77,7 +77,7 @@
                     <?php foreach ($ronde as $r): ?>
                         <?php
                         [$statusClass, $statusText] = [
-                            'draft'  => ['badge-secondary', 'Draft'],
+                            'draft'  => ['badge-secondary', 'Draf'],
                             'open'   => ['badge-success', 'Dibuka'],
                             'closed' => ['badge-danger', 'Ditutup'],
                         ][$r['status']] ?? ['badge-secondary', $r['status']];
@@ -107,7 +107,7 @@
                                             <i class="fas fa-stop-circle" aria-hidden="true"></i>
                                         </button>
                                     <?php endif; ?>
-                                    <a href="<?= base_url('ronde/edit/' . $r['id']) ?>" class="action-link text-primary" title="Edit <?= esc($r['nama']) ?>" aria-label="Edit <?= esc($r['nama']) ?>">
+                                    <a href="<?= base_url('ronde/edit/' . $r['id']) ?>" class="action-link text-primary" title="Ubah <?= esc($r['nama']) ?>" aria-label="Ubah <?= esc($r['nama']) ?>">
                                         <i class="fas fa-edit" aria-hidden="true"></i>
                                     </a>
                                     <button type="button" data-action="hapus-ronde" data-id="<?= esc($r['id']) ?>" data-nama="<?= esc($r['nama']) ?>" class="action-link text-danger" title="Hapus <?= esc($r['nama']) ?>" aria-label="Hapus <?= esc($r['nama']) ?>">

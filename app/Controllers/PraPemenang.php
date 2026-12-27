@@ -35,7 +35,7 @@ class PraPemenang extends BaseController
     public function index()
     {
         $data = [
-            'title'            => 'Pra-Pemenang (Preselected)',
+            'title'            => 'Pra-Pemenang',
             'praPemenang'      => $this->praPemenangModel->getWithDetails(), // Method yang baru dibuat
             'totalPreselected' => $this->praPemenangModel->countAll(),
         ];
@@ -116,7 +116,7 @@ class PraPemenang extends BaseController
             return redirect()->back()->with('warning', 'Peserta sudah memenangkan hadiah ini dan tidak boleh menang lagi');
         }
 
-        // Check total preselected vs hadiah quota
+        // Check total pra-pemenang vs hadiah quota
         $totalPreselected = $this->praPemenangModel
             ->where('hadiah_id', $hadiahId)
             ->where('ronde_id', $rondeId)
@@ -229,7 +229,7 @@ class PraPemenang extends BaseController
     }
 
     /**
-     * Batch add preselected winners
+     * Batch add pra-pemenang winners
      */
     public function batchAdd()
     {

@@ -1,74 +1,75 @@
-# Komponen Pihak Ketiga
+# Third-Party Components
 
-Sistem Undian bersifat proprietary (lihat [`LICENSE`](LICENSE)). Komponen di bawah ini
-**bukan** milik pemegang hak cipta Sistem Undian dan tetap tunduk pada lisensinya
-masing-masing. Versi dan lisensi diperiksa dari berkas/paket itu sendiri pada 2026-10-08.
+Sistem Undian is proprietary (see [`LICENSE`](LICENSE)). The components below
+are **not** owned by the Sistem Undian copyright holder and remain subject to
+their respective licenses. Versions and licenses were checked from the files/packages
+themselves on 2026-10-08.
 
-## Disertakan di repositori (`public/assets/`, `resources/midone/`)
+## Included in the repository (`public/assets/`, `resources/midone/`)
 
-| Komponen | Versi | Lisensi | Lokasi | Sumber lisensi |
+| Component | Version | License | Location | License source |
 |---|---|---|---|---|
-| Babylon.js | 9.27.0 | Apache-2.0 | `public/assets/vendor/babylon/` | `LICENSE.md` di folder yang sama |
-| GSAP | 3.13.0 | **GSAP Standard License** (bukan open source; bebas biaya) | `public/assets/vendor/gsap/` | header berkas → https://gsap.com/standard-license |
-| howler.js (build core) | 2.2.4 | MIT | `public/assets/vendor/howler/` | `LICENSE.md` di folder yang sama |
-| Font Awesome Free | 6.7.2 | ikon CC BY 4.0 · font SIL OFL 1.1 · kode MIT | `public/assets/vendor/fontawesome/` | `LICENSE.txt` |
+| Babylon.js | 9.27.0 | Apache-2.0 | `public/assets/vendor/babylon/` | `LICENSE.md` in the same folder |
+| GSAP | 3.13.0 | **GSAP Standard License** (not open source; free of charge) | `public/assets/vendor/gsap/` | file header → https://gsap.com/standard-license |
+| howler.js (core build) | 2.2.4 | MIT | `public/assets/vendor/howler/` | `LICENSE.md` in the same folder |
+| Font Awesome Free | 6.7.2 | icons CC BY 4.0 · font SIL OFL 1.1 · code MIT | `public/assets/vendor/fontawesome/` | `LICENSE.txt` |
 | jQuery | 3.7.1 | MIT | `public/assets/vendor/jquery/` | `LICENSE.txt` |
 | Select2 | 4.1.0-rc.0 | MIT | `public/assets/vendor/select2/` | `LICENSE.md` |
 | SweetAlert2 | 11.26.25 | MIT | `public/assets/vendor/sweetalert2/` | `LICENSE` |
 | flatpickr | 4.6.13 | MIT | `public/assets/vendor/flatpickr/` | `LICENSE.md` |
-| Alpine.js | 3.14.9 | MIT | `public/assets/vendor/alpinejs/` | `package.json` paket npm |
-| Inter, Montserrat, Orbitron, Bebas Neue | subset latin | SIL OFL 1.1 | `public/assets/fonts/` | Google Fonts |
-| Anton, Oswald, Playfair Display, Poppins (800), Cinzel | @fontsource 5.3.0, subset latin | SIL OFL 1.1 | `public/assets/fonts/` | npm `@fontsource/*` (font judul hadiah) |
-| Template **Midone** (LEFT4CODE, ThemeForest 26366820, tema Enigma) | — | **Lisensi komersial ThemeForest** | turunan di `resources/midone/` → `public/assets/css/admin.css`, `public/assets/images/midone/` | [`resources/midone/README.md`](resources/midone/README.md) |
-| **Shadcn Studio** (komponen, blok, tema) | salinan zip 2026-12-28 | MIT + Commons Clause (gratis); konten premium butuh lisensi berbayar | `resources/shadcnstudio/` | https://shadcnstudio.com/license · [`resources/shadcnstudio/README.md`](resources/shadcnstudio/README.md) |
+| Alpine.js | 3.14.9 | MIT | `public/assets/vendor/alpinejs/` | npm package `package.json` |
+| Inter, Montserrat, Orbitron, Bebas Neue | latin subset | SIL OFL 1.1 | `public/assets/fonts/` | Google Fonts |
+| Anton, Oswald, Playfair Display, Poppins (800), Cinzel | @fontsource 5.3.0, latin subset | SIL OFL 1.1 | `public/assets/fonts/` | npm `@fontsource/*` (prize title fonts) |
+| **Midone** template (LEFT4CODE, ThemeForest 26366820, Enigma theme) | — | **ThemeForest commercial license** | derived in `resources/midone/` → `public/assets/css/admin.css`, `public/assets/images/midone/` | [`resources/midone/README.md`](resources/midone/README.md) |
+| **Shadcn Studio** (components, blocks, themes) | zip copy 2026-12-28 | MIT + Commons Clause (free); premium content requires a paid license | `resources/shadcnstudio/` | https://shadcnstudio.com/license · [`resources/shadcnstudio/README.md`](resources/shadcnstudio/README.md) |
 | Three.js | 0.188.0 | MIT | `laravel/package.json` (rewrite) | https://github.com/mrdoob/three.js |
 | Hugeicons React + core free | 1.1.11 / 4.5.1 | MIT | `laravel/package.json` (rewrite) | https://hugeicons.com |
-| Gotenberg | 9 | MIT | image Docker `gotenberg/gotenberg:9` | https://gotenberg.dev |
+| Gotenberg | 9 | MIT | Docker image `gotenberg/gotenberg:9` | https://gotenberg.dev |
 
-Catatan Midone: hak pakai mengikuti lisensi ThemeForest yang dibeli pemilik proyek.
-Turunannya tidak boleh dipublikasikan atau dibagikan di luar ketentuan lisensi tersebut.
+Midone note: usage rights follow the ThemeForest license purchased by the project owner.
+Derivatives must not be published or shared outside the terms of that license.
 
-Catatan Shadcn Studio: sumber di `resources/shadcnstudio/` hanya untuk membangun aplikasi undian
-di repo privat. Jangan menjual atau menerbitkan ulang komponen, tema, atau turunannya sebagai
-pustaka/starter kit. Konten premium hanya boleh dipakai jika pemilik proyek memegang lisensi
-yang sah.
+Shadcn Studio note: the source in `resources/shadcnstudio/` is only for building the lucky-draw application
+in the private repo. Do not sell or republish the components, themes, or derivatives as a
+library/starter kit. Premium content may only be used if the project owner holds a valid
+license.
 
-## Dipasang lewat Composer/npm (tidak di-commit)
+## Installed via Composer/npm (not committed)
 
-| Komponen | Versi | Lisensi |
+| Component | Version | License |
 |---|---|---|
 | CodeIgniter 4 (`codeigniter4/framework`) | 4.7.7 | MIT |
 | PhpSpreadsheet (`phpoffice/phpspreadsheet`) | 5.10.0 | MIT |
 | Intervention Image (`intervention/image`) | 3.11.9 | MIT |
 | laminas-escaper | ^2.18 | BSD-3-Clause |
-| mPDF (`mpdf/mpdf`, export PDF pemenang) | 8.3.1 | **GPL-2.0-only** (lihat catatan) |
-| FPDI (`setasign/fpdi`, dependensi mPDF) | 2.6.12 | MIT |
-| DeepCopy (`myclabs/deep-copy`, dependensi mPDF) | 1.14.0 | MIT |
-| random_compat (`paragonie/random_compat`, dependensi mPDF) | 9.99.100 | MIT |
-| `psr/http-message`, `mpdf/psr-http-message-shim`, `mpdf/psr-log-aware-trait` (dependensi mPDF) | 2.0 / 2.0.1 / 3.0.0 | MIT |
-| Font DejaVu (dibawa mPDF, `vendor/mpdf/mpdf/ttfonts/`) | — | Bitstream Vera / DejaVu (bebas pakai & sebar) |
-| Tailwind CSS + `@tailwindcss/postcss` (build saja) | 4.3.3 | MIT |
-| `@tailwindcss/forms` (build saja) | 0.5.11 | MIT |
+| mPDF (`mpdf/mpdf`, winner PDF export) | 8.3.1 | **GPL-2.0-only** (see note) |
+| FPDI (`setasign/fpdi`, mPDF dependency) | 2.6.12 | MIT |
+| DeepCopy (`myclabs/deep-copy`, mPDF dependency) | 1.14.0 | MIT |
+| random_compat (`paragonie/random_compat`, mPDF dependency) | 9.99.100 | MIT |
+| `psr/http-message`, `mpdf/psr-http-message-shim`, `mpdf/psr-log-aware-trait` (mPDF dependencies) | 2.0 / 2.0.1 / 3.0.0 | MIT |
+| DejaVu font (bundled with mPDF, `vendor/mpdf/mpdf/ttfonts/`) | — | Bitstream Vera / DejaVu (free to use & distribute) |
+| Tailwind CSS + `@tailwindcss/postcss` (build only) | 4.3.3 | MIT |
+| `@tailwindcss/forms` (build only) | 0.5.11 | MIT |
 
-Catatan mPDF (GPL-2.0-only): mPDF menggantikan dompdf (LGPL) atas permintaan pengguna (PR #27). GPL tidak
-membatasi pemakaian sendiri; kewajiban membuka kode sumber baru berlaku bila aplikasi **didistribusikan**.
-**Keputusan pengguna 2026-10-10:** aplikasi tidak dijual/diserahkan ke klien dan acara selalu privat &
-non-komersial → mPDF tetap dipakai. Bila suatu saat aplikasi akan didistribusikan, minta pendapat hukum atau
-kembali ke dompdf (cukup `RekapHasilService::pdf()` + template `pemenang/pdf.php`). mPDF dipasang lewat Composer
-di `vendor/` tanpa diubah; jangan menyalin kodenya ke `app/`.
+mPDF note (GPL-2.0-only): mPDF replaced dompdf (LGPL) at the user's request (PR #27). GPL does not
+restrict private use; the obligation to open source code only applies if the application is **distributed**.
+**User decision 2026-10-10:** the application is not sold/handed over to clients and events are always private &
+non-commercial → mPDF remains in use. If the application is ever to be distributed, seek legal advice or
+return to dompdf (only `RekapHasilService::pdf()` + template `pemenang/pdf.php`). mPDF is installed via Composer
+in `vendor/` without modification; do not copy its code into `app/`.
 
-Logo situs (`public/assets/logo/logo.svg`, `logo.png`, `favicon.ico`) = ikon "apple" Font Awesome Free 6.7.2
-(CC BY 4.0). Logo Apple adalah merek dagang Apple Inc.; dipakai karena acara privat & non-komersial
-(keputusan pengguna 2026-10-10).
+Site logo (`public/assets/logo/logo.svg`, `logo.png`, `favicon.ico`) = Font Awesome Free 6.7.2 "apple" icon
+(CC BY 4.0). The Apple logo is a trademark of Apple Inc.; it is used because events are private & non-commercial
+(user decision 2026-10-10).
 
-Daftar lengkap termasuk dependensi tidak langsung: `composer licenses` (PHP) dan
+Full list including indirect dependencies: `composer licenses` (PHP) and
 `resources/midone/package-lock.json` (npm).
 
-## Kerangka aplikasi CodeIgniter (appstarter)
+## CodeIgniter application skeleton (appstarter)
 
-Berkas kerangka berikut diturunkan dari CodeIgniter 4 appstarter dan tetap membawa lisensi
-MIT-nya: `spark`, `preload.php`, `public/index.php`, `public/.htaccess`, `app/Config/*`
-(selain penyesuaian proyek), `app/Views/errors/*`, `app/Common.php`, `phpunit.dist.xml`.
+The following skeleton files are derived from the CodeIgniter 4 appstarter and still carry its
+MIT license: `spark`, `preload.php`, `public/index.php`, `public/.htaccess`, `app/Config/*`
+(except project adjustments), `app/Views/errors/*`, `app/Common.php`, `phpunit.dist.xml`.
 
 ```text
 The MIT License (MIT)

@@ -50,7 +50,7 @@ class Peserta extends BaseController
             'aktif'          => $this->pesertaModel->where('aktif', 1)->countAllResults(),
             'activePage'     => 'peserta',
             'breadcrumb'     => [
-                ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+                ['label' => 'Beranda', 'url' => base_url('beranda')],
                 ['label' => 'Peserta', 'url' => null],
             ],
         ];
@@ -65,7 +65,7 @@ class Peserta extends BaseController
             'validation' => Services::validation(),
             'activePage' => 'peserta',
             'breadcrumb' => [
-                ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+                ['label' => 'Beranda', 'url' => base_url('beranda')],
                 ['label' => 'Peserta', 'url' => base_url('peserta')],
                 ['label' => 'Tambah', 'url' => null],
             ],
@@ -219,14 +219,14 @@ class Peserta extends BaseController
         }
 
         $data = [
-            'title'      => 'Edit Peserta',
+            'title'      => 'Ubah Peserta',
             'peserta'    => $peserta,
             'activePage' => 'peserta',
             'validation' => Services::validation(),
             'breadcrumb' => [
-                ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+                ['label' => 'Beranda', 'url' => base_url('beranda')],
                 ['label' => 'Peserta', 'url' => base_url('peserta')],
-                ['label' => 'Edit', 'url' => null],
+                ['label' => 'Ubah', 'url' => null],
             ],
         ];
 

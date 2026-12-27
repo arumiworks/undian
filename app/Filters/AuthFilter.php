@@ -22,10 +22,10 @@ class AuthFilter implements FilterInterface
 
             // AJAX: 401 JSON, bukan redirect 302 berisi HTML login (lihat ResponsAjax)
             if (ResponsAjax::diminta($request)) {
-                return ResponsAjax::sesiHabis('Sesi telah berakhir, silakan login kembali.');
+                return ResponsAjax::sesiHabis('Sesi telah berakhir, silakan masuk kembali.');
             }
 
-            return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu');
+            return redirect()->to('/masuk')->with('error', 'Silakan masuk terlebih dahulu');
         }
 
         // Cek batas waktu tidak aktif (Config\Undian::$sessionTimeout, default 30 menit)
@@ -35,10 +35,10 @@ class AuthFilter implements FilterInterface
             $session->destroy();
 
             if (ResponsAjax::diminta($request)) {
-                return ResponsAjax::sesiHabis('Sesi telah berakhir, silakan login kembali.');
+                return ResponsAjax::sesiHabis('Sesi telah berakhir, silakan masuk kembali.');
             }
 
-            return redirect()->to('/login')->with('error', 'Sesi telah berakhir, silakan login kembali');
+            return redirect()->to('/masuk')->with('error', 'Sesi telah berakhir, silakan masuk kembali');
         }
 
         // Update last activity

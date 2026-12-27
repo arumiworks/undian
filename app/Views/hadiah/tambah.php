@@ -1,7 +1,7 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'hadiah') ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Hadiah', 'url' => base_url('hadiah')],
     ['label' => 'Tambah', 'url' => null],
 ]) ?>
@@ -81,7 +81,7 @@
                         <label for="gambar" class="upload-zone">
                             <span id="gambarPreviewContainer" class="mb-3 hidden"><img id="gambarPreview" class="mx-auto max-h-40 rounded-md shadow-sm" alt="Pratinjau gambar"></span>
                             <i class="fas fa-cloud-upload-alt mb-2 text-3xl text-slate-400"></i>
-                            <span class="block text-sm text-slate-600">Klik untuk upload gambar hadiah</span>
+                            <span class="block text-sm text-slate-600">Klik untuk mengunggah gambar hadiah</span>
                             <span class="form-help block">JPG, PNG maks. 20 MB · disarankan persegi 1:1, minimal 800×800 px (PNG latar transparan paling rapi)</span>
                         </label>
                     </div>
@@ -91,7 +91,7 @@
                         <label for="background" class="upload-zone">
                             <span id="bgPreviewContainer" hidden class="mx-auto mb-3 block max-w-full overflow-hidden rounded-md bg-cover bg-center shadow-sm" style="aspect-ratio: <?= esc($latarSaran['rasio'][0] . ' / ' . $latarSaran['rasio'][1], 'attr') ?>; <?= $latarSaran['nilai'] >= 1 ? 'width:100%' : 'height:10rem' ?>"></span>
                             <i class="fas fa-panorama mb-2 text-3xl text-slate-400"></i>
-                            <span class="block text-sm text-slate-600">Klik untuk upload latar</span>
+                            <span class="block text-sm text-slate-600">Klik untuk mengunggah latar</span>
                             <span class="form-help block">Layar acara <?= esc($latarSaran['label']) ?>: disarankan <?= esc($latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]) ?> px<?= $latarSaran['disarankan'] !== $latarSaran['minimal'] ? esc(' (minimal ' . $latarSaran['minimal'][0] . '×' . $latarSaran['minimal'][1] . ' px)') : '' ?>, JPG/PNG maks. 50 MB</span>
                         </label>
                         <p class="form-help">Menimpa latar acara saat hadiah ini diundi. Rasio harus sama dengan layar acara (toleransi 3%); area aman 4% di tepi jangan berisi teks penting.</p>
@@ -103,7 +103,7 @@
                         <label for="judul_gambar" class="upload-zone">
                             <span id="judulPreviewContainer" class="mb-3 hidden"><img id="judulPreview" class="mx-auto max-h-24 rounded-md bg-slate-800 p-2" alt="Pratinjau gambar judul"></span>
                             <i class="fas fa-heading mb-2 text-3xl text-slate-400"></i>
-                            <span class="block text-sm text-slate-600">Klik untuk upload gambar judul</span>
+                            <span class="block text-sm text-slate-600">Klik untuk mengunggah gambar judul</span>
                             <span class="form-help block">Menggantikan teks nama hadiah di layar undian. PNG transparan, mendatar: disarankan 2400×600 px (4:1), lebar minimal 1200 px, rasio 1,5:1 – 10:1, maks. 5 MB</span>
                         </label>
                         <div class="alert mb-0 mt-2" id="judulPesan" role="status" hidden></div>
@@ -115,19 +115,19 @@
         <!-- Sisi kanan -->
         <div class="space-y-5">
             <div class="box p-5">
-                <label for="template_id" class="form-label">Template Hadiah (opsional)</label>
+                <label for="template_id" class="form-label">Templat Hadiah (opsional)</label>
                 <select name="template_id" id="template_id" class="form-select">
-                    <option value="">— Tidak memakai template —</option>
+                    <option value="">— Tidak memakai templat —</option>
                     <?php foreach ($templates as $template): ?>
                         <option value="<?= $template['id'] ?>" <?= old('template_id') == $template['id'] ? 'selected' : '' ?>
                             data-image="<?= esc(upload_url($template['image_url'] ?? null), 'attr') ?>"
                             data-bg-image="<?= esc(upload_url($template['bg_image_url'] ?? null), 'attr') ?>"
                             data-jumlah="<?= esc($template['jumlah_default'] ?? 1, 'attr') ?>">
-                            <?= esc($template['name'] ?? $template['nama'] ?? 'Unknown') ?>
+                            <?= esc($template['name'] ?? $template['nama'] ?? 'Tanpa nama') ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
-                <p class="form-help">Pilih template untuk mengisi otomatis beberapa field</p>
+                <p class="form-help">Pilih templat untuk mengisi otomatis beberapa kolom</p>
             </div>
 
             <div class="box p-5">
@@ -160,8 +160,8 @@
                 <i class="fas fa-lightbulb mt-0.5"></i>
                 <ul class="list-inside list-disc space-y-1">
                     <li>Gunakan nama hadiah yang jelas dan menarik</li>
-                    <li>Upload gambar berkualitas agar tampil baik di layar</li>
-                    <li>Background tampil layar penuh saat undian</li>
+                    <li>Unggah gambar berkualitas agar tampil baik di layar</li>
+                    <li>Latar tampil layar penuh saat undian</li>
                     <li>Urutan tampil menentukan prioritas hadiah</li>
                 </ul>
             </div>

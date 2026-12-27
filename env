@@ -1,19 +1,19 @@
 #--------------------------------------------------------------------
-# Template konfigurasi environment — Sistem Undian
+# Environment configuration template — Sistem Undian
 #
-# File ini TIDAK dibaca oleh CodeIgniter. Salin menjadi `.env`
-# (di root proyek, sejajar dengan file `spark`) lalu sesuaikan:
+# CodeIgniter does not read this file. Copy it to `.env`
+# (at the project root, next to `spark`) and adjust:
 #
 #   copy env .env        (Windows)
 #   cp env .env          (Linux/macOS)
 #
-# `.env` sudah ada di .gitignore — jangan di-commit.
-# Panduan lengkap: docs/perombakan/03-DEPLOY-LARAGON.md
+# `.env` is already in .gitignore — do not commit it.
+# Full guide: docs/perombakan/03-DEPLOY-LARAGON.md
 #--------------------------------------------------------------------
 
 #--------------------------------------------------------------------
 # ENVIRONMENT
-# development = error detail + Debug Toolbar, production = aman untuk acara
+# development = detailed errors + Debug Toolbar, production = safe for events
 #--------------------------------------------------------------------
 
 CI_ENVIRONMENT = development
@@ -29,7 +29,7 @@ app.defaultLocale = 'id'
 # app.forceGlobalSecureRequests = false
 
 #--------------------------------------------------------------------
-# DATABASE (Laragon: MySQL 8.4, user root tanpa password)
+# DATABASE (Laragon: MySQL 8.4, user root with no password)
 #--------------------------------------------------------------------
 
 database.default.hostname = 127.0.0.1
@@ -43,14 +43,14 @@ database.default.DBCollat = utf8mb4_general_ci
 
 #--------------------------------------------------------------------
 # ENCRYPTION
-# Jangan isi manual. Jalankan: php spark key:generate
+# Do not fill this in by hand. Run: php spark key:generate
 #--------------------------------------------------------------------
 
 # encryption.key =
 
 #--------------------------------------------------------------------
 # SESSION
-# savePath dibiarkan default (writable/session).
+# savePath stays at the default (writable/session).
 #--------------------------------------------------------------------
 
 # session.driver = 'CodeIgniter\Session\Handlers\FileHandler'
@@ -59,15 +59,15 @@ database.default.DBCollat = utf8mb4_general_ci
 
 #--------------------------------------------------------------------
 # UNDIAN (app/Config/Undian.php)
-# sessionTimeout: detik tanpa aktivitas sebelum admin harus login ulang
-# (0 = ikut session.expiration).
+# sessionTimeout: seconds without activity before the admin must sign in again
+# (0 = follow session.expiration).
 #--------------------------------------------------------------------
 
 # undian.sessionTimeout = 1800
 
 #--------------------------------------------------------------------
 # LOGGER
-# 9 = semua, 4 = error ke atas (disarankan untuk production)
+# 9 = all, 4 = error and above (recommended for production)
 #--------------------------------------------------------------------
 
 # logger.threshold = 4

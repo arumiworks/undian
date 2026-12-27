@@ -73,7 +73,7 @@ return [
     |
     */
 
-    'home' => '/dashboard',
+    'home' => '/beranda',
 
     /*
     |--------------------------------------------------------------------------
@@ -89,6 +89,46 @@ return [
     'prefix' => '',
 
     'domain' => null,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Fortify Route Paths
+    |--------------------------------------------------------------------------
+    |
+    | User-facing URLs stay Indonesian.
+    |
+    */
+
+    'paths' => [
+        'login' => '/masuk',
+        'logout' => '/keluar',
+        'password' => [
+            'request' => '/lupa-kata-sandi',
+            'reset' => '/atur-ulang-kata-sandi/{token}',
+            'email' => '/lupa-kata-sandi',
+            'update' => '/atur-ulang-kata-sandi',
+            'confirm' => '/konfirmasi-kata-sandi',
+            'confirmation' => '/status-konfirmasi-kata-sandi',
+        ],
+        'two-factor' => [
+            'login' => '/verifikasi-dua-langkah',
+            'enable' => '/pengguna/verifikasi-dua-langkah',
+            'confirm' => '/pengguna/konfirmasi-verifikasi-dua-langkah',
+            'disable' => '/pengguna/verifikasi-dua-langkah',
+            'qr-code' => '/pengguna/kode-qr-verifikasi-dua-langkah',
+            'secret-key' => '/pengguna/kunci-rahasia-verifikasi-dua-langkah',
+            'recovery-codes' => '/pengguna/kode-pemulihan',
+        ],
+        'passkey' => [
+            'login-options' => '/passkey/masuk/opsi',
+            'login' => '/passkey/masuk',
+            'confirm-options' => '/passkey/konfirmasi/opsi',
+            'confirm' => '/passkey/konfirmasi',
+            'registration-options' => '/pengguna/passkey/opsi',
+            'store' => '/pengguna/passkey',
+            'destroy' => '/pengguna/passkey/{passkey}',
+        ],
+    ],
 
     /*
     |--------------------------------------------------------------------------

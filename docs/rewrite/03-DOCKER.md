@@ -1,53 +1,53 @@
-# Docker rewrite Sistem Undian
+# Docker for the Sistem Undian rewrite
 
-Stack rewrite jalan di VPS yang sudah memakai Docker. CodeIgniter 4 di akar repo
-tidak ikut container ini.
+The rewrite stack runs on a VPS that already uses Docker. CodeIgniter 4 at the repo
+root is not part of this container setup.
 
-Server aplikasi memakai FrankenPHP 1.14.3 dengan PHP 8.6. FrankenPHP menyajikan
-Laravel dan berkas statis dalam satu proses. Nginx dan PHP-FPM tidak dipakai.
+The application server uses FrankenPHP 1.14.3 with PHP 8.6. FrankenPHP serves
+Laravel and static files in one process. Nginx and PHP-FPM are not used.
 
-## Layanan
+## Services
 
-| Layanan | Image | Fungsi |
+| Service | Image | Role |
 |---|---|---|
-| `app` | FrankenPHP 1.14.3, PHP 8.6 | Laravel, satu-satunya port host, bawaan `8088` |
-| `queue` | image yang sama | pekerja antrian |
-| `scheduler` | image yang sama | jadwal Laravel |
+| `app` | FrankenPHP 1.14.3, PHP 8.6 | Laravel, the only host port, default `8088` |
+| `queue` | same image | queue worker |
+| `scheduler` | same image | Laravel scheduler |
 | `mysql` | MySQL 9.7.4.1 | data |
-| `redis` | Redis 8.12.2 | sesi, cache, antrian |
+| `redis` | Redis 8.12.2 | session, cache, queue |
 | `gotenberg` | Gotenberg 9 | PDF |
 
-MySQL, Redis, dan Gotenberg hanya di jaringan internal `undian`.
+MySQL, Redis, and Gotenberg are only on the internal `undian` network.
 
-## Menjalankan
+## Running
 
-1. Salin `.env.docker.example` menjadi `.env.docker`.
-2. Isi kata sandi database, Redis, dan operator.
-3. Buat `APP_KEY` (`php artisan key:generate --show` di folder `laravel/`, atau `openssl rand`).
-4. Jalankan:
+1. Copy `.env.docker.example` to `.env.docker`.
+2. Fill in the database, Redis, and operator passwords.
+3. Create `APP_KEY` (`php artisan key:generate --show` in the `laravel/` folder, or `openssl rand`).
+4. Run:
 
 ```bash
 docker compose --env-file .env.docker up -d --build
 ```
 
-Buka `http://localhost:8088/login`. Health check: `http://localhost:8088/health`.
+Open `http://localhost:8088/masuk`. Health check: `http://localhost:8088/health`.
 
-Aset frontend dibangun di dalam image. VPS tidak perlu Node.js.
+Frontend assets are built inside the image. The VPS does not need Node.js.
 
 ## Reverse proxy
 
-Jika VPS sudah punya jaringan Docker untuk proxy:
+If the VPS already has a Docker network for a proxy:
 
 ```bash
 docker compose --env-file .env.docker \
   -f docker-compose.yml -f docker-compose.proxy.yml up -d
 ```
 
-Isi `UNDIAN_PROXY_NETWORK` dengan nama jaringan proxy yang sudah ada.
-FrankenPHP di container mendengar HTTP di port 80. TLS ditangani proxy VPS.
+Set `UNDIAN_PROXY_NETWORK` to the name of the existing proxy network.
+FrankenPHP in the container listens for HTTP on port 80. TLS is handled by the VPS proxy.
 
-## Yang tidak dilakukan container ini
+## What these containers do not do
 
-- tidak mematikan aplikasi Docker lain di VPS
-- tidak memakai port 80, 3306, atau 6379 di host
-- tidak menjalankan CodeIgniter 4
+- they do not stop other Docker applications on the VPS
+- they do not use host ports 80, 3306, or 6379
+- they do not run CodeIgniter 4

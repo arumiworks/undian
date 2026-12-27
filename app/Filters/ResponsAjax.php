@@ -43,7 +43,7 @@ final class ResponsAjax
                 'success'   => false,
                 'message'   => $pesan,
                 'sesiHabis' => $sesiHabis,
-                'login'     => site_url('login'),
+                'login'     => site_url('masuk'),
             ]);
     }
 }

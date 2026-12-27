@@ -1,135 +1,135 @@
-# Daftar periksa UAT — Sistem Undian di Laragon
+# UAT Checklist — Lucky Draw System on Laragon
 
-Untuk **Tahap 1** (uji nyata di Laragon) dan **Tahap 8** (UAT) di [`PROGRESS.md`](../PROGRESS.md). Dijalankan di laptop operator
-(Windows + Laragon, PHP 8.3, MySQL 8.4) yang tersambung ke layar acara. Langkah teknis rinci: [Dokumen 3](perombakan/03-DEPLOY-LARAGON.md).
+For **Stage 1** (real test on Laragon) and **Stage 8** (UAT) in [`PROGRESS.md`](../PROGRESS.md). Run on the operator laptop
+(Windows + Laragon, PHP 8.3, MySQL 8.4) connected to the event screen. Detailed technical steps: [Document 3](perombakan/03-DEPLOY-LARAGON.md).
 
-Cara pakai: kerjakan berurutan, isi kolom **OK?** (✔ / ✘) dan **Catatan** (apa yang terlihat, pesan galat, screenshot).
-Setiap ✘ → laporkan nomor langkahnya. Bila semua ✔, centang butir Tahap 1 & 8 di `PROGRESS.md`.
+How to use: work through in order, fill in the **OK?** column (✔ / ✘) and **Notes** (what you saw, error messages, screenshots).
+Every ✘ → report its step number. If all are ✔, check off the Stage 1 & 8 items in `PROGRESS.md`.
 
-| Tanggal uji | Laptop / CPU / GPU | Browser (versi) | Layar acara (resolusi, rasio) | Penguji |
+| Test date | Laptop / CPU / GPU | Browser (version) | Event screen (resolution, aspect ratio) | Tester |
 |---|---|---|---|---|
 | | | | | |
 
-> **Hasil UAT 2026-10-09: LULUS** — pengguna melaporkan semua pemeriksaan bagian A–J OK, dan semua keputusan
-> K-19…K-27 di bagian K disetujui. Tahap 1 & 8 di `PROGRESS.md` ditutup. Tabel di bawah tetap dipakai untuk UAT
-> berikutnya (mis. sebelum acara besar atau setelah pembaruan).
+> **UAT result 2026-10-09: PASSED** — the user reported that all checks in sections A–J were OK, and all decisions
+> K-19…K-27 in section K were approved. Stages 1 & 8 in `PROGRESS.md` are closed. The tables below are still used for later UAT
+> (e.g. before a large event or after an update).
 >
-> **UAT ulang 2026-10-09 setelah `update.bat` (PR #22, migrasi 000013): LULUS** — bagian A–J semua OK.
+> **Repeat UAT 2026-10-09 after `update.bat` (PR #22, migration 000013): PASSED** — sections A–J all OK.
 
 ---
 
-## A. Instalasi bersih (Tahap 1)
+## A. Clean installation (Stage 1)
 
-| # | Langkah | Hasil yang diharapkan | OK? | Catatan |
+| # | Step | Expected result | OK? | Notes |
 |---|---|---|---|---|
-| A1 | Laragon: Nginx aktif, Apache mati, PHP 8.3, ekstensi `intl mbstring gd mysqli fileinfo zip curl openssl` (Dok. 3 §1) | Start All tanpa galat | | |
-| A2 | Terminal Laragon: `git clone …` lalu `deploy\laragon\install.bat --demo` | Selesai tanpa `[GAGAL]`; diminta username & password admin | | |
-| A3 | Nginx → Reload, buka `http://undian.test/login` | Halaman login tampil, tanpa request ke internet (matikan Wi-Fi untuk memastikan) | | |
-| A4 | Login dengan admin yang dibuat | Masuk dashboard; data contoh (250 peserta, 4 hadiah, 2 ronde) ada | | |
-| A5 | 5× login dengan password salah | Percobaan ke-6 ditolak sementara (kunci 10 menit; buka: `php spark cache:clear`) | | |
+| A1 | Laragon: Nginx on, Apache off, PHP 8.3, extensions `intl mbstring gd mysqli fileinfo zip curl openssl` (Doc. 3 §1) | Start All with no errors | | |
+| A2 | Laragon terminal: `git clone …` then `deploy\laragon\install.bat --demo` | Finishes without `[GAGAL]`; prompted for admin username & password | | |
+| A3 | Nginx → Reload, open `http://undian.test/masuk` | Login page displays, with no requests to the internet (turn off Wi-Fi to confirm) | | |
+| A4 | Log in with the admin that was created | Dashboard opens; sample data (250 participants, 4 prizes, 2 rounds) is present | | |
+| A5 | 5× login with the wrong password | The 6th attempt is temporarily rejected (locked for 10 minutes; unlock: `php spark cache:clear`) | | |
 | A6 | `chrome://gpu` | WebGL2: *Hardware accelerated* | | |
 
-## B. Update dari versi lama (Tahap 1)
+## B. Update from an older version (Stage 1)
 
-Pakai salinan database server lama (jangan database produksi asli).
+Use a copy of the old server database (do not use the real production database).
 
-| # | Langkah | Hasil yang diharapkan | OK? | Catatan |
+| # | Step | Expected result | OK? | Notes |
 |---|---|---|---|---|
-| B1 | Import dump lama ke `rucika_undian` (Dok. 3 §4) lalu `deploy\laragon\update.bat` | Backup dibuat di `writable\backups\` **sebelum** migrasi; migrasi selesai | | |
-| B2 | Cek data lama | Semua data masuk "Acara Utama"; gambar hadiah lama tampil | | |
-| B3 | Cek tabel lama | `animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view `v_winner_statistics` sudah tidak ada; isi yang tidak kosong tersimpan di `writable\backups\d02-tabel-lama-*.json` | | |
-| B4 | Jalankan `update.bat` sekali lagi | Tidak ada galat (migrasi idempoten) | | |
+| B1 | Import the old dump into `rucika_undian` (Doc. 3 §4) then `deploy\laragon\update.bat` | Backup is created in `writable\backups\` **before** migrations; migrations finish | | |
+| B2 | Check old data | All data is under "Acara Utama" (Main Event); old prize images display | | |
+| B3 | Check old tables | `animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view `v_winner_statistics` are gone; non-empty contents are stored in `writable\backups\d02-tabel-lama-*.json` | | |
+| B4 | Run `update.bat` once more | No errors (migrations are idempotent) | | |
 
-## C. Acara, layar & latar
+## C. Event, screen & background
 
-| # | Langkah | Hasil yang diharapkan | OK? | Catatan |
+| # | Step | Expected result | OK? | Notes |
 |---|---|---|---|---|
-| C1 | Acara → edit: kota, venue, tanggal, spesifikasi layar (videotron: resolusi input atau ukuran fisik + pitch) | Rasio & "ukuran latar disarankan" sesuai layar | | |
-| C2 | Unggah latar dengan rasio **salah** (mis. 1920×1080 untuk layar 3:1) | Ditolak dengan pesan berisi ukuran yang disarankan | | |
-| C3 | Unggah latar dengan rasio benar | Tersimpan, pratinjau dengan garis area aman tampil | | |
-| C4 | Acara → **Uji layar** di videotron, layar penuh **F11** | Lingkaran bulat, 4 kotak merah tepat di sudut, margin aman terlihat | | |
+| C1 | Acara (Event) → edit: city, venue, date, screen specification (videotron: input resolution or physical size + pitch) | Aspect ratio & "ukuran latar disarankan" (suggested background size) match the screen | | |
+| C2 | Upload a background with the **wrong** aspect ratio (e.g. 1920×1080 for a 3:1 screen) | Rejected with a message that includes the suggested size | | |
+| C3 | Upload a background with the correct aspect ratio | Saved, preview with safe-area lines displays | | |
+| C4 | Acara (Event) → **Uji layar** (Screen test) on the videotron, fullscreen **F11** | Circle is round, 4 red boxes sit exactly in the corners, safe margin is visible | | |
 
-## D. Data peserta, hadiah, ronde, pra-pemenang
+## D. Participant, prize, round, and pre-winner data
 
-| # | Langkah | Hasil yang diharapkan | OK? | Catatan |
+| # | Step | Expected result | OK? | Notes |
 |---|---|---|---|---|
-| D1 | Import peserta dari berkas acara sebenarnya (XLSX/XLS/CSV) | Jumlah sesuai; baris bermasalah dilaporkan per baris | | |
-| D2 | Import template lama yang masih punya kolom "Kode Eksternal" | Tetap berhasil (kolom itu diabaikan) | | |
-| D3 | Export peserta lalu import ulang berkas itu ke acara uji | Berhasil; kupon kembar ditolak | | |
-| D4 | Hadiah: tambah dengan gambar + latar per hadiah (rasio dicek) + preset tampilan | Tersimpan, tampil di daftar | | |
-| D5 | Ronde: tambah, buka/tutup | Status berubah | | |
-| D6 | Pra-pemenang: tambah, lalu tambah peserta yang sama lagi untuk hadiah & ronde yang sama | Kedua kali ditolak dengan pesan rapi | | |
+| D1 | Import participants from the real event file (XLSX/XLS/CSV) | Count matches; problem rows are reported per row | | |
+| D2 | Import an old template that still has a "Kode Eksternal" (External Code) column | Still succeeds (that column is ignored) | | |
+| D3 | Export participants then re-import that file into a test event | Succeeds; duplicate coupons are rejected | | |
+| D4 | Prize: add with an image + per-prize background (aspect ratio is checked) + display preset | Saved, appears in the list | | |
+| D5 | Round: add, open/close | Status changes | | |
+| D6 | Pre-winner: add, then add the same participant again for the same prize & round | The second time is rejected with a tidy message | | |
 
-## E. Preset tampilan & gladi
+## E. Display preset & rehearsal
 
-| # | Langkah | Hasil yang diharapkan | OK? | Catatan |
+| # | Step | Expected result | OK? | Notes |
 |---|---|---|---|---|
-| E1 | Preset → atur ukuran/jarak kotak (manual), latar kotak gambar, efek teks, "Redupkan latar", stop otomatis | Pratinjau berubah langsung | | |
-| E2 | Persiapan Undian → pilih hadiah & ronde → **Gladi (hasil tidak disimpan)** di videotron | Badge "GLADI"; alur penuh berjalan; menu Pemenang **tidak** bertambah | | |
+| E1 | Preset → set box size/spacing (manual), image box background, text effect, "Redupkan latar" (Dim background), automatic stop | Preview changes immediately | | |
+| E2 | Persiapan Undian (Draw Preparation) → choose prize & round → **Gladi (hasil tidak disimpan)** (Rehearsal (results are not saved)) on the videotron | "GLADI" badge; the full flow runs; the Winners menu does **not** grow | | |
 
-## F. Undian di layar acara (Tahap 8)
+## F. Draw on the event screen (Stage 8)
 
-| # | Langkah | Hasil yang diharapkan | OK? | Catatan |
+| # | Step | Expected result | OK? | Notes |
 |---|---|---|---|---|
-| F1 | Persiapan → **Buka di jendela baru** → geser ke videotron → **F** | Layar penuh, intro: gambar & nama hadiah besar; lampu panggung di tepi atas; latar acara/hadiah tampil | | |
-| F2 | `Spasi` | Judul ke kiri atas, kotak kosong berisi "?" | | |
-| F3 | `Spasi` | Hitung mundur 3-2-1 dengan latar gelap & blur, lalu nama berganti di dalam kotak yang diam | | |
-| F4 | `S` lalu `O` | `S` membuka 1 kotak; `O` membuka sisanya satu per satu berjeda; suara putaran berhenti tepat saat nama berhenti | | |
-| F5 | Perayaan | Confetti dari atas, sudut bawah, kiri-kanan, bawah; kembang api; **tidak patah-patah** | | |
-| F6 | Setelah perayaan: buka konsol (F12) → ketik `undianScene.statFps` | `rata` ≥ 50 (catat `min`/`rata`/`faktor`) | | |
-| F7 | `R` (bila kuota tersisa) lalu `A` | Undi lagi untuk slot tersisa; `A` membuka semua | | |
-| F8 | Panel: `H` sembunyikan / tampilkan, `M` suara | Berfungsi | | |
-| F9 | Ulangi F1–F5 untuk hadiah dengan banyak pemenang (mis. 50–100) | Nama tetap terbaca, layar tidak tersendat | | |
-| F10 | Biarkan layar undian terbuka > 30 menit di tahap siap, lalu `Spasi` | Undian tetap berjalan (sesi dijaga hidup) | | |
+| F1 | Persiapan (Preparation) → **Buka di jendela baru** (Open in a new window) → move to the videotron → **F** | Fullscreen, intro: large prize image & name; stage lights at the top edge; event/prize background displays | | |
+| F2 | `Spasi` (Space) | Title moves to the top left, empty boxes contain "?" | | |
+| F3 | `Spasi` (Space) | Countdown 3-2-1 with a dark & blurred background, then names change inside the stationary boxes | | |
+| F4 | `S` then `O` | `S` opens 1 box; `O` opens the rest one by one with a pause; spin sound stops exactly when the names stop | | |
+| F5 | Celebration | Confetti from the top, bottom corners, left-right, bottom; fireworks; **not choppy** | | |
+| F6 | After the celebration: open the console (F12) → type `undianScene.statFps` | `rata` ≥ 50 (record `min`/`rata`/`faktor`) | | |
+| F7 | `R` (if quota remains) then `A` | Draw again for remaining slots; `A` opens all | | |
+| F8 | Panel: `H` hide / show, `M` sound | Works | | |
+| F9 | Repeat F1–F5 for a prize with many winners (e.g. 50–100) | Names remain readable, the screen does not stutter | | |
+| F10 | Leave the draw screen open > 30 minutes at the ready stage, then `Spasi` (Space) | The draw still runs (the session is kept alive) | | |
 
-## G. Layar publik (layar kedua)
+## G. Public screen (second screen)
 
-| # | Langkah | Hasil yang diharapkan | OK? | Catatan |
+| # | Step | Expected result | OK? | Notes |
 |---|---|---|---|---|
-| G1 | Persiapan → Layar publik → **Aktifkan** → **Salin** URL | URL `/tayang/<token>` tersalin | | |
-| G2 | Buka URL di monitor kedua laptop yang sama, lalu undi | Mengikuti: menunggu → mengundi → pemenang (hanya yang sudah dibuka operator) | | |
-| G3 | Buka dari laptop/HP lain di jaringan (Dok. 3 §7.5: hosts **atau** IP di `server_name`, firewall port 80) | Tampil & mengikuti undian | | |
-| G4 | Cabut kabel jaringan perangkat kedua sebentar | Tanda "Koneksi terputus — mencoba lagi…", pulih sendiri | | |
-| G5 | **Buat ulang token** | URL lama → 404; URL baru jalan | | |
+| G1 | Persiapan (Preparation) → Layar publik (Public screen) → **Aktifkan** (Enable) → **Salin** (Copy) URL | `/tayang/<token>` URL is copied | | |
+| G2 | Open the URL on a second monitor of the same laptop, then draw | Follows: waiting → drawing → winners (only those already revealed by the operator) | | |
+| G3 | Open from another laptop/phone on the network (Doc. 3 §7.5: hosts **or** IP in `server_name`, firewall port 80) | Displays & follows the draw | | |
+| G4 | Unplug the second device's network cable briefly | Message "Koneksi terputus — mencoba lagi…" (Connection lost — trying again…), recovers on its own | | |
+| G5 | **Buat ulang token** (Regenerate token) | Old URL → 404; new URL works | | |
 
-## H. Batal, undi ulang, hapus
+## H. Cancel, redraw, delete
 
-| # | Langkah | Hasil yang diharapkan | OK? | Catatan |
+| # | Step | Expected result | OK? | Notes |
 |---|---|---|---|---|
-| H1 | Pemenang → batalkan satu pemenang (isi alasan) | Status "Dibatalkan" | | |
-| H2 | Buka lagi layar hadiah yang sama → undi | Hanya slot kosong yang diundi | | |
-| H3 | Hapus pemenang berstatus dibatalkan (satuan / "Hapus yang dibatalkan") | Terhapus; pemenang aktif tidak bisa dihapus | | |
+| H1 | Pemenang (Winners) → cancel one winner (fill in the reason) | Status "Dibatalkan" (Cancelled) | | |
+| H2 | Open the same prize screen again → draw | Only empty slots are drawn | | |
+| H3 | Delete a winner with cancelled status (one at a time / "Hapus yang dibatalkan" (Delete cancelled)) | Deleted; active winners cannot be deleted | | |
 
-## I. Export & rekaman hasil
+## I. Export & result recording
 
-| # | Langkah | Hasil yang diharapkan | OK? | Catatan |
+| # | Step | Expected result | OK? | Notes |
 |---|---|---|---|---|
-| I1 | Export pemenang Excel (CSV sudah dihapus) | Terbuka di Excel; kontak/kupon dengan 0 di depan utuh; lembar Semua Pemenang, Ringkasan & per hadiah; jam sesuai waktu menang | | |
-| I2 | Export PDF | Per hadiah, kop acara, nomor halaman; **kontak disamarkan** | | |
-| I3 | Export → "PDF + kontak lengkap" | Kontak lengkap + label "hanya untuk arsip panitia" | | |
-| I4 | Rekaman Hasil → PNG 16:9 & 1:1 per hadiah | Gambar rapi, tanpa kontak | | |
-| I5 | `php spark undian:backup` | Berkas backup di `writable\backups\` | | |
+| I1 | Export winners to Excel (CSV has been removed) | Opens in Excel; contacts/coupons with a leading 0 stay intact; sheets Semua Pemenang (All Winners), Ringkasan (Summary) & per prize; time matches the win time | | |
+| I2 | Export PDF | Per prize, event letterhead, page numbers; **contacts are masked** | | |
+| I3 | Export → "PDF + kontak lengkap" (PDF + full contacts) | Full contacts + label "hanya untuk arsip panitia" (for committee archives only) | | |
+| I4 | Rekaman Hasil (Result recording) → PNG 16:9 & 1:1 per prize | Image is tidy, without contacts | | |
+| I5 | `php spark undian:backup` | Backup file in `writable\backups\` | | |
 
-## J. Sesi & keamanan
+## J. Session & security
 
-| # | Langkah | Hasil yang diharapkan | OK? | Catatan |
+| # | Step | Expected result | OK? | Notes |
 |---|---|---|---|---|
-| J1 | Set `.env` `undian.sessionTimeout = 60`, `php spark cache:clear`, buka halaman Pemenang, tunggu > 1 menit, lalu klik verifikasi/aksi | Muncul "Sesi telah berakhir … Membuka halaman login…", lalu halaman login (kembalikan nilai `.env` setelahnya) | | |
-| J2 | Logout dari menu akun, lalu buka `http://undian.test/peserta` | Diarahkan ke halaman login | | |
-| J3 | `.env` `CI_ENVIRONMENT = production` lalu buka beberapa halaman | Tanpa toolbar debug; halaman normal | | |
+| J1 | Set `.env` `undian.sessionTimeout = 60`, `php spark cache:clear`, open the Winners page, wait > 1 minute, then click verify/action | "Sesi telah berakhir … Membuka halaman masuk…" (Session has ended … Opening the sign-in page…) appears, then the sign-in page (restore the `.env` value afterwards) | | |
+| J2 | Log out from the account menu, then open `http://undian.test/peserta` | Redirected to the login page | | |
+| J3 | `.env` `CI_ENVIRONMENT = production` then open several pages | No debug toolbar; pages are normal | | |
 
-## K. Keputusan yang dipakai (Dokumen 5 §8)
+## K. Decisions in use (Document 5 §8)
 
-Batch R memakai usulan bawaan. Tandai ✘ bila ingin berbeda:
+Batch R uses the default proposals. Mark ✘ if you want something different:
 
-| ID | Keputusan yang dipakai | Setuju? (UAT 2026-10-09) |
+| ID | Decision in use | Agree? (UAT 2026-10-09) |
 |---|---|---|
-| K-19 | Latar layar per acara, ditimpa latar per hadiah | ✔ setuju |
-| K-20 | Hapus pemenang batal = hapus permanen, salinan di log audit | ✔ setuju |
-| K-21 | Kolom `peserta.external_code` disimpan dulu (tidak dipakai), dihapus nanti setelah backup | ✔ setuju |
-| K-22 | Uji layar tanpa tombol F (pakai F11) | ✔ setuju |
-| K-23 | Efek teks pemenang bawaan `punch` | ✔ setuju |
-| K-24 | Mode 1-1: tick berbunyi lagi setelah tiap pemenang (bisa dimatikan di preset) | ✔ setuju |
-| K-25 | Gladi memakai nama peserta asli + badge "GLADI" | ✔ setuju |
-| K-26 | Sudut kotak nama membulat kecil (12, bisa 0 di preset) | ✔ setuju |
-| K-27 | Pratinjau Persiapan/Preset memutar seluruh tahap termasuk intro | ✔ setuju |
+| K-19 | Per-event screen background, overridden by per-prize background | ✔ agree |
+| K-20 | Deleting a cancelled winner = permanent delete, a copy in the audit log | ✔ agree |
+| K-21 | Column `peserta.external_code` kept for now (unused), deleted later after backup | ✔ agree |
+| K-22 | Screen test without the F button (use F11) | ✔ agree |
+| K-23 | Default winner text effect `punch` | ✔ agree |
+| K-24 | 1-1 mode: tick sounds again after each winner (can be turned off in the preset) | ✔ agree |
+| K-25 | Rehearsal uses real participant names + "GLADI" badge | ✔ agree |
+| K-26 | Name-box corners slightly rounded (12, can be 0 in the preset) | ✔ agree |
+| K-27 | Preparation/Preset preview plays every stage including the intro | ✔ agree |

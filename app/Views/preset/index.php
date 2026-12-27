@@ -2,7 +2,7 @@
 <?php $this->setVar('activePage', 'undian') ?>
 <?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Preset Tampilan', 'url' => null],
 ]) ?>
 
@@ -84,7 +84,7 @@ $efek   = ['both' => 'Confetti + kembang api', 'confetti' => 'Confetti', 'firewo
                     </dl>
                 </div>
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-slate-200/60 px-5 py-3">
-                    <a href="<?= base_url('preset/edit/' . $p['id']) ?>" class="action-link text-primary"><i class="fas fa-edit"></i>Edit</a>
+                    <a href="<?= base_url('preset/edit/' . $p['id']) ?>" class="action-link text-primary"><i class="fas fa-edit"></i>Ubah</a>
                     <form action="<?= base_url('preset/duplikat/' . $p['id']) ?>" method="post" class="inline">
                         <button type="submit" class="action-link text-slate-600"><i class="fas fa-copy"></i>Duplikat</button>
                         <?= csrf_field() ?>

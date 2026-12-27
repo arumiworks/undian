@@ -197,7 +197,7 @@ class Ronde extends BaseController
             ]);
         }
 
-        // Delete related preselected winners
+        // Delete related pra-pemenang winners
         $this->praPemenangModel->where('ronde_id', $id)->delete();
 
         // Delete ronde
@@ -475,7 +475,7 @@ class Ronde extends BaseController
             ->get()
             ->getResultArray();
 
-        // Get preselected count
+        // Get pra-pemenang count
         $preselectedCount = $this->praPemenangModel
             ->where('ronde_id', $id)
             ->countAllResults();

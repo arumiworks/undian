@@ -1,7 +1,7 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'undian') ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Preset Tampilan', 'url' => base_url('preset')],
     ['label' => $preset ? 'Edit' : 'Tambah', 'url' => null],
 ]) ?>
@@ -24,7 +24,7 @@ $config = is_array($lama) ? array_replace_recursive($config, $lama) : $config;
 <?= $this->section('content') ?>
 <div class="page-header">
     <div>
-        <h2 class="page-title"><?= $preset ? 'Edit Preset: ' . esc($preset['name']) : 'Tambah Preset' ?></h2>
+        <h2 class="page-title"><?= $preset ? 'Ubah Preset: ' . esc($preset['name']) : 'Tambah Preset' ?></h2>
         <p class="page-subtitle">Atur tampilan layar undian; pratinjau di samping memakai rasio layar acara aktif.</p>
     </div>
     <div class="page-actions">

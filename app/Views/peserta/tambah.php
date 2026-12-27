@@ -1,7 +1,7 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'peserta') ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Peserta', 'url' => base_url('peserta')],
     ['label' => 'Tambah', 'url' => null],
 ]) ?>

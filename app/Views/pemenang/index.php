@@ -2,7 +2,7 @@
 <?php $this->setVar('activePage', 'pemenang') ?>
 <?php $this->setVar('libs', ['flatpickr', 'sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Pemenang', 'url' => null],
 ]) ?>
 
@@ -129,10 +129,10 @@
         <span class="text-sm text-slate-500"><span id="selected-count">0</span> dipilih</span>
         <div class="flex flex-wrap gap-2 sm:ml-auto">
             <div class="relative">
-                <button type="button" id="btn-export" class="btn btn-outline-secondary" aria-haspopup="true" aria-controls="export-menu"><i class="fas fa-download"></i>Export<i class="fas fa-caret-down"></i></button>
+                <button type="button" id="btn-export" class="btn btn-outline-secondary" aria-haspopup="true" aria-controls="export-menu"><i class="fas fa-download"></i>Ekspor<i class="fas fa-caret-down"></i></button>
                 <div id="export-menu" class="export-menu box absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden p-1 shadow-lg">
-                    <a href="<?= base_url('pemenang/export-excel') ?>" data-export class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"><i class="fas fa-file-excel w-4 text-lime-700"></i>Export ke Excel</a>
-                    <a href="<?= base_url('pemenang/export-pdf') ?>" data-export class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"><i class="fas fa-file-pdf w-4 text-danger"></i>Export ke PDF</a>
+                    <a href="<?= base_url('pemenang/export-excel') ?>" data-export class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"><i class="fas fa-file-excel w-4 text-lime-700"></i>Ekspor ke Excel</a>
+                    <a href="<?= base_url('pemenang/export-pdf') ?>" data-export class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"><i class="fas fa-file-pdf w-4 text-danger"></i>Ekspor ke PDF</a>
                     <a href="<?= base_url('pemenang/export-pdf') ?>" data-export data-kontak="1" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100" title="Untuk arsip panitia — jangan ditempel di tempat umum"><i class="fas fa-file-shield w-4 text-danger"></i>PDF + kontak lengkap</a>
                 </div>
             </div>
@@ -188,7 +188,7 @@
                                     <span class="badge badge-danger"><i class="fas fa-times-circle"></i>Dibatalkan</span>
                                 <?php else: ?>
                                     <?php if ($p['is_preselected']): ?>
-                                        <span class="badge badge-warning" title="Preselected (rahasia)"><i class="fas fa-star"></i>Pre</span>
+                                        <span class="badge badge-warning" title="Pra-pemenang (rahasia)"><i class="fas fa-star"></i>Pra</span>
                                     <?php endif; ?>
                                     <span class="badge badge-success"><i class="fas fa-check-circle"></i>Valid</span>
                                 <?php endif; ?>
@@ -229,7 +229,7 @@
     <button onclick="bulkCancel()" class="btn btn-outline-danger btn-sm"><i class="fas fa-ban"></i>Batalkan Semua</button>
     <button onclick="bulkHapus()" class="btn btn-danger btn-sm" title="Hapus permanen yang berstatus Dibatalkan"><i class="fas fa-trash"></i>Hapus</button>
     <button onclick="bulkVerify()" class="btn btn-outline-secondary btn-sm"><i class="fas fa-check-double"></i>Verifikasi</button>
-    <button onclick="bulkExportExcel()" class="btn btn-primary btn-sm"><i class="fas fa-file-excel"></i>Export Excel</button>
+    <button onclick="bulkExportExcel()" class="btn btn-primary btn-sm"><i class="fas fa-file-excel"></i>Ekspor Excel</button>
     <button onclick="deselectAll()" class="btn btn-secondary btn-sm" aria-label="Batal pilih"><i class="fas fa-times"></i></button>
 </div>
 
@@ -385,7 +385,7 @@
         exportMenu.classList.remove('active');
     }));
 
-    // Export Excel pemenang terpilih (tombol aksi massal)
+    // Ekspor Excel pemenang terpilih (tombol aksi massal)
     function bulkExportExcel() {
         if (selectedWinners.size === 0) {
             showToast('Pilih minimal satu pemenang untuk export', 'warning');
@@ -623,7 +623,7 @@
 
         let preselectedStatus = '';
         if (verifikasi.is_preselected_db) {
-            preselectedStatus = '<span class="badge badge-warning"><i class="fas fa-star"></i>Preselected</span>';
+            preselectedStatus = '<span class="badge badge-warning"><i class="fas fa-star"></i>Pra-pemenang</span>';
         }
 
         let statusBadge = verifikasi.dibatalkan ?
@@ -634,7 +634,7 @@
         if (auditTrail && auditTrail.length > 0) {
             auditHtml = `
         <div class="bg-yellow-50 rounded-lg p-4 mt-4">
-            <h4 class="font-semibold text-slate-800 mb-2">Audit Trail</h4>
+            <h4 class="font-semibold text-slate-800 mb-2">Jejak audit</h4>
             <div class="space-y-1 text-xs text-slate-600 max-h-32 overflow-y-auto">
     `;
             auditTrail.forEach(audit => {
@@ -684,7 +684,7 @@
             </div>
             <div class="flex items-center ${verifikasi.is_preselected_db === verifikasi.was_in_preselected_table ? 'text-green-600' : 'text-yellow-600'}">
                 <i class="fas ${verifikasi.is_preselected_db === verifikasi.was_in_preselected_table ? 'fa-check-circle' : 'fa-exclamation-triangle'} mr-2"></i>
-                Status preselected ${verifikasi.is_preselected_db === verifikasi.was_in_preselected_table ? 'konsisten' : 'tidak konsisten'}
+                Status pra-pemenang ${verifikasi.is_preselected_db === verifikasi.was_in_preselected_table ? 'konsisten' : 'tidak konsisten'}
             </div>
             <div class="flex items-center ${!verifikasi.dibatalkan ? 'text-green-600' : 'text-red-600'}">
                 <i class="fas ${!verifikasi.dibatalkan ? 'fa-check-circle' : 'fa-ban'} mr-2"></i>

@@ -7,7 +7,7 @@
  */
 $current = $activePage ?? '';
 $menu    = [
-    'dashboard'    => ['label' => 'Dashboard', 'icon' => 'fa-gauge-high', 'url' => base_url('dashboard')],
+    'dashboard'    => ['label' => 'Beranda', 'icon' => 'fa-gauge-high', 'url' => base_url('beranda')],
     'acara'        => ['label' => 'Acara', 'icon' => 'fa-map-location-dot', 'url' => base_url('acara')],
     'peserta'      => ['label' => 'Peserta', 'icon' => 'fa-users', 'url' => base_url('peserta')],
     'hadiah'       => ['label' => 'Hadiah', 'icon' => 'fa-gift', 'url' => base_url('hadiah')],
@@ -17,8 +17,8 @@ $menu    = [
 ];
 $master   = [
     ['label' => 'Preset Tampilan', 'icon' => 'fa-palette', 'url' => base_url('preset')],
-    ['label' => 'Template Hadiah', 'icon' => 'fa-clone', 'url' => base_url('hadiahtemplate')],
-    ['label' => 'Brand', 'icon' => 'fa-tag', 'url' => base_url('brand')],
+    ['label' => 'Templat Hadiah', 'icon' => 'fa-clone', 'url' => base_url('templat-hadiah')],
+    ['label' => 'Merek', 'icon' => 'fa-tag', 'url' => base_url('merek')],
 ];
 $cta      = ['key' => 'undian', 'label' => 'Mulai Undian', 'icon' => 'fa-play', 'url' => base_url('undian')];
 $nama     = (string) (session()->get('nama') ?? 'Admin');
@@ -28,7 +28,7 @@ $inisial  = mb_strtoupper(mb_substr(trim($nama) !== '' ? trim($nama) : 'A', 0, 1
 <!-- Menu mobile -->
 <div class="md:hidden" data-mobile-menu>
     <div class="fixed inset-x-0 top-0 z-[60] flex h-16 items-center justify-between border-b border-white/10 bg-theme-1/95 px-4 backdrop-blur-sm">
-        <a href="<?= base_url('dashboard') ?>" class="flex items-center gap-2 text-white">
+        <a href="<?= base_url('beranda') ?>" class="flex items-center gap-2 text-white">
             <img src="<?= base_url('assets/logo/logo.svg') ?>" alt="" class="h-8 w-8 rounded-md bg-white/90 object-contain p-1">
             <span class="font-semibold">Sistem Undian</span>
         </a>
@@ -70,10 +70,10 @@ $inisial  = mb_strtoupper(mb_substr(trim($nama) !== '' ? trim($nama) : 'A', 0, 1
         </ul>
         <div class="mt-2 border-t border-white/10 px-5 py-4 text-sm text-white/80">
             <p class="font-medium text-white"><?= esc($nama) ?></p>
-            <form id="formLogoutMobile" method="post" action="<?= base_url('logout') ?>">
+            <form id="formLogoutMobile" method="post" action="<?= base_url('keluar') ?>">
                 <?= csrf_field() ?>
                 <button type="submit" class="mt-2 inline-flex items-center gap-2 text-red-200 hover:text-white">
-                    <i class="fas fa-right-from-bracket"></i>Logout
+                    <i class="fas fa-right-from-bracket"></i>Keluar
                 </button>
             </form>
         </div>
@@ -83,7 +83,7 @@ $inisial  = mb_strtoupper(mb_substr(trim($nama) !== '' ? trim($nama) : 'A', 0, 1
 <!-- Top bar + top menu (desktop) -->
 <header class="w-full px-4 pt-4 sm:px-6 lg:px-8">
     <div class="top-bar flex h-[65px] items-center gap-3 px-4 text-white sm:px-6">
-        <a href="<?= base_url('dashboard') ?>" class="hidden items-center gap-3 md:flex">
+        <a href="<?= base_url('beranda') ?>" class="hidden items-center gap-3 md:flex">
             <img src="<?= base_url('assets/logo/logo.svg') ?>" alt="Logo Sistem Undian" class="h-9 w-9 rounded-lg bg-white/90 object-contain p-1.5">
             <span class="hidden text-lg font-semibold lg:inline">Sistem Undian</span>
         </a>
@@ -116,10 +116,10 @@ $inisial  = mb_strtoupper(mb_substr(trim($nama) !== '' ? trim($nama) : 'A', 0, 1
                     </a>
                 <?php endforeach; ?>
                 <div class="my-1 border-t border-slate-100"></div>
-                <form id="formLogout" method="post" action="<?= base_url('logout') ?>">
+                <form id="formLogout" method="post" action="<?= base_url('keluar') ?>">
                     <?= csrf_field() ?>
                     <button type="submit" class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">
-                        <i class="fas fa-right-from-bracket w-4"></i>Logout
+                        <i class="fas fa-right-from-bracket w-4"></i>Keluar
                     </button>
                 </form>
             </div>

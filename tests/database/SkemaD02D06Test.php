@@ -390,7 +390,7 @@ final class SkemaD02D06Test extends CIUnitTestCase
 
         $hasil = $this->withSession(['csrf_test_name' => self::TOKEN])
             ->withHeaders(['X-CSRF-TOKEN' => self::TOKEN])
-            ->post('login', ['username' => 'pemilik', 'password' => 'rahasia123']);
+            ->post('masuk', ['username' => 'pemilik', 'password' => 'rahasia123']);
 
         $hasil->assertSessionHas('isLoggedIn', true);
         $hasil->assertSessionHas('role', 'superadmin');

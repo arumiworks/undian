@@ -35,7 +35,7 @@ final class KeamananTest extends CIUnitTestCase
         $this->expectException(SecurityException::class);
         $this->expectExceptionCode(403);
 
-        $this->withSession([])->post('login', ['username' => 'admin', 'password' => 'rahasia123']);
+        $this->withSession([])->post('masuk', ['username' => 'admin', 'password' => 'rahasia123']);
     }
 
     public function testAjaxTanpaTokenDitolak403Json(): void
@@ -71,7 +71,7 @@ final class KeamananTest extends CIUnitTestCase
         }
 
         // Halaman biasa tetap diarahkan ke login
-        $this->withSession([])->withHeaders([])->get('api/stats')->assertRedirectTo(site_url('login'));
+        $this->withSession([])->withHeaders([])->get('api/stats')->assertRedirectTo(site_url('masuk'));
     }
 
     public function testAjaxSetelahTimeoutMenerima401Json(): void
@@ -97,7 +97,7 @@ final class KeamananTest extends CIUnitTestCase
         $json = json_decode($result->getJSON(), true);
         $this->assertFalse($json['success']);
         $this->assertTrue($json['sesiHabis']);
-        $this->assertSame(site_url('login'), $json['login']);
+        $this->assertSame(site_url('masuk'), $json['login']);
         $this->assertStringContainsString('Sesi telah berakhir', $json['message']);
     }
 
@@ -107,7 +107,7 @@ final class KeamananTest extends CIUnitTestCase
 
         $this->withSession(['csrf_test_name' => self::TOKEN])
             ->withHeaders(['X-CSRF-TOKEN' => str_repeat('f', 32)])
-            ->post('login', ['username' => 'admin', 'password' => 'rahasia123']);
+            ->post('masuk', ['username' => 'admin', 'password' => 'rahasia123']);
     }
 
     public function testTokenLewatHeaderDiterimaDanThrottleMenolak(): void
@@ -120,7 +120,7 @@ final class KeamananTest extends CIUnitTestCase
 
         $result = $this->withSession(['csrf_test_name' => self::TOKEN])
             ->withHeaders(['X-CSRF-TOKEN' => self::TOKEN])
-            ->post('login', ['username' => 'admin', 'password' => 'rahasia123']);
+            ->post('masuk', ['username' => 'admin', 'password' => 'rahasia123']);
 
         $result->assertRedirect();
         $result->assertSessionHas('error');
@@ -136,7 +136,7 @@ final class KeamananTest extends CIUnitTestCase
         }
 
         $result = $this->withSession(['csrf_test_name' => self::TOKEN])
-            ->post('login', ['username' => 'admin', 'password' => 'rahasia123', 'csrf_test_name' => self::TOKEN]);
+            ->post('masuk', ['username' => 'admin', 'password' => 'rahasia123', 'csrf_test_name' => self::TOKEN]);
 
         $result->assertRedirect();
         $result->assertSessionHas('error');
@@ -146,19 +146,19 @@ final class KeamananTest extends CIUnitTestCase
     {
         $this->expectException(PageNotFoundException::class);
 
-        $this->withSession(['isLoggedIn' => true])->get('logout');
+        $this->withSession(['isLoggedIn' => true])->get('keluar');
     }
 
     public function testLogoutPostTanpaTokenDitolak(): void
     {
         $this->expectException(SecurityException::class);
 
-        $this->withSession(['isLoggedIn' => true])->post('logout');
+        $this->withSession(['isLoggedIn' => true])->post('keluar');
     }
 
     public function testHalamanLoginMemuatTokenDanHeaderKeamanan(): void
     {
-        $result = $this->withSession([])->get('login');
+        $result = $this->withSession([])->get('masuk');
 
         $result->assertOK();
         $result->assertSee('name="csrf-hash"');
@@ -174,12 +174,12 @@ final class KeamananTest extends CIUnitTestCase
         $config->sessionTimeout = 60;
 
         try {
-            $result = $this->withSession(['isLoggedIn' => true, 'last_activity' => time() - 100])->get('dashboard');
+            $result = $this->withSession(['isLoggedIn' => true, 'last_activity' => time() - 100])->get('beranda');
         } finally {
             $config->sessionTimeout = 1800;
         }
 
-        $result->assertRedirectTo(site_url('login'));
-        $result->assertSessionHas('error', 'Sesi telah berakhir, silakan login kembali');
+        $result->assertRedirectTo(site_url('masuk'));
+        $result->assertSessionHas('error', 'Sesi telah berakhir, silakan masuk kembali');
     }
 }

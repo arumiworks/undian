@@ -6,14 +6,18 @@ use CodeIgniter\Router\RouteCollection;
 
 // Auth Routes
 $routes->get('/', 'Auth::login');
-$routes->get('/login', 'Auth::login');
+$routes->get('/masuk', 'Auth::login');
+$routes->post('/masuk', 'Auth::prosesLogin');
+$routes->post('/keluar', 'Auth::logout'); // S-09: hanya POST + CSRF
+$routes->get('/login', static fn () => redirect()->to('/masuk'));
 $routes->post('/login', 'Auth::prosesLogin');
-$routes->post('/logout', 'Auth::logout'); // S-09: hanya POST + CSRF
+$routes->post('/logout', 'Auth::logout');
 
 // Protected Routes (dengan filter auth)
 $routes->group('', ['filter' => 'auth'], function ($routes) {
-    // Dashboard
-    $routes->get('/dashboard', 'Dashboard::index');
+    // Beranda
+    $routes->get('/beranda', 'Dashboard::index');
+    $routes->get('/dashboard', static fn () => redirect()->to('/beranda'));
 
     // Acara (tempat + spesifikasi layar)
     $routes->group('acara', static function ($routes) {
@@ -134,19 +138,26 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->get('hasil/(:num)', 'Pemenang::hasilHadiah/$1'); // data kartu hasil PNG
     });
 
-    // Template Hadiah
-
-    $routes->get('hadiahtemplate', 'HadiahTemplate::index');
-    $routes->get('hadiahtemplate/tambah', 'HadiahTemplate::tambah');
+    // Templat Hadiah
+    $routes->get('templat-hadiah', 'HadiahTemplate::index');
+    $routes->get('templat-hadiah/tambah', 'HadiahTemplate::tambah');
+    $routes->post('templat-hadiah/simpan', 'HadiahTemplate::simpan');
+    $routes->get('templat-hadiah/edit/(:num)', 'HadiahTemplate::edit/$1');
+    $routes->post('templat-hadiah/update/(:num)', 'HadiahTemplate::update/$1');
+    $routes->delete('templat-hadiah/hapus/(:num)', 'HadiahTemplate::hapus/$1');
+    $routes->post('templat-hadiah/upload-gambar/(:num)', 'HadiahTemplate::uploadGambar/$1');
+    $routes->post('templat-hadiah/upload-background/(:num)', 'HadiahTemplate::uploadBackground/$1');
+    $routes->get('hadiahtemplate', static fn () => redirect()->to('/templat-hadiah'));
+    $routes->get('hadiahtemplate/tambah', static fn () => redirect()->to('/templat-hadiah/tambah'));
+    $routes->get('hadiahtemplate/edit/(:num)', static fn ($id) => redirect()->to('/templat-hadiah/edit/' . $id));
     $routes->post('hadiahtemplate/simpan', 'HadiahTemplate::simpan');
-    $routes->get('hadiahtemplate/edit/(:num)', 'HadiahTemplate::edit/$1');
     $routes->post('hadiahtemplate/update/(:num)', 'HadiahTemplate::update/$1');
     $routes->delete('hadiahtemplate/hapus/(:num)', 'HadiahTemplate::hapus/$1');
     $routes->post('hadiahtemplate/upload-gambar/(:num)', 'HadiahTemplate::uploadGambar/$1');
     $routes->post('hadiahtemplate/upload-background/(:num)', 'HadiahTemplate::uploadBackground/$1');
 
-    // Brands Management
-    $routes->group('brand', function ($routes) {
+    // Merek
+    $routes->group('merek', function ($routes) {
         $routes->get('/', 'Brand::index');
         $routes->get('tambah', 'Brand::tambah');
         $routes->post('simpan', 'Brand::simpan');
@@ -154,6 +165,12 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->post('update/(:num)', 'Brand::update/$1');
         $routes->delete('hapus/(:num)', 'Brand::hapus/$1');
     });
+    $routes->get('brand', static fn () => redirect()->to('/merek'));
+    $routes->get('brand/tambah', static fn () => redirect()->to('/merek/tambah'));
+    $routes->get('brand/edit/(:num)', static fn ($id) => redirect()->to('/merek/edit/' . $id));
+    $routes->post('brand/simpan', 'Brand::simpan');
+    $routes->post('brand/update/(:num)', 'Brand::update/$1');
+    $routes->delete('brand/hapus/(:num)', 'Brand::hapus/$1');
 
     // Statistik ringkas (AJAX dashboard)
     $routes->get('api/stats', 'Api\\Stats::index');

@@ -1,7 +1,7 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'ronde') ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Ronde', 'url' => base_url('ronde')],
     ['label' => 'Tambah', 'url' => null],
 ]) ?>
@@ -39,7 +39,7 @@
         <div>
             <label for="status" class="form-label">Status</label>
             <select id="status" name="status" class="form-select" required>
-                <option value="draft" <?= old('status') == 'draft' ? 'selected' : '' ?>>Draft</option>
+                <option value="draft" <?= old('status') == 'draft' ? 'selected' : '' ?>>Draf</option>
                 <option value="open" <?= old('status') == 'open' ? 'selected' : '' ?>>Dibuka</option>
                 <option value="closed" <?= old('status') == 'closed' ? 'selected' : '' ?>>Ditutup</option>
             </select>
