@@ -11,6 +11,8 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 ## [Belum dirilis]
 
 ### Ditambahkan
+- Skill proyek `deslop-ui` dan `bahasa-indonesia-plain`, sumber Shadcn Studio di `resources/shadcnstudio/`,
+  serta rencana rewrite penuh ke Laravel 13 + React 19 (`docs/rewrite/`). Aplikasi yang jalan belum berubah.
 - **Judul hadiah di layar bisa diatur** di preset/Persiapan: jenis font (9 font lokal — baru: Anton, Oswald, Playfair Display,
   Poppins, Cinzel), warna polos atau gradien emas, dan ukuran 50–200 %.
 - **Gambar judul per hadiah** (form hadiah) yang menggantikan teks nama hadiah sepenuhnya. Batas ideal: PNG transparan mendatar,
