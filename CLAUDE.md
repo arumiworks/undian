@@ -12,8 +12,13 @@ operator (Laragon, Windows) yang tersambung ke layar acara.
 
 Stack: CodeIgniter 4.7 · PHP 8.2+ · MySQL 8.4 (MariaDB 10.11 juga jalan) · Tailwind 4.3
 (build lokal `@tailwindcss/postcss`, Node 22+, tema Midone *Enigma*) · Babylon.js 9.27.0 · GSAP 3.13.0 · Howler 2.2.4.
-Repo **private** (`arumiforge/undian`), branch utama `main`. Lisensi **proprietary** ([`LICENSE`](LICENSE));
+Repo **private** (`arumiworks/undian`), branch utama `main`. Lisensi **proprietary** ([`LICENSE`](LICENSE));
 lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — perbarui saat menambah/naik versi library.
+
+Rewrite penuh ke Laravel 13 + React 19 sudah direncanakan (2026-12-28), tetapi aplikasi yang
+jalan masih CodeIgniter 4. Rencana: [`docs/rewrite/01-RENCANA.md`](docs/rewrite/01-RENCANA.md).
+Skill UI: `.cursor/skills/deslop-ui`, `.cursor/skills/bahasa-indonesia-plain`. Sumber blok:
+`resources/shadcnstudio/`. Jangan mematikan CI4 sebelum tahap potong.
 
 ## Peta kode
 
@@ -46,6 +51,9 @@ lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 | `public/assets/js/undian/` | layar undian 3D: `scene3d.js` (kotak = node diam `box` + `label`; acak = UV atlas melompat; efek teks), `layar.js` (state `idle → starting → spinning → drawing → revealing → done`, status di panel operator), `stage.js` (`bestGrid()`/`manualGrid()`), `opsi-layar.js` (`UndianOpsi.baca()`: config preset → opsi layar, satu palet bawaan; tema warna dihapus); tahap layar intro → siap → hitung → acak → buka → rayakan (R-16), gladi `?gladi=1`; `scene3d.js` juga latar gambar/gradien, lampu panggung, perayaan 4 sisi (R-20/22/23), `persiapan.js`, `opsi-tampilan.js` (kontrol tampilan bersama Persiapan & Preset, markup `undian/_opsi_tampilan.php`) |
 | `app/Models/PresetModel.php` | preset tampilan (global; judul hadiah `typography.titleFont/titleStyle/titleColor/titleScale`, font dari `FONT_JUDUL`; `layout.sizeMode` `rasio` = tinggi = `boxW / boxAspect`; `animation.textLoop`; efek `koin`/`airmancur`/`mega`): `getDefaultConfig()`, `rapikanConfig()` — **semua** config preset yang disimpan lewat sini (hanya kunci `OPSI_UI`), `jadikanDefault()` (satu default), urutan pakai di `UndianService::resolvePreset()`; jenis aturan `hex` & `upload:<folder>`; `tanpaKunciLama()` (buang `scene.theme`, `autoGrid` → `gridCols` 0) & `NILAI_LAMA` dipanggil di `rapikanConfig()` |
 | `resources/midone/` | sumber CSS admin (turunan Midone; Tailwind 4 lewat `@tailwindcss/postcss`, Node 22+: tema `@theme` di `src/css/tailwind/theme.css`, warna `:root` di `src/css/base/_tema.css`, `@source`/`@plugin` di `src/css/app.css`, perilaku v3 di `compat-v3*.css`) + skrip salin vendor |
+| `resources/shadcnstudio/` | sumber blok/komponen/tema Shadcn Studio untuk rewrite React; jangan di-import runtime |
+| `.cursor/skills/` | skill proyek: `deslop-ui`, `bahasa-indonesia-plain`, `rewrite-laravel-react` |
+| `docs/rewrite/` | rencana rewrite Laravel + React dan katalog UI |
 | `deploy/laragon/` | `install.bat`, `update.bat`, `menu.bat` |
 | `public/assets/sounds/*.mp3` | suara layar; nama file dirangkai di `layar.js` (`CFG.sounds + n + '.mp3'`) — grep nama file tidak akan menemukannya |
 | `public/uploads/` | unggahan runtime (hadiah, template, avatar); isi lama dari server asal **sengaja tetap di-commit** — jangan dihapus (keputusan pengguna, K-03b) |
@@ -194,6 +202,9 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 ## Status & riwayat (terbaru di atas)
 
+- **2026-12-28 — Bahan rewrite Laravel + React**: skill `deslop-ui` & `bahasa-indonesia-plain`, sumber
+  Shadcn Studio di `resources/shadcnstudio/`, rencana [`docs/rewrite/01-RENCANA.md`](docs/rewrite/01-RENCANA.md).
+  Aplikasi CI4 belum diubah. Remote git: `arumiworks/undian`.
 - **2026-10-09 — Layar, judul hadiah, efek & export (permintaan pengguna)**: header hadiah tanpa latar kaca, gambar 80 % & turun
   `--header-turun` (area kotak ikut turun, `cardArea()`); judul: font (9 font lokal, 5 baru @fontsource OFL), warna polos/gradien,
   skala, atau **gambar judul per hadiah** (`hadiah.judul_gambar_url`, migrasi 000014, endpoint `hadiah/upload-judul`/`hapus-judul`);
@@ -310,5 +321,7 @@ Dokumen: [01 Analisis](docs/perombakan/01-ANALISIS.md) ·
 
 Daftar lengkap & status per butir: [`PROGRESS.md`](PROGRESS.md). Yang paling penting:
 
-- Tidak ada pekerjaan terbuka. UAT di Laragon lulus 2026-10-09 (semua pemeriksaan [`docs/UAT.md`](docs/UAT.md) OK); ulangi
+- Rewrite L: scaffold Laravel 13 + React 19 belum dimulai. Keputusan terbuka ada di
+  [`docs/rewrite/01-RENCANA.md`](docs/rewrite/01-RENCANA.md). Aplikasi CI4 tetap yang dipakai acara.
+- UAT di Laragon lulus 2026-10-09 (semua pemeriksaan [`docs/UAT.md`](docs/UAT.md) OK); ulangi
   daftar periksa itu sebelum acara besar atau setelah pembaruan.

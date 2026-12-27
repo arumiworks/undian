@@ -20,9 +20,15 @@ masing-masing. Versi dan lisensi diperiksa dari berkas/paket itu sendiri pada 20
 | Inter, Montserrat, Orbitron, Bebas Neue | subset latin | SIL OFL 1.1 | `public/assets/fonts/` | Google Fonts |
 | Anton, Oswald, Playfair Display, Poppins (800), Cinzel | @fontsource 5.3.0, subset latin | SIL OFL 1.1 | `public/assets/fonts/` | npm `@fontsource/*` (font judul hadiah) |
 | Template **Midone** (LEFT4CODE, ThemeForest 26366820, tema Enigma) | — | **Lisensi komersial ThemeForest** | turunan di `resources/midone/` → `public/assets/css/admin.css`, `public/assets/images/midone/` | [`resources/midone/README.md`](resources/midone/README.md) |
+| **Shadcn Studio** (komponen, blok, tema) | salinan zip 2026-12-28 | MIT + Commons Clause (gratis); konten premium butuh lisensi berbayar | `resources/shadcnstudio/` | https://shadcnstudio.com/license · [`resources/shadcnstudio/README.md`](resources/shadcnstudio/README.md) |
 
 Catatan Midone: hak pakai mengikuti lisensi ThemeForest yang dibeli pemilik proyek.
 Turunannya tidak boleh dipublikasikan atau dibagikan di luar ketentuan lisensi tersebut.
+
+Catatan Shadcn Studio: sumber di `resources/shadcnstudio/` hanya untuk membangun aplikasi undian
+di repo privat. Jangan menjual atau menerbitkan ulang komponen, tema, atau turunannya sebagai
+pustaka/starter kit. Konten premium hanya boleh dipakai jika pemilik proyek memegang lisensi
+yang sah.
 
 ## Dipasang lewat Composer/npm (tidak di-commit)
 

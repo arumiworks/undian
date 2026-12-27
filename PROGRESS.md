@@ -30,6 +30,7 @@ Status terakhir diperiksa langsung di kode: **2026-10-09** (setelah PR #23, UAT 
 | 7 — Optimasi kode & performa | ✅ selesai (PR #11) |
 | 8 — Testing, QA & dokumentasi | ✅ selesai — otomatis (PR #12) + UAT di Laragon lulus 2026-10-09 |
 | R — Perubahan layar undian & data (Dokumen 5) | ✅ selesai (PR #17–#19), lulus UAT; K-19…K-27 disetujui |
+| L — Rewrite penuh Laravel 13 + React 19 | 📋 rencana — aset & skill dipasang 2026-12-28; kode aplikasi belum diubah |
 
 ---
 
@@ -353,6 +354,23 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
   dipakai — pustaka spreadsheet PHP terlengkap); menu export, tipe kontak/kupon, zona waktu, filter pra-pemenang `__belum__`
 - [ ] Uji di Laragon: `update.bat` (migrasi 000014 + `composer install`), layar undian di videotron, buka Excel/PDF hasil export
 
+## Rewrite L — Laravel + React (rencana)
+
+Permintaan pengguna 2026-12-28: rewrite penuh ke Laravel + React. Rincian di
+[`docs/rewrite/01-RENCANA.md`](docs/rewrite/01-RENCANA.md). Aplikasi CodeIgniter yang sedang jalan
+**tidak diubah** sampai tahap potong.
+
+- [x] Pasang skill proyek: `deslop-ui`, `bahasa-indonesia-plain`
+- [x] Pasang sumber Shadcn Studio di `resources/shadcnstudio/` (tanpa preview/video)
+- [x] Tulis rencana rewrite Laravel 13 + React 19 SPA
+- [ ] Scaffold Laravel 13 + React 19 (Vite, TypeScript, Tailwind 4, shadcn/ui) di samping CI4
+- [ ] Auth sesi, layout admin, pemilih acara
+- [ ] CRUD acara, peserta, hadiah, ronde, pra-pemenang, brand, template, preset
+- [ ] Mesin undian (lock, CSPRNG, gladi, siaran) + layar 3D Babylon
+- [ ] Layar publik `/tayang/{token}`
+- [ ] Export Excel/PDF, kartu hasil, unggah gambar
+- [ ] Potong: CI4 dimatikan setelah UAT rewrite lulus
+
 ## Keputusan
 
 | Topik | Fakta | Pilihan |
@@ -360,6 +378,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
 | `public/uploads/` lama (30 berkas, ±17 MB) | Tidak dirujuk kode maupun `DemoSeeder`; 10 berkas latar 958 KB identik isinya. Menghapusnya dari git ikut menghapusnya di laptop operator saat `update.bat`. | **Dibiarkan** (2026-10-08, menguatkan K-03b) |
 | Lisensi repo | `LICENSE` lama = MIT bawaan appstarter CodeIgniter, `composer.json` `"MIT"` — bertentangan dengan repo private & turunan Midone komersial. | **Proprietary** (2026-10-08); teks MIT CodeIgniter dipindah ke `THIRD_PARTY_NOTICES.md` |
 | mPDF (GPL-2.0-only) & logo Apple | mPDF menggantikan dompdf (LGPL) dan logo situs = ikon apple Font Awesome (PR #27). GPL baru mewajibkan sumber terbuka bila aplikasi didistribusikan; logo Apple merek dagang Apple Inc. | **Dipakai** (2026-10-10, keputusan pengguna): aplikasi tidak dijual/diserahkan ke klien, acara selalu privat & non-komersial. Tinjau ulang bila hal itu berubah |
+| Shadcn Studio di repo privat | Zip berisi komponen, blok, dan tema. Lisensi: MIT + Commons Clause; konten premium butuh lisensi berbayar. Repo undian privat. | **Dipasang sebagai sumber rewrite** (2026-12-28). Tidak diterbitkan ulang sebagai pustaka. |
 
 ---
 
@@ -367,6 +386,7 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
 
 | Tanggal | PR | Isi |
 |---|---|---|
+| 2026-12-28 | (PR ini) | Permintaan pengguna: pasang skill UI/bahasa + Shadcn Studio, tulis rencana rewrite penuh Laravel + React. Tanpa preview/video. Aplikasi CI4 belum diubah |
 | 2026-10-10 | (PR ini) | Keputusan pengguna: mPDF (GPL) & logo Apple tetap dipakai — aplikasi tidak didistribusikan, acara privat & non-komersial |
 | 2026-10-09 | (PR ini) | Permintaan pengguna: header & judul hadiah (font/warna/ukuran/gambar), mode kotak rasio, animasi nama berulang, efek koin/air mancur/cincin/mega, admin full width, login, logo, export (mPDF, Excel, tanpa CSV) |
 | 2026-10-09 | [#24](https://github.com/arumiforge/undian/pull/24), [#25](https://github.com/arumiforge/undian/pull/25) | Rilis 1.0.0 di `CHANGELOG.md` (#24, tag `v1.0.0`); perapian dokumen setelah UAT (#25): Tahap 1/2/8 di `TAHAPAN_PERBAIKAN.md` §6, catatan fps R-23 & LAN layar publik, "belum diuji" Dokumen 4 |
