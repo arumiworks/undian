@@ -39,6 +39,7 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 - Export CSV pemenang (route `pemenang/export-csv` & tombolnya). Import peserta dari CSV tetap didukung.
 
 ### Diperbaiki
+- Job aset Laravel di GitHub CI memasang pnpm sebelum `setup-node` memakai cache pnpm.
 - CodeIgniter 4 dinaikkan dari 4.7.4 ke 4.7.7 dan FPDI dari 2.6.8 ke 2.6.12 agar `composer audit` lulus. Perilaku undian tidak diubah.
 - Menu Export di halaman Pemenang memakai `href="#"` + `location.href` yang bisa membatalkan unduhan — kini tautan biasa.
 - Kontak & kupon di Excel tidak lagi berubah menjadi angka (0 di depan hilang / notasi ilmiah); waktu menang jadi tanggal Excel
