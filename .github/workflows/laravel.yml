@@ -122,6 +122,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - run: php artisan wayfinder:generate --with-form
+
       - run: pnpm run types:check
 
       - run: pnpm run build

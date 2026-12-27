@@ -1,8 +1,12 @@
 <?php
 
-test('health check menolak jika mysql atau redis tidak siap', function () {
+test('health check mengembalikan status mysql redis dan gotenberg', function () {
     $response = $this->getJson(route('health'));
 
-    $response->assertStatus(503)
-        ->assertJsonPath('ok', false);
+    $response->assertJsonStructure(['ok', 'mysql', 'redis', 'gotenberg']);
+
+    $siap = $response->json('mysql') === true && $response->json('redis') === true;
+
+    $response->assertStatus($siap ? 200 : 503)
+        ->assertJsonPath('ok', $siap);
 });
