@@ -30,7 +30,7 @@ Status terakhir diperiksa langsung di kode: **2026-10-09** (setelah PR #23, UAT 
 | 7 — Optimasi kode & performa | ✅ selesai (PR #11) |
 | 8 — Testing, QA & dokumentasi | ✅ selesai — otomatis (PR #12) + UAT di Laragon lulus 2026-10-09 |
 | R — Perubahan layar undian & data (Dokumen 5) | ✅ selesai (PR #17–#19), lulus UAT; K-19…K-27 disetujui |
-| L — Rewrite penuh Laravel 13 + React 19 | 📋 rencana — aset & skill dipasang 2026-12-28; kode aplikasi belum diubah |
+| L — Rewrite penuh Laravel 13 + React 19 | 🚧 L1 kerangka — Laravel di `laravel/`, Docker Compose, CI4 tetap jalan |
 
 ---
 
@@ -354,21 +354,22 @@ Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat
   dipakai — pustaka spreadsheet PHP terlengkap); menu export, tipe kontak/kupon, zona waktu, filter pra-pemenang `__belum__`
 - [ ] Uji di Laragon: `update.bat` (migrasi 000014 + `composer install`), layar undian di videotron, buka Excel/PDF hasil export
 
-## Rewrite L — Laravel + React (rencana)
+## Rewrite L — Laravel + React
 
-Permintaan pengguna 2026-12-28: rewrite penuh ke Laravel + React. Rincian di
-[`docs/rewrite/01-RENCANA.md`](docs/rewrite/01-RENCANA.md). Aplikasi CodeIgniter yang sedang jalan
-**tidak diubah** sampai tahap potong.
+Permintaan pengguna 2026-12-28: rewrite penuh ke Laravel + React. Keputusan stack
+dan Docker ada di [`docs/rewrite/01-RENCANA.md`](docs/rewrite/01-RENCANA.md).
+Aplikasi CodeIgniter yang sedang jalan **tidak diubah** sampai tahap potong.
 
 - [x] Pasang skill proyek: `deslop-ui`, `bahasa-indonesia-plain`
 - [x] Pasang sumber Shadcn Studio di `resources/shadcnstudio/` (tanpa preview/video)
-- [x] Tulis rencana rewrite Laravel 13 + React 19 SPA
-- [ ] Scaffold Laravel 13 + React 19 (Vite, TypeScript, Tailwind 4, shadcn/ui) di samping CI4
+- [x] Tulis rencana rewrite Laravel 13 + React 19 + Inertia
+- [x] Scaffold Laravel 13 + Inertia + React 19 di `laravel/` (Vite, TypeScript, Tailwind 4, shadcn/ui, pnpm)
+- [x] Docker Compose VPS: FrankenPHP 1.14.3 + PHP 8.6, MySQL 9.7, Redis 8.12, Gotenberg 9; port host hanya `app`
 - [ ] Auth sesi, layout admin, pemilih acara
 - [ ] CRUD acara, peserta, hadiah, ronde, pra-pemenang, brand, template, preset
-- [ ] Mesin undian (lock, CSPRNG, gladi, siaran) + layar 3D Babylon
+- [ ] Mesin undian (lock, CSPRNG, gladi, siaran) + layar 3D Three.js
 - [ ] Layar publik `/tayang/{token}`
-- [ ] Export Excel/PDF, kartu hasil, unggah gambar
+- [ ] Export Excel/PDF Gotenberg, kartu hasil, unggah gambar
 - [ ] Potong: CI4 dimatikan setelah UAT rewrite lulus
 
 ## Keputusan
@@ -386,7 +387,8 @@ Permintaan pengguna 2026-12-28: rewrite penuh ke Laravel + React. Rincian di
 
 | Tanggal | PR | Isi |
 |---|---|---|
-| 2026-12-28 | (PR ini) | Permintaan pengguna: pasang skill UI/bahasa + Shadcn Studio, tulis rencana rewrite penuh Laravel + React. Tanpa preview/video. Aplikasi CI4 belum diubah |
+| 2026-12-28 | (PR ini) | L1 rewrite: Laravel 13 + Inertia + React di `laravel/`, Docker Compose untuk VPS, CI Node 26. CI4 belum diubah |
+| 2026-12-28 | — | Permintaan pengguna: pasang skill UI/bahasa + Shadcn Studio, tulis rencana rewrite penuh Laravel + React. Tanpa preview/video. Aplikasi CI4 belum diubah |
 | 2026-10-10 | (PR ini) | Keputusan pengguna: mPDF (GPL) & logo Apple tetap dipakai — aplikasi tidak didistribusikan, acara privat & non-komersial |
 | 2026-10-09 | (PR ini) | Permintaan pengguna: header & judul hadiah (font/warna/ukuran/gambar), mode kotak rasio, animasi nama berulang, efek koin/air mancur/cincin/mega, admin full width, login, logo, export (mPDF, Excel, tanpa CSV) |
 | 2026-10-09 | [#24](https://github.com/arumiforge/undian/pull/24), [#25](https://github.com/arumiforge/undian/pull/25) | Rilis 1.0.0 di `CHANGELOG.md` (#24, tag `v1.0.0`); perapian dokumen setelah UAT (#25): Tahap 1/2/8 di `TAHAPAN_PERBAIKAN.md` §6, catatan fps R-23 & LAN layar publik, "belum diuji" Dokumen 4 |

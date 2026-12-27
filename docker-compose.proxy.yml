@@ -1,0 +1,12 @@
+# Tempelkan layanan app ke jaringan reverse proxy yang sudah ada di VPS.
+# Contoh: docker compose -f docker-compose.yml -f docker-compose.proxy.yml up -d
+services:
+  app:
+    networks:
+      - undian
+      - proxy
+
+networks:
+  proxy:
+    name: ${UNDIAN_PROXY_NETWORK}
+    external: true

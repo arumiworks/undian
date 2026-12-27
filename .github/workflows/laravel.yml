@@ -1,0 +1,153 @@
+name: Laravel rewrite
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'laravel/**'
+      - 'docker/**'
+      - 'docker-compose.yml'
+      - 'docker-compose.proxy.yml'
+      - '.dockerignore'
+      - '.env.docker.example'
+      - '.github/workflows/laravel.yml'
+  pull_request:
+    paths:
+      - 'laravel/**'
+      - 'docker/**'
+      - 'docker-compose.yml'
+      - 'docker-compose.proxy.yml'
+      - '.dockerignore'
+      - '.env.docker.example'
+      - '.github/workflows/laravel.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: laravel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: PHP 8.6 · MySQL 9.7 · Redis 8.12
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: laravel
+    services:
+      mysql:
+        image: mysql:9.7.4.1
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: tests
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      redis:
+        image: redis:8.12.2-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s --health-timeout=3s --health-retries=20
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: tests
+      DB_USERNAME: root
+      DB_PASSWORD: ''
+      REDIS_CLIENT: phpredis
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: 6379
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          extensions: bcmath, fileinfo, gd, intl, mbstring, pcntl, pdo_mysql, redis, zip
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: laravel-composer-${{ hashFiles('laravel/composer.lock') }}
+          restore-keys: laravel-composer-
+
+      - run: composer install --no-interaction --no-progress --prefer-dist
+
+      - run: cp .env.example .env && php artisan key:generate
+
+      - run: composer lint:check
+
+      - run: composer types:check
+
+      - run: php artisan test
+
+  aset:
+    name: Node 26 · pnpm · build aset
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: laravel
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          extensions: mbstring, xml, tokenizer
+          coverage: none
+          tools: composer:v2
+
+      - run: composer install --no-interaction --no-progress --prefer-dist
+
+      - run: cp .env.example .env && php artisan key:generate
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: pnpm
+          cache-dependency-path: laravel/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm run types:check
+
+      - run: pnpm run build
+
+      - name: Unggah aset hasil build
+        uses: actions/upload-artifact@v4
+        with:
+          name: laravel-public-build
+          path: laravel/public/build
+          if-no-files-found: error
+
+  docker:
+    name: Image Docker
+    runs-on: ubuntu-24.04
+    needs: [php, aset]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: app
+          push: false
+          tags: undian-app:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

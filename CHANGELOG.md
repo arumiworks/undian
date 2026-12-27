@@ -11,8 +11,10 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 ## [Belum dirilis]
 
 ### Ditambahkan
+- Kerangka rewrite di `laravel/`: Laravel 13, Inertia 3, React 19, login operator, health check.
+  Docker Compose untuk VPS (FrankenPHP 1.14.3 + PHP 8.6, MySQL 9.7, Redis 8.12, Gotenberg 9). Aplikasi CI4 yang jalan belum berubah.
 - Skill proyek `deslop-ui` dan `bahasa-indonesia-plain`, sumber Shadcn Studio di `resources/shadcnstudio/`,
-  serta rencana rewrite penuh ke Laravel 13 + React 19 (`docs/rewrite/`). Aplikasi yang jalan belum berubah.
+  serta rencana rewrite penuh ke Laravel 13 + React 19 (`docs/rewrite/`).
 - **Judul hadiah di layar bisa diatur** di preset/Persiapan: jenis font (9 font lokal — baru: Anton, Oswald, Playfair Display,
   Poppins, Cinzel), warna polos atau gradien emas, dan ukuran 50–200 %.
 - **Gambar judul per hadiah** (form hadiah) yang menggantikan teks nama hadiah sepenuhnya. Batas ideal: PNG transparan mendatar,

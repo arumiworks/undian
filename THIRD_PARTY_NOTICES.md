@@ -21,6 +21,9 @@ masing-masing. Versi dan lisensi diperiksa dari berkas/paket itu sendiri pada 20
 | Anton, Oswald, Playfair Display, Poppins (800), Cinzel | @fontsource 5.3.0, subset latin | SIL OFL 1.1 | `public/assets/fonts/` | npm `@fontsource/*` (font judul hadiah) |
 | Template **Midone** (LEFT4CODE, ThemeForest 26366820, tema Enigma) | — | **Lisensi komersial ThemeForest** | turunan di `resources/midone/` → `public/assets/css/admin.css`, `public/assets/images/midone/` | [`resources/midone/README.md`](resources/midone/README.md) |
 | **Shadcn Studio** (komponen, blok, tema) | salinan zip 2026-12-28 | MIT + Commons Clause (gratis); konten premium butuh lisensi berbayar | `resources/shadcnstudio/` | https://shadcnstudio.com/license · [`resources/shadcnstudio/README.md`](resources/shadcnstudio/README.md) |
+| Three.js | 0.188.0 | MIT | `laravel/package.json` (rewrite) | https://github.com/mrdoob/three.js |
+| Hugeicons React + core free | 1.1.11 / 4.5.1 | MIT | `laravel/package.json` (rewrite) | https://hugeicons.com |
+| Gotenberg | 9 | MIT | image Docker `gotenberg/gotenberg:9` | https://gotenberg.dev |
 
 Catatan Midone: hak pakai mengikuti lisensi ThemeForest yang dibeli pemilik proyek.
 Turunannya tidak boleh dipublikasikan atau dibagikan di luar ketentuan lisensi tersebut.

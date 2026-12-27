@@ -15,8 +15,9 @@ Stack: CodeIgniter 4.7 · PHP 8.2+ · MySQL 8.4 (MariaDB 10.11 juga jalan) · Ta
 Repo **private** (`arumiworks/undian`), branch utama `main`. Lisensi **proprietary** ([`LICENSE`](LICENSE));
 lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — perbarui saat menambah/naik versi library.
 
-Rewrite penuh ke Laravel 13 + React 19 sudah direncanakan (2026-12-28), tetapi aplikasi yang
-jalan masih CodeIgniter 4. Rencana: [`docs/rewrite/01-RENCANA.md`](docs/rewrite/01-RENCANA.md).
+Rewrite penuh ke Laravel 13 + Inertia + React 19 dikerjakan di `laravel/` (2026-12-28).
+Deploy rewrite: Docker di VPS, server FrankenPHP. Aplikasi yang jalan masih CodeIgniter 4.
+Rencana: [`docs/rewrite/01-RENCANA.md`](docs/rewrite/01-RENCANA.md). Docker: [`docs/rewrite/03-DOCKER.md`](docs/rewrite/03-DOCKER.md).
 Skill UI: `.cursor/skills/deslop-ui`, `.cursor/skills/bahasa-indonesia-plain`. Sumber blok:
 `resources/shadcnstudio/`. Jangan mematikan CI4 sebelum tahap potong.
 
