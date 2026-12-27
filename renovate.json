@@ -1,0 +1,43 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Asia/Jakarta",
+  "schedule": ["before 6am on monday"],
+  "labels": ["dependencies"],
+  "dependencyDashboard": {
+    "title": "Dasbor dependensi Renovate"
+  },
+  "rangeStrategy": "bump",
+  "packageRules": [
+    {
+      "description": "Kelompokkan pembaruan GitHub Actions",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "description": "Kelompokkan image Docker rewrite",
+      "matchManagers": ["dockerfile", "docker-compose"],
+      "groupName": "image Docker"
+    },
+    {
+      "description": "MySQL CodeIgniter tetap di jalur 8.4",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mysql"],
+      "matchCurrentVersion": "/^8\\.4/",
+      "allowedVersions": "/^8\\.4/"
+    },
+    {
+      "description": "MySQL rewrite tetap di jalur 9.7 LTS",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mysql"],
+      "matchCurrentVersion": "/^9\\.7/",
+      "allowedVersions": "/^9\\.7/"
+    },
+    {
+      "description": "Redis rewrite tetap di jalur 8.12",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["redis"],
+      "allowedVersions": "/^8\\.12/"
+    }
+  ]
+}

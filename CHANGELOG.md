@@ -11,8 +11,11 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 ## [Belum dirilis]
 
 ### Ditambahkan
+- Renovate untuk memperbarui dependensi Composer, npm/pnpm, image Docker, dan GitHub Actions.
+- Kerangka rewrite di `laravel/`: Laravel 13, Inertia 3, React 19, login operator, health check.
+  Docker Compose untuk VPS (FrankenPHP 1.14.3 + PHP 8.6, MySQL 9.7, Redis 8.12, Gotenberg 9).
 - Skill proyek `deslop-ui` dan `bahasa-indonesia-plain`, sumber Shadcn Studio di `resources/shadcnstudio/`,
-  serta rencana rewrite penuh ke Laravel 13 + React 19 (`docs/rewrite/`). Aplikasi yang jalan belum berubah.
+  serta rencana rewrite penuh ke Laravel 13 + React 19 (`docs/rewrite/`).
 - **Judul hadiah di layar bisa diatur** di preset/Persiapan: jenis font (9 font lokal — baru: Anton, Oswald, Playfair Display,
   Poppins, Cinzel), warna polos atau gradien emas, dan ukuran 50–200 %.
 - **Gambar judul per hadiah** (form hadiah) yang menggantikan teks nama hadiah sepenuhnya. Batas ideal: PNG transparan mendatar,
@@ -26,6 +29,7 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
   judul kolom dibekukan, siap cetak A4.
 
 ### Diubah
+- GitHub CI memakai runner Ubuntu 26.04 dan action terbaru. Job aset CodeIgniter memakai Node 26.
 - Gambar hadiah di layar undian tanpa latar kaca/bayangan, sedikit lebih kecil, dan gambar + nama hadiah turun sedikit setelah
   kotak nama tampil.
 - Panel admin selebar layar (full width); logo situs & favicon diganti logo Apple (ikon Font Awesome).
@@ -35,6 +39,7 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 - Export CSV pemenang (route `pemenang/export-csv` & tombolnya). Import peserta dari CSV tetap didukung.
 
 ### Diperbaiki
+- CodeIgniter 4 dinaikkan dari 4.7.4 ke 4.7.7 dan FPDI dari 2.6.8 ke 2.6.12 agar `composer audit` lulus. Perilaku undian tidak diubah.
 - Menu Export di halaman Pemenang memakai `href="#"` + `location.href` yang bisa membatalkan unduhan — kini tautan biasa.
 - Kontak & kupon di Excel tidak lagi berubah menjadi angka (0 di depan hilang / notasi ilmiah); waktu menang jadi tanggal Excel
   asli tanpa pergeseran zona waktu; judul Excel tidak lagi bertuliskan "RUCIKA" tetap.

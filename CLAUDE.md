@@ -15,8 +15,9 @@ Stack: CodeIgniter 4.7 · PHP 8.2+ · MySQL 8.4 (MariaDB 10.11 juga jalan) · Ta
 Repo **private** (`arumiworks/undian`), branch utama `main`. Lisensi **proprietary** ([`LICENSE`](LICENSE));
 lisensi pustaka & template di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — perbarui saat menambah/naik versi library.
 
-Rewrite penuh ke Laravel 13 + React 19 sudah direncanakan (2026-12-28), tetapi aplikasi yang
-jalan masih CodeIgniter 4. Rencana: [`docs/rewrite/01-RENCANA.md`](docs/rewrite/01-RENCANA.md).
+Rewrite penuh ke Laravel 13 + Inertia + React 19 dikerjakan di `laravel/` (2026-12-28).
+Deploy rewrite: Docker di VPS, server FrankenPHP. Aplikasi yang jalan masih CodeIgniter 4.
+Rencana: [`docs/rewrite/01-RENCANA.md`](docs/rewrite/01-RENCANA.md). Docker: [`docs/rewrite/03-DOCKER.md`](docs/rewrite/03-DOCKER.md).
 Skill UI: `.cursor/skills/deslop-ui`, `.cursor/skills/bahasa-indonesia-plain`. Sumber blok:
 `resources/shadcnstudio/`. Jangan mematikan CI4 sebelum tahap potong.
 
@@ -60,7 +61,8 @@ Skill UI: `.cursor/skills/deslop-ui`, `.cursor/skills/bahasa-indonesia-plain`. S
 | `public/assets/js/csrf.js` | menambah header `X-CSRF-TOKEN` ke setiap `fetch()` non-GET dan `X-Requested-With` ke semua `fetch()` se-origin; jawaban 401 `sesiHabis` → toast lalu ke `/login` (dimuat `layout/head_assets`) |
 | `app/Filters/ResponsAjax.php` · `CsrfAplikasi.php` | permintaan AJAX/JSON yang ditolak `auth`/`csrf` menerima JSON `{success:false, message, sesiHabis, login}` — 401 sesi habis, 403 token tidak berlaku — bukan redirect 302 |
 | `tests/unit`, `tests/feature`, `tests/database` | PHPUnit (DB test butuh MySQL, lihat *Perintah*); feature test HTTP alur admin di `tests/database/AlurAdminTest.php`; test DB panggil `$this->butuhMysql()` (`tests/_support/ButuhMysql.php`) |
-| `.github/workflows/ci.yml` | CI: `php -l`, `composer audit`, `composer cs`, PHPUnit + MySQL 8.4 (PHP 8.2/8.3), `public/assets` harus sama dengan hasil `npm run build` |
+| `.github/workflows/ci.yml` | CI: `php -l`, `composer audit`, `composer cs`, PHPUnit + MySQL 8.4 (PHP 8.2/8.3), `public/assets` harus sama dengan hasil `npm run build` (Node 26, Ubuntu 26.04) |
+| `renovate.json` · `.github/workflows/renovate.yml` | Renovate memperbarui dependensi Composer, npm/pnpm, Docker, dan GitHub Actions |
 | `CHANGELOG.md` | riwayat perubahan — PR yang mengubah perilaku menambah baris di *Belum dirilis* |
 
 ## Aturan domain (jangan dilanggar)

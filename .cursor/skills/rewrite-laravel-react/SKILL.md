@@ -1,9 +1,9 @@
 ---
 name: rewrite-laravel-react
 description: >
-  Panduan rewrite Sistem Undian dari CodeIgniter 4 ke Laravel 13 + React 19.
+  Panduan rewrite Sistem Undian dari CodeIgniter 4 ke Laravel 13 + Inertia + React 19.
   Pakai saat merencanakan, men-scaffold, atau mengerjakan modul rewrite,
-  Shadcn Studio, atau migrasi layar admin/undian.
+  Shadcn Studio, Docker VPS, atau migrasi layar admin/undian.
 ---
 
 # Rewrite Laravel + React
@@ -25,8 +25,8 @@ kecuali pengguna meminta perbaikan pada aplikasi sekarang.
    folder sumber saat runtime.
 4. Tulis ulang teks ke Bahasa Indonesia. Hapus merek Shadcn Studio, slogan,
    dan data demo.
-5. Font, ikon, dan skrip harus lokal. Jangan menambah CDN atau unduhan
-   `shadcnstudio.com`.
+5. Ikon Hugeicons dan skrip dibangun di GitHub. Jangan mengunduh dari
+   `shadcnstudio.com` saat runtime.
 
 ## Aturan domain
 

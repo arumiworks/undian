@@ -1,0 +1,17 @@
+{
+	skip_install_trust
+	auto_https off
+
+	frankenphp
+}
+
+:80 {
+	root * /app/public
+	encode zstd br gzip
+
+	request_body {
+		max_size 64MB
+	}
+
+	php_server
+}

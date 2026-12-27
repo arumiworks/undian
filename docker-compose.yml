@@ -1,0 +1,120 @@
+name: undian
+
+services:
+  mysql:
+    image: mysql:9.7.4.1
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-undian}
+      MYSQL_USER: ${DB_USERNAME:-undian}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD wajib diisi}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD wajib diisi}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - undian
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:8.12.2-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD wajib diisi}", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - undian
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+  gotenberg:
+    image: gotenberg/gotenberg:9
+    restart: unless-stopped
+    networks:
+      - undian
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: app
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      RUN_MIGRATIONS: "1"
+      SERVER_NAME: ":80"
+    ports:
+      - "${UNDIAN_HTTP_PORT:-8088}:80"
+    volumes:
+      - laravel_storage:/app/storage
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      gotenberg:
+        condition: service_started
+    networks:
+      - undian
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 40s
+
+  queue:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: app
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    command: ["php", "artisan", "queue:work", "--sleep=1", "--tries=3"]
+    volumes:
+      - laravel_storage:/app/storage
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - undian
+    healthcheck:
+      disable: true
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: app
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - laravel_storage:/app/storage
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - undian
+    healthcheck:
+      disable: true
+
+networks:
+  undian:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  redis_data:
+  laravel_storage:

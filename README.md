@@ -55,9 +55,10 @@ env database.tests.DBDriver=MySQLi database.tests.hostname=localhost database.te
 ```
 
 `UNDIAN_TEST_DB_WAJIB=1` mengubah test DB yang di-skip menjadi gagal (dipakai CI).
-CI GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) menjalankan `php -l`,
-`composer audit`, `composer cs`, PHPUnit dengan MySQL 8.4 (PHP 8.2 & 8.3), serta memastikan
-`public/assets` (CSS admin & vendor lokal) sama dengan hasil `npm run build`.
+CI GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) memakai Ubuntu 26.04.
+Job itu menjalankan `php -l`, `composer audit`, `composer cs`, PHPUnit dengan MySQL 8.4 (PHP 8.2 & 8.3),
+serta memastikan `public/assets` (CSS admin & vendor lokal) sama dengan hasil `npm run build` di Node 26.
+Renovate memperbarui dependensi lewat [`renovate.json`](renovate.json).
 Riwayat perubahan: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Lisensi
