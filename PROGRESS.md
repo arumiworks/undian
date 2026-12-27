@@ -365,6 +365,8 @@ Aplikasi CodeIgniter yang sedang jalan **tidak diubah** sampai tahap potong.
 - [x] Tulis rencana rewrite Laravel 13 + React 19 + Inertia
 - [x] Scaffold Laravel 13 + Inertia + React 19 di `laravel/` (Vite, TypeScript, Tailwind 4, shadcn/ui, pnpm)
 - [x] Docker Compose VPS: FrankenPHP 1.14.3 + PHP 8.6, MySQL 9.7, Redis 8.12, Gotenberg 9; port host hanya `app`
+- [x] GitHub CI memakai runner dan action terbaru; job aset CodeIgniter memakai Node 26
+- [x] Renovate untuk pembaruan dependensi
 - [ ] Auth sesi, layout admin, pemilih acara
 - [ ] CRUD acara, peserta, hadiah, ronde, pra-pemenang, brand, template, preset
 - [ ] Mesin undian (lock, CSPRNG, gladi, siaran) + layar 3D Three.js
@@ -387,7 +389,7 @@ Aplikasi CodeIgniter yang sedang jalan **tidak diubah** sampai tahap potong.
 
 | Tanggal | PR | Isi |
 |---|---|---|
-| 2026-12-28 | (PR ini) | L1 rewrite: Laravel 13 + Inertia + React di `laravel/`, Docker Compose FrankenPHP, CI Node 26. CI4 4.7.7 dan FPDI 2.6.12 agar audit Composer lulus |
+| 2026-12-28 | (PR ini) | L1 rewrite: Laravel 13 + Inertia + React di `laravel/`, Docker Compose FrankenPHP, CI Node 26. CI4 4.7.7 dan FPDI 2.6.12 agar audit Composer lulus. GitHub CI ke Ubuntu 26.04 dan action terbaru. Renovate untuk dependensi |
 | 2026-12-28 | — | Permintaan pengguna: pasang skill UI/bahasa + Shadcn Studio, tulis rencana rewrite penuh Laravel + React. Tanpa preview/video. Aplikasi CI4 belum diubah |
 | 2026-10-10 | (PR ini) | Keputusan pengguna: mPDF (GPL) & logo Apple tetap dipakai — aplikasi tidak didistribusikan, acara privat & non-komersial |
 | 2026-10-09 | (PR ini) | Permintaan pengguna: header & judul hadiah (font/warna/ukuran/gambar), mode kotak rasio, animasi nama berulang, efek koin/air mancur/cincin/mega, admin full width, login, logo, export (mPDF, Excel, tanpa CSV) |

@@ -11,6 +11,7 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 ## [Belum dirilis]
 
 ### Ditambahkan
+- Renovate untuk memperbarui dependensi Composer, npm/pnpm, image Docker, dan GitHub Actions.
 - Kerangka rewrite di `laravel/`: Laravel 13, Inertia 3, React 19, login operator, health check.
   Docker Compose untuk VPS (FrankenPHP 1.14.3 + PHP 8.6, MySQL 9.7, Redis 8.12, Gotenberg 9).
 - Skill proyek `deslop-ui` dan `bahasa-indonesia-plain`, sumber Shadcn Studio di `resources/shadcnstudio/`,
@@ -28,6 +29,7 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
   judul kolom dibekukan, siap cetak A4.
 
 ### Diubah
+- GitHub CI memakai runner Ubuntu 26.04 dan action terbaru. Job aset CodeIgniter memakai Node 26.
 - Gambar hadiah di layar undian tanpa latar kaca/bayangan, sedikit lebih kecil, dan gambar + nama hadiah turun sedikit setelah
   kotak nama tampil.
 - Panel admin selebar layar (full width); logo situs & favicon diganti logo Apple (ikon Font Awesome).

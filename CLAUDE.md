@@ -61,7 +61,8 @@ Skill UI: `.cursor/skills/deslop-ui`, `.cursor/skills/bahasa-indonesia-plain`. S
 | `public/assets/js/csrf.js` | menambah header `X-CSRF-TOKEN` ke setiap `fetch()` non-GET dan `X-Requested-With` ke semua `fetch()` se-origin; jawaban 401 `sesiHabis` → toast lalu ke `/login` (dimuat `layout/head_assets`) |
 | `app/Filters/ResponsAjax.php` · `CsrfAplikasi.php` | permintaan AJAX/JSON yang ditolak `auth`/`csrf` menerima JSON `{success:false, message, sesiHabis, login}` — 401 sesi habis, 403 token tidak berlaku — bukan redirect 302 |
 | `tests/unit`, `tests/feature`, `tests/database` | PHPUnit (DB test butuh MySQL, lihat *Perintah*); feature test HTTP alur admin di `tests/database/AlurAdminTest.php`; test DB panggil `$this->butuhMysql()` (`tests/_support/ButuhMysql.php`) |
-| `.github/workflows/ci.yml` | CI: `php -l`, `composer audit`, `composer cs`, PHPUnit + MySQL 8.4 (PHP 8.2/8.3), `public/assets` harus sama dengan hasil `npm run build` |
+| `.github/workflows/ci.yml` | CI: `php -l`, `composer audit`, `composer cs`, PHPUnit + MySQL 8.4 (PHP 8.2/8.3), `public/assets` harus sama dengan hasil `npm run build` (Node 26, Ubuntu 26.04) |
+| `renovate.json` · `.github/workflows/renovate.yml` | Renovate memperbarui dependensi Composer, npm/pnpm, Docker, dan GitHub Actions |
 | `CHANGELOG.md` | riwayat perubahan — PR yang mengubah perilaku menambah baris di *Belum dirilis* |
 
 ## Aturan domain (jangan dilanggar)
