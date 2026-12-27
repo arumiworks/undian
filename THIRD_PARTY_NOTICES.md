@@ -37,12 +37,12 @@ yang sah.
 
 | Komponen | Versi | Lisensi |
 |---|---|---|
-| CodeIgniter 4 (`codeigniter4/framework`) | 4.7.4 | MIT |
+| CodeIgniter 4 (`codeigniter4/framework`) | 4.7.7 | MIT |
 | PhpSpreadsheet (`phpoffice/phpspreadsheet`) | 5.10.0 | MIT |
 | Intervention Image (`intervention/image`) | 3.11.9 | MIT |
 | laminas-escaper | ^2.18 | BSD-3-Clause |
 | mPDF (`mpdf/mpdf`, export PDF pemenang) | 8.3.1 | **GPL-2.0-only** (lihat catatan) |
-| FPDI (`setasign/fpdi`, dependensi mPDF) | 2.6.8 | MIT |
+| FPDI (`setasign/fpdi`, dependensi mPDF) | 2.6.12 | MIT |
 | DeepCopy (`myclabs/deep-copy`, dependensi mPDF) | 1.14.0 | MIT |
 | random_compat (`paragonie/random_compat`, dependensi mPDF) | 9.99.100 | MIT |
 | `psr/http-message`, `mpdf/psr-http-message-shim`, `mpdf/psr-log-aware-trait` (dependensi mPDF) | 2.0 / 2.0.1 / 3.0.0 | MIT |

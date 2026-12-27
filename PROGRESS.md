@@ -387,7 +387,7 @@ Aplikasi CodeIgniter yang sedang jalan **tidak diubah** sampai tahap potong.
 
 | Tanggal | PR | Isi |
 |---|---|---|
-| 2026-12-28 | (PR ini) | L1 rewrite: Laravel 13 + Inertia + React di `laravel/`, Docker Compose untuk VPS, CI Node 26. CI4 belum diubah |
+| 2026-12-28 | (PR ini) | L1 rewrite: Laravel 13 + Inertia + React di `laravel/`, Docker Compose FrankenPHP, CI Node 26. CI4 4.7.7 dan FPDI 2.6.12 agar audit Composer lulus |
 | 2026-12-28 | — | Permintaan pengguna: pasang skill UI/bahasa + Shadcn Studio, tulis rencana rewrite penuh Laravel + React. Tanpa preview/video. Aplikasi CI4 belum diubah |
 | 2026-10-10 | (PR ini) | Keputusan pengguna: mPDF (GPL) & logo Apple tetap dipakai — aplikasi tidak didistribusikan, acara privat & non-komersial |
 | 2026-10-09 | (PR ini) | Permintaan pengguna: header & judul hadiah (font/warna/ukuran/gambar), mode kotak rasio, animasi nama berulang, efek koin/air mancur/cincin/mega, admin full width, login, logo, export (mPDF, Excel, tanpa CSV) |

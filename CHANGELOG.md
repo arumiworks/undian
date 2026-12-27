@@ -12,7 +12,7 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 
 ### Ditambahkan
 - Kerangka rewrite di `laravel/`: Laravel 13, Inertia 3, React 19, login operator, health check.
-  Docker Compose untuk VPS (FrankenPHP 1.14.3 + PHP 8.6, MySQL 9.7, Redis 8.12, Gotenberg 9). Aplikasi CI4 yang jalan belum berubah.
+  Docker Compose untuk VPS (FrankenPHP 1.14.3 + PHP 8.6, MySQL 9.7, Redis 8.12, Gotenberg 9).
 - Skill proyek `deslop-ui` dan `bahasa-indonesia-plain`, sumber Shadcn Studio di `resources/shadcnstudio/`,
   serta rencana rewrite penuh ke Laravel 13 + React 19 (`docs/rewrite/`).
 - **Judul hadiah di layar bisa diatur** di preset/Persiapan: jenis font (9 font lokal — baru: Anton, Oswald, Playfair Display,
@@ -37,6 +37,7 @@ Setiap PR yang mengubah perilaku aplikasi menambah baris di bagian **Belum diril
 - Export CSV pemenang (route `pemenang/export-csv` & tombolnya). Import peserta dari CSV tetap didukung.
 
 ### Diperbaiki
+- CodeIgniter 4 dinaikkan dari 4.7.4 ke 4.7.7 dan FPDI dari 2.6.8 ke 2.6.12 agar `composer audit` lulus. Perilaku undian tidak diubah.
 - Menu Export di halaman Pemenang memakai `href="#"` + `location.href` yang bisa membatalkan unduhan — kini tautan biasa.
 - Kontak & kupon di Excel tidak lagi berubah menjadi angka (0 di depan hilang / notasi ilmiah); waktu menang jadi tanggal Excel
   asli tanpa pergeseran zona waktu; judul Excel tidak lagi bertuliskan "RUCIKA" tetap.
