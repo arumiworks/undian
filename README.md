@@ -1,17 +1,17 @@
 # Sistem Undian
 
-Aplikasi undian (lucky draw) untuk acara: kelola peserta, hadiah, ronde, pra-pemenang, lalu tampilkan undian 3D di monitor, proyektor, atau videotron.
+A lucky-draw application for events: manage Peserta (participants), Hadiah (prizes), Ronde (rounds), and pra-pemenang (pre-selected winners), then show a 3D Undian (draw) on a monitor, projector, or videotron (LED video wall).
 
-- **Multi-acara** — setiap acara (mis. *Gathering Semarang*, *Expo Surabaya*) punya tempat, spesifikasi layar, dan data sendiri; beberapa acara bisa mengundi bersamaan.
-- **Layar mengikuti rasio** — 16:9, 32:9, 8:3, 9:16, atau custom dari resolusi/ukuran videotron; tampilan identik di layar berapa pun ukurannya.
-- **Layar undian 3D (Babylon.js)** — kartu reel bergaya mesin slot, flip 3D, sinar panggung, confetti 3D, kembang api; 6 tema; berjalan **tanpa internet**.
-- **Undian adil & aman** — pemenang ditentukan server (CSPRNG, Fisher–Yates), kuota terjaga, pra-pemenang mengikuti aturan hadiah, undi ulang untuk pemenang tidak hadir, audit log.
+- **Multi-event** — each acara (event) (e.g. *Gathering Semarang*, *Expo Surabaya*) has its own venue, screen specification, and data; several events can draw at the same time.
+- **Screen follows aspect ratio** — 16:9, 32:9, 8:3, 9:16, or custom from videotron resolution/size; the display is identical on screens of any size.
+- **3D draw screen (Babylon.js)** — slot-machine-style reel cards, 3D flip, stage lights, 3D confetti, fireworks; 6 themes; runs **without internet**.
+- **Fair and secure draw** — winners are chosen by the server (CSPRNG, Fisher–Yates), quotas are enforced, pre-selected winners follow prize rules, redraw for absent winners, audit log.
 
-- **Panel admin offline** — tema Midone *Enigma*, Tailwind dibuild lokal; tanpa CDN.
+- **Offline admin panel** — Midone *Enigma* theme, Tailwind built locally; no CDN.
 
 Stack: CodeIgniter 4.7 · PHP 8.2+ · MySQL 8.4 · Tailwind 4.3 · Babylon.js 9.27 · GSAP · Howler.
 
-## Instalasi (Laragon, Windows)
+## Installation (Laragon, Windows)
 
 ```bat
 cd C:\laragon\www
@@ -20,54 +20,53 @@ cd undian
 deploy\laragon\install.bat --demo
 ```
 
-Laragon → Menu → Nginx → Reload → buka `http://undian.test/login`.
+Laragon → Menu → Nginx → Reload → open `http://undian.test/masuk`.
 
-## Perintah penting
+## Important commands
 
-| Perintah | Fungsi |
+| Command | Purpose |
 |---|---|
-| `php spark undian:install` | buat database, migrasi semua tabel, admin pertama |
-| `php spark migrate --all` | migrasi baru setelah update |
-| `php spark admin:password admin` | atur / reset password admin |
-| `php spark undian:reset --scope hasil\|data\|semua [--acara ID]` | reset data (backup otomatis) |
-| `php spark undian:backup` | backup database |
-| `deploy\laragon\menu.bat` | menu operator |
+| `php spark undian:install` | create the database, migrate all tables, first admin |
+| `php spark migrate --all` | new migrations after an update |
+| `php spark admin:password admin` | set / reset the admin password |
+| `php spark undian:reset --scope hasil\|data\|semua [--acara ID]` | reset data (automatic backup) |
+| `php spark undian:backup` | back up the database |
+| `deploy\laragon\menu.bat` | operator menu |
 
-## Dokumentasi
+## Documentation
 
-1. [Analisis kode & temuan](docs/perombakan/01-ANALISIS.md)
-2. [Desain perombakan](docs/perombakan/02-DESAIN-PEROMBAKAN.md) — model data multi-acara, rasio layar, layar 3D, alur undian
-3. [Deploy Laragon & operasional acara](docs/perombakan/03-DEPLOY-LARAGON.md)
-4. [UI panel admin dari template Midone + audit keamanan template](docs/perombakan/04-UI-MIDONE.md) — build CSS: [resources/midone](resources/midone/README.md)
+1. [Code analysis & findings](docs/perombakan/01-ANALISIS.md)
+2. [Redesign](docs/perombakan/02-DESAIN-PEROMBAKAN.md) — multi-event data model, screen aspect ratio, 3D screen, draw flow
+3. [Laragon deploy & event operations](docs/perombakan/03-DEPLOY-LARAGON.md)
+4. [Admin panel UI from the Midone template + template security audit](docs/perombakan/04-UI-MIDONE.md) — CSS build: [resources/midone](resources/midone/README.md)
 
-Rencana tahapan perbaikan: [docs/TAHAPAN_PERBAIKAN.md](docs/TAHAPAN_PERBAIKAN.md).
+Fix-stage plan: [docs/TAHAPAN_PERBAIKAN.md](docs/TAHAPAN_PERBAIKAN.md).
 
-## Test
+## Tests
 
 ```bash
-composer test                 # unit + feature; test DB di-skip (dengan pesan) tanpa MySQL
-composer cs                   # gaya kode (php-cs-fixer, CodeIgniter4 standard)
+composer test                 # unit + feature; DB tests are skipped (with a message) without MySQL
+composer cs                   # code style (php-cs-fixer, CodeIgniter4 standard)
 
-# Lengkap, termasuk tests/database (login, CRUD, alur undian lewat HTTP) — butuh MySQL/MariaDB:
+# Full run, including tests/database (login, CRUD, draw flow over HTTP) — needs MySQL/MariaDB:
 env database.tests.DBDriver=MySQLi database.tests.hostname=localhost database.tests.database=tests \
     database.tests.username=tests_user database.tests.password= database.tests.DBPrefix= \
     UNDIAN_TEST_DB_WAJIB=1 vendor/bin/phpunit
 ```
 
-`UNDIAN_TEST_DB_WAJIB=1` mengubah test DB yang di-skip menjadi gagal (dipakai CI).
-CI GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) memakai Ubuntu 26.04.
-Job itu menjalankan `php -l`, `composer audit`, `composer cs`, PHPUnit dengan MySQL 8.4 (PHP 8.2 & 8.3),
-serta memastikan `public/assets` (CSS admin & vendor lokal) sama dengan hasil `npm run build` di Node 26.
-Renovate memperbarui dependensi lewat [`renovate.json`](renovate.json).
-Riwayat perubahan: [`CHANGELOG.md`](CHANGELOG.md).
+`UNDIAN_TEST_DB_WAJIB=1` turns skipped DB tests into failures (used by CI).
+GitHub Actions CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) uses Ubuntu 26.04.
+That job runs `php -l`, `composer audit`, `composer cs`, PHPUnit with MySQL 8.4 (PHP 8.2 & 8.3),
+and checks that `public/assets` (admin CSS & local vendor) matches the result of `npm run build` on Node 26.
+Renovate updates dependencies via [`renovate.json`](renovate.json).
+Change history: [`CHANGELOG.md`](CHANGELOG.md).
 
-## Lisensi
+## License
 
-Proprietary — hak cipta pemilik proyek, seluruh hak dilindungi (lihat [`LICENSE`](LICENSE)).
-Repo ini **private**; jangan dipublikasikan, antara lain karena memuat turunan template
-komersial Midone (lisensi ThemeForest).
+Proprietary — copyright of the project owner, all rights reserved (see [`LICENSE`](LICENSE)).
+This repo is **private**; do not publish it, among other reasons because it contains derivatives of the
+commercial Midone template (ThemeForest license).
 
-Komponen pihak ketiga (CodeIgniter MIT, Babylon.js Apache-2.0, GSAP Standard License,
-Font Awesome Free, font SIL OFL, dll.) tetap tunduk pada lisensinya masing-masing — daftar
-lengkap dengan versi di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-
+Third-party components (CodeIgniter MIT, Babylon.js Apache-2.0, GSAP Standard License,
+Font Awesome Free, SIL OFL fonts, and others) remain under their own licenses — the full
+list with versions is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

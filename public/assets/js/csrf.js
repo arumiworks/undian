@@ -39,9 +39,9 @@
     function sesiHabis(data) {
         if (sesiHabisDitangani) return;
         sesiHabisDitangani = true;
-        const pesan = (data && data.message) || 'Sesi telah berakhir, silakan login kembali.';
-        if (typeof window.showToast === 'function') window.showToast(pesan + ' Membuka halaman login…', 'warning');
-        setTimeout(() => { window.location.href = (data && data.login) || '/login'; }, 2500);
+        const pesan = (data && data.message) || 'Sesi telah berakhir, silakan masuk kembali.';
+        if (typeof window.showToast === 'function') window.showToast(pesan + ' Membuka halaman masuk…', 'warning');
+        setTimeout(() => { window.location.href = (data && data.login) || '/masuk'; }, 2500);
     }
 
     const fetchAsli = window.fetch.bind(window);

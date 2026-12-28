@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Sistem Undian</title>
+    <title>Masuk - Sistem Undian</title>
     <?= view('layout/head_assets') ?>
 </head>
 <!-- Tata letak login Midone "Enigma": panel ilustrasi (kolom sendiri, bukan lapisan fixed —
@@ -51,23 +51,23 @@
                     </div>
                 <?php endif; ?>
 
-                <form action="<?= base_url('login') ?>" method="POST" class="mt-8 space-y-4">
+                <form action="<?= base_url('masuk') ?>" method="POST" class="mt-8 space-y-4">
                     <?= csrf_field() ?>
 
                     <div>
-                        <label for="username" class="sr-only">Username</label>
+                        <label for="username" class="sr-only">Nama pengguna</label>
                         <input type="text" name="username" id="username" required autofocus autocomplete="username"
                                value="<?= old('username') ?>"
                                class="form-input block w-full rounded-lg border-slate-200 px-4 py-3 shadow-xs focus:border-primary focus:ring-4 focus:ring-primary/20"
-                               placeholder="Username">
+                               placeholder="Nama pengguna">
                     </div>
 
                     <div class="relative">
-                        <label for="password" class="sr-only">Password</label>
+                        <label for="password" class="sr-only">Kata sandi</label>
                         <input type="password" name="password" id="password" required autocomplete="current-password"
                                class="form-input block w-full rounded-lg border-slate-200 px-4 py-3 pr-11 shadow-xs focus:border-primary focus:ring-4 focus:ring-primary/20"
-                               placeholder="Password">
-                        <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600" aria-label="Tampilkan password">
+                               placeholder="Kata sandi">
+                        <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600" aria-label="Tampilkan kata sandi">
                             <i class="fas fa-eye"></i>
                         </button>
                     </div>
@@ -93,7 +93,7 @@
             const show = input.type === 'password';
             input.type = show ? 'text' : 'password';
             this.querySelector('i').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
-            this.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+            this.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
         });
 
         setTimeout(() => {

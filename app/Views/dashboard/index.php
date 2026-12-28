@@ -9,7 +9,7 @@
 <?= $this->section('content') ?>
 <div class="page-header">
     <div>
-        <h2 class="page-title">Dashboard</h2>
+        <h2 class="page-title">Beranda</h2>
         <p class="page-subtitle">Ringkasan acara aktif — peserta, hadiah, ronde, dan pemenang</p>
     </div>
     <?php // Tombol "Mulai Undian" sudah ada di menu atas & Aksi Cepat — tidak diulang di sini ?>
@@ -35,7 +35,7 @@
     <div class="report-box">
         <div class="report-box__icon bg-info/10 text-cyan-700"><i class="fas fa-sync"></i></div>
         <div class="report-box__value"><?= number_format($statistik['ronde_aktif']) ?></div>
-        <div class="report-box__label">Ronde Aktif · <?= number_format($statistik['preselected_aktif']) ?> preselected</div>
+        <div class="report-box__label">Ronde Aktif · <?= number_format($statistik['preselected_aktif']) ?> pra-pemenang</div>
     </div>
 </div>
 
@@ -77,7 +77,7 @@
                                 <div class="flex items-center gap-2">
                                     <span class="truncate font-medium text-slate-800"><?= esc($hadiah['nama']) ?></span>
                                     <?php if (! empty($hadiah['bg_image_url'])): ?>
-                                        <button type="button" class="open-image-btn badge badge-secondary" data-src="<?= esc(upload_url($hadiah['bg_image_url']), 'attr') ?>" data-title="<?= esc('Background ' . $hadiah['nama'], 'attr') ?>"><i class="fas fa-image"></i>BG</button>
+                                        <button type="button" class="open-image-btn badge badge-secondary" data-src="<?= esc(upload_url($hadiah['bg_image_url']), 'attr') ?>" data-title="<?= esc('Latar ' . $hadiah['nama'], 'attr') ?>"><i class="fas fa-image"></i>BG</button>
                                     <?php endif; ?>
                                 </div>
                                 <div class="mt-2 flex items-center gap-3">
@@ -190,7 +190,13 @@
                         <li class="flex items-start gap-3">
                             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs <?= $warna ?>"><i class="fas <?= $icon ?>"></i></span>
                             <div class="min-w-0 flex-1">
-                                <p class="truncate text-slate-700"><span class="font-medium"><?= esc($audit['admin_nama'] ?? 'Sistem') ?></span> <span class="text-slate-500"><?= esc($audit['aksi']) ?></span></p>
+                                <p class="truncate text-slate-700"><span class="font-medium"><?= esc($audit['admin_nama'] ?? 'Sistem') ?></span> <span class="text-slate-500"><?= esc(match ($audit['aksi']) {
+                                    'LOGIN_BERHASIL' => 'masuk',
+                                    'LOGIN_GAGAL' => 'gagal masuk',
+                                    'LOGOUT' => 'keluar',
+                                    'ADMIN_DIBUAT' => 'membuat admin',
+                                    default => strtolower(str_replace('_', ' ', (string) $audit['aksi'])),
+                                }) ?></span></p>
                                 <p class="text-xs text-slate-400"><?= date('d/m H:i', strtotime($audit['created_at'])) ?></p>
                             </div>
                         </li>

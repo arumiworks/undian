@@ -2,7 +2,7 @@
 <?php $this->setVar('activePage', 'pra-pemenang') ?>
 <?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Pra-Pemenang', 'url' => null],
 ]) ?>
 
@@ -31,7 +31,7 @@ $uniquePeserta = array_unique(array_column($praPemenang, 'peserta_nama'));
 <div class="page-header">
     <div>
         <h2 class="page-title">Pra-Pemenang</h2>
-        <p class="page-subtitle">Kelola pemenang yang ditentukan sebelumnya (preselected)</p>
+        <p class="page-subtitle">Kelola pemenang yang ditentukan sebelumnya</p>
     </div>
     <div class="page-actions">
         <a href="<?= base_url('pra-pemenang/tambah') ?>" class="btn btn-primary"><i class="fas fa-plus"></i>Tambah Pra-Pemenang</a>
@@ -105,7 +105,7 @@ $uniquePeserta = array_unique(array_column($praPemenang, 'peserta_nama'));
         </label>
         <span class="text-sm text-slate-500"><span id="selected-count">0</span> dipilih</span>
         <div class="flex flex-wrap gap-2 sm:ml-auto">
-            <button onclick="exportToExcel()" class="btn btn-outline-secondary"><i class="fas fa-file-excel text-lime-700"></i>Export Excel</button>
+            <button onclick="exportToExcel()" class="btn btn-outline-secondary"><i class="fas fa-file-excel text-lime-700"></i>Ekspor Excel</button>
             <button onclick="showStatistics()" class="btn btn-outline-secondary"><i class="fas fa-chart-bar text-primary"></i>Statistik</button>
         </div>
     </div>
@@ -187,7 +187,7 @@ $uniquePeserta = array_unique(array_column($praPemenang, 'peserta_nama'));
 <div id="bulk-delete-bar" class="bulk-delete-bar box fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 items-center gap-3 px-4 py-3 shadow-xl">
     <span class="text-sm font-medium text-slate-700"><i class="fas fa-triangle-exclamation mr-1 text-danger"></i><span id="bulk-selected-count">0</span> item dipilih</span>
     <button onclick="confirmBulkDelete()" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i>Hapus Terpilih</button>
-    <button onclick="exportSelected()" class="btn btn-outline-secondary btn-sm"><i class="fas fa-file-excel"></i>Export Terpilih</button>
+    <button onclick="exportSelected()" class="btn btn-outline-secondary btn-sm"><i class="fas fa-file-excel"></i>Ekspor Terpilih</button>
     <button onclick="deselectAll()" class="btn btn-secondary btn-sm" aria-label="Batal pilih"><i class="fas fa-times"></i></button>
 </div>
 
@@ -457,7 +457,7 @@ $uniquePeserta = array_unique(array_column($praPemenang, 'peserta_nama'));
             // ----- TOTAL -----
             const total = stats.total ?? 0;
             const totalDiv = document.createElement('div');
-            totalDiv.innerHTML = '<div class="text-sm text-slate-600">Total Preselected</div>' +
+            totalDiv.innerHTML = '<div class="text-sm text-slate-600">Total pra-pemenang</div>' +
                 '<div class="text-2xl font-bold">' + total + '</div>';
             content.appendChild(totalDiv);
 

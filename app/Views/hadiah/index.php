@@ -2,7 +2,7 @@
 <?php $this->setVar('activePage', 'hadiah') ?>
 <?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Hadiah', 'url' => null],
 ]) ?>
 
@@ -92,7 +92,7 @@
 
                     <div class="absolute inset-0 flex items-center justify-center gap-2 bg-black/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100">
                         <button onclick="uploadGambar(<?= $h['id'] ?>)" class="btn btn-light btn-sm"><i class="fas fa-camera"></i>Gambar</button>
-                        <button onclick="uploadBackground(<?= $h['id'] ?>)" class="btn btn-light btn-sm"><i class="fas fa-image"></i>Background</button>
+                        <button onclick="uploadBackground(<?= $h['id'] ?>)" class="btn btn-light btn-sm"><i class="fas fa-image"></i>Latar</button>
                     </div>
                 </div>
 
@@ -135,7 +135,7 @@
                 </div>
 
                 <div class="flex items-center border-t border-slate-200/60 px-5 py-3">
-                    <a href="<?= base_url('hadiah/edit/' . $h['id']) ?>" class="action-link text-primary" title="Edit"><i class="fas fa-edit"></i>Edit</a>
+                    <a href="<?= base_url('hadiah/edit/' . $h['id']) ?>" class="action-link text-primary" title="Ubah"><i class="fas fa-edit"></i>Ubah</a>
                     <button onclick="hapusHadiah(<?= $h['id'] ?>, '<?= esc(addslashes($h['nama'])) ?>')" class="action-link text-danger" title="Hapus"><i class="fas fa-trash"></i>Hapus</button>
                     <?php if ($terpilih > 0): ?>
                         <a href="<?= base_url('pemenang/by-hadiah/' . $h['id']) ?>" class="action-link ml-auto text-primary">Lihat Pemenang <i class="fas fa-arrow-right"></i></a>
@@ -166,7 +166,7 @@
     <div class="modal-box max-w-md">
         <form id="uploadGambarForm" enctype="multipart/form-data">
             <div class="modal-header">
-                <h3 class="section-title">Upload Gambar Hadiah</h3>
+                <h3 class="section-title">Unggah Gambar Hadiah</h3>
                 <button type="button" onclick="closeUploadModal('uploadGambarModal')" class="text-slate-400 hover:text-slate-600" aria-label="Tutup"><i class="fas fa-xmark"></i></button>
             </div>
             <div class="modal-body">
@@ -177,7 +177,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="closeUploadModal('uploadGambarModal')" class="btn btn-outline-secondary">Batal</button>
-                <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i>Upload</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i>Unggah</button>
             </div>
             <?= csrf_field() ?>
         </form>
@@ -189,7 +189,7 @@
     <div class="modal-box max-w-md">
         <form id="uploadBgForm" enctype="multipart/form-data">
             <div class="modal-header">
-                <h3 class="section-title">Upload Background Undian</h3>
+                <h3 class="section-title">Unggah Latar Undian</h3>
                 <button type="button" onclick="closeUploadModal('uploadBgModal')" class="text-slate-400 hover:text-slate-600" aria-label="Tutup"><i class="fas fa-xmark"></i></button>
             </div>
             <div class="modal-body">
@@ -200,7 +200,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="closeUploadModal('uploadBgModal')" class="btn btn-outline-secondary">Batal</button>
-                <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i>Upload</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i>Unggah</button>
             </div>
             <?= csrf_field() ?>
         </form>
@@ -272,10 +272,10 @@
             });
             const result = await response.json();
             if (result.success) location.reload();
-            else showToast(result.message || 'Gagal upload gambar', 'error');
+            else showToast(result.message || 'Gagal mengunggah gambar', 'error');
         } catch (err) {
             console.error(err);
-            showToast('Terjadi kesalahan saat upload', 'error');
+            showToast('Terjadi kesalahan saat mengunggah', 'error');
         }
     });
 
@@ -293,10 +293,10 @@
             });
             const result = await response.json();
             if (result.success) location.reload();
-            else showToast(result.message || 'Gagal upload background', 'error');
+            else showToast(result.message || 'Gagal mengunggah latar', 'error');
         } catch (err) {
             console.error(err);
-            showToast('Terjadi kesalahan saat upload', 'error');
+            showToast('Terjadi kesalahan saat mengunggah', 'error');
         }
     });
 

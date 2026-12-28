@@ -2,9 +2,9 @@
 <?php $this->setVar('activePage', 'hadiah') ?>
 <?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Hadiah', 'url' => base_url('hadiah')],
-    ['label' => 'Edit', 'url' => null],
+    ['label' => 'Ubah', 'url' => null],
 ]) ?>
 
 <?= $this->section('content') ?>
@@ -15,7 +15,7 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
 ?>
 <div class="page-header">
     <div>
-        <h2 class="page-title">Edit Hadiah <span class="ml-1 text-slate-400">#<?= str_pad((string) $hadiah['id'], 4, '0', STR_PAD_LEFT) ?></span></h2>
+        <h2 class="page-title">Ubah Hadiah <span class="ml-1 text-slate-400">#<?= str_pad((string) $hadiah['id'], 4, '0', STR_PAD_LEFT) ?></span></h2>
         <p class="page-subtitle">Mengubah: <?= esc($hadiah['nama']) ?></p>
     </div>
     <div class="page-actions">
@@ -69,11 +69,11 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
             <?php if (! empty($templates)): ?>
                 <!-- Template -->
                 <div class="box">
-                    <div class="box-header"><h3 class="section-title"><i class="fas fa-palette text-primary"></i>Template Hadiah</h3></div>
+                    <div class="box-header"><h3 class="section-title"><i class="fas fa-palette text-primary"></i>Templat Hadiah</h3></div>
                     <div class="box-body">
-                        <label for="template_id" class="form-label">Template Hadiah (opsional)</label>
+                        <label for="template_id" class="form-label">Templat Hadiah (opsional)</label>
                         <select name="template_id" id="template_id" class="form-select">
-                            <option value="">— Tidak memakai template —</option>
+                            <option value="">— Tidak memakai templat —</option>
                             <?php foreach ($templates as $template): ?>
                                 <option value="<?= $template['id'] ?>" <?= (isset($hadiah['template_id']) && $hadiah['template_id'] == $template['id']) ? 'selected' : '' ?>
                                     data-image="<?= esc(upload_url($template['image_url'] ?? null), 'attr') ?>"
@@ -83,13 +83,13 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
                                 </option>
                             <?php endforeach; ?>
                         </select>
-                        <p class="form-help">Pilih template untuk mengisi otomatis beberapa field</p>
+                        <p class="form-help">Pilih templat untuk mengisi otomatis beberapa kolom</p>
 
                         <div id="templatePreview" class="mt-4 hidden rounded-md bg-slate-50 p-4">
-                            <h4 class="mb-2 text-sm font-medium text-slate-700">Pratinjau Template</h4>
+                            <h4 class="mb-2 text-sm font-medium text-slate-700">Pratinjau Templat</h4>
                             <div class="grid grid-cols-2 gap-4 text-sm text-slate-500">
                                 <div>Gambar hadiah<img id="templateImagePreview" class="mt-2 h-32 w-full rounded-sm border border-slate-200 bg-white object-contain" alt=""></div>
-                                <div>Background<img id="templateBgPreview" class="mt-2 h-32 w-full rounded-sm border border-slate-200 bg-white object-contain" alt=""></div>
+                                <div>Latar<img id="templateBgPreview" class="mt-2 h-32 w-full rounded-sm border border-slate-200 bg-white object-contain" alt=""></div>
                             </div>
                             <p class="mt-3 text-sm">Jumlah default: <span id="templateJumlahPreview" class="font-medium text-slate-800"></span></p>
                         </div>
@@ -141,9 +141,9 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
                 <div class="box-header"><h3 class="section-title"><i class="fas fa-image text-primary"></i>Media</h3></div>
                 <div class="box-body space-y-5">
                     <?php foreach ([
-                        'gambar'     => ['Gambar Hadiah', upload_url($hadiah['gambar_url']), 'fa-camera', 'Ganti Gambar', 'Upload Gambar', 'Belum ada gambar', 'maks. 20 MB · disarankan persegi 1:1, minimal 800×800 px'],
-                        'background' => ['Latar Layar Undian', upload_url($hadiah['bg_image_url']), 'fa-image', 'Ganti Latar', 'Upload Latar', 'Belum ada latar — memakai latar acara', 'maks. 50 MB · layar ' . $latarSaran['label'] . ': disarankan ' . $teksSaran],
-                        'judul'      => ['Gambar Judul di Layar', upload_url($hadiah['judul_gambar_url'] ?? null), 'fa-heading', 'Ganti Gambar Judul', 'Upload Gambar Judul', 'Belum ada — layar menampilkan teks nama hadiah', 'maks. 5 MB · PNG transparan mendatar, disarankan 2400×600 px (4:1), lebar min. 1200 px, rasio 1,5:1 – 10:1'],
+                        'gambar'     => ['Gambar Hadiah', upload_url($hadiah['gambar_url']), 'fa-camera', 'Ganti Gambar', 'Unggah Gambar', 'Belum ada gambar', 'maks. 20 MB · disarankan persegi 1:1, minimal 800×800 px'],
+                        'background' => ['Latar Layar Undian', upload_url($hadiah['bg_image_url']), 'fa-image', 'Ganti Latar', 'Unggah Latar', 'Belum ada latar — memakai latar acara', 'maks. 50 MB · layar ' . $latarSaran['label'] . ': disarankan ' . $teksSaran],
+                        'judul'      => ['Gambar Judul di Layar', upload_url($hadiah['judul_gambar_url'] ?? null), 'fa-heading', 'Ganti Gambar Judul', 'Unggah Gambar Judul', 'Belum ada — layar menampilkan teks nama hadiah', 'maks. 5 MB · PNG transparan mendatar, disarankan 2400×600 px (4:1), lebar min. 1200 px, rasio 1,5:1 – 10:1'],
                     ] as $tipe => [$label, $url, $icon, $ganti, $upload, $kosong, $batas]): ?>
                         <div>
                             <span class="form-label"><?= $label ?></span>
@@ -231,7 +231,7 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
     <div class="modal-box max-w-md">
         <form id="uploadForm" enctype="multipart/form-data">
             <div class="modal-header">
-                <h3 class="section-title" id="modalTitle">Upload Gambar</h3>
+                <h3 class="section-title" id="modalTitle">Unggah Gambar</h3>
                 <button type="button" onclick="hideUploadModal()" class="text-slate-400 hover:text-slate-600" aria-label="Tutup"><i class="fas fa-xmark"></i></button>
             </div>
             <div class="modal-body">
@@ -252,7 +252,7 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="hideUploadModal()" class="btn btn-outline-secondary">Batal</button>
-                <button type="button" id="uploadButton" onclick="uploadFile()" class="btn btn-primary" disabled><i class="fas fa-upload"></i>Upload</button>
+                <button type="button" id="uploadButton" onclick="uploadFile()" class="btn btn-primary" disabled><i class="fas fa-upload"></i>Unggah</button>
             </div>
         </form>
     </div>
@@ -342,7 +342,7 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
             if (jumlah && !isiJumlah.value) {
                 pakaiJumlah();
             } else if (jumlah && isiJumlah.value !== jumlah) {
-                konfirmasi(`Ganti jumlah pemenang (${isiJumlah.value}) dengan nilai dari template (${jumlah})?`, { judul: 'Pakai jumlah template?', tombol: 'Ganti' })
+                konfirmasi(`Ganti jumlah pemenang (${isiJumlah.value}) dengan nilai dari templat (${jumlah})?`, { judul: 'Pakai jumlah templat?', tombol: 'Ganti' })
                     .then(ok => { if (ok) pakaiJumlah(); });
             }
 
@@ -487,13 +487,13 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
 
         // Update modal based on type
         if (type === 'background') {
-            title.textContent = 'Upload Latar Layar';
+            title.textContent = 'Unggah Latar Layar';
             fileDesc.textContent = LATAR_TEKS;
         } else if (type === 'judul') {
-            title.textContent = 'Upload Gambar Judul';
+            title.textContent = 'Unggah Gambar Judul';
             fileDesc.textContent = 'Menggantikan teks nama hadiah di layar. JPG/PNG maks. 5 MB; ' + JudulHadiah.SARAN + ' Lebar minimal 1200 px, rasio 1,5:1 – 10:1.';
         } else {
-            title.textContent = 'Upload Gambar Hadiah';
+            title.textContent = 'Unggah Gambar Hadiah';
             fileDesc.textContent = 'Format: JPG, PNG (Maks. 20MB)';
         }
 
@@ -542,22 +542,22 @@ $teksSaran  = $latarSaran['disarankan'][0] . '×' . $latarSaran['disarankan'][1]
                 const response = JSON.parse(xhr.responseText);
                 if (response.success) {
                     // Success (latar di bawah ukuran minimal tetap diterima dengan peringatan)
-                    showToast(response.peringatan || 'Upload berhasil', response.peringatan ? 'warning' : 'success');
+                    showToast(response.peringatan || 'Unggahan berhasil', response.peringatan ? 'warning' : 'success');
                     hideUploadModal();
                     setTimeout(() => location.reload(), response.peringatan ? 3500 : 800); // muat ulang untuk menampilkan gambar baru
                 } else {
                     // Error
-                    showToast(response.message || 'Terjadi kesalahan saat upload', 'error');
+                    showToast(response.message || 'Terjadi kesalahan saat mengunggah', 'error');
                     hideUploadModal();
                 }
             } else {
-                showToast('Terjadi kesalahan saat upload', 'error');
+                showToast('Terjadi kesalahan saat mengunggah', 'error');
                 hideUploadModal();
             }
         });
 
         xhr.addEventListener('error', function() {
-            showToast('Terjadi kesalahan saat upload', 'error');
+            showToast('Terjadi kesalahan saat mengunggah', 'error');
             hideUploadModal();
         });
 

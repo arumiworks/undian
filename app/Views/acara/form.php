@@ -1,7 +1,7 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'acara') ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Acara', 'url' => base_url('acara')],
     ['label' => empty($acara) ? 'Tambah' : 'Edit', 'url' => null],
 ]) ?>
@@ -42,7 +42,7 @@ $maksMb   = (int) ($latarProfil['max_kb'] / 1024);
                 <div class="min-w-0"><label class="form-label">Tanggal selesai</label><input class="form-control" type="date" name="tanggal_selesai" value="<?= esc($val('tanggal_selesai')) ?>"></div>
                 <div class="min-w-0"><label class="form-label">Status</label>
                     <select class="form-select" name="status">
-                        <?php foreach (['aktif' => 'Aktif', 'draft' => 'Draft / persiapan', 'selesai' => 'Selesai'] as $k => $l): ?>
+                        <?php foreach (['aktif' => 'Aktif', 'draft' => 'Draf / persiapan', 'selesai' => 'Selesai'] as $k => $l): ?>
                             <option value="<?= $k ?>" <?= $val('status', 'aktif') === $k ? 'selected' : '' ?>><?= $l ?></option>
                         <?php endforeach; ?>
                     </select>

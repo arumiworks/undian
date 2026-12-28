@@ -1,5 +1,5 @@
 #-------------------------
-# Environment & rahasia
+# Environment & secrets
 #-------------------------
 .env
 .env.*
@@ -13,8 +13,8 @@
 composer.phar
 
 #-------------------------
-# Folder writable CodeIgniter
-# (index.html & .htaccess tetap di-commit agar folder ada)
+# CodeIgniter writable folders
+# (index.html & .htaccess stay committed so the folders exist)
 #-------------------------
 /writable/cache/*
 !/writable/cache/index.html
@@ -51,7 +51,7 @@ composer.phar
 /node_modules/
 
 #-------------------------
-# Rewrite Laravel (samping CI4)
+# Laravel rewrite (alongside CI4)
 #-------------------------
 /laravel/vendor/
 /laravel/node_modules/

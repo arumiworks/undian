@@ -181,7 +181,7 @@ final class LayarPublikTest extends CIUnitTestCase
     {
         $result = $this->withSession(['csrf_test_name' => self::CSRF])->withHeaders(['X-CSRF-TOKEN' => self::CSRF])
             ->post("acara/layar-publik/{$this->acara}");
-        $result->assertRedirectTo(site_url('login'));
+        $result->assertRedirectTo(site_url('masuk'));
         $this->assertNull($this->db->table('acara')->where('id', $this->acara)->get()->getRow()->token_layar);
     }
 

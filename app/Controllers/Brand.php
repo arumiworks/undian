@@ -27,7 +27,7 @@ class Brand extends BaseController
     public function index()
     {
         $data = [
-            'title'  => 'Data Brand',
+            'title'  => 'Data Merek',
             'brands' => $this->brandModel->getBrandsWithUsageCount(),
         ];
 
@@ -37,7 +37,7 @@ class Brand extends BaseController
     public function tambah()
     {
         $data = [
-            'title'      => 'Tambah Brand',
+            'title'      => 'Tambah Merek',
             'validation' => Services::validation(),
         ];
 
@@ -78,7 +78,7 @@ class Brand extends BaseController
             ]),
         ]);
 
-        return redirect()->to('/brand')->with('success', 'Brand berhasil ditambahkan');
+        return redirect()->to('/merek')->with('success', 'Merek berhasil ditambahkan');
     }
 
     public function edit($id)
@@ -86,11 +86,11 @@ class Brand extends BaseController
         $brand = $this->brandModel->find($id);
 
         if (! $brand) {
-            return redirect()->to('/brand')->with('error', 'Brand tidak ditemukan');
+            return redirect()->to('/merek')->with('error', 'Merek tidak ditemukan');
         }
 
         $data = [
-            'title'      => 'Edit Brand',
+            'title'      => 'Ubah Merek',
             'brand'      => $brand,
             'validation' => Services::validation(),
         ];
@@ -103,7 +103,7 @@ class Brand extends BaseController
         $brand = $this->brandModel->find($id);
 
         if (! $brand) {
-            return redirect()->to('/brand')->with('error', 'Brand tidak ditemukan');
+            return redirect()->to('/merek')->with('error', 'Merek tidak ditemukan');
         }
 
         $validation = Services::validation();
@@ -138,7 +138,7 @@ class Brand extends BaseController
             ]),
         ]);
 
-        return redirect()->to('/brand')->with('success', 'Brand berhasil diperbarui');
+        return redirect()->to('/merek')->with('success', 'Merek berhasil diperbarui');
     }
 
     public function hapus($id)
@@ -146,7 +146,7 @@ class Brand extends BaseController
         $brand = $this->brandModel->find($id);
 
         if (! $brand) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Brand tidak ditemukan']);
+            return $this->response->setJSON(['success' => false, 'message' => 'Merek tidak ditemukan']);
         }
 
         // Check if brand is used by any template
@@ -157,7 +157,7 @@ class Brand extends BaseController
         if ($isUsed) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Brand tidak dapat dihapus karena sedang digunakan oleh beberapa template hadiah',
+                'message' => 'Merek tidak dapat dihapus karena sedang digunakan oleh beberapa templat hadiah',
             ]);
         }
 
@@ -173,6 +173,6 @@ class Brand extends BaseController
             ]),
         ]);
 
-        return $this->response->setJSON(['success' => true, 'message' => 'Brand berhasil dihapus']);
+        return $this->response->setJSON(['success' => true, 'message' => 'Merek berhasil dihapus']);
     }
 }

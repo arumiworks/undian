@@ -2,19 +2,19 @@
 <?php $this->setVar('activePage', 'hadiah') ?>
 <?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
-    ['label' => 'Template Hadiah', 'url' => null],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
+    ['label' => 'Templat Hadiah', 'url' => null],
 ]) ?>
 
 <?= $this->section('content') ?>
 <div class="page-header">
     <div>
-        <h2 class="page-title">Template Hadiah</h2>
-        <p class="page-subtitle">Kelola template yang dipakai saat membuat hadiah</p>
+        <h2 class="page-title">Templat Hadiah</h2>
+        <p class="page-subtitle">Kelola templat yang dipakai saat membuat hadiah</p>
     </div>
     <div class="page-actions">
-        <a href="<?= base_url('brand') ?>" class="btn btn-outline-secondary"><i class="fas fa-tag"></i>Brand</a>
-        <a href="<?= base_url('hadiahtemplate/tambah') ?>" class="btn btn-primary"><i class="fas fa-plus"></i>Tambah Template</a>
+        <a href="<?= base_url('merek') ?>" class="btn btn-outline-secondary"><i class="fas fa-tag"></i>Merek</a>
+        <a href="<?= base_url('templat-hadiah/tambah') ?>" class="btn btn-primary"><i class="fas fa-plus"></i>Tambah Templat</a>
     </div>
 </div>
 
@@ -22,9 +22,9 @@
     <div class="box">
         <div class="empty-state">
             <i class="fas fa-clone"></i>
-            <p class="empty-state__title">Belum Ada Template Hadiah</p>
-            <p class="empty-state__text">Mulai dengan menambahkan template untuk hadiah</p>
-            <a href="<?= base_url('hadiahtemplate/tambah') ?>" class="btn btn-primary mt-4"><i class="fas fa-plus"></i>Tambah Template Pertama</a>
+            <p class="empty-state__title">Belum Ada Templat Hadiah</p>
+            <p class="empty-state__text">Mulai dengan menambahkan templat untuk hadiah</p>
+            <a href="<?= base_url('templat-hadiah/tambah') ?>" class="btn btn-primary mt-4"><i class="fas fa-plus"></i>Tambah Templat Pertama</a>
         </div>
     </div>
 <?php else: ?>
@@ -46,12 +46,12 @@
                     <dl class="mt-4 space-y-2 text-sm">
                         <div class="flex justify-between"><dt class="text-slate-500">Jumlah default</dt><dd class="font-medium text-slate-800"><?= esc($template['jumlah_default']) ?></dd></div>
                         <?php if (! empty($template['brand_name'])): ?>
-                            <div class="flex justify-between"><dt class="text-slate-500">Brand</dt><dd><span class="badge badge-primary"><?= esc($template['brand_name']) ?></span></dd></div>
+                            <div class="flex justify-between"><dt class="text-slate-500">Merek</dt><dd><span class="badge badge-primary"><?= esc($template['brand_name']) ?></span></dd></div>
                         <?php endif; ?>
                     </dl>
                 </div>
                 <div class="flex items-center border-t border-slate-200/60 px-5 py-3">
-                    <a href="<?= base_url('hadiahtemplate/edit/' . $template['id']) ?>" class="action-link text-primary" title="Edit"><i class="fas fa-edit"></i>Edit</a>
+                    <a href="<?= base_url('templat-hadiah/edit/' . $template['id']) ?>" class="action-link text-primary" title="Ubah"><i class="fas fa-edit"></i>Ubah</a>
                     <button onclick="hapusTemplate(<?= $template['id'] ?>, '<?= esc($template['name'], 'js') ?>')" class="action-link text-danger" title="Hapus"><i class="fas fa-trash"></i>Hapus</button>
                     <a href="<?= base_url('hadiah/tambah?template=' . $template['id']) ?>" class="action-link ml-auto text-lime-700">Gunakan <i class="fas fa-arrow-right"></i></a>
                 </div>
@@ -66,11 +66,11 @@
     const baseUrl = '<?= rtrim(base_url(), "/") ?>';
 
     async function hapusTemplate(id, nama) {
-        if (!(await konfirmasi(`Hapus template "${nama}"?`, { judul: 'Hapus template', tombol: 'Hapus', bahaya: true }))) {
+        if (!(await konfirmasi(`Hapus templat "${nama}"?`, { judul: 'Hapus templat', tombol: 'Hapus', bahaya: true }))) {
             return;
         }
         
-        fetch(`${baseUrl}/hadiahtemplate/hapus/${id}`, {
+        fetch(`${baseUrl}/templat-hadiah/hapus/${id}`, {
             method: 'DELETE',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
@@ -83,7 +83,7 @@
             if (data.success) {
                 location.reload();
             } else {
-                showToast(data.message || 'Gagal menghapus template', 'error');
+                showToast(data.message || 'Gagal menghapus templat', 'error');
             }
         })
         .catch(error => {

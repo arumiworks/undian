@@ -105,7 +105,7 @@ class Install extends BaseCommand
         }
 
         CLI::newLine();
-        CLI::write('Selesai. Buka ' . CLI::color(base_url('login'), 'green') . ' di browser.');
+        CLI::write('Selesai. Buka ' . CLI::color(base_url('masuk'), 'green') . ' di browser.');
 
         return EXIT_SUCCESS;
     }

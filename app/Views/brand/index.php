@@ -2,19 +2,19 @@
 <?php $this->setVar('activePage', 'hadiah') ?>
 <?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
-    ['label' => 'Brand', 'url' => null],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
+    ['label' => 'Merek', 'url' => null],
 ]) ?>
 
 <?= $this->section('content') ?>
 <div class="page-header">
     <div>
-        <h2 class="page-title">Data Brand</h2>
-        <p class="page-subtitle">Kelola brand/merk untuk template hadiah</p>
+        <h2 class="page-title">Data Merek</h2>
+        <p class="page-subtitle">Kelola merek untuk templat hadiah</p>
     </div>
     <div class="page-actions">
-        <a href="<?= base_url('hadiahtemplate') ?>" class="btn btn-outline-secondary"><i class="fas fa-clone"></i>Template Hadiah</a>
-        <a href="<?= base_url('brand/tambah') ?>" class="btn btn-primary"><i class="fas fa-plus"></i>Tambah Brand</a>
+        <a href="<?= base_url('templat-hadiah') ?>" class="btn btn-outline-secondary"><i class="fas fa-clone"></i>Templat Hadiah</a>
+        <a href="<?= base_url('merek/tambah') ?>" class="btn btn-primary"><i class="fas fa-plus"></i>Tambah Merek</a>
     </div>
 </div>
 
@@ -22,9 +22,9 @@
     <div class="box">
         <div class="empty-state">
             <i class="fas fa-tag"></i>
-            <p class="empty-state__title">Belum Ada Brand</p>
-            <p class="empty-state__text">Mulai dengan menambahkan brand untuk template hadiah</p>
-            <a href="<?= base_url('brand/tambah') ?>" class="btn btn-primary mt-4"><i class="fas fa-plus"></i>Tambah Brand Pertama</a>
+            <p class="empty-state__title">Belum Ada Merek</p>
+            <p class="empty-state__text">Mulai dengan menambahkan merek untuk templat hadiah</p>
+            <a href="<?= base_url('merek/tambah') ?>" class="btn btn-primary mt-4"><i class="fas fa-plus"></i>Tambah Merek Pertama</a>
         </div>
     </div>
 <?php else: ?>
@@ -38,7 +38,7 @@
                         <p class="mt-1 text-sm text-slate-500"><?= esc($brand['description']) ?></p>
                     <?php endif; ?>
                     <dl class="mt-4 space-y-1 text-sm">
-                        <div class="flex justify-between"><dt class="text-slate-500">Dipakai oleh</dt><dd class="font-medium text-slate-800"><?= (int) $brand['template_count'] ?> template</dd></div>
+                        <div class="flex justify-between"><dt class="text-slate-500">Dipakai oleh</dt><dd class="font-medium text-slate-800"><?= (int) $brand['template_count'] ?> templat</dd></div>
                         <div class="flex justify-between"><dt class="text-slate-500">Dibuat</dt><dd><?= $brand['created_at'] ? date('d/m/Y H:i', strtotime($brand['created_at'])) : '-' ?></dd></div>
                         <?php if ($brand['updated_at']): ?>
                             <div class="flex justify-between"><dt class="text-slate-500">Diubah</dt><dd><?= date('d/m/Y H:i', strtotime($brand['updated_at'])) ?></dd></div>
@@ -46,7 +46,7 @@
                     </dl>
                 </div>
                 <div class="flex items-center justify-between border-t border-slate-200/60 px-5 py-3">
-                    <a href="<?= base_url('brand/edit/' . $brand['id']) ?>" class="action-link text-primary"><i class="fas fa-edit"></i>Edit</a>
+                    <a href="<?= base_url('merek/edit/' . $brand['id']) ?>" class="action-link text-primary"><i class="fas fa-edit"></i>Ubah</a>
                     <button onclick="hapusBrand(<?= $brand['id'] ?>, '<?= esc($brand['name'], 'js') ?>')" class="action-link text-danger"><i class="fas fa-trash"></i>Hapus</button>
                 </div>
             </div>
@@ -60,11 +60,11 @@
     const baseUrl = '<?= rtrim(base_url(), "/") ?>';
 
     async function hapusBrand(id, nama) {
-        if (!(await konfirmasi(`Hapus brand "${nama}"?`, { judul: 'Hapus brand', tombol: 'Hapus', bahaya: true }))) {
+        if (!(await konfirmasi(`Hapus merek "${nama}"?`, { judul: 'Hapus merek', tombol: 'Hapus', bahaya: true }))) {
             return;
         }
         
-        fetch(`${baseUrl}/brand/hapus/${id}`, {
+        fetch(`${baseUrl}/merek/hapus/${id}`, {
             method: 'DELETE',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',

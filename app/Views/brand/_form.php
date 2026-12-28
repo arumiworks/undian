@@ -8,12 +8,12 @@ $brand ??= null;
 <div class="box max-w-3xl p-5">
     <form id="brandForm" action="<?= $action ?>" method="post" class="space-y-5">
         <div>
-            <label for="code" class="form-label">Kode Brand <span class="text-danger">*</span></label>
+            <label for="code" class="form-label">Kode merek <span class="text-danger">*</span></label>
             <input type="text" name="code" id="code" value="<?= old('code', $brand['code'] ?? '') ?>" required class="form-control" placeholder="Contoh: ELEC" oninput="this.value = this.value.toUpperCase()">
             <p class="form-help">Kode unik untuk brand (huruf besar, tanpa spasi)</p>
         </div>
         <div>
-            <label for="name" class="form-label">Nama Brand <span class="text-danger">*</span></label>
+            <label for="name" class="form-label">Nama merek <span class="text-danger">*</span></label>
             <input type="text" name="name" id="name" value="<?= old('name', $brand['name'] ?? '') ?>" required class="form-control" placeholder="Contoh: Elektronik">
         </div>
         <div>
@@ -21,7 +21,7 @@ $brand ??= null;
             <textarea name="description" id="description" rows="3" class="form-control" placeholder="Deskripsi singkat brand (opsional)"><?= old('description', $brand['description'] ?? '') ?></textarea>
         </div>
         <div class="form-actions">
-            <a href="<?= base_url('brand') ?>" class="btn btn-outline-secondary">Batal</a>
+            <a href="<?= base_url('merek') ?>" class="btn btn-outline-secondary">Batal</a>
             <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i><?= esc($submitLabel) ?></button>
         </div>
         <?= csrf_field() ?>

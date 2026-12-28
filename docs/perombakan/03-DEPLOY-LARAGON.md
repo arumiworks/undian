@@ -1,28 +1,28 @@
-# Dokumen 3 — Deploy di Laragon (Windows) & Operasional Acara
+# Document 3 — Deploy on Laragon (Windows) & Acara Operations
 
-> [1. Analisis](01-ANALISIS.md) · [2. Desain Perombakan](02-DESAIN-PEROMBAKAN.md) · **3. Deploy Laragon** · [4. UI Midone](04-UI-MIDONE.md) · [5. Rencana Perubahan Layar](05-RENCANA-PERUBAHAN-LAYAR.md)
+> [1. Analysis](01-ANALISIS.md) · [2. Overhaul Design](02-DESAIN-PEROMBAKAN.md) · **3. Laragon Deploy** · [4. Midone UI](04-UI-MIDONE.md) · [5. Screen Change Plan](05-RENCANA-PERUBAHAN-LAYAR.md)
 
-Target: Windows + **Laragon** (Nginx, PHP 8.3, MySQL 8.4) di alamat `http://undian.test`.
+Target: Windows + **Laragon** (Nginx, PHP 8.3, MySQL 8.4) at `http://undian.test`.
 
 ---
 
-## 1. Prasyarat
+## 1. Prerequisites
 
-| Komponen | Versi | Cek |
+| Component | Version | Check |
 |---|---|---|
-| Laragon | 6.x / 7.x (Full) | sudah termasuk Nginx, MySQL, Composer, Git |
-| PHP | 8.3.x NTS x64 (minimal 8.2) | *Menu → PHP → Version* |
-| MySQL | 8.4 (MariaDB 10.6+ juga bisa) | *Menu → MySQL* |
-| Ekstensi PHP | `intl`, `mbstring`, `gd`, `mysqli`, `fileinfo`, `zip`, `curl`, `openssl` | *Menu → PHP → Extensions* |
-| Browser layar undian | Chrome / Edge terbaru, akselerasi hardware aktif | `chrome://gpu` → WebGL2: *Hardware accelerated* |
+| Laragon | 6.x / 7.x (Full) | already includes Nginx, MySQL, Composer, Git |
+| PHP | 8.3.x NTS x64 (minimum 8.2) | *Menu → PHP → Version* |
+| MySQL | 8.4 (MariaDB 10.6+ also works) | *Menu → MySQL* |
+| PHP extensions | `intl`, `mbstring`, `gd`, `mysqli`, `fileinfo`, `zip`, `curl`, `openssl` | *Menu → PHP → Extensions* |
+| Undian screen browser | latest Chrome / Edge, hardware acceleration on | `chrome://gpu` → WebGL2: *Hardware accelerated* |
 
-Aktifkan Nginx: *Menu → Preferences → Services & Ports* → centang **Nginx**, matikan **Apache** → **Start All**.
+Enable Nginx: *Menu → Preferences → Services & Ports* → check **Nginx**, turn off **Apache** → **Start All**.
 
 ---
 
-## 2. Instalasi cepat (disarankan)
+## 2. Quick install (recommended)
 
-Buka **Terminal** dari Laragon (agar `php`, `composer`, `mysql` ada di PATH):
+Open **Terminal** from Laragon (so `php`, `composer`, `mysql` are on PATH):
 
 ```bat
 cd C:\laragon\www
@@ -31,23 +31,23 @@ cd undian
 deploy\laragon\install.bat --demo
 ```
 
-`install.bat` melakukan (aman dijalankan ulang):
+`install.bat` does the following (safe to run again):
 
-1. Cek PHP ≥ 8.2 dan Composer.
+1. Check PHP ≥ 8.2 and Composer.
 2. `composer install`.
-3. Membuat `.env` dari template `env` (bila belum ada) + `php spark key:generate`.
-4. `php spark undian:install` → cek ekstensi → **buat database** `rucika_undian` bila belum ada → **migrasi semua tabel** → minta **username & password admin** pertama (bila belum ada admin).
-5. Menyalin `docs/laragon/undian.test.conf` ke `C:\laragon\etc\nginx\sites-enabled\` (path `root` disesuaikan otomatis) dan menghapus `auto.undian.test.conf`.
+3. Create `.env` from the `env` template (if missing) + `php spark key:generate`.
+4. `php spark undian:install` → check extensions → **create database** `rucika_undian` if missing → **migrate all tables** → prompt for the first admin **username & password** (if no admin exists yet).
+5. Copy `docs/laragon/undian.test.conf` to `C:\laragon\etc\nginx\sites-enabled\` (`root` path adjusted automatically) and delete `auto.undian.test.conf`.
 
-Lalu: *Laragon → Menu → Nginx → Reload*, buka **http://undian.test/login**.
+Then: *Laragon → Menu → Nginx → Reload*, open **http://undian.test/masuk**.
 
-Opsi: `--demo` (isi 250 peserta, 4 hadiah, 2 ronde contoh) · `--no-vhost` (jangan salin konfigurasi Nginx). Folder Laragon lain: `set LARAGON_ROOT=D:\laragon` sebelum menjalankan.
+Options: `--demo` (fill 250 peserta, 4 hadiah, 2 sample ronde) · `--no-vhost` (do not copy the Nginx config). Other Laragon folder: `set LARAGON_ROOT=D:\laragon` before running.
 
-Bila `undian.test` belum ada di hosts: *Menu → Tools → Edit hosts* → tambah `127.0.0.1 undian.test`.
+If `undian.test` is not in hosts yet: *Menu → Tools → Edit hosts* → add `127.0.0.1 undian.test`.
 
 ---
 
-## 3. Instalasi manual (langkah demi langkah)
+## 3. Manual install (step by step)
 
 ```bat
 cd C:\laragon\www\undian
@@ -56,10 +56,10 @@ copy env .env
 php spark key:generate
 ```
 
-Periksa `.env` (default sudah cocok untuk Laragon):
+Check `.env` (defaults already match Laragon):
 
 ```ini
-CI_ENVIRONMENT = development        ; ganti production saat hari acara
+CI_ENVIRONMENT = development        ; switch to production on acara day
 app.baseURL = 'http://undian.test/'
 database.default.hostname = 127.0.0.1
 database.default.database = rucika_undian
@@ -67,67 +67,67 @@ database.default.username = root
 database.default.password =
 ```
 
-Database & tabel:
+Database & tables:
 
 ```bat
-php spark undian:install                    :: buat DB + migrasi + admin pertama
-:: atau langkah terpisah:
+php spark undian:install                    :: create DB + migrate + first admin
+:: or separate steps:
 php spark db:create rucika_undian
 php spark migrate --all
-php spark migrate:status                    :: semua migrasi harus berstatus "Migrated On"
-php spark admin:password admin              :: buat/atur password admin
-php spark db:seed DemoSeeder                :: (opsional) data contoh
+php spark migrate:status                    :: every migration must have status "Migrated On"
+php spark admin:password admin              :: create/set admin password
+php spark db:seed DemoSeeder                :: (optional) sample data
 ```
 
-Virtual host: salin `docs/laragon/undian.test.conf` ke `C:\laragon\etc\nginx\sites-enabled\`, sesuaikan baris `root` ke `.../undian/public`, lalu *Nginx → Reload*.
+Virtual host: copy `docs/laragon/undian.test.conf` to `C:\laragon\etc\nginx\sites-enabled\`, point the `root` line at `.../undian/public`, then *Nginx → Reload*.
 
 ---
 
-## 4. Pindah dari instalasi lama (XAMPP / database lama)
+## 4. Moving from an old install (XAMPP / old database)
 
-1. Backup: phpMyAdmin XAMPP → Export `rucika_undian` (struktur + data) dan salin folder `public/uploads`.
-2. Laragon → buat database `rucika_undian` (`utf8mb4_general_ci`) → import file SQL. Bila gagal di VIEW/TRIGGER, hapus teks ``DEFINER=`root`@`localhost` `` lalu ulangi.
-3. Jalankan migrasi — **data lama tidak dihapus**, tabel yang sudah ada dilewati:
+1. Backup: XAMPP phpMyAdmin → Export `rucika_undian` (structure + data) and copy the `public/uploads` folder.
+2. Laragon → create database `rucika_undian` (`utf8mb4_general_ci`) → import the SQL file. If it fails on VIEW/TRIGGER, remove the text ``DEFINER=`root`@`localhost` `` and retry.
+3. Run migrations — **old data is not deleted**, existing tables are skipped:
    ```bat
    php spark migrate --all
    ```
-   Hasilnya: tabel `acara` dibuat, semua data lama masuk **"Acara Utama"**, kupon menjadi unik per acara, `draw_lock` lama diganti `undian_lock`, dan URL gambar lama (`http://localhost/undian/public/uploads/...`) diubah menjadi path relatif `uploads/...` sehingga tampil di host mana pun.
-4. *(Hanya bila data di-import ulang setelah migrasi)* `php spark undian:fix-urls --dry-run` lalu `php spark undian:fix-urls`.
-5. Buka menu **Acara** → edit "Acara Utama": isi kota, venue, dan spesifikasi layar.
+   Result: the `acara` table is created, all old data goes into **"Acara Utama"**, coupons become unique per acara, old `draw_lock` is replaced by `undian_lock`, and old image URLs (`http://localhost/undian/public/uploads/...`) are converted to relative paths `uploads/...` so they display on any host.
+4. *(Only if data is re-imported after migration)* `php spark undian:fix-urls --dry-run` then `php spark undian:fix-urls`.
+5. Open the **Acara** menu → edit "Acara Utama": fill in city, venue, and screen specs.
 
-> Jangan menjalankan `php spark migrate:rollback` di database produksi — rollback migrasi dasar menghapus tabel.
+> Do not run `php spark migrate:rollback` on a production database — rolling back the base migration drops tables.
 
 ---
 
-## 5. Perintah pengelolaan (`php spark`)
+## 5. Management commands (`php spark`)
 
-### 5.1 Password admin
+### 5.1 Admin password
 
 ```bat
-php spark admin:password                         :: tanya username & password
-php spark admin:password admin                   :: reset password user "admin"
+php spark admin:password                         :: prompt for username & password
+php spark admin:password admin                   :: reset password for user "admin"
 php spark admin:password operator --password "RahasiaBaru123" --nama "Operator Semarang"
-php spark admin:password --list                  :: daftar admin
+php spark admin:password --list                  :: list admins
 ```
 
-Password minimal 8 karakter. Bila username belum ada, akun dibuat. Setiap perubahan tercatat di `audit_log`.
+Password minimum 8 characters. If the username does not exist, the account is created. Every change is recorded in `audit_log`.
 
-### 5.2 Reset data
+### 5.2 Data reset
 
-Setiap reset menampilkan jumlah baris yang akan dihapus, meminta mengetik `RESET`, dan membuat backup JSON di `writable/backups/`.
+Every reset shows the number of rows that will be deleted, asks you to type `RESET`, and creates a JSON backup in `writable/backups/`.
 
 ```bat
-php spark undian:reset                           :: hasil undian (pemenang) semua acara
-php spark undian:reset --acara 2                 :: hasil undian acara #2 saja
-php spark undian:reset --scope data --acara 2    :: semua data acara #2 (peserta, hadiah, ronde, pemenang)
-php spark undian:reset --scope semua             :: semua data kecuali akun admin
-php spark undian:reset --scope semua --uploads   :: + hapus file upload (gambar hadiah, avatar)
-php spark undian:reset --fresh                   :: hapus SEMUA tabel termasuk admin, lalu migrasi ulang
+php spark undian:reset                           :: undian results (pemenang) for all acara
+php spark undian:reset --acara 2                 :: undian results for acara #2 only
+php spark undian:reset --scope data --acara 2    :: all data for acara #2 (peserta, hadiah, ronde, pemenang)
+php spark undian:reset --scope semua             :: all data except admin accounts
+php spark undian:reset --scope semua --uploads   :: + delete upload files (hadiah images, avatars)
+php spark undian:reset --fresh                   :: drop ALL tables including admin, then remigrate
 ```
 
-Tambahkan `--force` untuk skrip tanpa konfirmasi, `--no-backup` untuk melewati backup. ID acara terlihat di URL halaman Acara (`/acara/edit/2`) atau dari menu operator.
+Add `--force` for unattended scripts, `--no-backup` to skip the backup. The acara ID is visible in the Acara page URL (`/acara/edit/2`) or from the operator menu.
 
-Dari web: **Acara → Reset / Hapus** (pilih "Hasil undian saja" atau "Semua data acara", ketik nama acara).
+From the web: **Acara → Reset / Hapus** (choose "Hasil undian saja" or "Semua data acara", type the acara name).
 
 ### 5.3 Backup & update
 
@@ -136,17 +136,17 @@ php spark undian:backup                          :: mysqldump → writable\backu
 deploy\laragon\update.bat                        :: backup → git pull → composer install --no-dev → migrate --all → cache:clear
 ```
 
-Restore backup SQL: `mysql -u root rucika_undian < writable\backups\db-....sql`.
+Restore an SQL backup: `mysql -u root rucika_undian < writable\backups\db-....sql`.
 
-### 5.4 Menu operator
+### 5.4 Operator menu
 
-`deploy\laragon\menu.bat` — menu angka untuk: instal/migrasi, atur password admin, daftar admin, backup, reset hasil (semua/satu acara), reset data satu acara, reset semua, instal ulang total.
+`deploy\laragon\menu.bat` — a numbered menu for: install/migrate, set admin password, list admins, backup, reset results (all/one acara), reset one acara's data, reset everything, full reinstall.
 
-### 5.5 Optimasi produksi (OPcache & cache config)
+### 5.5 Production optimization (OPcache & config cache)
 
-Untuk laptop acara (`CI_ENVIRONMENT = production`):
+For the acara laptop (`CI_ENVIRONMENT = production`):
 
-1. **OPcache** — Laragon: *Menu → PHP → php.ini*, pastikan baris berikut aktif (tanpa `;` di depan), lalu *Reload*:
+1. **OPcache** — Laragon: *Menu → PHP → php.ini*, make sure the following lines are active (no leading `;`), then *Reload*:
 
    ```ini
    zend_extension=opcache
@@ -154,123 +154,123 @@ Untuk laptop acara (`CI_ENVIRONMENT = production`):
    opcache.memory_consumption=128
    opcache.interned_strings_buffer=16
    opcache.max_accelerated_files=20000
-   opcache.validate_timestamps=1   ; tetap 1: update.bat mengganti kode lewat git pull
+   opcache.validate_timestamps=1   ; keep 1: update.bat replaces code via git pull
    opcache.revalidate_freq=2
    ```
 
-   Cek di browser: `phpinfo()` bagian *Zend OPcache* → *Opcode Caching: Up and Running*
-   (`php -i` di terminal memeriksa PHP CLI, bukan PHP yang dipakai web).
-2. **Cache config & FileLocator CodeIgniter** aktif otomatis untuk request web bila
-   `CI_ENVIRONMENT = production` (`app/Config/Optimize.php`, setara `php spark optimize`
-   tanpa mengubah berkas yang di-commit). Jangan jalankan `php spark optimize` di laptop
-   operator — perintah itu menulis ulang `app/Config/Optimize.php` sehingga `git pull` bentrok.
-   **Setelah mengubah `.env` di production jalankan `php spark cache:clear`**; `update.bat`
-   sudah menjalankannya.
-3. `install.bat` / `update.bat` memasang dependency dengan `composer install --no-dev
-   --optimize-autoloader`. Pengembang yang perlu menjalankan test cukup `composer install`.
+   Check in the browser: `phpinfo()` section *Zend OPcache* → *Opcode Caching: Up and Running*
+   (`php -i` in the terminal checks PHP CLI, not the PHP used by the web server).
+2. **CodeIgniter config cache & FileLocator** turn on automatically for web requests when
+   `CI_ENVIRONMENT = production` (`app/Config/Optimize.php`, equivalent to `php spark optimize`
+   without changing committed files). Do not run `php spark optimize` on the operator
+   laptop — that command rewrites `app/Config/Optimize.php`, so `git pull` will conflict.
+   **After changing `.env` in production, run `php spark cache:clear`**; `update.bat`
+   already does this.
+3. `install.bat` / `update.bat` install dependencies with `composer install --no-dev
+   --optimize-autoloader`. Developers who need to run tests can simply `composer install`.
 
 ---
 
-## 6. Menyiapkan acara & layar
+## 6. Preparing the acara & screen
 
-1. **Acara → Tambah Acara**: nama, kota (mis. *Semarang*), venue, tanggal.
-2. **Spesifikasi layar**:
-   - Monitor/TV/proyektor biasa → pilih rasio preset (16:9, 16:10, 4:3, 21:9).
-   - Videotron → pilih *Custom*, isi **resolusi input** dari processor LED (mis. 2048×768) **atau** ukuran fisik + pixel pitch (mis. 8 × 3 m, P3.91). Rasio dihitung otomatis (8:3).
-   - Dua layar berdampingan → 32:9; totem portrait → 9:16.
-   - Margin aman 3–5 % bila tepi LED tertutup rangka/dekor.
-3. Kotak "Pratinjau rasio" menunjukkan rasio akhir, panggung logis, dan peringatan bila resolusi tidak sesuai rasio.
-4. **Jadikan aktif** — semua menu (peserta, hadiah, ronde, pemenang, undian) kini bekerja di acara ini. Import/tambah peserta & hadiah seperti biasa.
+1. **Acara → Tambah Acara**: name, city (e.g. *Semarang*), venue, date.
+2. **Screen specs**:
+   - Ordinary monitor/TV/projector → pick a preset ratio (16:9, 16:10, 4:3, 21:9).
+   - Videotron → pick *Custom*, fill in the **input resolution** from the LED processor (e.g. 2048×768) **or** physical size + pixel pitch (e.g. 8 × 3 m, P3.91). The ratio is calculated automatically (8:3).
+   - Two screens side by side → 32:9; portrait totem → 9:16.
+   - Safe margin 3–5% if LED edges are covered by the frame/decor.
+3. The "Pratinjau rasio" box shows the final ratio, the logical stage, and a warning if the resolution does not match the ratio.
+4. **Jadikan aktif** — every menu (peserta, hadiah, ronde, pemenang, undian) now works on this acara. Import/add peserta & hadiah as usual.
 
 ---
 
-## 7. Hari acara — sambungan ke videotron
+## 7. Acara day — connecting to the videotron
 
-### 7.1 Pengaturan Windows
+### 7.1 Windows settings
 
-1. Sambungkan HDMI/DP laptop → processor LED/videotron.
-2. *Settings → Display*: **Extend these displays**. Layar videotron: resolusi = resolusi input processor (mis. 2048×768), **Scale 100 %**.
-3. Matikan sleep/screensaver, mode pesawat untuk notifikasi, sambungkan charger.
-4. `.env`: `CI_ENVIRONMENT = production` (tanpa toolbar debug & pesan error).
+1. Connect the laptop HDMI/DP → LED processor/videotron.
+2. *Settings → Display*: **Extend these displays**. Videotron screen: resolution = processor input resolution (e.g. 2048×768), **Scale 100%**.
+3. Turn off sleep/screensaver, airplane mode for notifications, plug in the charger.
+4. `.env`: `CI_ENVIRONMENT = production` (no debug toolbar & error messages).
 
-### 7.2 Kalibrasi
+### 7.2 Calibration
 
-1. **Acara → Uji layar** → pindahkan jendela ke videotron → layar penuh dengan **F11** (tombol F di halaman ini dihapus, K-22).
-2. Periksa: lingkaran bulat sempurna (tidak lonjong), 4 kotak merah tepat di sudut, garis kuning margin aman terlihat, color bar normal.
-3. Lonjong → resolusi/scaling processor LED salah; kotak sudut terpotong → naikkan margin aman.
+1. **Acara → Uji layar** → move the window to the videotron → fullscreen with **F11** (the F key on this page was removed, K-22).
+2. Check: circles perfectly round (not oval), 4 red boxes exactly in the corners, yellow safe-margin lines visible, color bars normal.
+3. Oval → LED processor resolution/scaling is wrong; corner boxes cropped → raise the safe margin.
 
-### 7.3 Menjalankan undian
+### 7.3 Running the undian
 
-1. **Mulai Undian** (menu) → periksa bagian *Tempat & Layar* → pilih **hadiah** → **ronde** → atur **tampilan** (lihat pratinjau dengan rasio videotron).
-2. *(Disarankan sebelum acara)* **Gladi (hasil tidak disimpan)** — menjalankan seluruh alur di layar sebenarnya dengan nama peserta asli;
-   badge "GLADI" tampil di sudut panggung; kuota, pemenang, kunci, dan layar publik **tidak berubah**.
-3. Pilih salah satu:
-   - **Buka layar undian** (satu layar: laptop = layar utama yang di-mirror), atau
-   - **Buka di jendela baru** → geser jendela ke videotron → **F** (layar penuh). Operator tetap memegang keyboard laptop.
-4. Alur layar: **intro** (gambar & nama hadiah besar) → `Spasi` → **siap** (kotak kosong berisi "?") → `Spasi` → hitung mundur 3-2-1
-   → **acak** → buka pemenang → perayaan.
-   Kontrol: `Spasi` maju tahap · `S` buka satu · `O` otomatis satu per satu (`P` jeda) · `A` buka semua · `Esc` batalkan putaran
-   (sebelum pemenang ditentukan) · `M` suara · `H` sembunyikan panel · `R` undi lagi (bila masih ada sisa kuota).
-   Perilaku bawaan tombol Stop, jeda otomatis, intro & hitung mundur diatur di preset tampilan.
-5. Pemenang ditentukan server sekali saat stop pertama (semua slot), lalu dibuka satu per satu di layar. Hasil ada di menu
-   **Pemenang** (export Excel/CSV/PDF, kartu hasil PNG per hadiah).
-6. Sesi admin dijaga tetap hidup selama layar undian terbuka. Bila tetap berakhir (mis. laptop tidur), layar menampilkan pesan —
-   login ulang di tab lain lalu muat ulang layar (F5); layar tidak pindah ke halaman login di depan penonton.
-7. **Pemenang tidak hadir** → menu Pemenang → *Batalkan* (isi alasan) → buka lagi layar hadiah yang sama → hanya slot kosong yang diundi.
-   Pemenang yang sudah dibatalkan boleh dihapus permanen (salinannya tetap di log audit).
+1. **Mulai Undian** (menu) → check the *Venue & Screen* section → pick **hadiah** → **ronde** → set **display** (see the preview at the videotron ratio).
+2. *(Recommended before the acara)* **Gladi (hasil tidak disimpan)** — runs the full flow on the real screen with real peserta names;
+   a "GLADI" badge appears in the stage corner; quota, pemenang, lock, and the public screen **do not change**.
+3. Choose one:
+   - **Buka layar undian** (one screen: laptop = main screen, mirrored), or
+   - **Buka di jendela baru** → drag the window to the videotron → **F** (fullscreen). The operator keeps the laptop keyboard.
+4. Screen flow: **intro** (large hadiah image & name) → `Space` → **siap** (empty boxes with "?") → `Space` → 3-2-1 countdown
+   → **acak** → reveal pemenang → celebration.
+   Controls: `Space` advance stage · `S` reveal one · `O` auto one by one (`P` pause) · `A` reveal all · `Esc` cancel the spin
+   (before pemenang are decided) · `M` sound · `H` hide panel · `R` draw again (if quota remains).
+   Default Stop-button behavior, auto delay, intro & countdown are set in the display preset.
+5. Pemenang are decided by the server once on the first stop (all slots), then revealed one by one on screen. Results are in the
+   **Pemenang** menu (Excel/CSV/PDF export, PNG result card per hadiah).
+6. The admin session is kept alive while the undian screen is open. If it still expires (e.g. laptop sleep), the screen shows a message —
+   log in again in another tab, then reload the screen (F5); the screen does not navigate to the login page in front of the audience.
+7. **Pemenang absent** → Pemenang menu → *Batalkan* (fill in the reason) → reopen the same hadiah screen → only empty slots are drawn.
+   Cancelled pemenang may be deleted permanently (a copy remains in the audit log).
 
-Alternatif kiosk (tanpa bilah browser) untuk layar kedua di koordinat x=1920:
+Kiosk alternative (no browser chrome) for a second screen at x=1920:
 
 ```bat
 "C:\Program Files\Google\Chrome\Application\chrome.exe" --app=http://undian.test/undian --window-position=1920,0 --start-fullscreen --autoplay-policy=no-user-gesture-required
 ```
 
-### 7.4 Beberapa acara sekaligus
+### 7.4 Several acara at once
 
-Setiap acara punya kunci undian sendiri. Operator Semarang dan Surabaya (login di PC masing-masing ke server yang sama) bisa mengundi bersamaan; dua operator di **acara yang sama** tidak bisa mengundi bersamaan — yang kedua mendapat pesan "Undian lain sedang berjalan". Bila layar undian tertutup paksa saat berputar, kunci lepas otomatis (beacon) atau dalam 10 menit; atau klik **Lepas kunci** di halaman Persiapan.
+Each acara has its own undian lock. Semarang and Surabaya operators (logged in on their own PCs to the same server) can draw at the same time; two operators on the **same acara** cannot draw at the same time — the second gets the message "Undian lain sedang berjalan". If the undian screen is closed forcibly while spinning, the lock is released automatically (beacon) or within 10 minutes; or click **Lepas kunci** on the Preparation page.
 
-### 7.5 Layar publik (layar kedua)
+### 7.5 Public screen (second screen)
 
-Layar publik read-only mengikuti undian acara aktif (menunggu → mengundi → pemenang) tanpa login dan tanpa
-tombol kendali — untuk monitor/videotron kedua atau laptop lain. Aktifkan di **Persiapan Undian → Layar publik
-(layar kedua)**, lalu salin URL `/tayang/<token>`. Token bisa dibuat ulang (URL lama langsung mati) atau
-dinonaktifkan. Pemenang baru tampil setelah tersimpan dan dibuka di layar operator.
+The read-only public screen follows the active acara's undian (waiting → drawing → pemenang) without login and without
+control buttons — for a second monitor/videotron or another laptop. Enable it at **Persiapan Undian → Layar publik
+(layar kedua)**, then copy the URL `/tayang/<token>`. The token can be regenerated (the old URL dies immediately) or
+disabled. New pemenang appear only after they are saved and revealed on the operator screen.
 
-- **Monitor kedua di laptop yang sama:** buka URL di jendela browser baru, geser ke monitor itu, tekan **F**.
-- **Perangkat lain di jaringan (LAN):** nama `undian.test` hanya dikenal laptop operator, dan vhost Nginx
-  (`docs/laragon/undian.test.conf`) hanya menjawab `server_name undian.test`. Pilih salah satu:
-  1. di perangkat lain, tambahkan baris `192.168.x.y undian.test` (IP laptop operator) ke berkas *hosts*
-     (Windows: `C:\Windows\System32\drivers\etc\hosts`), lalu buka `http://undian.test/tayang/<token>`; atau
-  2. tambahkan IP laptop operator ke `server_name` di vhost (mis. `server_name undian.test 192.168.x.y;`),
-     reload Nginx, lalu buka `http://192.168.x.y/tayang/<token>`.
-  Izinkan port 80 di Windows Firewall untuk jaringan *Private*. Halaman publik memakai alamat aset tanpa host,
-  jadi keduanya jalan tanpa mengubah `app.baseURL`.
-- Halaman memeriksa status tiap 1 detik (5 detik bila tab tersembunyi) dan hampir selalu dijawab `304` tanpa isi;
-  bila koneksi putus muncul tanda kecil "Koneksi terputus — mencoba lagi…".
+- **Second monitor on the same laptop:** open the URL in a new browser window, drag it to that monitor, press **F**.
+- **Another device on the network (LAN):** the name `undian.test` is known only to the operator laptop, and the Nginx vhost
+  (`docs/laragon/undian.test.conf`) only answers `server_name undian.test`. Choose one:
+  1. on the other device, add the line `192.168.x.y undian.test` (operator laptop IP) to the *hosts*
+     file (Windows: `C:\Windows\System32\drivers\etc\hosts`), then open `http://undian.test/tayang/<token>`; or
+  2. add the operator laptop IP to `server_name` in the vhost (e.g. `server_name undian.test 192.168.x.y;`),
+     reload Nginx, then open `http://192.168.x.y/tayang/<token>`.
+  Allow port 80 in Windows Firewall for *Private* networks. The public page uses host-less asset URLs,
+  so both work without changing `app.baseURL`.
+- The page checks status every 1 second (5 seconds if the tab is hidden) and is almost always answered with `304` and no body;
+  if the connection drops, a small mark appears: "Koneksi terputus — mencoba lagi…".
 
 ---
 
 ## 8. Troubleshooting
 
-| Gejala | Penyebab & solusi |
+| Symptom | Cause & fix |
 |---|---|
-| `php` / `composer` tidak dikenali | Jalankan dari **Terminal Laragon**, bukan CMD biasa |
-| `Class "Locale" not found` | Ekstensi `intl` belum aktif |
-| `composer install` minta `ext-gd/zip/fileinfo` | Aktifkan ekstensi tersebut lalu ulangi |
-| `Unable to connect to the database` | MySQL belum Start / setting `.env` salah. `php spark undian:install` membuat DB otomatis |
-| `migrate` gagal "Duplicate foreign key" | Database berisi sisa migrasi gagal. Backup, lalu `php spark undian:reset --fresh` (DB baru) atau hubungi pengembang (DB lama) |
-| `502 Bad Gateway` | PHP belum jalan → Laragon Stop / Start All |
-| `404` dari Nginx | `root` vhost tidak ke folder `public/`, atau `auto.undian.test.conf` bentrok → jalankan ulang `install.bat` |
-| Lupa password admin | `php spark admin:password admin` |
-| Perubahan `.env` tidak berlaku (production) | Cache config masih lama → `php spark cache:clear` (§5.5) |
-| Layar undian "tidak dapat dimuat" / hitam | WebGL mati: Chrome → Settings → System → **Use graphics acceleration** ON, cek `chrome://gpu`; update driver GPU |
-| Tampilan terpotong / ada pita hitam di videotron | Rasio acara ≠ rasio sebenarnya. Periksa resolusi Windows & processor LED, perbaiki spesifikasi layar, cek **Uji layar** |
-| Teks kartu terlalu kecil | Kurangi kolom (Persiapan → Kolom kartu) atau naikkan bentuk kartu; terlalu banyak pemenang per layar → pecah hadiah menjadi beberapa ronde |
-| Animasi patah-patah | Turunkan *Intensitas efek*, matikan sinar/partikel, tutup aplikasi lain, pakai laptop dengan GPU |
-| Tidak ada suara | Klik sekali di layar (kebijakan autoplay browser) atau jalankan Chrome dengan `--autoplay-policy=no-user-gesture-required`; tekan `M` |
-| "Kuota hadiah sudah penuh" | Semua slot terisi. Batalkan pemenang tidak hadir untuk undi ulang |
-| "Undian lain sedang berjalan" | Tunggu, atau Persiapan → **Lepas kunci** bila layar sebelumnya sudah ditutup |
-| Halaman admin tanpa styling saat offline | Halaman admin masih memakai Tailwind CDN (roadmap). Layar undian sendiri tetap berjalan offline |
-| Gambar hadiah lama tidak tampil | `php spark undian:fix-urls` (ubah URL absolut lama menjadi path relatif); pastikan berkasnya ada di `public\uploads\` |
+| `php` / `composer` not recognized | Run from **Laragon Terminal**, not a regular CMD |
+| `Class "Locale" not found` | `intl` extension not enabled |
+| `composer install` asks for `ext-gd/zip/fileinfo` | Enable those extensions, then retry |
+| `Unable to connect to the database` | MySQL not started / `.env` settings wrong. `php spark undian:install` creates the DB automatically |
+| `migrate` fails with "Duplicate foreign key" | Database contains leftovers from a failed migration. Backup, then `php spark undian:reset --fresh` (new DB) or contact the developer (old DB) |
+| `502 Bad Gateway` | PHP not running → Laragon Stop / Start All |
+| `404` from Nginx | vhost `root` does not point at the `public/` folder, or `auto.undian.test.conf` conflicts → run `install.bat` again |
+| Forgot admin password | `php spark admin:password admin` |
+| `.env` changes do not apply (production) | Config cache is still old → `php spark cache:clear` (§5.5) |
+| Undian screen "tidak dapat dimuat" / black | WebGL off: Chrome → Settings → System → **Use graphics acceleration** ON, check `chrome://gpu`; update GPU driver |
+| Display cropped / black bars on the videotron | Acara ratio ≠ actual ratio. Check Windows & LED processor resolution, fix screen specs, check **Uji layar** |
+| Card text too small | Reduce columns (Preparation → Card columns) or raise card shape; too many pemenang per screen → split the hadiah into several ronde |
+| Choppy animation | Lower *Effect intensity*, turn off rays/particles, close other apps, use a laptop with a GPU |
+| No sound | Click once on the screen (browser autoplay policy) or run Chrome with `--autoplay-policy=no-user-gesture-required`; press `M` |
+| "Kuota hadiah sudah penuh" | All slots filled. Cancel absent pemenang to redraw |
+| "Undian lain sedang berjalan" | Wait, or Preparation → **Lepas kunci** if the previous screen is already closed |
+| Admin page unstyled when offline | Admin pages still use Tailwind CDN (roadmap). The undian screen itself still runs offline |
+| Old hadiah images do not display | `php spark undian:fix-urls` (convert old absolute URLs to relative paths); make sure the files exist in `public\uploads\` |
 
-Log error: `writable\logs\log-YYYY-MM-DD.log`.
+Error log: `writable\logs\log-YYYY-MM-DD.log`.

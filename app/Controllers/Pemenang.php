@@ -247,7 +247,7 @@ class Pemenang extends BaseController
             ->get()
             ->getRowArray();
 
-        // Check if was preselected
+        // Check if was pra-pemenang
         $wasPreselected = $this->db->table('pra_pemenang')
             ->where('peserta_id', $pemenang['peserta_id'])
             ->where('hadiah_id', $pemenang['hadiah_id'])
@@ -470,7 +470,7 @@ class Pemenang extends BaseController
     }
 
     /**
-     * Export Excel pemenang aktif acara aktif (filter sama dengan PDF): lembar
+     * Ekspor Excel pemenang aktif acara aktif (filter sama dengan PDF): lembar
      * "Semua Pemenang", "Ringkasan" per hadiah, dan satu lembar per hadiah
      * (bila ≤ 40 hadiah). Kontak lengkap — dokumen arsip panitia.
      */
@@ -514,7 +514,7 @@ class Pemenang extends BaseController
             ['judul' => 'Kontak', 'kunci' => 'kontak', 'lebar' => 20],
             ['judul' => 'Kupon Undian', 'kunci' => 'kupon', 'lebar' => 16],
             ['judul' => 'Hadiah', 'kunci' => 'hadiah', 'lebar' => 26],
-            ['judul' => 'Brand', 'kunci' => 'brand', 'lebar' => 14],
+            ['judul' => 'Merek', 'kunci' => 'brand', 'lebar' => 14],
             ['judul' => 'Ronde', 'kunci' => 'ronde', 'lebar' => 16],
             ['judul' => 'Urutan', 'kunci' => 'urutan', 'jenis' => 'angka', 'lebar' => 8],
             ['judul' => 'Pra-pemenang', 'kunci' => 'pra', 'lebar' => 12],

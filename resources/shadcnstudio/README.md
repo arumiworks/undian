@@ -1,38 +1,38 @@
-# Shadcn Studio — sumber UI rewrite
+# Shadcn Studio — UI source for the rewrite
 
-Salinan lokal dari `shadcnstudio.zip` (dipasang 2026-12-28). Dipakai sebagai bahan
-rewrite panel admin ke React. **Bukan** aplikasi yang dijalankan, dan **bukan**
-paket yang di-import langsung dari halaman.
+Local copy of `shadcnstudio.zip` (installed 2026-12-28). Used as source material
+for rewriting the admin panel to React. **Not** an application to run, and **not**
+a package imported directly from pages.
 
-Jangan menambah CDN, Google Fonts, atau unduhan dari `shadcnstudio.com` saat
-aplikasi jalan. Font dan ikon harus lokal.
+Do not add a CDN, Google Fonts, or downloads from `shadcnstudio.com` while the
+application is running. Fonts and icons must be local.
 
-## Isi
+## Contents
 
-| Folder | Isi |
+| Folder | Contents |
 |---|---|
-| `ss-components/` | varian komponen (`accordion-01`, `button-01`, `data-table-01`, …) |
-| `ss-blocks/` | blok aplikasi: shell, sidebar, tabel, form, login, unggah berkas |
-| `ss-themes/` | 22 tema JSON (`modern-minimal`, `clean-slate`, …) |
-| `shadcn-studio/` | contoh halaman siap pakai (login, register, …) |
+| `ss-components/` | component variants (`accordion-01`, `button-01`, `data-table-01`, …) |
+| `ss-blocks/` | application blocks: shell, sidebar, table, form, login, file upload |
+| `ss-themes/` | 22 JSON themes (`modern-minimal`, `clean-slate`, …) |
+| `shadcn-studio/` | ready-made page examples (login, register, …) |
 
-Setiap registry punya dua gaya: `src/registry/radix/` dan `src/registry/base/`.
-Untuk rewrite ini pakai **radix**, sama dengan shadcn/ui bawaan.
+Each registry has two styles: `src/registry/radix/` and `src/registry/base/`.
+For this rewrite use **radix**, the same as default shadcn/ui.
 
-## Cara pakai saat coding
+## How to use while coding
 
-1. Cari blok di katalog [`docs/rewrite/02-KATALOG-UI.md`](../../docs/rewrite/02-KATALOG-UI.md).
-2. Salin berkas yang dipilih ke aplikasi React (`resources/js/` setelah scaffold).
-3. Ganti impor `@/registry/radix/...` ke komponen shadcn lokal.
-4. Tulis ulang semua teks ke Bahasa Indonesia. Hapus merek, slogan, login demo,
-   dan data contoh.
-5. Rapikan dengan skill `deslop-ui` dan `bahasa-indonesia-plain`.
+1. Find a block in the catalog [`docs/rewrite/02-KATALOG-UI.md`](../../docs/rewrite/02-KATALOG-UI.md).
+2. Copy the chosen files into the React application (`resources/js/` after scaffold).
+3. Replace `@/registry/radix/...` imports with local shadcn components.
+4. Rewrite all text into Indonesian. Remove brands, slogans, demo login,
+   and sample data.
+5. Clean up with the `deslop-ui` and `bahasa-indonesia-plain` skills.
 
-Jangan menyalin seluruh pustaka ke aplikasi. Ambil yang dipakai halaman itu saja.
+Do not copy the entire library into the application. Take only what that page uses.
 
-## Lisensi
+## License
 
-Shadcn Studio: MIT untuk konten gratis, plus Commons Clause. Konten premium
-butuh lisensi berbayar. Sumber ini hanya untuk membangun aplikasi undian di
-repo privat. Jangan menerbitkan ulang komponen sebagai pustaka, tema, atau
-starter kit. Lihat [`THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md).
+Shadcn Studio: MIT for free content, plus Commons Clause. Premium content
+requires a paid license. These sources are only for building the lucky-draw application in
+this private repo. Do not republish the components as a library, theme, or
+starter kit. See [`THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md).

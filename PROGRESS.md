@@ -1,420 +1,429 @@
-# PROGRESS — Checklist Tahap Sistem Undian
+# PROGRESS — Sistem Undian Stage Checklist
 
-Satu tempat untuk melihat **apa yang sudah selesai dan apa berikutnya**. Rincian masalah
-(ID `B-`, `S-`, `O-`, `D-`, `K-`) ada di [`docs/TAHAPAN_PERBAIKAN.md`](docs/TAHAPAN_PERBAIKAN.md)
-§2; rincian desain di [`docs/perombakan/`](docs/perombakan/01-ANALISIS.md).
+One place to see **what is done and what is next**. Problem details
+(IDs `B-`, `S-`, `O-`, `D-`, `K-`) are in [`docs/TAHAPAN_PERBAIKAN.md`](docs/TAHAPAN_PERBAIKAN.md)
+§2; design details in [`docs/perombakan/`](docs/perombakan/01-ANALISIS.md).
 
-Legenda: `[x]` selesai & terverifikasi di kode · `[ ]` belum · *(catatan)* = sebagian / perlu uji.
-Status terakhir diperiksa langsung di kode: **2026-10-09** (setelah PR #23, UAT & UAT ulang).
+Legend: `[x]` done & verified in code · `[ ]` not yet · *(note)* = partial / needs testing.
+Last status checked directly in code: **2026-10-09** (after PR #23, UAT & repeat UAT).
 
-> **Aturan:** setiap PR yang menyelesaikan butir di bawah ikut mencentang butirnya di file ini
-> dan menambah satu baris di [Riwayat](#riwayat). Jangan mencentang tanpa memeriksa kode.
+> **Rule:** every PR that completes an item below also checks that item in this file
+> and adds one row to [History](#history). Do not check an item without inspecting the code.
 
 ---
 
-## Ringkasan
+## Summary
 
-| Tahap | Status |
+| Stage | Status |
 |---|---|
-| 0 — Persiapan & baseline | ✅ selesai |
-| 1 — Environment Laragon + Nginx | ✅ selesai — uji nyata di Laragon lulus (UAT 2026-10-09) |
-| 2 — CodeIgniter 4.7 via Composer | ✅ selesai |
-| 3 — Skema database & migrasi | ✅ selesai |
-| 4 — Bug kritis alur undian | ✅ selesai |
-| P — Perombakan multi-acara & layar 3D | ✅ selesai (PR #3) |
-| UI-1 — Panel admin Midone, tanpa CDN | ✅ selesai (PR #4) |
-| UI-2 — Penyeragaman semua halaman | ✅ selesai (PR #5) |
-| C — Pembersihan repo & koreksi dokumen | ✅ selesai (PR #7) |
-| 5 — Bug modul CRUD & routing | ✅ selesai (PR #10) |
-| 6 — Pengamanan | ✅ selesai (PR #9) |
-| 7 — Optimasi kode & performa | ✅ selesai (PR #11) |
-| 8 — Testing, QA & dokumentasi | ✅ selesai — otomatis (PR #12) + UAT di Laragon lulus 2026-10-09 |
-| R — Perubahan layar undian & data (Dokumen 5) | ✅ selesai (PR #17–#19), lulus UAT; K-19…K-27 disetujui |
-| L — Rewrite penuh Laravel 13 + React 19 | 🚧 L1 kerangka — Laravel di `laravel/`, Docker Compose, CI4 tetap jalan |
+| 0 — Preparation & baseline | ✅ done |
+| 1 — Laragon + Nginx environment | ✅ done — real test on Laragon passed (UAT 2026-10-09) |
+| 2 — CodeIgniter 4.7 via Composer | ✅ done |
+| 3 — Database schema & migrations | ✅ done |
+| 4 — Critical draw-flow bugs | ✅ done |
+| P — Multi-event rework & 3D screen | ✅ done (PR #3) |
+| UI-1 — Midone admin panel, no CDN | ✅ done (PR #4) |
+| UI-2 — Standardization of all pages | ✅ done (PR #5) |
+| C — Repo cleanup & document corrections | ✅ done (PR #7) |
+| 5 — CRUD module bugs & routing | ✅ done (PR #10) |
+| 6 — Security | ✅ done (PR #9) |
+| 7 — Code optimization & performance | ✅ done (PR #11) |
+| 8 — Testing, QA & documentation | ✅ done — automated (PR #12) + Laragon UAT passed 2026-10-09 |
+| R — Draw screen & data changes (Document 5) | ✅ done (PR #17–#19), UAT passed; K-19…K-27 approved |
+| L — Full rewrite Laravel 13 + React 19 | 🚧 L1 scaffold — Laravel in `laravel/`, Docker Compose, CI4 still running |
 
 ---
 
-## Tahap 0 — Persiapan & baseline ✅
+## Stage 0 — Preparation & baseline ✅
 
-- [x] Dump skema awal → `docs/schema-baseline.sql`
-- [x] `.gitignore` diperbaiki; `vendor/`, sesi, log dikeluarkan dari git (S-02)
-- [x] Rencana tahapan & keputusan K-01…K-14 → `docs/TAHAPAN_PERBAIKAN.md` (K-15…K-18 di Dokumen 1 §5)
+- [x] Initial schema dump → `docs/schema-baseline.sql`
+- [x] `.gitignore` fixed; `vendor/`, sessions, logs taken out of git (S-02)
+- [x] Stage plan & decisions K-01…K-14 → `docs/TAHAPAN_PERBAIKAN.md` (K-15…K-18 in Document 1 §5)
 
-## Tahap 1 — Environment Laragon + Nginx ✅
+## Stage 1 — Laragon + Nginx environment ✅
 
-- [x] Konfigurasi vhost `docs/laragon/undian.test.conf` (Nginx), blok eksekusi PHP di `/uploads` (PR #2)
-- [x] Template `env` dirapikan; `php spark undian:fix-urls` untuk URL gambar lama (PR #2)
-- [x] Skrip `deploy/laragon/install.bat`, `update.bat`, `menu.bat` + Dokumen 3 (PR #3)
-- [x] **Uji nyata di Laragon (Windows, PHP 8.3, MySQL 8.4.3)** — instal bersih + update dari versi lama → daftar periksa [`docs/UAT.md`](docs/UAT.md) bagian A–B — **lulus 2026-10-09** (semua pemeriksaan OK, laporan pengguna)
+- [x] Vhost config `docs/laragon/undian.test.conf` (Nginx), PHP execution block in `/uploads` (PR #2)
+- [x] `env` template tidied; `php spark undian:fix-urls` for old image URLs (PR #2)
+- [x] Scripts `deploy/laragon/install.bat`, `update.bat`, `menu.bat` + Document 3 (PR #3)
+- [x] **Real test on Laragon (Windows, PHP 8.3, MySQL 8.4.3)** — clean install + update from an old version → checklist [`docs/UAT.md`](docs/UAT.md) parts A–B — **passed 2026-10-09** (all checks OK, user report)
 
-## Tahap 2 — CodeIgniter 4.7.4 via Composer ✅
+## Stage 2 — CodeIgniter 4.7.4 via Composer ✅
 
-- [x] CI 4.7.4 lewat Composer, folder `system/` manual dihapus
-- [x] Dependency dirapikan; skrip `composer test` / `test-coverage` / `cs-fix`
+- [x] CI 4.7.4 via Composer, manual `system/` folder removed
+- [x] Dependencies tidied; scripts `composer test` / `test-coverage` / `cs-fix`
 
-## Tahap 3 — Skema database & migrasi ✅
+## Stage 3 — Database schema & migrations ✅
 
-- [x] 3 migrasi idempoten (base tables, `acara`, pembatalan pemenang + index) (B-25); kolom `hadiah_templates.is_active`/`category` ikut dimigrasi (B-12)
-- [x] Kompatibel MySQL 8 / MariaDB: tanpa trigger/view/`DEFINER` (D-01)
-- [x] Kolom pembatalan `alasan_batal`, `dibatalkan_at`, `dibatalkan_by` (D-03)
-- [x] Index gabungan pemenang/pra-pemenang/peserta (D-08, O-05); InnoDB utf8mb4 (D-07)
-- [x] `php spark undian:install [--demo]`; `InitialSeeder` diganti `DemoSeeder` (B-26)
+- [x] 3 idempotent migrations (base tables, `acara`, winner cancellation + index) (B-25); columns `hadiah_templates.is_active`/`category` migrated too (B-12)
+- [x] Compatible with MySQL 8 / MariaDB: no trigger/view/`DEFINER` (D-01)
+- [x] Cancellation columns `alasan_batal`, `dibatalkan_at`, `dibatalkan_by` (D-03)
+- [x] Combined indexes for pemenang/pra-pemenang/peserta (D-08, O-05); InnoDB utf8mb4 (D-07)
+- [x] `php spark undian:install [--demo]`; `InitialSeeder` replaced by `DemoSeeder` (B-26)
 
-## Tahap 4 — Bug kritis alur undian ✅
+## Stage 4 — Critical draw-flow bugs ✅
 
-- [x] B-01…B-11 (endpoint, indeks acak, kuota, pra-pemenang, preset, lock, sesi, payload)
-- [x] Lock undian per acara, token sesi 128-bit
-- [x] Undi ulang pemenang tidak hadir (K-10, K-11)
-- [x] Test: `tests/unit/AcakPemenangTest.php`, `tests/database/UndianServiceTest.php`
+- [x] B-01…B-11 (endpoints, random index, quota, pra-pemenang, preset, lock, session, payload)
+- [x] Draw lock per acara, 128-bit session token
+- [x] Redraw for absent winners (K-10, K-11)
+- [x] Tests: `tests/unit/AcakPemenangTest.php`, `tests/database/UndianServiceTest.php`
 
-## Perombakan P — Multi-acara & layar 3D ✅ (PR #3)
+## Rework P — Multi-event & 3D screen ✅ (PR #3)
 
-- [x] Tabel `acara` + `AcaraScoped` + pemilih acara aktif
-- [x] Spesifikasi layar & rasio (monitor/proyektor/videotron), uji layar
-- [x] Layar undian 3D Babylon.js, halaman Persiapan Undian, 6 tema, offline
-- [x] Perintah `admin:password`, `undian:reset`, `undian:backup`
+- [x] Table `acara` + `AcaraScoped` + active acara picker
+- [x] Screen specification & aspect ratio (monitor/projector/videotron), screen test
+- [x] 3D Babylon.js draw screen, Persiapan Undian page, 6 themes, offline
+- [x] Commands `admin:password`, `undian:reset`, `undian:backup`
 
-## UI-1 — Panel admin Midone, tanpa CDN ✅ (PR #4)
+## UI-1 — Midone admin panel, no CDN ✅ (PR #4)
 
-- [x] Audit keamanan template Midone (Dokumen 4 §3)
-- [x] Tailwind 3.4 (kini 4.3, PR #16) build lokal (`resources/midone`) → `public/assets/css/admin.css` (O-08)
-- [x] Semua library admin lokal & dipin (Font Awesome, SweetAlert2, jQuery, Select2, Flatpickr, Alpine)
-- [x] Navbar Enigma, menu mobile, login baru
-- [x] `CLAUDE.md` sebagai memori proyek
+- [x] Midone template security audit (Document 4 §3)
+- [x] Tailwind 3.4 (now 4.3, PR #16) local build (`resources/midone`) → `public/assets/css/admin.css` (O-08)
+- [x] All admin libraries local & pinned (Font Awesome, SweetAlert2, jQuery, Select2, Flatpickr, Alpine)
+- [x] Enigma navbar, mobile menu, new login
+- [x] `CLAUDE.md` as project memory
 
-## UI-2 — Penyeragaman semua halaman ✅ (PR #5)
+## UI-2 — Standardization of all pages ✅ (PR #5)
 
-- [x] Layout bersama `layout/admin` + komponen `ui.css` + `showToast()` global
-- [x] Semua halaman admin memakai layout (dashboard, acara, persiapan, peserta, hadiah, ronde, pra-pemenang, pemenang, brand, template)
-- [x] Hadiah tanpa template bisa disimpan (`template_id` kosong → `NULL`)
-- [x] Upload di edit hadiah memakai route yang benar (B-17)
-- [x] Validasi klien tidak lagi menempel ke form navbar
+- [x] Shared layout `layout/admin` + `ui.css` components + global `showToast()`
+- [x] All admin pages use the layout (dashboard, acara, preparation, peserta, hadiah, ronde, pra-pemenang, pemenang, brand, template)
+- [x] Prize without a template can be saved (empty `template_id` → `NULL`)
+- [x] Upload on prize edit uses the correct route (B-17)
+- [x] Client validation no longer attaches to the navbar form
 
-## C — Pembersihan repo & koreksi dokumen ✅ (PR #7)
+## C — Repo cleanup & document corrections ✅ (PR #7)
 
-- [x] Hapus kode mati: `Home` + `welcome_message`, controller `Preset` (tanpa route & view, B-16),
+- [x] Remove dead code: `Home` + `welcome_message`, controller `Preset` (no route & view, B-16),
       `Dashboard::lihatRingkasan` + `getHadiahDetail/getRondeDetail` (B-19), `tokenHelper.php` (B-29)
-- [x] Hapus aset tak dimuat: `custom.css`, `vendor/confetti.browser.min.js`, `vendor/plugins/howler.spatial.js`
-- [x] Hapus `docs/catatan-desain/` (catatan CSS layar lama, K-14) & `docs/SETUP_LARAGON.md` (rujukan ke Dokumen 3)
-- [x] Hapus test contoh bawaan CodeIgniter (`Example*`, `tests/README.md`)
-- [x] `CLAUDE.md`: tabel per acara vs global, vendor manual, cara menjalankan test DB
-- [x] Gambar/suara lama di `public/uploads/` (±17 MB, tidak dirujuk kode) **tetap disimpan** — diputuskan pengguna 2026-10-08 (lihat [Keputusan](#keputusan))
-- [x] Lisensi: `LICENSE` proprietary, `composer.json` `"license": "proprietary"`, `THIRD_PARTY_NOTICES.md` (PR #8)
+- [x] Remove unused assets: `custom.css`, `vendor/confetti.browser.min.js`, `vendor/plugins/howler.spatial.js`
+- [x] Remove `docs/catatan-desain/` (old screen CSS notes, K-14) & `docs/SETUP_LARAGON.md` (reference to Document 3)
+- [x] Remove CodeIgniter bundled sample tests (`Example*`, `tests/README.md`)
+- [x] `CLAUDE.md`: per-acara vs global tables, manual vendor, how to run DB tests
+- [x] Old images/sounds in `public/uploads/` (±17 MB, not referenced by code) **kept** — decided by the user 2026-10-08 (see [Decisions](#decisions))
+- [x] License: proprietary `LICENSE`, `composer.json` `"license": "proprietary"`, `THIRD_PARTY_NOTICES.md` (PR #8)
 
 ---
 
-## Tahap 5 — Bug modul CRUD & routing ✅ (PR #10)
+## Stage 5 — CRUD module bugs & routing ✅ (PR #10)
 
-Sudah sebelumnya: B-12…B-20 *(B-16: modul Preset lama dihapus, UI baru di backlog)*, B-25, B-26, B-28, B-29.
+Already done earlier: B-12…B-20 *(B-16: old Preset module removed, new UI in backlog)*, B-25, B-26, B-28, B-29.
 
-- [x] **B-21** Import peserta → `App\Services\ImportPesertaService`: jenis berkas dikenali dari isi lewat
-      `IOFactory::createReaderForFile` (dibatasi XLSX/XLS/CSV; `.xls` kini terbaca), CSV koma/titik koma
-      otomatis + tebak encoding, baris divalidasi dengan `PesertaModel::aturanForm()` (sama dengan form
-      tambah), kupon kembar di DB **atau** di berkas yang sama ditolak per baris, baris kosong dilewati.
-      **Bug ikut ditemukan:** catatan di template import (baris 5–7) ikut terimpor sebagai peserta → kini
-      di sheet `Petunjuk`; aturan kupon form `alpha_numeric` menolak format `RCK-XXXXX` miliknya sendiri →
-      `alpha_dash`, maks. 20. Route mati `peserta/import-csv` (method tidak ada) dihapus.
-- [x] **B-22** `Peserta::bulkDelete`: hanya acara aktif, peserta yang sudah menang dilewati (dilaporkan),
-      avatar dihapus, audit `HAPUS_PESERTA_MASSAL`. Sama untuk `Hadiah::bulkDelete` (dulu menghapus hadiah
-      berpemenang & membiarkan gambarnya) → audit `HAPUS_HADIAH_MASSAL`
-- [x] **B-23** 5 export (`Pemenang` ×2, `Peserta` ×2, `PraPemenang` ×1) → `BaseController::unduhSpreadsheet()`
-      (`$this->response->download()`); filter `after` (secureheaders) kini ikut berjalan
-- [x] **B-24** DB menyimpan path relatif `uploads/<folder>/<nama>`; view/JSON memakai helper `upload_url()`
-      (autoload) yang juga mengarahkan URL absolut lama ke baseURL sekarang. Migrasi `UrlUploadRelatif`
-      mengubah data lama; `undian:fix-urls` kini melakukan hal yang sama (tanpa `--from/--to`)
-- [x] **B-27** Timeout sesi dari `Config\Undian::$sessionTimeout` (`.env`: `undian.sessionTimeout`, 0 = ikut `session.expiration`)
-- [x] **B-29** `app/Helpers/tokenHelper.php` dihapus (PR #7)
-- [x] *(UI)* Query DB di view `hadiah/edit` (`$winnerCount`) & `hadiahtemplate/edit` (`$usedCount`) pindah ke controller
-- [x] Kode mati `Dashboard::lihatRingkasan` & controller `Preset` dihapus (PR #7)
+- [x] **B-21** Peserta import → `App\Services\ImportPesertaService`: file type recognized from contents via
+      `IOFactory::createReaderForFile` (limited to XLSX/XLS/CSV; `.xls` now readable), CSV comma/semicolon
+      automatic + encoding guess, rows validated with `PesertaModel::aturanForm()` (same as the add
+      form), duplicate coupons in the DB **or** in the same file rejected per row, empty rows skipped.
+      **Bug also found:** notes in the import template (rows 5–7) were imported as participants → now
+      on sheet `Petunjuk`; form coupon rule `alpha_numeric` rejected its own `RCK-XXXXX` format →
+      `alpha_dash`, max. 20. Dead route `peserta/import-csv` (method missing) removed.
+- [x] **B-22** `Peserta::bulkDelete`: active acara only, participants who already won skipped (reported),
+      avatar deleted, audit `HAPUS_PESERTA_MASSAL`. Same for `Hadiah::bulkDelete` (previously deleted prizes
+      that had winners & left their images) → audit `HAPUS_HADIAH_MASSAL`
+- [x] **B-23** 5 exports (`Pemenang` ×2, `Peserta` ×2, `PraPemenang` ×1) → `BaseController::unduhSpreadsheet()`
+      (`$this->response->download()`); `after` filter (secureheaders) now also runs
+- [x] **B-24** DB stores relative path `uploads/<folder>/<nama>`; view/JSON use helper `upload_url()`
+      (autoload) which also redirects old absolute URLs to the current baseURL. Migration `UrlUploadRelatif`
+      converts old data; `undian:fix-urls` now does the same (without `--from/--to`)
+- [x] **B-27** Session timeout from `Config\Undian::$sessionTimeout` (`.env`: `undian.sessionTimeout`, 0 = follow `session.expiration`)
+- [x] **B-29** `app/Helpers/tokenHelper.php` removed (PR #7)
+- [x] *(UI)* DB queries in views `hadiah/edit` (`$winnerCount`) & `hadiahtemplate/edit` (`$usedCount`) moved to the controller
+- [x] Dead code `Dashboard::lihatRingkasan` & controller `Preset` removed (PR #7)
 
-Kriteria selesai: semua tombol aksi di navbar & halaman lolos smoke test, log bebas `CRITICAL`.
-Diuji 2026-10-08 (MariaDB 10.11, `php spark serve`): 14 halaman admin 200, 5 export (header keamanan ada),
-import `.xls`/CSV titik koma, upload gambar hadiah/template/avatar (DB relatif, tampil), bulk delete
-peserta & hadiah, `undian:fix-urls`, layar undian; tanpa error JS/request eksternal di 1440 & 390 px.
-Test: `tests/database/PesertaCrudTest.php` (8), tambahan di `UploadServiceTest` & `KeamananTest` — 50/50 lulus.
+Done criteria: all action buttons in the navbar & pages pass a smoke test, logs free of `CRITICAL`.
+Tested 2026-10-08 (MariaDB 10.11, `php spark serve`): 14 admin pages 200, 5 exports (security headers present),
+import `.xls`/semicolon CSV, prize/template/avatar image upload (relative DB, displayed), bulk delete
+of peserta & hadiah, `undian:fix-urls`, draw screen; no JS errors/external requests at 1440 & 390 px.
+Tests: `tests/database/PesertaCrudTest.php` (8), additions in `UploadServiceTest` & `KeamananTest` — 50/50 passed.
 
-## Tahap 6 — Pengamanan ✅ (PR #9)
+## Stage 6 — Security ✅ (PR #9)
 
-Sudah sebelumnya: S-02 (sesi/log keluar dari git), S-03 (`api/stats` di dalam filter `auth`),
-S-05 (`env` tanpa kunci contoh; `install.bat` menjalankan `key:generate`), S-06 (`json_encode`
-di view memakai `JSON_HEX_*`; tidak ada echo mentah di dalam `<script>`), S-08 (`DBDebug` mati
-di production).
+Already done earlier: S-02 (sessions/logs out of git), S-03 (`api/stats` inside the `auth` filter),
+S-05 (`env` without sample keys; `install.bat` runs `key:generate`), S-06 (`json_encode`
+in views uses `JSON_HEX_*`; no raw echo inside `<script>`), S-08 (`DBDebug` off
+in production).
 
-- [x] **S-01** Filter `csrf` global aktif (`Config\Filters`), mode `session`, `regenerate = false`
-      (token tetap per sesi agar AJAX berulang di satu halaman tidak gagal; diganti saat login).
-      Token di `<meta name="csrf-hash">` (`layout/head_assets`) + `public/assets/js/csrf.js` yang
-      menambah header `X-CSRF-TOKEN` ke setiap `fetch()` non-GET. Cek palsu
-      `validate(['csrf_test_name' => 'required'])` di `Pemenang` dihapus (token dibuang filter
-      setelah diverifikasi → cek itu justru selalu gagal). Diuji E2E: peserta, ronde, hadiah,
-      template, pra-pemenang, pemenang, brand, acara, import, layar undian start/stop.
-- [x] **S-04** `session()->regenerate(true)` + token CSRF baru setelah login; `LoginThrottle`
-      (5 gagal / 10 menit per IP, cache) + waktu respons username-tak-ada disamakan
-- [x] **S-07** `App\Services\UploadService`: aturan seragam `uploaded|max_size|is_image|mime_in|ext_in|max_dims`,
-      nama acak + ekstensi dari MIME hasil deteksi, hapus berkas lama hanya di dalam `public/uploads`.
-      **Bug ditemukan:** aturan lama `permit_empty|uploaded[...]` / `if_exist` membuat validasi
-      berkas di form tambah hadiah/template/peserta **terlewati seluruhnya** (berkas `.php`
-      berkedok `.png` bisa masuk) — kini ditolak.
-- [x] **S-09** Logout lewat `POST /logout` + CSRF (form di navbar & menu mobile); `GET /logout` → 404
-- [x] Filter `secureheaders` aktif (X-Frame-Options SAMEORIGIN, nosniff, Referrer-Policy …);
-      cookie sesi sudah `httponly` + `SameSite=Lax` (`Config\Cookie`, dicek di browser)
-- [x] `composer audit`: bersih · `npm audit --omit=dev`: 0 · dev deps: 8 advisory
-      `braces`/`postcss-selector-parser` (build-time, tunggu migrasi Tailwind 4) — 2026-10-08
+- [x] **S-01** Global `csrf` filter on (`Config\Filters`), mode `session`, `regenerate = false`
+      (token stays the same per session so repeated AJAX on one page does not fail; replaced at login).
+      Token in `<meta name="csrf-hash">` (`layout/head_assets`) + `public/assets/js/csrf.js` which
+      adds header `X-CSRF-TOKEN` to every non-GET `fetch()`. Fake check
+      `validate(['csrf_test_name' => 'required'])` in `Pemenang` removed (the token is stripped by the filter
+      after verification → that check always failed). E2E tested: peserta, ronde, hadiah,
+      template, pra-pemenang, pemenang, brand, acara, import, draw screen start/stop.
+- [x] **S-04** `session()->regenerate(true)` + new CSRF token after login; `LoginThrottle`
+      (5 failures / 10 minutes per IP, cache) + response time for unknown username equalized
+- [x] **S-07** `App\Services\UploadService`: uniform rules `uploaded|max_size|is_image|mime_in|ext_in|max_dims`,
+      random name + extension from detected MIME, old file deleted only inside `public/uploads`.
+      **Bug found:** old rules `permit_empty|uploaded[...]` / `if_exist` made file validation
+      on add prize/template/participant forms **skipped entirely** (a `.php` file
+      disguised as `.png` could get in) — now rejected.
+- [x] **S-09** Logout via `POST /logout` + CSRF (form in navbar & mobile menu); `GET /logout` → 404
+- [x] `secureheaders` filter on (X-Frame-Options SAMEORIGIN, nosniff, Referrer-Policy …);
+      session cookie already `httponly` + `SameSite=Lax` (`Config\Cookie`, checked in the browser)
+- [x] `composer audit`: clean · `npm audit --omit=dev`: 0 · dev deps: 8 advisories
+      `braces`/`postcss-selector-parser` (build-time, wait for Tailwind 4 migration) — 2026-10-08
 
-Kriteria selesai: semua form & AJAX tetap jalan dengan CSRF aktif; POST tanpa token → 403
-(`tests/feature/KeamananTest.php`). Pesan CSRF berbahasa Indonesia (`app/Language/id/Security.php`);
-di production form tanpa token diarahkan balik dengan flash `error`.
+Done criteria: all forms & AJAX still work with CSRF on; POST without token → 403
+(`tests/feature/KeamananTest.php`). CSRF messages in Indonesian (`app/Language/id/Security.php`);
+in production a form without a token is redirected back with flash `error`.
 
-## Tahap 7 — Optimasi kode & performa ✅ (PR #11)
+## Stage 7 — Code optimization & performance ✅ (PR #11)
 
-Sudah: O-04 (query eligibility `NOT EXISTS`), O-05 (index), O-06 (UploadService), O-07 (JS layar dipecah), O-08 (aset lokal), O-09.
+Already done: O-04 (eligibility query `NOT EXISTS`), O-05 (indexes), O-06 (UploadService), O-07 (screen JS split), O-08 (local assets), O-09.
 
-- [x] **O-01** Semua controller: `initController()` + `model()` (instance bersama), `$this->db` di
-      `BaseController` (tak ada lagi `Database::connect()` per method). `Config\Services`: `undian`,
-      `upload`, `importPeserta`, `resetData` (bukan `reset` — bentrok `BaseService::reset()`),
-      `loginThrottle`. Karena model kini dibagikan, `semuaAcara()` hanya berlaku untuk **satu query**.
-- [x] **O-02** `Pemenang::bulkAction`: 3 query berapa pun jumlah id (SELECT `whereIn` + nama untuk audit,
-      UPDATE `whereIn`, audit `insertBatch`). **Ikut diperbaiki:** batal massal kini mengisi
-      `alasan_batal`/`dibatalkan_at`/`dibatalkan_by` (dulu hanya `dibatalkan`), aksi tak dikenal ditolak.
-- [x] **O-03** `ImportPesertaService`: `insertBatch` per 500 baris dalam satu transaksi (galat DB
-      membatalkan seluruh import, bukan menyisakan sebagian); kupon & kode eksternal dibuat di memori.
-      Insert tunggal: 10 kandidat kupon dicek dengan satu query `whereIn`. 5.000 baris = 10 INSERT, ±1 detik.
-- [x] **O-06** `UploadService` tunggal untuk Hadiah/HadiahTemplate/Peserta (PR #9) + path relatif (B-24, PR #10)
-- [x] Produksi: cache config & FileLocator CodeIgniter aktif otomatis untuk request web saat
-      `CI_ENVIRONMENT = production` (`app/Config/Optimize.php` — setara `spark optimize` tanpa mengubah
-      berkas ter-commit; CLI sengaja tanpa cache agar `migrate` tidak memakai daftar berkas basi);
-      `install.bat`/`update.bat` → `composer install --no-dev --optimize-autoloader`; panduan OPcache
-      di Dokumen 3 §5.5. `composer cs` / `cs-fix` kini php-cs-fixer + CodeIgniter4 coding standard
-      (dulu memanggil `phpcs`/`phpcbf` tanpa konfigurasi), aturan risky dimatikan; kode dirapikan.
-- [x] *(UI)* `alert()`/`confirm()`/`prompt()` → `showToast()` + helper global `konfirmasi()` /
-      `mintaTeks()` (SweetAlert2, `admin.js`) di 10 view + `persiapan.js`. Fungsi mati di
-      `peserta/index` dihapus; bulk delete hadiah tidak lagi menghilangkan kartu hadiah berpemenang
-      yang dilewati server (`deleted_ids`).
-- [x] Babylon.js 9.27.0, GSAP 3.13.0, Howler 2.2.4 di `package.json` + `copy-vendor.mjs` → `vendor/babylon/`,
-      `vendor/gsap/`, `vendor/howler/`. Babylon & GSAP identik byte dengan sebelumnya; howler lama ternyata
-      `src/howler.core.js` tanpa minify → kini `dist/howler.core.min.js` (API sama, tanpa plugin spatial).
+- [x] **O-01** All controllers: `initController()` + `model()` (shared instance), `$this->db` in
+      `BaseController` (no more `Database::connect()` per method). `Config\Services`: `undian`,
+      `upload`, `importPeserta`, `resetData` (not `reset` — clashes with `BaseService::reset()`),
+      `loginThrottle`. Because models are now shared, `semuaAcara()` applies to **one query** only.
+- [x] **O-02** `Pemenang::bulkAction`: 3 queries regardless of id count (SELECT `whereIn` + names for audit,
+      UPDATE `whereIn`, audit `insertBatch`). **Also fixed:** bulk cancel now fills
+      `alasan_batal`/`dibatalkan_at`/`dibatalkan_by` (previously only `dibatalkan`), unknown actions rejected.
+- [x] **O-03** `ImportPesertaService`: `insertBatch` per 500 rows in one transaction (a DB error
+      rolls back the whole import, not leaving a partial set); coupons & external codes generated in memory.
+      Single insert: 10 coupon candidates checked with one `whereIn` query. 5,000 rows = 10 INSERTs, ±1 second.
+- [x] **O-06** Single `UploadService` for Hadiah/HadiahTemplate/Peserta (PR #9) + relative path (B-24, PR #10)
+- [x] Production: CodeIgniter config & FileLocator cache on automatically for web requests when
+      `CI_ENVIRONMENT = production` (`app/Config/Optimize.php` — equivalent to `spark optimize` without changing
+      committed files; CLI intentionally uncached so `migrate` does not use a stale file list);
+      `install.bat`/`update.bat` → `composer install --no-dev --optimize-autoloader`; OPcache guide
+      in Document 3 §5.5. `composer cs` / `cs-fix` now php-cs-fixer + CodeIgniter4 coding standard
+      (previously called `phpcs`/`phpcbf` without config), risky rules off; code tidied.
+- [x] *(UI)* `alert()`/`confirm()`/`prompt()` → `showToast()` + global helpers `konfirmasi()` /
+      `mintaTeks()` (SweetAlert2, `admin.js`) in 10 views + `persiapan.js`. Dead functions in
+      `peserta/index` removed; bulk delete of prizes no longer hides prize cards with winners
+      that the server skipped (`deleted_ids`).
+- [x] Babylon.js 9.27.0, GSAP 3.13.0, Howler 2.2.4 in `package.json` + `copy-vendor.mjs` → `vendor/babylon/`,
+      `vendor/gsap/`, `vendor/howler/`. Babylon & GSAP byte-identical to before; old howler turned out to be
+      unminified `src/howler.core.js` → now `dist/howler.core.min.js` (same API, no spatial plugin).
 
-Kriteria selesai: query bulk pemenang tetap (tidak naik per id), import 5.000 baris < 10 detik —
+Done criteria: bulk winner queries stay constant (do not grow per id), import 5,000 rows < 10 seconds —
 `tests/database/PemenangBulkTest.php`, `PesertaCrudTest::testImport5000BarisDenganInsertBatch`.
-Diuji 2026-10-08 (MariaDB 10.11, `php spark serve`, development & production): 14 halaman admin 200
-di 1440 & 390 px tanpa error JS/request eksternal/dialog bawaan browser; dialog SweetAlert2 hapus/batal
-(alasan wajib & opsional), batal massal, layar undian start → stop (3 pemenang tersimpan). 60/60 test lulus.
+Tested 2026-10-08 (MariaDB 10.11, `php spark serve`, development & production): 14 admin pages 200
+at 1440 & 390 px with no JS errors/external requests/browser built-in dialogs; SweetAlert2 delete/cancel dialogs
+(reason required & optional), bulk cancel, draw screen start → stop (3 winners saved). 60/60 tests passed.
 
-## Tahap 8 — Testing, QA & dokumentasi ✅
+## Stage 8 — Testing, QA & documentation ✅
 
-Sudah: unit test pengacakan & rasio, test integrasi `UndianService` (MySQL), README aplikasi,
-dokumen 01–04, `CLAUDE.md`, file ini.
+Already done: shuffle & ratio unit tests, `UndianService` integration tests (MySQL), application README,
+documents 01–04, `CLAUDE.md`, this file.
 
-- [x] Feature test (`FeatureTestTrait`) lewat HTTP — `tests/database/AlurAdminTest.php` (9 test):
-      login gagal (audit `LOGIN_GAGAL`) lalu berhasil (`redirect_url`, token CSRF baru, acara aktif
-      otomatis), redirect ke login tanpa sesi, 18 halaman admin 200, CRUD peserta (validasi, kupon
-      kembar, edit, toggle, hapus) + isolasi acara lain, CRUD hadiah (hadiah berpemenang tak bisa
-      dihapus), CRUD ronde (ubah status lewat JSON seperti `fetch` halaman, ronde terbuka tak bisa
-      dihapus), alur undian persiapan → info → layar → start → stop (token salah ditolak) → kuota
-      penuh → batal (kolom pembatalan) → undi ulang 1 slot → daftar & export pemenang, kunci undian
-      per acara + lepas paksa. Ditambah `KeamananTest` & `PesertaCrudTest` yang sudah ada.
-- [x] Test DB tidak lagi di-skip diam-diam: `Tests\Support\ButuhMysql` menampilkan perintah untuk
-      menjalankannya, dan env `UNDIAN_TEST_DB_WAJIB=1` mengubah skip menjadi **gagal** (dipakai CI).
-      **Ikut diperbaiki:** `KeamananTest` gagal bila test lain lebih dulu membuat service bersama
-      `loginThrottle` (memegang cache lama) → dibuat ulang per test. 69/69 lulus (MariaDB 10.11,
-      juga `--order-by=random`)
-- [x] CI GitHub Actions `.github/workflows/ci.yml`: job `php` (PHP 8.2 & 8.3, MySQL 8.4 service) —
-      `php -l` semua berkas, `composer audit`, `composer cs`, PHPUnit lengkap; job `aset` — `npm ci`,
-      `npm run build`, gagal bila `public/assets` (admin.css + vendor) berbeda dari yang di-commit,
-      `npm audit --omit=dev --audit-level=high`. **Run pertama menemukan:** `composer.lock` tidak bisa
-      dipasang di PHP 8.2 (zipstream 3.2.2 butuh 8.3) → `config.platform.php = 8.2.0`, zipstream 3.1.2
-- [x] `CHANGELOG.md` (Keep a Changelog, per tanggal & PR; PR baru menambah baris di *Belum dirilis*)
-- [x] **UAT** satu acara penuh di Laragon: import peserta → hadiah/ronde → pra-pemenang → undian di layar acara → batal & undi ulang → export pemenang → daftar periksa [`docs/UAT.md`](docs/UAT.md) bagian C–K (termasuk fps perayaan, layar publik LAN, keputusan K-19…K-27) — **lulus 2026-10-09**, K-19…K-27 disetujui
+- [x] Feature tests (`FeatureTestTrait`) over HTTP — `tests/database/AlurAdminTest.php` (9 tests):
+      login fail (audit `LOGIN_GAGAL`) then success (`redirect_url`, new CSRF token, active acara
+      automatic), redirect to login without session, 18 admin pages 200, Peserta CRUD (validation, duplicate
+      coupon, edit, toggle, delete) + other-acara isolation, Hadiah CRUD (prize with winners cannot
+      be deleted), Ronde CRUD (status change via JSON like the page `fetch`, open round cannot
+      be deleted), draw flow preparation → info → screen → start → stop (wrong token rejected) → quota
+      full → cancel (cancellation columns) → redraw 1 slot → winner list & export, draw lock
+      per acara + force release. Plus existing `KeamananTest` & `PesertaCrudTest`.
+- [x] DB tests no longer skipped silently: `Tests\Support\ButuhMysql` shows the command to
+      run them, and env `UNDIAN_TEST_DB_WAJIB=1` turns skip into **fail** (used by CI).
+      **Also fixed:** `KeamananTest` failed if another test created the shared
+      `loginThrottle` service first (holding an old cache) → recreated per test. 69/69 passed (MariaDB 10.11,
+      also `--order-by=random`)
+- [x] GitHub Actions CI `.github/workflows/ci.yml`: job `php` (PHP 8.2 & 8.3, MySQL 8.4 service) —
+      `php -l` all files, `composer audit`, `composer cs`, full PHPUnit; job `aset` — `npm ci`,
+      `npm run build`, fail if `public/assets` (admin.css + vendor) differs from what is committed,
+      `npm audit --omit=dev --audit-level=high`. **First run found:** `composer.lock` could not
+      install on PHP 8.2 (zipstream 3.2.2 needs 8.3) → `config.platform.php = 8.2.0`, zipstream 3.1.2
+- [x] `CHANGELOG.md` (Keep a Changelog, by date & PR; new PRs add a line under *Unreleased*)
+- [x] **UAT** of one full event on Laragon: import peserta → hadiah/ronde → pra-pemenang → draw on the event screen → cancel & redraw → winner export → checklist [`docs/UAT.md`](docs/UAT.md) parts C–K (including celebration fps, public screen LAN, decisions K-19…K-27) — **passed 2026-10-09**, K-19…K-27 approved
 
-Kriteria selesai: semua test hijau, UAT disetujui pengguna.
+Done criteria: all tests green, UAT approved by the user.
 
 ---
 
-## Batch R — Perubahan layar undian & data (Dokumen 5) ✅
+## Batch R — Draw screen & data changes (Document 5) ✅
 
-Rencana lengkap, kondisi kode sekarang, dan kriteria terima per butir:
+Full plan, current code state, and acceptance criteria per item:
 [`docs/perombakan/05-RENCANA-PERUBAHAN-LAYAR.md`](docs/perombakan/05-RENCANA-PERUBAHAN-LAYAR.md).
-Keputusan K-19…K-27 (Dokumen 5 §8): **usulan bawaan disetujui pengguna** saat UAT 2026-10-09.
+Decisions K-19…K-27 (Document 5 §8): **default proposals approved by the user** at UAT 2026-10-09.
 
 **PR R-A — Data & admin**
-- [x] R-01 Pemenang berstatus dibatalkan bisa dihapus (satuan, massal, "hapus semua yang dibatalkan") + audit salinan data (PR #18;
-      hapus permanen K-20, audit `HAPUS_PEMENANG_BATAL`/`BULK_HAPUS_PEMENANG_BATAL` berisi `salinan`; pemenang aktif ditolak)
-- [x] R-02 Kode eksternal peserta dihapus dari UI, import, export, pencarian & format tampil (kolom DB disimpan dulu, K-21) (PR #18;
-      import kini mengenali kolom dari judul — template lama & hasil export bisa diimpor; format `external` → `nama`, migrasi 000011)
-- [x] R-03 Uji layar: keterangan "lingkaran harus bulat… Tekan F = fullscreen" dihapus (PR #18; tombol F ikut dihapus, K-22)
+- [x] R-01 Cancelled winners can be deleted (single, bulk, "hapus semua yang dibatalkan") + audit data copy (PR #18;
+      permanent delete K-20, audit `HAPUS_PEMENANG_BATAL`/`BULK_HAPUS_PEMENANG_BATAL` containing `salinan`; active winners rejected)
+- [x] R-02 Participant external code removed from UI, import, export, search & display format (DB column kept first, K-21) (PR #18;
+      import now recognizes columns from headers — old templates & export results can be imported; format `external` → `nama`, migration 000011)
+- [x] R-03 Screen test: caption "lingkaran harus bulat… Tekan F = fullscreen" removed (PR #18; F key also removed, K-22)
 
-**PR R-B — Tampilan dasar layar**
-- [x] R-04 Kotak jumlah pemenang di kanan atas dihapus (PR #18)
-- [x] R-05 Teks ronde · acara · kota di atas judul hadiah dihapus (PR #18)
-- [x] R-06 Teks status ("Siap diundi", dst.) pindah dari panggung ke panel operator (`#opStatus`, ikut tersembunyi dengan `H`) (PR #18)
-- [x] R-07 Nomor urut/nomor peserta & teks kupon kedua dihapus dari kotak — satu baris sesuai format tampil; siaran layar publik ikut tanpa teks kedua (PR #18)
-- [x] R-08 Kotak polos & diam: tanpa bingkai/glow kotak, kilap, border, rotasi, goyang; sudut 12 unit panggung (`box.radius`, K-26) (PR #18)
-- [x] R-09 Acak = nama berganti di tempat (UV atlas melompat tiap 60–90 ms per kotak) (PR #18)
-- [x] R-10 Tanpa flip; efek hanya pada teks: `punch` (bawaan, K-23) / `shine` / `fade` (`animation.textEffect`) (PR #18)
-- [x] R-11 Ukuran & jarak kotak: `layout.sizeMode` auto/manual, `boxW`, `boxH`, `gapX`, `gapY`; `gridCols` 0 = otomatis (`autoGrid` digabung); peringatan "kotak diperkecil" (PR #18)
-- [x] R-12 Latar kotak putih polos / gambar (profil upload `kotak`, `POST preset/upload-kotak`, saran ukuran); aturan `rapikanConfig` `hex` & `upload:<folder>` (PR #18)
-- [x] R-13 Tema warna dihapus (`scene.theme` keluar dari `OPSI_UI`, nilai lama dibuang `tanpaKunciLama()`; `tema.js` → `opsi-layar.js`, satu palet bawaan) (PR #18)
-- [x] R-14 Suara putaran (tick + start) berhenti pada frame yang sama dengan nama pemenang tampil / batal / tutup tab; buka 1-1: tick lanjut setelah ±0,6 s (K-24) (PR #18)
-- [x] R-15 Hitung mundur 3-2-1 dengan lapisan gelap 72 % + `backdrop-filter: blur` (PR #18)
+**PR R-B — Base screen display**
+- [x] R-04 Winner-count box at top-right removed (PR #18)
+- [x] R-05 Round · event · city text above the prize title removed (PR #18)
+- [x] R-06 Status text ("Siap diundi", etc.) moved from the stage to the operator panel (`#opStatus`, also hidden with `H`) (PR #18)
+- [x] R-07 Sequence/participant number & second coupon text removed from boxes — one line matching the display format; public-screen broadcast also without a second text line (PR #18)
+- [x] R-08 Boxes plain & still: no box frame/glow, shine, border, rotation, shake; corner 12 stage units (`box.radius`, K-26) (PR #18)
+- [x] R-09 Shuffle = names change in place (UV atlas jumps every 60–90 ms per box) (PR #18)
+- [x] R-10 No flip; effects only on text: `punch` (default, K-23) / `shine` / `fade` (`animation.textEffect`) (PR #18)
+- [x] R-11 Box size & spacing: `layout.sizeMode` auto/manual, `boxW`, `boxH`, `gapX`, `gapY`; `gridCols` 0 = automatic (`autoGrid` merged); warning "kotak diperkecil" (PR #18)
+- [x] R-12 Box background plain white / image (upload profile `kotak`, `POST preset/upload-kotak`, size suggestion); `rapikanConfig` rules `hex` & `upload:<folder>` (PR #18)
+- [x] R-13 Color themes removed (`scene.theme` out of `OPSI_UI`, old values dropped by `tanpaKunciLama()`; `tema.js` → `opsi-layar.js`, one default palette) (PR #18)
+- [x] R-14 Spin sound (tick + start) stops on the same frame as the winner name appearing / cancel / tab close; reveal 1-by-1: tick continues after ±0.6 s (K-24) (PR #18)
+- [x] R-15 3-2-1 countdown with 72% dark overlay + `backdrop-filter: blur` (PR #18)
 
-**PR R-C — Alur layar baru**
-- [x] R-16 Tahapan intro (hadiah besar di tengah) → siap (foto & judul kiri atas, kotak kosong) → 3-2-1 → acak (PR #19): `POST start`
-      di awal hitung mundur (gagal → kembali ke siap + toast), `R` undi lagi ke tahap siap, opsi `animation.intro`, tombol utama
-      panel mengikuti tahap; pratinjau iframe memutar tahap 1→6 (K-27)
-- [x] R-17 Animasi tanda tanya 3D di kotak kosong — "?" berputar/berdenyut di bidang kecil di depan kotak yang tetap diam, tanpa pass glow (PR #19)
-- [x] R-18 Stop otomatis satu per satu (tombol `O`, jeda `animation.autoStopDelay`, preset `animation.stopMode` manual/otomatis/semua);
-      server tetap menentukan semua pemenang sekali; tick ulang setelah reveal bisa dimatikan (`sound.tickUlang`, K-24) (PR #19)
-- [x] R-19 Gladi/preview undian di layar sebenarnya — `POST undian/gladi` → `UndianService::gladi()` memakai `pilihPemenang()` yang sama
-      dengan `draw()` tanpa menyimpan/lock/siaran (audit `UNDIAN_GLADI`); layar `?gladi=1` dengan badge GLADI & panel jingga (K-25);
-      tombol Gladi di Persiapan. Test: `tests/database/GladiUndianTest.php` (PR #19)
+**PR R-C — New screen flow**
+- [x] R-16 Stages intro (large prize in the center) → siap (photo & title top-left, empty boxes) → 3-2-1 → acak (PR #19): `POST start`
+      at the start of the countdown (fail → back to siap + toast), `R` draw again to the siap stage, option `animation.intro`, main
+      panel button follows the stage; iframe preview plays stages 1→6 (K-27)
+- [x] R-17 3D question-mark animation on empty boxes — "?" rotating/pulsing on a small plane in front of the still box, no glow pass (PR #19)
+- [x] R-18 Automatic stop one by one (`O` key, delay `animation.autoStopDelay`, preset `animation.stopMode` manual/automatic/all);
+      the server still decides all winners at once; repeat tick after reveal can be turned off (`sound.tickUlang`, K-24) (PR #19)
+- [x] R-19 Draw rehearsal/preview on the real screen — `POST undian/gladi` → `UndianService::gladi()` uses the same `pilihPemenang()`
+      as `draw()` without save/lock/broadcast (audit `UNDIAN_GLADI`); screen `?gladi=1` with GLADI badge & orange panel (K-25);
+      Gladi button on Persiapan. Tests: `tests/database/GladiUndianTest.php` (PR #19)
 
-**PR R-D — Visual panggung**
-- [x] R-20 Gambar latar layar per acara (+ latar per hadiah) — data/admin/layar publik (PR #17) + render di scene (PR #19): tekstur
-      cover + penggelap `scene.bgDim` (`gambarLatar()`), dimuat sebelum boot (`UndianScene3D.muatLatar`), gagal → gradien; pratinjau ikut
-- [x] R-21 Ukuran gambar yang disarankan + validasi rasio terhadap layar acara (PR #17): `AcaraModel::ukuranLatarDisarankan()`,
-      aturan `rasio_layar` (> 3 % ditolak dengan saran ukuran, di bawah minimal → peringatan), cek di browser (`latar-layar.js`),
-      peringatan saat rasio acara diubah, saran ukuran gambar hadiah. Test: `LatarLayarTest`, `UkuranLatarTest`
-- [x] R-22 Sinar panggung realistis (PR #19): kepala lampu moving-head di tepi atas (±40 % terpotong) + lens flare, berkas Gaussian
-      additive di belakang kotak + debu, sapuan tak serempak, perayaan lebih cepat & berganti warna; 16:9 → 6 lampu, 3:1 → 10
-- [x] R-23 Kembang api & confetti 4 sisi (PR #19): confetti SPS (atas, meriam sudut bawah, sisi kiri/kanan, bawah tengah; 3 gelombang;
-      ≤ 2.500 keping; persegi/pita/lingkaran), 18–24 kembang api dengan roket/crossette/sparkle, semburan kecil kiri-kanan saat buka
-      satu-satu, jumlah partikel adaptif dari fps (`undianScene.statFps`). *Target ≥ 50 fps (`undianScene.statFps`) lulus UAT di Laragon 2026-10-09 (`docs/UAT.md` F6).*
-- [x] R-24 Bersihkan opsi lama (PR #18/#19): `scene.theme`/`styling.theme`/`autoGrid` dibuang `tanpaKunciLama()`, format `external` →
-      `nama` (`NILAI_LAMA`, migrasi 000011), profil upload `hadiah_bg` dihapus, reset `--uploads` mencakup `latar/` & `kotak/`;
-      `PresetConfigTest` diperluas
+**PR R-D — Stage visuals**
+- [x] R-20 Screen background image per acara (+ per-prize background) — data/admin/public screen (PR #17) + render in scene (PR #19): cover
+      texture + dimmer `scene.bgDim` (`gambarLatar()`), loaded before boot (`UndianScene3D.muatLatar`), fail → gradient; preview included
+- [x] R-21 Recommended image size + ratio validation against the acara screen (PR #17): `AcaraModel::ukuranLatarDisarankan()`,
+      rule `rasio_layar` (> 3% rejected with a size suggestion, below minimum → warning), check in the browser (`latar-layar.js`),
+      warning when the acara ratio is changed, prize image size suggestion. Tests: `LatarLayarTest`, `UkuranLatarTest`
+- [x] R-22 Realistic stage lights (PR #19): moving-head lamp at the top edge (±40% clipped) + lens flare, additive Gaussian
+      beam behind the boxes + dust, unsynchronized sweep, faster celebration & color change; 16:9 → 6 lights, 3:1 → 10
+- [x] R-23 Fireworks & 4-side confetti (PR #19): SPS confetti (top, bottom-corner cannons, left/right sides, bottom center; 3 waves;
+      ≤ 2,500 pieces; square/ribbon/circle), 18–24 fireworks with rocket/crossette/sparkle, small left-right bursts when revealing
+      one by one, particle count adaptive from fps (`undianScene.statFps`). *Target ≥ 50 fps (`undianScene.statFps`) passed Laragon UAT 2026-10-09 (`docs/UAT.md` F6).*
+- [x] R-24 Clean up old options (PR #18/#19): `scene.theme`/`styling.theme`/`autoGrid` dropped by `tanpaKunciLama()`, format `external` →
+      `nama` (`NILAI_LAMA`, migration 000011), upload profile `hadiah_bg` removed, reset `--uploads` covers `latar/` & `kotak/`;
+      `PresetConfigTest` expanded
 
 ---
 
-## Backlog di luar tahap
+## Backlog outside stages
 
-- [x] Modul Preset dengan UI lengkap (PR #13): `Preset` controller + `preset/index|form`, pratinjau layar
-      (`preset/pratinjau`, hadiah contoh), duplikat, default tunggal, hapus; preset per hadiah di form hadiah
-      (dulu `preset_id` hilang setiap edit); kontrol tampilan bersama dengan Persiapan; config disaring
-      `PresetModel::rapikanConfig()`. Test: `tests/database/PresetTest.php`, `tests/unit/PresetConfigTest.php`
-- [x] D-02 Tabel/view lama `animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view
-      `v_winner_statistics` (+ trigger `before_pemenang_insert`, D-01) dihapus di DB hasil upgrade — migrasi
-      `000005_HapusTabelLama` (PR #15); `update.bat` backup (mysqldump) sebelum `migrate`, isi tabel lama yang
-      tidak kosong juga disimpan ke `writable/backups/d02-tabel-lama-*.json` (K-12)
+- [x] Preset module with full UI (PR #13): `Preset` controller + `preset/index|form`, screen preview
+      (`preset/pratinjau`, sample prize), duplicate, single default, delete; per-prize preset on the prize form
+      (previously `preset_id` was lost on every edit); shared display controls with Persiapan; config filtered by
+      `PresetModel::rapikanConfig()`. Tests: `tests/database/PresetTest.php`, `tests/unit/PresetConfigTest.php`
+- [x] D-02 Old tables/views `animation_presets`, `background_presets`, `sound_effects`, `undian_presets`, view
+      `v_winner_statistics` (+ trigger `before_pemenang_insert`, D-01) dropped in upgraded DBs — migration
+      `000005_HapusTabelLama` (PR #15); `update.bat` backup (mysqldump) before `migrate`, non-empty old table
+      contents also saved to `writable/backups/d02-tabel-lama-*.json` (K-12)
 - [x] D-04 `pemenang.verified_by` INT + FK `admin` ON DELETE SET NULL, FK `pemenang.ronde_id → ronde` ON DELETE
-      SET NULL (000006) · D-05 unique `pra_pemenang(peserta_id, hadiah_id, ronde_id)`, kembar lama dibuang,
-      simpan/batch-add menolak kembar dengan pesan rapi (000007) · D-06 kolom `admin.role` (`superadmin`|`admin`),
-      role di sesi, `admin:password --role` (000008) — PR #15. **Bug ikut ditemukan (PR #16):** penghapusan kembar
-      lewat self-join `<=>` di MySQL 8.4 melewatkan sebagian baris → migrasi 000007 gagal di DB berisi kembar;
-      kini dicari di PHP. Test: `tests/database/SkemaD02D06Test.php`
-- [x] Layar publik read-only untuk layar kedua (PR #16): `/tayang/{token}` tanpa login (token 128-bit per acara
-      `acara.token_layar`, aktif/buat ulang/nonaktif di Persiapan Undian), status siaran `undian_siaran`
-      (menunggu/siap/mengundi/pemenang/batal) dari `SiaranService`; polling 1 dtk + ETag/304 (bukan SSE);
-      tampilan 2D mandiri (DOM + GSAP + kanvas), indikator koneksi; pemenang hanya setelah tersimpan & dibuka
-      operator. Test: `tests/database/LayarPublikTest.php`. *(Akses dari perangkat lain di LAN lulus UAT di Laragon 2026-10-09 — `docs/UAT.md` G3, Dokumen 3 §7.5.)*
-- [x] Rekaman hasil (PNG per hadiah) & export PDF pemenang per acara (PR #16): PDF dompdf 3 (`pemenang/export-pdf`,
-      filter sama dengan Excel, per hadiah, kop acara, nomor halaman, kontak disamarkan, `?kontak=1` arsip panitia)
-      + kartu PNG 16:9/1:1 digambar di browser (`pemenang/hasil/<id>`, `assets/js/kartu-hasil.js`).
-      Test: `tests/database/PemenangRekapTest.php`, `tests/unit/RekapHasilTest.php`
-- [x] Migrasi Tailwind 4 (menutup advisory dev `braces`/`postcss-selector-parser`) (PR #16): Tailwind CSS 4.3.3 via
-      `@tailwindcss/postcss` + `postcss-cli` 12 (Node 22+), konfigurasi `@theme` di CSS (palet hex v3, tanpa
-      `tailwind.config.js`), tanpa cascade layer, kompat v3 (`compat-v3*.css`: border, placeholder, ring, `space-*`,
-      `divide-*`); ganti nama kelas v4 di 19 view; `npm audit` (termasuk dev) 0 kerentanan; dibandingkan piksel
-      30 halaman × 1440/390 px — tampilan sama. *(CLI `@tailwindcss/cli` tidak dipakai: masih membawa `braces`.)*
+      SET NULL (000006) · D-05 unique `pra_pemenang(peserta_id, hadiah_id, ronde_id)`, old duplicates dropped,
+      save/batch-add reject duplicates with a clean message (000007) · D-06 column `admin.role` (`superadmin`|`admin`),
+      role in session, `admin:password --role` (000008) — PR #15. **Bug also found (PR #16):** duplicate deletion
+      via self-join `<=>` on MySQL 8.4 skipped some rows → migration 000007 failed on a DB containing duplicates;
+      now found in PHP. Tests: `tests/database/SkemaD02D06Test.php`
+- [x] Read-only public screen for a second display (PR #16): `/tayang/{token}` without login (128-bit token per acara
+      `acara.token_layar`, enable/regenerate/disable on Persiapan Undian), broadcast status `undian_siaran`
+      (menunggu/siap/mengundi/pemenang/batal) from `SiaranService`; 1 s polling + ETag/304 (not SSE);
+      standalone 2D display (DOM + GSAP + canvas), connection indicator; winners only after saved & revealed by the
+      operator. Tests: `tests/database/LayarPublikTest.php`. *(Access from other devices on the LAN passed Laragon UAT 2026-10-09 — `docs/UAT.md` G3, Document 3 §7.5.)*
+- [x] Result recording (PNG per prize) & winner PDF export per acara (PR #16): PDF dompdf 3 (`pemenang/export-pdf`,
+      same filters as Excel, per prize, acara header, page numbers, contacts masked, `?kontak=1` committee archive)
+      + PNG cards 16:9/1:1 drawn in the browser (`pemenang/hasil/<id>`, `assets/js/kartu-hasil.js`).
+      Tests: `tests/database/PemenangRekapTest.php`, `tests/unit/RekapHasilTest.php`
+- [x] Tailwind 4 migration (closes dev advisories `braces`/`postcss-selector-parser`) (PR #16): Tailwind CSS 4.3.3 via
+      `@tailwindcss/postcss` + `postcss-cli` 12 (Node 22+), `@theme` config in CSS (v3 hex palette, no
+      `tailwind.config.js`), no cascade layers, v3 compat (`compat-v3*.css`: border, placeholder, ring, `space-*`,
+      `divide-*`); v4 class names changed in 19 views; `npm audit` (including dev) 0 vulnerabilities; pixel-compared
+      30 pages × 1440/390 px — appearance the same. *(CLI `@tailwindcss/cli` not used: it still ships `braces`.)*
 
 ---
 
-## Perbaikan kecil di luar tahap
+## Small fixes outside stages
 
-- [x] AJAX setelah sesi habis menerima 401 JSON `sesiHabis` (bukan redirect 302 berisi HTML login → galat generik) — halaman admin
-      memberi tahu lalu membuka login; layar undian tidak pindah halaman dan sesinya dijaga hidup selama terbuka (PR #20).
-      Test: `tests/feature/KeamananTest.php`
-- [x] Pembersihan skema setelah UAT (PR #22, migrasi 000013): kolom `peserta.external_code` dihapus (K-21; nilai lama dibackup ke
+- [x] AJAX after session expiry receives 401 JSON `sesiHabis` (not a 302 redirect containing login HTML → generic error) — admin pages
+      notify then open login; the draw screen does not navigate away and its session is kept alive while open (PR #20).
+      Tests: `tests/feature/KeamananTest.php`
+- [x] Schema cleanup after UAT (PR #22, migration 000013): column `peserta.external_code` dropped (K-21; old values backed up to
       `writable/backups/k21-external-code-*.json`), FK `pemenang.dibatalkan_by → admin` ON DELETE SET NULL, FK
-      `pra_pemenang.ronde_id → ronde` ON DELETE CASCADE (NULL = berlaku semua ronde, jadi tidak boleh SET NULL; baris yatim
-      dibackup lalu dihapus). Test: `tests/database/SkemaK21Test.php`. **UAT ulang A–J di Laragon setelah `update.bat`: lulus.**
+      `pra_pemenang.ronde_id → ronde` ON DELETE CASCADE (NULL = applies to all rounds, so SET NULL is not allowed; orphan rows
+      backed up then deleted). Tests: `tests/database/SkemaK21Test.php`. **Repeat UAT A–J on Laragon after `update.bat`: passed.**
 
-## Perapian dokumen & rilis 1.0.0 (2026-10-09)
+## Document cleanup & release 1.0.0 (2026-10-09)
 
-- [x] Samakan catatan yang belum diperbarui dengan hasil UAT 2026-10-09 (PR #25): Tahap 1, 2 & 8 di
-      `docs/TAHAPAN_PERBAIKAN.md` §6, catatan fps R-23 (UAT F6) & akses LAN layar publik (UAT G3) di file ini,
-      catatan "belum diuji" di Dokumen 4 §6–§7
-- [x] Rilis 1.0.0: `CHANGELOG.md` *Belum dirilis* → `[1.0.0] — 2026-10-09` (PR #24)
-- [ ] Tag `v1.0.0` di commit merge PR #25 (`1477434`) — dibuat pengguna (GitHub → Releases → *Draft a new release*, atau
-      `git tag -a v1.0.0 1477434 && git push origin v1.0.0`); sesi Claude tidak diizinkan mem-push tag
+- [x] Align notes that had not been updated with UAT results 2026-10-09 (PR #25): Stages 1, 2 & 8 in
+      `docs/TAHAPAN_PERBAIKAN.md` §6, R-23 fps note (UAT F6) & public-screen LAN access (UAT G3) in this file,
+      "belum diuji" notes in Document 4 §6–§7
+- [x] Release 1.0.0: `CHANGELOG.md` *Unreleased* → `[1.0.0] — 2026-10-09` (PR #24)
+- [ ] Tag `v1.0.0` on the merge commit of PR #25 (`1477434`) — created by the user (GitHub → Releases → *Draft a new release*, or
+      `git tag -a v1.0.0 1477434 && git push origin v1.0.0`); the Claude session is not allowed to push tags
 
 ---
 
-## Permintaan pengguna 2026-10-09 — layar, judul hadiah, efek, admin & export
+## User request 2026-10-09 — screen, prize title, effects, admin & export
 
-- [x] Gambar hadiah di layar (setelah kotak nama tampil) sedikit lebih kecil; gambar + nama hadiah turun sedikit (area kotak ikut turun)
-- [x] Gambar hadiah polos — tanpa latar kaca/bayangan
-- [x] Judul hadiah: warna, ukuran, jenis font (preset/Persiapan); atau gambar judul per hadiah dengan batas ukuran ideal (migrasi 000014)
-- [x] Mode ukuran kotak "Rasio terkunci" (bentuk + lebar & tinggi saling mengikuti)
-- [x] Animasi nama pemenang berulang (denyut/kilau/melayang/pendar)
-- [x] Efek pemenang baru di Babylon.js: koin emas 3D, air mancur partikel GPU, cincin cahaya, mode Mega — Babylon sudah mesin WebGL 3D
-  proyek, jadi three.js tidak ditambahkan (dua mesin WebGL = beban GPU ganda di laptop operator)
-- [x] Dashboard: tombol ganda dihapus; panel admin selebar layar
-- [x] Login: panel kiri tidak lagi menabrak formulir
-- [x] Logo situs & favicon → logo Apple (ikon Font Awesome; dipakai karena acara privat & non-komersial — lihat *Keputusan*)
-- [x] Export: CSV dihapus; PDF → mPDF (GPL — lihat `THIRD_PARTY_NOTICES.md`); Excel diperbaiki (`EksporExcelService`, PhpSpreadsheet 5.10 tetap
-  dipakai — pustaka spreadsheet PHP terlengkap); menu export, tipe kontak/kupon, zona waktu, filter pra-pemenang `__belum__`
-- [ ] Uji di Laragon: `update.bat` (migrasi 000014 + `composer install`), layar undian di videotron, buka Excel/PDF hasil export
+- [x] Prize image on the screen (after name boxes appear) slightly smaller; image + prize name move down a little (box area moves down too)
+- [x] Plain prize image — no glass background/shadow
+- [x] Prize title: color, size, font family (preset/Persiapan); or per-prize title image with ideal size limits (migration 000014)
+- [x] Box size mode "Rasio terkunci" (shape + width & height follow each other)
+- [x] Repeating winner-name animation (pulse/shine/float/glow)
+- [x] New winner effects in Babylon.js: 3D gold coins, GPU particle fountain, light ring, Mega mode — Babylon is already the project's 3D WebGL engine,
+  so three.js was not added (two WebGL engines = double GPU load on the operator laptop)
+- [x] Dashboard: duplicate buttons removed; admin panel full width
+- [x] Login: left panel no longer collides with the form
+- [x] Site logo & favicon → Apple logo (Font Awesome icon; used because the event is private & non-commercial — see *Decisions*)
+- [x] Export: CSV removed; PDF → mPDF (GPL — see `THIRD_PARTY_NOTICES.md`); Excel fixed (`EksporExcelService`, PhpSpreadsheet 5.10 still
+  used — the most complete PHP spreadsheet library); export menu, contact/coupon types, timezone, pra-pemenang filter `__belum__`
+- [ ] Test on Laragon: `update.bat` (migration 000014 + `composer install`), draw screen on videotron, open Excel/PDF export results
 
 ## Rewrite L — Laravel + React
 
-Permintaan pengguna 2026-12-28: rewrite penuh ke Laravel + React. Keputusan stack
-dan Docker ada di [`docs/rewrite/01-RENCANA.md`](docs/rewrite/01-RENCANA.md).
-Aplikasi CodeIgniter yang sedang jalan **tidak diubah** sampai tahap potong.
+User request 2026-12-28: full rewrite to Laravel + React. Stack
+and Docker decisions are in [`docs/rewrite/01-RENCANA.md`](docs/rewrite/01-RENCANA.md).
+The running CodeIgniter application **is not changed** until the cutover stage.
 
-- [x] Pasang skill proyek: `deslop-ui`, `bahasa-indonesia-plain`
-- [x] Pasang sumber Shadcn Studio di `resources/shadcnstudio/` (tanpa preview/video)
-- [x] Tulis rencana rewrite Laravel 13 + React 19 + Inertia
-- [x] Scaffold Laravel 13 + Inertia + React 19 di `laravel/` (Vite, TypeScript, Tailwind 4, shadcn/ui, pnpm)
-- [x] Docker Compose VPS: FrankenPHP 1.14.3 + PHP 8.6, MySQL 9.7, Redis 8.12, Gotenberg 9; port host hanya `app`
-- [x] GitHub CI memakai runner dan action terbaru; job aset CodeIgniter memakai Node 26
-- [x] Renovate untuk pembaruan dependensi
-- [ ] Auth sesi, layout admin, pemilih acara
+- [x] Install project skills: `deslop-ui`, `bahasa-indonesia-plain`
+- [x] Install Shadcn Studio sources in `resources/shadcnstudio/` (no preview/video)
+- [x] Write the Laravel 13 + React 19 + Inertia rewrite plan
+- [x] Scaffold Laravel 13 + Inertia + React 19 in `laravel/` (Vite, TypeScript, Tailwind 4, shadcn/ui, pnpm)
+- [x] VPS Docker Compose: FrankenPHP 1.14.3 + PHP 8.6, MySQL 9.7, Redis 8.12, Gotenberg 9; host port only `app`
+- [x] GitHub CI uses the latest runner and actions; CodeIgniter asset job uses Node 26
+- [x] Renovate for dependency updates
+- [ ] Session auth, admin layout, acara picker
 - [ ] CRUD acara, peserta, hadiah, ronde, pra-pemenang, brand, template, preset
-- [ ] Mesin undian (lock, CSPRNG, gladi, siaran) + layar 3D Three.js
-- [ ] Layar publik `/tayang/{token}`
-- [ ] Export Excel/PDF Gotenberg, kartu hasil, unggah gambar
-- [ ] Potong: CI4 dimatikan setelah UAT rewrite lulus
+- [ ] Draw engine (lock, CSPRNG, rehearsal, broadcast) + 3D Three.js screen
+- [ ] Public screen `/tayang/{token}`
+- [ ] Excel/PDF export via Gotenberg, result cards, image upload
+- [ ] Cutover: CI4 shut down after rewrite UAT passes
 
-## Keputusan
+## Language policy
 
-| Topik | Fakta | Pilihan |
+User request 2026-12-28: repository documentation in English; user-facing UI/UX copy and URLs stay Indonesian.
+
+- [x] Repository documentation in English
+- [x] User-facing UI/UX copy in Indonesian
+- [x] User-facing URLs in Indonesian (`/masuk`, `/beranda`, `/keluar`, `/merek`, `/templat-hadiah`, `/pengaturan`)
+
+## Decisions
+
+| Topic | Facts | Choice |
 |---|---|---|
-| `public/uploads/` lama (30 berkas, ±17 MB) | Tidak dirujuk kode maupun `DemoSeeder`; 10 berkas latar 958 KB identik isinya. Menghapusnya dari git ikut menghapusnya di laptop operator saat `update.bat`. | **Dibiarkan** (2026-10-08, menguatkan K-03b) |
-| Lisensi repo | `LICENSE` lama = MIT bawaan appstarter CodeIgniter, `composer.json` `"MIT"` — bertentangan dengan repo private & turunan Midone komersial. | **Proprietary** (2026-10-08); teks MIT CodeIgniter dipindah ke `THIRD_PARTY_NOTICES.md` |
-| mPDF (GPL-2.0-only) & logo Apple | mPDF menggantikan dompdf (LGPL) dan logo situs = ikon apple Font Awesome (PR #27). GPL baru mewajibkan sumber terbuka bila aplikasi didistribusikan; logo Apple merek dagang Apple Inc. | **Dipakai** (2026-10-10, keputusan pengguna): aplikasi tidak dijual/diserahkan ke klien, acara selalu privat & non-komersial. Tinjau ulang bila hal itu berubah |
-| Shadcn Studio di repo privat | Zip berisi komponen, blok, dan tema. Lisensi: MIT + Commons Clause; konten premium butuh lisensi berbayar. Repo undian privat. | **Dipasang sebagai sumber rewrite** (2026-12-28). Tidak diterbitkan ulang sebagai pustaka. |
+| Old `public/uploads/` (30 files, ±17 MB) | Not referenced by code or `DemoSeeder`; 10 background files of 958 KB are identical in content. Deleting them from git also deletes them on the operator laptop at `update.bat`. | **Left in place** (2026-10-08, reinforcing K-03b) |
+| Repo license | Old `LICENSE` = MIT bundled with CodeIgniter appstarter, `composer.json` `"MIT"` — conflicts with a private repo & commercial Midone derivative. | **Proprietary** (2026-10-08); CodeIgniter MIT text moved to `THIRD_PARTY_NOTICES.md` |
+| mPDF (GPL-2.0-only) & Apple logo | mPDF replaced dompdf (LGPL) and the site logo = Font Awesome apple icon (PR #27). GPL only requires open source if the application is distributed; the Apple logo is a trademark of Apple Inc. | **Used** (2026-10-10, user decision): the application is not sold/handed to clients, events are always private & non-commercial. Revisit if that changes |
+| Shadcn Studio in a private repo | Zip contains components, blocks, and themes. License: MIT + Commons Clause; premium content needs a paid license. The undian repo is private. | **Installed as rewrite source** (2026-12-28). Not republished as a library. |
 
 ---
 
-## Riwayat
+## History
 
-| Tanggal | PR | Isi |
+| Date | PR | Contents |
 |---|---|---|
-| 2026-12-28 | (PR ini) | Perbaikan CI: pasang pnpm sebelum cache `setup-node` di job aset Laravel |
-| 2026-12-28 | [#2](https://github.com/arumiworks/undian/pull/2) | L1 rewrite: Laravel 13 + Inertia + React di `laravel/`, Docker Compose FrankenPHP, CI Node 26. CI4 4.7.7 dan FPDI 2.6.12 agar audit Composer lulus. GitHub CI ke Ubuntu 26.04 dan action terbaru. Renovate untuk dependensi |
-| 2026-12-28 | — | Permintaan pengguna: pasang skill UI/bahasa + Shadcn Studio, tulis rencana rewrite penuh Laravel + React. Tanpa preview/video. Aplikasi CI4 belum diubah |
-| 2026-10-10 | (PR ini) | Keputusan pengguna: mPDF (GPL) & logo Apple tetap dipakai — aplikasi tidak didistribusikan, acara privat & non-komersial |
-| 2026-10-09 | (PR ini) | Permintaan pengguna: header & judul hadiah (font/warna/ukuran/gambar), mode kotak rasio, animasi nama berulang, efek koin/air mancur/cincin/mega, admin full width, login, logo, export (mPDF, Excel, tanpa CSV) |
-| 2026-10-09 | [#24](https://github.com/arumiforge/undian/pull/24), [#25](https://github.com/arumiforge/undian/pull/25) | Rilis 1.0.0 di `CHANGELOG.md` (#24, tag `v1.0.0`); perapian dokumen setelah UAT (#25): Tahap 1/2/8 di `TAHAPAN_PERBAIKAN.md` §6, catatan fps R-23 & LAN layar publik, "belum diuji" Dokumen 4 |
-| 2026-10-09 | [#23](https://github.com/arumiforge/undian/pull/23) | UAT ulang A–J di Laragon setelah migrasi 000013 (`update.bat`): semua OK |
-| 2026-10-09 | [#22](https://github.com/arumiforge/undian/pull/22) | Pembersihan skema setelah UAT: hapus `peserta.external_code` (K-21), FK `pemenang.dibatalkan_by` & `pra_pemenang.ronde_id` — migrasi 000013 |
-| 2026-10-09 | [#21](https://github.com/arumiforge/undian/pull/21) | UAT di Laragon lulus (semua pemeriksaan `docs/UAT.md` OK); keputusan K-19…K-27 disetujui; Tahap 1 & 8 ditutup |
-| 2026-10-09 | [#20](https://github.com/arumiforge/undian/pull/20) | Sesi habis pada AJAX → 401 JSON + pemberitahuan & arah ke login (layar undian: pesan tanpa pindah halaman + jaga sesi); daftar periksa UAT `docs/UAT.md` |
-| 2026-10-09 | [#19](https://github.com/arumiforge/undian/pull/19) | Batch R-C: alur intro → siap → 3-2-1 → acak, "?" 3D, stop otomatis 1-1, gladi tanpa simpan (R-16…R-19). Batch R-D visual: latar gambar di scene, sinar panggung dengan kepala lampu, perayaan 4 sisi + kembang api roket, sisa R-24; perbaikan `sparkleTex` terbuang `disposeOnStop` |
-| 2026-10-09 | [#18](https://github.com/arumiforge/undian/pull/18) | Batch R R-B: tampilan dasar layar undian R-04…R-15 (kotak polos & diam, nama berganti di tempat, efek teks, ukuran/jarak kotak, latar kotak gambar, tema dihapus, suara berhenti seketika, hitung mundur gelap+blur). Batch R PR R-A: hapus permanen pemenang batal (K-20), kode eksternal dihapus dari UI/import/export/format tampil (K-21, migrasi 000011, import mengenali kolom dari judul), uji layar tanpa keterangan & tombol F (K-22); perbaikan XSS tersimpan (nama peserta di modal verifikasi & judul dialog) |
-| 2026-10-09 | [#17](https://github.com/arumiforge/undian/pull/17) | Batch R-D (server/admin): latar layar per acara/hadiah + ukuran disarankan & validasi rasio (R-20 sebagian, R-21) — migrasi 000012 |
-| 2026-10-08 | [#16](https://github.com/arumiforge/undian/pull/16) | Backlog: export PDF pemenang (dompdf 3) & kartu hasil PNG per hadiah; migrasi Tailwind CSS 4.3 (`npm audit` dev bersih, tampilan identik); layar publik read-only `/tayang/{token}` (migrasi 000010); perbaikan migrasi D-05 di MySQL 8.4; dokumen untuk PR #15 |
-| 2026-10-08 | [#15](https://github.com/arumiforge/undian/pull/15) | Backlog skema: hapus tabel/view/trigger lama (D-02/K-12), `verified_by` INT + FK admin & FK ronde (D-04), unique pra-pemenang (D-05), `admin.role` (D-06) — migrasi 000005–000008 |
-| 2026-10-08 | [#14](https://github.com/arumiforge/undian/pull/14) | Rencana Batch R: Dokumen 5 `05-RENCANA-PERUBAHAN-LAYAR.md` (R-01…R-24, keputusan K-19…K-27), checklist Batch R |
-| 2026-10-08 | [#13](https://github.com/arumiforge/undian/pull/13) | Backlog: modul Preset Tampilan (CRUD, pratinjau, duplikat, default), preset per hadiah, kontrol tampilan bersama, config preset disaring di server; perbaikan test bergantung urutan (`security`) |
-| 2026-10-08 | [#12](https://github.com/arumiforge/undian/pull/12) | Tahap 8 (bagian otomatis): feature test HTTP login/CRUD/alur undian (`AlurAdminTest`), test DB wajib di CI (`ButuhMysql`, `UNDIAN_TEST_DB_WAJIB`), CI GitHub Actions, `CHANGELOG.md`; sisa UAT |
-| 2026-10-08 | [#11](https://github.com/arumiforge/undian/pull/11) | Tahap 7: import `insertBatch` (O-03), `bulkAction` tanpa N+1 (O-02), `initController`/`model()`/`Config\Services` (O-01), dialog SweetAlert2 menggantikan `alert/confirm/prompt`, vendor layar lewat `package.json`, cache config production + OPcache, `composer cs-fix` |
-| 2026-10-08 | [#10](https://github.com/arumiforge/undian/pull/10) | Tahap 5: import peserta XLS/CSV + validasi baris (B-21), bulk delete peserta & hadiah aman (B-22), export lewat Response (B-23), path upload relatif + `upload_url()` + migrasi (B-24), timeout sesi dari config (B-27), query view → controller |
-| 2026-10-08 | [#9](https://github.com/arumiforge/undian/pull/9) | Tahap 6 pengamanan: CSRF global + `csrf.js`, regenerate sesi & throttle login, `UploadService` (validasi upload yang selama ini terlewati), logout POST, `secureheaders`, audit dependensi |
-| 2026-10-08 | [#8](https://github.com/arumiforge/undian/pull/8) | Lisensi proprietary + `THIRD_PARTY_NOTICES.md`; keputusan `public/uploads/` lama |
-| 2026-10-08 | [#7](https://github.com/arumiforge/undian/pull/7) | Pembersihan repo, koreksi `CLAUDE.md`/`PROGRESS.md` |
-| 2026-10-08 | [#6](https://github.com/arumiforge/undian/pull/6) | `PROGRESS.md` (checklist tahap), `CLAUDE.md` diperbarui |
-| 2026-10-08 | [#5](https://github.com/arumiforge/undian/pull/5) | UI-2 penyeragaman halaman, B-17, fix `template_id` |
-| 2026-10-08 | [#4](https://github.com/arumiforge/undian/pull/4) | UI-1 Midone lokal + audit template, `CLAUDE.md` |
-| 2026-10-08 | [#3](https://github.com/arumiforge/undian/pull/3) | Perombakan multi-acara, layar 3D, Tahap 3 & 4 |
-| — | [#2](https://github.com/arumiforge/undian/pull/2) | Tahap 1 (Laragon + Nginx) & Tahap 2 (CodeIgniter 4.7.4 via Composer) |
-| — | [#1](https://github.com/arumiforge/undian/pull/1) | Tahap 0 — baseline, `.gitignore`, rencana |
+| 2026-12-28 | (this PR) | Documentation in English; user-facing UI and URLs in Indonesian (`/masuk`, `/beranda`, `/keluar`, `/merek`, `/templat-hadiah`, `/pengaturan`) |
+| 2026-12-28 | (this PR) | CI fix: install pnpm before `setup-node` cache in the Laravel asset job |
+| 2026-12-28 | [#2](https://github.com/arumiworks/undian/pull/2) | L1 rewrite: Laravel 13 + Inertia + React in `laravel/`, Docker Compose FrankenPHP, CI Node 26. CI4 4.7.7 and FPDI 2.6.12 so Composer audit passes. GitHub CI to Ubuntu 26.04 and latest actions. Renovate for dependencies |
+| 2026-12-28 | — | User request: install UI/language skills + Shadcn Studio, write full Laravel + React rewrite plan. No preview/video. CI4 application not yet changed |
+| 2026-10-10 | (this PR) | User decision: mPDF (GPL) & Apple logo stay in use — the application is not distributed, events private & non-commercial |
+| 2026-10-09 | (this PR) | User request: prize header & title (font/color/size/image), ratio box mode, repeating name animation, coin/fountain/ring/mega effects, full-width admin, login, logo, export (mPDF, Excel, no CSV) |
+| 2026-10-09 | [#24](https://github.com/arumiforge/undian/pull/24), [#25](https://github.com/arumiforge/undian/pull/25) | Release 1.0.0 in `CHANGELOG.md` (#24, tag `v1.0.0`); document cleanup after UAT (#25): Stages 1/2/8 in `TAHAPAN_PERBAIKAN.md` §6, R-23 fps note & public-screen LAN, "belum diuji" in Document 4 |
+| 2026-10-09 | [#23](https://github.com/arumiforge/undian/pull/23) | Repeat UAT A–J on Laragon after migration 000013 (`update.bat`): all OK |
+| 2026-10-09 | [#22](https://github.com/arumiforge/undian/pull/22) | Schema cleanup after UAT: drop `peserta.external_code` (K-21), FK `pemenang.dibatalkan_by` & `pra_pemenang.ronde_id` — migration 000013 |
+| 2026-10-09 | [#21](https://github.com/arumiforge/undian/pull/21) | Laragon UAT passed (all `docs/UAT.md` checks OK); decisions K-19…K-27 approved; Stages 1 & 8 closed |
+| 2026-10-09 | [#20](https://github.com/arumiforge/undian/pull/20) | Session expired on AJAX → 401 JSON + notice & redirect to login (draw screen: message without navigating away + keep session alive); UAT checklist `docs/UAT.md` |
+| 2026-10-09 | [#19](https://github.com/arumiforge/undian/pull/19) | Batch R-C: flow intro → siap → 3-2-1 → acak, 3D "?", automatic stop 1-by-1, rehearsal without save (R-16…R-19). Batch R-D visuals: background image in scene, stage lights with lamp heads, 4-side celebration + rocket fireworks, remaining R-24; fix `sparkleTex` disposed by `disposeOnStop` |
+| 2026-10-09 | [#18](https://github.com/arumiforge/undian/pull/18) | Batch R R-B: base draw-screen display R-04…R-15 (plain & still boxes, names change in place, text effects, box size/spacing, image box background, themes removed, sound stops immediately, dark+blur countdown). Batch R PR R-A: permanent delete of cancelled winners (K-20), external code removed from UI/import/export/display format (K-21, migration 000011, import recognizes columns from headers), screen test without caption & F key (K-22); stored XSS fix (participant names in verification modal & dialog titles) |
+| 2026-10-09 | [#17](https://github.com/arumiforge/undian/pull/17) | Batch R-D (server/admin): screen background per acara/prize + recommended size & ratio validation (R-20 partial, R-21) — migration 000012 |
+| 2026-10-08 | [#16](https://github.com/arumiforge/undian/pull/16) | Backlog: winner PDF export (dompdf 3) & PNG result card per prize; Tailwind CSS 4.3 migration (`npm audit` dev clean, identical appearance); read-only public screen `/tayang/{token}` (migration 000010); D-05 migration fix on MySQL 8.4; docs for PR #15 |
+| 2026-10-08 | [#15](https://github.com/arumiforge/undian/pull/15) | Schema backlog: drop old tables/views/triggers (D-02/K-12), `verified_by` INT + admin FK & ronde FK (D-04), unique pra-pemenang (D-05), `admin.role` (D-06) — migrations 000005–000008 |
+| 2026-10-08 | [#14](https://github.com/arumiforge/undian/pull/14) | Batch R plan: Document 5 `05-RENCANA-PERUBAHAN-LAYAR.md` (R-01…R-24, decisions K-19…K-27), Batch R checklist |
+| 2026-10-08 | [#13](https://github.com/arumiforge/undian/pull/13) | Backlog: Display Preset module (CRUD, preview, duplicate, default), per-prize preset, shared display controls, preset config filtered on the server; fix tests that depended on order (`security`) |
+| 2026-10-08 | [#12](https://github.com/arumiforge/undian/pull/12) | Stage 8 (automated part): HTTP feature tests login/CRUD/draw flow (`AlurAdminTest`), DB tests required in CI (`ButuhMysql`, `UNDIAN_TEST_DB_WAJIB`), GitHub Actions CI, `CHANGELOG.md`; remaining UAT |
+| 2026-10-08 | [#11](https://github.com/arumiforge/undian/pull/11) | Stage 7: import `insertBatch` (O-03), `bulkAction` without N+1 (O-02), `initController`/`model()`/`Config\Services` (O-01), SweetAlert2 dialogs replacing `alert/confirm/prompt`, screen vendor via `package.json`, production config cache + OPcache, `composer cs-fix` |
+| 2026-10-08 | [#10](https://github.com/arumiforge/undian/pull/10) | Stage 5: Peserta import XLS/CSV + row validation (B-21), safe bulk delete of peserta & hadiah (B-22), export via Response (B-23), relative upload path + `upload_url()` + migration (B-24), session timeout from config (B-27), view queries → controller |
+| 2026-10-08 | [#9](https://github.com/arumiforge/undian/pull/9) | Stage 6 security: global CSRF + `csrf.js`, session regenerate & login throttle, `UploadService` (upload validation that had been skipped), POST logout, `secureheaders`, dependency audit |
+| 2026-10-08 | [#8](https://github.com/arumiforge/undian/pull/8) | Proprietary license + `THIRD_PARTY_NOTICES.md`; decision on old `public/uploads/` |
+| 2026-10-08 | [#7](https://github.com/arumiforge/undian/pull/7) | Repo cleanup, `CLAUDE.md`/`PROGRESS.md` corrections |
+| 2026-10-08 | [#6](https://github.com/arumiforge/undian/pull/6) | `PROGRESS.md` (stage checklist), `CLAUDE.md` updated |
+| 2026-10-08 | [#5](https://github.com/arumiforge/undian/pull/5) | UI-2 page standardization, B-17, `template_id` fix |
+| 2026-10-08 | [#4](https://github.com/arumiforge/undian/pull/4) | UI-1 local Midone + template audit, `CLAUDE.md` |
+| 2026-10-08 | [#3](https://github.com/arumiforge/undian/pull/3) | Multi-event rework, 3D screen, Stages 3 & 4 |
+| — | [#2](https://github.com/arumiforge/undian/pull/2) | Stage 1 (Laragon + Nginx) & Stage 2 (CodeIgniter 4.7.4 via Composer) |
+| — | [#1](https://github.com/arumiforge/undian/pull/1) | Stage 0 — baseline, `.gitignore`, plan |

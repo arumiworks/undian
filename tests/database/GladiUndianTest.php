@@ -293,7 +293,7 @@ final class GladiUndianTest extends CIUnitTestCase
             ->withHeaders(['X-CSRF-TOKEN' => self::TOKEN])
             ->post('undian/gladi', ['hadiah_id' => $this->hadiah, 'ronde_id' => $this->ronde]);
 
-        $result->assertRedirectTo(site_url('login'));
+        $result->assertRedirectTo(site_url('masuk'));
         $this->assertSame(0, $this->db->table('audit_log')->where('aksi', 'UNDIAN_GLADI')->countAllResults());
     }
 

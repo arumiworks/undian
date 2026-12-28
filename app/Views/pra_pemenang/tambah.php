@@ -2,7 +2,7 @@
 <?php $this->setVar('activePage', 'pra-pemenang') ?>
 <?php $this->setVar('libs', ['jquery', 'select2', 'sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Pra-Pemenang', 'url' => base_url('pra-pemenang')],
     ['label' => 'Tambah', 'url' => null],
 ]) ?>
@@ -79,7 +79,7 @@
                     <select name="ronde_id" id="ronde_id" required class="form-select select2-single">
                         <option value="">— Pilih Ronde —</option>
                         <?php foreach ($ronde as $r): ?>
-                            <?php $statusText = ['open' => ' (Aktif)', 'closed' => ' (Ditutup)'][$r['status'] ?? ''] ?? ' (Draft)'; ?>
+                            <?php $statusText = ['open' => ' (Aktif)', 'closed' => ' (Ditutup)'][$r['status'] ?? ''] ?? ' (Draf)'; ?>
                             <option value="<?= $r['id'] ?>" <?= ($r['status'] ?? '') == 'closed' ? 'disabled' : '' ?>><?= esc($r['nama']) . $statusText ?></option>
                         <?php endforeach; ?>
                     </select>

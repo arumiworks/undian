@@ -1,54 +1,54 @@
-# Katalog UI untuk rewrite
+# UI catalog for the rewrite
 
-Daftar blok Shadcn Studio yang cocok untuk panel admin undian. Sumber lengkap ada
-di `resources/shadcnstudio/`. Ambil gaya **radix**.
+List of Shadcn Studio blocks that fit the lucky-draw admin panel. Full sources are
+in `resources/shadcnstudio/`. Use the **radix** style.
 
-Halaman pemasaran (hero, harga, testimoni, keranjang, peta) tidak dipakai.
+Marketing pages (hero, pricing, testimonials, cart, map) are not used.
 
-## Shell dan navigasi
+## Shell and navigation
 
-Akar: `resources/shadcnstudio/ss-blocks/src/registry/radix/blocks/dashboard-and-application/`
+Root: `resources/shadcnstudio/ss-blocks/src/registry/radix/blocks/dashboard-and-application/`
 
-| Kebutuhan | Sumber |
+| Need | Source |
 |---|---|
-| kerangka admin | `dashboard-shell/dashboard-shell-01` … `dashboard-shell-12` |
+| admin shell | `dashboard-shell/dashboard-shell-01` … `dashboard-shell-12` |
 | sidebar | `dashboard-sidebar/` |
-| kepala dasbor | `dashboard-header/` |
-| pemilih acara | tiru `ss-blocks/dashboard-shell-07/src/registry/base/components/blocks/sidebar-workspace-switcher.tsx` |
+| dashboard header | `dashboard-header/` |
+| event picker | copy `ss-blocks/dashboard-shell-07/src/registry/base/components/blocks/sidebar-workspace-switcher.tsx` |
 
-Folder bernomor di `ss-blocks/` (`dashboard-shell-07`, `application-shell-06`)
-hanya berisi potongan. Sumber lengkap ada di `ss-blocks/src/registry/`.
+Numbered folders in `ss-blocks/` (`dashboard-shell-07`, `application-shell-06`)
+contain snippets only. Full sources are in `ss-blocks/src/registry/`.
 
-## Masuk
+## Sign-in
 
-| Kebutuhan | Sumber |
+| Need | Source |
 |---|---|
-| halaman login | `shadcn-studio/src/registry/radix/components/blocks/login-page-01/login-page-01.tsx` |
-| formulir login | `shadcn-studio/src/registry/radix/components/blocks/login-page-01/login-form.tsx` |
+| login page | `shadcn-studio/src/registry/radix/components/blocks/login-page-01/login-page-01.tsx` |
+| login form | `shadcn-studio/src/registry/radix/components/blocks/login-page-01/login-form.tsx` |
 
-Buang slogan, magic link, dan tombol "Login as User/Admin". Sisakan nama
-pengguna, kata sandi, dan tombol Masuk.
+Remove slogans, magic links, and the "Login as User/Admin" buttons. Keep username,
+password, and the Masuk button.
 
-## Data dan formulir
+## Data and forms
 
-Akar blok: `resources/shadcnstudio/ss-blocks/src/registry/radix/`
+Block root: `resources/shadcnstudio/ss-blocks/src/registry/radix/`
 
-| Kebutuhan | Sumber |
+| Need | Source |
 |---|---|
-| tabel peserta/hadiah/pemenang | `blocks/datatable/datatable-component/datatable-component-01` … `07` |
-| filter dan ekspor tabel | `blocks/datatable/datatable-filtering/`, `datatable-export/` |
-| unggah gambar | `blocks/dashboard-and-application/file-upload/` |
-| kosong | `blocks/dashboard-and-application/empty-state/` |
-| komponen dasar | `resources/shadcnstudio/ss-components/src/registry/radix/components/` (`button-*`, `input-*`, `select-*`, `dialog-*`, `alert-dialog-*`, `sonner-*`) |
+| participant/prize/winner tables | `blocks/datatable/datatable-component/datatable-component-01` … `07` |
+| table filter and export | `blocks/datatable/datatable-filtering/`, `datatable-export/` |
+| image upload | `blocks/dashboard-and-application/file-upload/` |
+| empty | `blocks/dashboard-and-application/empty-state/` |
+| base components | `resources/shadcnstudio/ss-components/src/registry/radix/components/` (`button-*`, `input-*`, `select-*`, `dialog-*`, `alert-dialog-*`, `sonner-*`) |
 
-## Tema
+## Theme
 
-Mulai dari `resources/shadcnstudio/ss-themes/modern-minimal.json` atau
-`clean-slate.json`. Salin variabel CSS ke aplikasi. Jangan mengunduh font dari
-URL di berkas tema; pakai font lokal di `public/assets/fonts/`.
+Start from `resources/shadcnstudio/ss-themes/modern-minimal.json` or
+`clean-slate.json`. Copy the CSS variables into the application. Do not download fonts from
+URLs in the theme files; use local fonts in `public/assets/fonts/`.
 
-## Yang tidak diambil
+## What is not taken
 
-- blok pemasaran di `shadcn-studio/` (about, pricing, waitlist, FAQ publik)
+- marketing blocks in `shadcn-studio/` (about, pricing, waitlist, public FAQ)
 - `ai-chat-bubble-component`, `video-call-component`, `kanban-app`, `gantt-chart`
-- data contoh globe, merek demo, dan API Next.js di `ss-blocks/src/app/api/`
+- globe sample data, demo brands, and Next.js APIs in `ss-blocks/src/app/api/`

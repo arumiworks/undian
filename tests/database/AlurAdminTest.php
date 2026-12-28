@@ -99,16 +99,16 @@ final class AlurAdminTest extends CIUnitTestCase
     {
         $salah = $this->withSession(['csrf_test_name' => self::TOKEN])
             ->withHeaders(['X-CSRF-TOKEN' => self::TOKEN])
-            ->post('login', ['username' => 'operator', 'password' => 'bukanpassword']);
+            ->post('masuk', ['username' => 'operator', 'password' => 'bukanpassword']);
 
         $salah->assertRedirect();
-        $salah->assertSessionHas('error', 'Username atau password salah');
+        $salah->assertSessionHas('error', 'Nama pengguna atau kata sandi salah');
         $this->assertNotTrue(session('isLoggedIn'));
         $this->assertSame('LOGIN_GAGAL', $this->auditTerakhir());
 
         $benar = $this->withSession(['csrf_test_name' => self::TOKEN, 'redirect_url' => site_url('hadiah')])
             ->withHeaders(['X-CSRF-TOKEN' => self::TOKEN])
-            ->post('login', ['username' => 'operator', 'password' => 'rahasia123']);
+            ->post('masuk', ['username' => 'operator', 'password' => 'rahasia123']);
 
         $benar->assertRedirectTo(site_url('hadiah'));
         $benar->assertSessionHas('isLoggedIn', true);
@@ -117,7 +117,7 @@ final class AlurAdminTest extends CIUnitTestCase
         $this->assertSame('LOGIN_BERHASIL', $this->auditTerakhir());
 
         // Sesi hasil login bisa membuka dashboard; acara aktif dipilih otomatis
-        $this->withSession($_SESSION)->get('dashboard')->assertOK();
+        $this->withSession($_SESSION)->get('beranda')->assertOK();
         $this->assertSame((int) model(AcaraModel::class)->pilihanDefault()['id'], (int) session('acara_id'));
     }
 
@@ -125,7 +125,7 @@ final class AlurAdminTest extends CIUnitTestCase
     {
         $result = $this->withSession([])->get('peserta');
 
-        $result->assertRedirectTo(site_url('login'));
+        $result->assertRedirectTo(site_url('masuk'));
         $result->assertSessionHas('redirect_url', site_url('peserta'));
     }
 
@@ -135,9 +135,9 @@ final class AlurAdminTest extends CIUnitTestCase
         $this->db->table('ronde')->insert(['acara_id' => $this->acara, 'nama' => 'Ronde 1', 'status' => 'open']);
 
         foreach ([
-            'dashboard', 'acara', 'acara/tambah', 'peserta', 'peserta/tambah', 'hadiah', 'hadiah/tambah',
+            'beranda', 'acara', 'acara/tambah', 'peserta', 'peserta/tambah', 'hadiah', 'hadiah/tambah',
             'ronde', 'ronde/tambah', 'pra-pemenang', 'pra-pemenang/tambah', 'pemenang', 'undian',
-            'brand', 'brand/tambah', 'hadiahtemplate', 'hadiahtemplate/tambah', 'api/stats',
+            'merek', 'merek/tambah', 'templat-hadiah', 'templat-hadiah/tambah', 'api/stats',
         ] as $halaman) {
             $result = $this->withSession($this->sesiAdmin())->get($halaman);
             $this->assertSame(200, $result->response()->getStatusCode(), $halaman);

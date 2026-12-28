@@ -2,7 +2,7 @@
 <?php $this->setVar('activePage', 'pemenang') ?>
 <?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Pemenang', 'url' => base_url('pemenang')],
     ['label' => 'Ronde ' . $ronde['nama'], 'url' => null],
 ]) ?>
@@ -18,7 +18,7 @@ $jumlahPre    = count(array_filter($pemenang, static fn ($p) => $p['is_preselect
 [$statusClass, $statusText] = [
     'open'   => ['badge-success', 'Aktif'],
     'closed' => ['badge-danger', 'Selesai'],
-][$ronde['status']] ?? ['badge-secondary', 'Draft'];
+][$ronde['status']] ?? ['badge-secondary', 'Draf'];
 
 $durasi = 'Berlangsung';
 if ($ronde['started_at'] && $ronde['ended_at']) {
@@ -32,7 +32,7 @@ if ($ronde['started_at'] && $ronde['ended_at']) {
     </div>
     <div class="page-actions">
         <a href="<?= base_url('pemenang') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i>Kembali</a>
-        <a href="<?= base_url('pemenang/export-excel?ronde=' . $ronde['id']) ?>" class="btn btn-primary"><i class="fas fa-file-excel"></i>Export Excel</a>
+        <a href="<?= base_url('pemenang/export-excel?ronde=' . $ronde['id']) ?>" class="btn btn-primary"><i class="fas fa-file-excel"></i>Ekspor Excel</a>
         <a href="<?= base_url('pemenang/export-pdf?ronde=' . $ronde['id']) ?>" class="btn btn-outline-secondary"><i class="fas fa-file-pdf"></i>PDF</a>
     </div>
 </div>
@@ -41,7 +41,7 @@ if ($ronde['started_at'] && $ronde['ended_at']) {
     <div class="report-box">
         <div class="report-box__icon bg-success/20 text-lime-700"><i class="fas fa-trophy"></i></div>
         <div class="report-box__value"><?= $total ?></div>
-        <div class="report-box__label">Total Pemenang · <?= $jumlahPre ?> preselected</div>
+        <div class="report-box__label">Total Pemenang · <?= $jumlahPre ?> pra-pemenang</div>
     </div>
     <div class="report-box">
         <div class="report-box__icon bg-primary/10 text-primary"><i class="fas fa-gift"></i></div>
@@ -110,7 +110,7 @@ if ($ronde['started_at'] && $ronde['ended_at']) {
                                             <div class="font-medium text-slate-800">
                                                 <?= esc($p['peserta_nama']) ?>
                                                 <?php if ($p['is_preselected']): ?>
-                                                    <i class="fas fa-star ml-1 text-xs text-yellow-500" title="Preselected"></i>
+                                                    <i class="fas fa-star ml-1 text-xs text-yellow-500" title="Pra-pemenang"></i>
                                                 <?php endif; ?>
                                             </div>
                                             <div class="text-xs text-slate-500"><?= esc($p['kontak'] ?? 'Tidak ada kontak') ?></div>
@@ -238,7 +238,7 @@ if ($ronde['started_at'] && $ronde['ended_at']) {
                     </li>
                     <li class="flex items-center">
                         <i class="fas ${v.is_preselected_db ? 'fa-star text-yellow-500' : 'fa-dice text-blue-600'} mr-2"></i>
-                        ${v.is_preselected_db ? 'Preselected Winner' : 'Random Selection'}
+                        ${v.is_preselected_db ? 'Pra-pemenang' : 'Undian acak'}
                     </li>
                     <li class="flex items-center">
                         <i class="fas ${!v.dibatalkan ? 'fa-check text-green-600' : 'fa-times text-red-600'} mr-2"></i>
@@ -251,7 +251,7 @@ if ($ronde['started_at'] && $ronde['ended_at']) {
         if (data.audit_trail && data.audit_trail.length > 0) {
             html += `
                 <div class="bg-yellow-50 rounded-lg p-4">
-                    <h4 class="font-semibold text-yellow-800 mb-2">Audit Trail</h4>
+                    <h4 class="font-semibold text-yellow-800 mb-2">Jejak audit</h4>
                     <ul class="space-y-1 text-xs text-slate-600">
             `;
             data.audit_trail.forEach(audit => {

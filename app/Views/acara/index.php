@@ -1,7 +1,7 @@
 <?= $this->extend('layout/admin') ?>
 <?php $this->setVar('activePage', 'acara') ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Acara', 'url' => null],
 ]) ?>
 
@@ -72,7 +72,7 @@
                     <button class="btn btn-primary btn-sm"><i class="fas fa-check"></i>Jadikan aktif</button>
                 </form>
             <?php endif; ?>
-            <a href="<?= base_url('acara/edit/' . $a['id']) ?>" class="btn btn-outline-secondary btn-sm"><i class="fas fa-edit"></i>Edit</a>
+            <a href="<?= base_url('acara/edit/' . $a['id']) ?>" class="btn btn-outline-secondary btn-sm"><i class="fas fa-edit"></i>Ubah</a>
             <a href="<?= base_url('acara/uji-layar/' . $a['id']) ?>" target="_blank" class="btn btn-outline-secondary btn-sm"><i class="fas fa-desktop"></i>Uji layar</a>
 
             <details class="top-dropdown ml-auto">

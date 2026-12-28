@@ -31,7 +31,7 @@ class Auth extends BaseController
     {
         // Jika sudah login, redirect ke dashboard
         if (session()->get('isLoggedIn')) {
-            return redirect()->to('/dashboard');
+            return redirect()->to('/beranda');
         }
 
         return view('auth/login');
@@ -43,7 +43,7 @@ class Auth extends BaseController
         $ip       = $this->request->getIPAddress();
 
         if (($sisa = $throttle->sisaKunci($ip)) > 0) {
-            return redirect()->back()->withInput()->with('error', 'Terlalu banyak percobaan login gagal. Coba lagi dalam ' . (int) ceil($sisa / 60) . ' menit.');
+            return redirect()->back()->withInput()->with('error', 'Terlalu banyak percobaan masuk gagal. Coba lagi dalam ' . (int) ceil($sisa / 60) . ' menit.');
         }
 
         $validation = Services::validation();
@@ -81,7 +81,7 @@ class Auth extends BaseController
                 ]),
             ]);
 
-            return redirect()->back()->with('error', 'Username atau password salah');
+            return redirect()->back()->with('error', 'Nama pengguna atau kata sandi salah');
         }
 
         // Verify password
@@ -100,7 +100,7 @@ class Auth extends BaseController
                 ]),
             ]);
 
-            return redirect()->back()->with('error', 'Username atau password salah');
+            return redirect()->back()->with('error', 'Nama pengguna atau kata sandi salah');
         }
 
         $throttle->reset($ip);
@@ -139,7 +139,7 @@ class Auth extends BaseController
         ]);
 
         // Redirect to intended URL or dashboard
-        $redirectUrl = session()->get('redirect_url') ?? '/dashboard';
+        $redirectUrl = session()->get('redirect_url') ?? '/beranda';
         session()->remove('redirect_url');
 
         return redirect()->to($redirectUrl)->with('success', 'Selamat datang, ' . $admin['nama']);
@@ -165,6 +165,6 @@ class Auth extends BaseController
         // Destroy session
         session()->destroy();
 
-        return redirect()->to('/login')->with('success', 'Anda telah berhasil logout');
+        return redirect()->to('/masuk')->with('success', 'Anda telah keluar');
     }
 }

@@ -31,7 +31,7 @@ class HadiahTemplate extends BaseController
     public function index()
     {
         $data = [
-            'title'     => 'Template Hadiah',
+            'title'     => 'Templat Hadiah',
             'templates' => $this->templateModel->getTemplatesWithBrand(),
         ];
 
@@ -41,7 +41,7 @@ class HadiahTemplate extends BaseController
     public function tambah()
     {
         $data = [
-            'title'      => 'Tambah Template Hadiah',
+            'title'      => 'Tambah Templat Hadiah',
             'brands'     => $this->brandModel->findAll(),
             'validation' => Services::validation(),
         ];
@@ -102,7 +102,7 @@ class HadiahTemplate extends BaseController
             ]),
         ]);
 
-        return redirect()->to('/hadiahtemplate')->with('success', 'Template hadiah berhasil ditambahkan');
+        return redirect()->to('/templat-hadiah')->with('success', 'Templat hadiah berhasil ditambahkan');
     }
 
     public function edit($id)
@@ -110,11 +110,11 @@ class HadiahTemplate extends BaseController
         $template = $this->templateModel->find($id);
 
         if (! $template) {
-            return redirect()->to('/hadiahtemplate')->with('error', 'Template hadiah tidak ditemukan');
+            return redirect()->to('/templat-hadiah')->with('error', 'Templat hadiah tidak ditemukan');
         }
 
         $data = [
-            'title'      => 'Edit Template Hadiah',
+            'title'      => 'Edit Templat Hadiah',
             'template'   => $template,
             'brands'     => $this->brandModel->findAll(),
             'validation' => Services::validation(),
@@ -132,7 +132,7 @@ class HadiahTemplate extends BaseController
         $template = $this->templateModel->find($id);
 
         if (! $template) {
-            return redirect()->to('/hadiahtemplate')->with('error', 'Template hadiah tidak ditemukan');
+            return redirect()->to('/templat-hadiah')->with('error', 'Templat hadiah tidak ditemukan');
         }
 
         $validation = Services::validation();
@@ -171,7 +171,7 @@ class HadiahTemplate extends BaseController
             ]),
         ]);
 
-        return redirect()->to('/hadiahtemplate')->with('success', 'Template hadiah berhasil diperbarui');
+        return redirect()->to('/templat-hadiah')->with('success', 'Templat hadiah berhasil diperbarui');
     }
 
     public function hapus($id)
@@ -179,7 +179,7 @@ class HadiahTemplate extends BaseController
         $template = $this->templateModel->find($id);
 
         if (! $template) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Template hadiah tidak ditemukan']);
+            return $this->response->setJSON(['success' => false, 'message' => 'Templat hadiah tidak ditemukan']);
         }
 
         // Check if template is used by any hadiah
@@ -190,7 +190,7 @@ class HadiahTemplate extends BaseController
         if ($isUsed) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Template tidak dapat dihapus karena sedang digunakan oleh beberapa hadiah',
+                'message' => 'Templat tidak dapat dihapus karena sedang digunakan oleh beberapa hadiah',
             ]);
         }
 
@@ -210,7 +210,7 @@ class HadiahTemplate extends BaseController
             ]),
         ]);
 
-        return $this->response->setJSON(['success' => true, 'message' => 'Template hadiah berhasil dihapus']);
+        return $this->response->setJSON(['success' => true, 'message' => 'Templat hadiah berhasil dihapus']);
     }
 
     public function uploadGambar($id)
@@ -218,7 +218,7 @@ class HadiahTemplate extends BaseController
         $template = $this->templateModel->find($id);
 
         if (! $template) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Template hadiah tidak ditemukan']);
+            return $this->response->setJSON(['success' => false, 'message' => 'Templat hadiah tidak ditemukan']);
         }
 
         $upload = service('upload');
@@ -247,7 +247,7 @@ class HadiahTemplate extends BaseController
         $template = $this->templateModel->find($id);
 
         if (! $template) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Template hadiah tidak ditemukan']);
+            return $this->response->setJSON(['success' => false, 'message' => 'Templat hadiah tidak ditemukan']);
         }
 
         $upload = service('upload');

@@ -2,7 +2,7 @@
 <?php $this->setVar('activePage', 'peserta') ?>
 <?php $this->setVar('libs', ['sweetalert2']) ?>
 <?php $this->setVar('breadcrumb', [
-    ['label' => 'Dashboard', 'url' => base_url('dashboard')],
+    ['label' => 'Beranda', 'url' => base_url('beranda')],
     ['label' => 'Peserta', 'url' => null],
 ]) ?>
 
@@ -22,7 +22,7 @@
     <div class="alert alert-warning">
         <i class="fas fa-triangle-exclamation mt-0.5"></i>
         <div>
-            <p class="font-medium">Beberapa data gagal diimport:</p>
+            <p class="font-medium">Beberapa data gagal diimpor:</p>
             <ul class="mt-2 list-inside list-disc">
                 <?php foreach (session()->getFlashdata('import_errors') as $error): ?>
                     <li><?= esc($error) ?></li>
@@ -60,9 +60,9 @@
         </form>
         <div class="flex flex-wrap gap-2 sm:ml-auto">
             <a href="<?= base_url('peserta/tambah') ?>" class="btn btn-primary"><i class="fas fa-plus"></i>Tambah Peserta</a>
-            <button onclick="showImportModal()" class="btn btn-outline-secondary"><i class="fas fa-file-import"></i>Import</button>
-            <a href="<?= base_url('peserta/export') ?>" class="btn btn-outline-secondary"><i class="fas fa-file-export"></i>Export</a>
-            <a href="<?= base_url('peserta/export-template') ?>" class="btn btn-outline-secondary"><i class="fas fa-download"></i>Template</a>
+            <button onclick="showImportModal()" class="btn btn-outline-secondary"><i class="fas fa-file-import"></i>Impor</button>
+            <a href="<?= base_url('peserta/export') ?>" class="btn btn-outline-secondary"><i class="fas fa-file-export"></i>Ekspor</a>
+            <a href="<?= base_url('peserta/export-template') ?>" class="btn btn-outline-secondary"><i class="fas fa-download"></i>Templat</a>
         </div>
     </div>
 
@@ -113,7 +113,7 @@
                             </td>
                             <td class="text-slate-500"><?= date('d/m/Y', strtotime($p['created_at'])) ?></td>
                             <td class="text-center">
-                                <a href="<?= base_url('peserta/edit/' . $p['id']) ?>" class="action-link text-primary"><i class="fas fa-edit"></i>Edit</a>
+                                <a href="<?= base_url('peserta/edit/' . $p['id']) ?>" class="action-link text-primary"><i class="fas fa-edit"></i>Ubah</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -132,17 +132,17 @@
     <div class="modal-box max-w-md">
         <form action="<?= base_url('peserta/import') ?>" method="post" enctype="multipart/form-data">
             <div class="modal-header">
-                <h3 class="section-title">Import Peserta</h3>
+                <h3 class="section-title">Impor Peserta</h3>
                 <button type="button" onclick="closeImportModal()" class="text-slate-400 hover:text-slate-600" aria-label="Tutup"><i class="fas fa-xmark"></i></button>
             </div>
             <div class="modal-body">
                 <input type="file" name="import_file" accept=".csv,.xlsx,.xls" required
                     class="block w-full text-sm text-slate-500 file:mr-4 file:rounded-md file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/20">
-                <p class="form-help">Format: XLSX, XLS, atau CSV. Baris 1 = judul kolom: Nama, Kontak, Kupon Undian (pakai template). Kolom lain (mis. Kode Eksternal) diabaikan.</p>
+                <p class="form-help">Format: XLSX, XLS, atau CSV. Baris 1 = judul kolom: Nama, Kontak, Kupon Undian (pakai templat). Kolom lain diabaikan.</p>
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="closeImportModal()" class="btn btn-outline-secondary">Batal</button>
-                <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i>Import</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i>Impor</button>
             </div>
             <?= csrf_field() ?>
         </form>
